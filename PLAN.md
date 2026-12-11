@@ -8,7 +8,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S0.1 | Projektváz | folyamatban |
+| S0.1 | Projektváz | kész |
 | S0.2 | CI/CD | todo |
 | S0.3 | Design rendszer | todo |
 | S0.4 | i18n és keret | todo |
@@ -71,7 +71,7 @@ Formátum, amikor egy szeletet elkezdesz:
 
 ```
 ### S0.1 – Projektváz
-Állapot: folyamatban
+Állapot: kész
 Terv:
 - ...
 Érintett fájlok: ...
@@ -79,7 +79,7 @@ Tesztelés: ...
 ```
 
 ### S0.1 – Projektváz
-Állapot: folyamatban
+Állapot: kész
 Terv:
 - Next.js 16 (App Router) + TS strict + pnpm váz; `app/` a gyökérben, üzleti kód `src/` alatt (`@/*` alias)
 - ESLint 9 (flat) + Prettier, Vitest (unit, `src/**/*.test.ts`), Playwright (e2e, `e2e/`)
