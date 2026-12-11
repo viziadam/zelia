@@ -76,10 +76,59 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Hello, {name}!",
-    "intro": "Dashboard indicators (revenue, tasks, tax threshold monitor) are built in later slices.",
     "role": "Role: {role}",
-    "failedForwards": "{count} order(s) failed to forward.",
-    "openOrders": "Confirmed orders"
+    "period": {
+      "today": "Today",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "year": "This year"
+    },
+    "kpi": {
+      "revenue": "Revenue",
+      "orders": "{count} orders",
+      "average": "average basket: {amount}",
+      "ordersLabel": "Orders"
+    },
+    "chart": {
+      "title": "Daily revenue – last 30 days",
+      "label": "Daily revenue bar chart, {from} – {to}",
+      "bar": "{day}: {amount} ({count} orders)",
+      "empty": "There were no orders in the last 30 days."
+    },
+    "todos": {
+      "title": "To do",
+      "allDone": "Nothing to do.",
+      "newOrders": "new orders in the last 24 hours",
+      "waitingForward": "orders waiting to be forwarded",
+      "failedForwards": "failed forwards – manual action needed",
+      "failedSyncs": "failed integration runs in the last 24 hours",
+      "lowStock": "products with low or no stock",
+      "pendingReviews": "reviews waiting for moderation"
+    },
+    "tax": {
+      "title": "Tax-threshold monitor",
+      "hint": "Turnover of {year} (without VAT, refunds deducted) against the limits. Yellow from 80%, red from 95%. Converted with the {source} rate ({date}).",
+      "sources": {
+        "bnr": "BNR",
+        "manual": "manual"
+      },
+      "items": {
+        "euDistance": "EU distance sales (EUR)",
+        "roSme": "Romanian SME turnover (RON)",
+        "euSme": "Total EU turnover (EUR)",
+        "hufFlat": "Flat-rate tax limit (HUF)"
+      },
+      "of": "{amount} / {limit}",
+      "level": {
+        "ok": "ok",
+        "warn": "attention: over 80%",
+        "danger": "critical: over 95%",
+        "unknown": "no rate"
+      },
+      "noRate": "No exchange rate is saved, so the converted values cannot be calculated. Refresh the rate under Settings → Pricing.",
+      "limitsLink": "Edit the limits",
+      "scope": "Only this shop's sales are counted; turnover from other sources is not visible to the monitor."
+    }
   },
   "forbidden": {
     "title": "Access denied",
@@ -1020,6 +1069,14 @@
       "done": "Backup done: {name}",
       "failed": "The backup failed. Check the server log.",
       "restoreHint": "To restore, follow the \"Backup and restore\" chapter of the README, on the server."
+    },
+    "taxLimits": {
+      "title": "Tax limits",
+      "hint": "The limits of the dashboard tax-threshold monitor, as whole numbers. The defaults are the 2026 limits; the flat-rate limit may change every year.",
+      "euDistanceEur": "EU distance-sales limit (EUR)",
+      "roSmeRon": "Romanian SME turnover limit (RON)",
+      "euSmeEur": "EU SME turnover limit (EUR)",
+      "hufFlat": "Flat-rate tax limit (HUF)"
     }
   },
   "integrations": {

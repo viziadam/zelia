@@ -6474,4 +6474,191 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       });
     });
   });
+
+  describe('dashboard (S3.4)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      const [dash, settings, runs] = await Promise.all([
+        import('../../src/server/admin/dashboard'),
+        import('../../src/server/admin/settings'),
+        import('../../src/server/suppliers/runs'),
+      ]);
+      return { ...dash, ...settings, ...runs };
+    };
+    const ids: string[] = [];
+    let fxBefore: unknown;
+    let hadFx = false;
+
+    /** Raw insert so the test controls the creation time (the year is far away from all other data). */
+    async function insertOrder(o: {
+      tag: string;
+      at: string;
+      status: string;
+      total: number;
+      refunded?: number;
+      vat?: number;
+      forwardAttempts?: number;
+    }) {
+      const id = `dash-${RUN}-${o.tag}`;
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty",
+           "shipCity", "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "refundedBani", "vatIncludedBani",
+           "paymentMethod", "paymentStatus", "shippingMethodCode", "shippingMethodName", "forwardAttempts", "termsAcceptedAt",
+           "createdAt", "updatedAt")
+         VALUES ($1, $1, $2::"OrderStatus", 'ro', $3, '+40721000111', 'Ana', 'Dash', 'Cluj', 'Cluj-Napoca', 'Strada 1', '400114',
+           'HU_SUBJECT_EXEMPT', $4, $4, $5, $6, 'COD', 'COD', 'courier', 'Curier', $7, now(), $8::timestamptz, now())`,
+        id,
+        o.status,
+        `dash-${RUN}-${o.tag}@example.ro`,
+        o.total,
+        o.refunded ?? 0,
+        o.vat ?? 0,
+        o.forwardAttempts ?? 0,
+        o.at,
+      );
+      ids.push(id);
+    }
+
+    beforeAll(async () => {
+      const row = await prisma.setting.findUnique({ where: { key: 'fx.source' } });
+      hadFx = !!row;
+      fxBefore = row?.value;
+      await prisma.setting.upsert({
+        where: { key: 'fx.source' },
+        create: { key: 'fx.source', value: 'BNR' },
+        update: { value: 'BNR' },
+      });
+      // the newest BNR rates (year 2031): 5 RON per EUR, 80 HUF per RON
+      for (const [pair, rate] of [
+        ['EUR_RON', 5],
+        ['HUF_RON', 0.0125],
+      ] as const)
+        await prisma.exchangeRate.upsert({
+          where: { date_pair_source: { date: new Date('2031-06-14'), pair, source: 'bnr' } },
+          create: { date: new Date('2031-06-14'), pair, rate, source: 'bnr' },
+          update: { rate },
+        });
+      await insertOrder({
+        tag: 'a',
+        at: '2031-06-15T08:00:00Z',
+        status: 'CONFIRMED',
+        total: 10_000,
+      });
+      await insertOrder({
+        tag: 'b',
+        at: '2031-06-14T10:00:00Z',
+        status: 'SHIPPED',
+        total: 20_000,
+        refunded: 5_000,
+        vat: 1_000,
+      });
+      await insertOrder({
+        tag: 'c',
+        at: '2031-03-01T10:00:00Z',
+        status: 'DELIVERED',
+        total: 30_000,
+      });
+      await insertOrder({
+        tag: 'd',
+        at: '2031-06-15T09:00:00Z',
+        status: 'CANCELLED',
+        total: 99_999,
+      });
+      await insertOrder({
+        tag: 'e',
+        at: '2031-06-15T09:30:00Z',
+        status: 'AWAITING_PAYMENT',
+        total: 88_888,
+      });
+    });
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: ids } } });
+      await prisma.exchangeRate.deleteMany({
+        where: { date: new Date('2031-06-14'), source: 'bnr' },
+      });
+      if (hadFx)
+        await prisma.setting.update({
+          where: { key: 'fx.source' },
+          data: { value: fxBefore as never },
+        });
+      else await prisma.setting.deleteMany({ where: { key: 'fx.source' } });
+      await prisma.setting.deleteMany({ where: { key: { startsWith: 'tax.' } } });
+    });
+
+    it('adds up the periods from sales only (not cancelled, not unpaid) and nets out refunds', async () => {
+      const m = await load();
+      const d = await m.getDashboard(new Date('2031-06-15T10:00:00Z'));
+      expect(d.kpis.today).toEqual({ revenueBani: 10_000, orders: 1, averageBani: 10_000 });
+      expect(d.kpis.week).toEqual({ revenueBani: 25_000, orders: 2, averageBani: 12_500 });
+      expect(d.kpis.month.orders).toBe(2);
+      expect(d.kpis.year).toEqual({ revenueBani: 55_000, orders: 3, averageBani: 18_333 });
+      expect(d.series).toHaveLength(30);
+      expect(d.series.at(-1)).toMatchObject({ day: '2031-06-15', revenueBani: 10_000, orders: 1 });
+      expect(d.series.at(-2)).toMatchObject({ day: '2031-06-14', revenueBani: 15_000, orders: 1 });
+    });
+
+    it('the tax monitor uses the turnover without VAT and refunds, the newest rate and the saved limits', async () => {
+      const m = await load();
+      let d = await m.getDashboard(new Date('2031-06-15T10:00:00Z'));
+      expect(d.monitor.year).toBe(2031);
+      expect(d.monitor.rateDate).toBe('2031-06-14');
+      expect(d.monitor.rateSource).toBe('bnr');
+      const by = (x: typeof d) => Object.fromEntries(x.monitor.items.map((i) => [i.key, i]));
+      // turnover 10 000 + (20 000 - 5 000 - 1 000) + 30 000 = 54 000 bani = 540 RON = 108 EUR
+      expect(by(d).roSme).toMatchObject({ amount: 54_000, limit: 39_500_000, percentTenths: 1 });
+      expect(by(d).euDistance).toMatchObject({
+        amount: 10_800,
+        limit: 1_000_000,
+        percentTenths: 10,
+      });
+      expect(by(d).hufFlat).toMatchObject({ amount: 43_200, limit: 19_368_000 });
+      expect(await m.getTaxLimits()).toEqual({
+        euDistanceEur: 10_000,
+        roSmeRon: 395_000,
+        euSmeEur: 100_000,
+        hufFlat: 19_368_000,
+      });
+      // the owner lowers the limits: 108 EUR of 120 EUR is 90 % -> yellow; of 110 EUR 98 % -> red
+      const admin = (await prisma.adminUser.findFirstOrThrow()).id;
+      await m.saveTaxLimits(admin, {
+        euDistanceEur: 120,
+        roSmeRon: 395_000,
+        euSmeEur: 110,
+        hufFlat: 19_368_000,
+      });
+      d = await m.getDashboard(new Date('2031-06-15T10:00:00Z'));
+      expect(by(d).euDistance).toMatchObject({ percentTenths: 900, level: 'warn' });
+      expect(by(d).euSme).toMatchObject({ percentTenths: 981, level: 'danger' });
+      expect(by(d).roSme!.level).toBe('ok');
+      expect(
+        await prisma.auditLog.count({ where: { action: 'settings.tax_limits' } }),
+      ).toBeGreaterThan(0);
+    });
+
+    it('the todo counters follow new, waiting and failed orders and failed integration runs', async () => {
+      const m = await load();
+      const before = (await m.getDashboard()).todos;
+      await insertOrder({
+        tag: 'n1',
+        at: new Date().toISOString(),
+        status: 'CONFIRMED',
+        total: 1_000,
+      });
+      await insertOrder({
+        tag: 'n2',
+        at: new Date().toISOString(),
+        status: 'CONFIRMED',
+        total: 1_000,
+        forwardAttempts: 99,
+      });
+      await m.recordRun({ connection: 'INVOICING', job: 'invoice', ok: false, error: 'x' });
+      const after = (await m.getDashboard()).todos;
+      expect(after.newOrders - before.newOrders).toBe(2);
+      expect(after.waitingForward - before.waitingForward).toBe(1);
+      expect(after.failedForwards - before.failedForwards).toBe(1);
+      expect(after.failedSyncs - before.failedSyncs).toBe(1);
+    });
+  });
 });

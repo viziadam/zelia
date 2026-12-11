@@ -39,6 +39,10 @@ export const SETTING_KEYS = {
   limitedThreshold: 'stock.limitedThreshold',
   trackingGa4: 'tracking.ga4Id',
   trackingMeta: 'tracking.metaPixelId',
+  taxEuDistanceEur: 'tax.euDistanceEur',
+  taxRoSmeRon: 'tax.roSmeRon',
+  taxEuSmeEur: 'tax.euSmeEur',
+  taxHufFlat: 'tax.hufFlat',
 } as const;
 const K = SETTING_KEYS;
 

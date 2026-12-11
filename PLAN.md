@@ -59,7 +59,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.1 | FeedAdapter | kész |
 | S3.2 | Shoprenter API adapter | kész |
 | S3.3 | Számlázó adapter | kész |
-| S3.4 | Irányítópult | todo |
+| S3.4 | Irányítópult | kész |
 | S3.5 | Riportok | todo |
 | S3.6 | Admin angolul és fordításkezelés | todo |
 | S3.7 | Végső minőségi kör | todo |
@@ -355,3 +355,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Admin: Integrációk → „Számlázó” kártya (szolgáltató, API kulcs írható-csak, számlablokk/előtag, Kapcsolat tesztelése), rendelés oldalon számla panel (Kiállítás / Sztornó / PDF).
 - Adatmodell: `Order.invoiceIssuedAt`, `Order.invoiceCancelledAt` (migráció).
 - Tesztek: unit (domain), adapter unit mockkal, DB (kiállítás, kétszeri kiállítás, sztornó, hibás szolgáltató), e2e (beállítás + kiállítás + PDF); képernyőkép S3.3.
+
+### S3.4 – Irányítópult
+Állapot: kész
+- Terv: domain (`src/domain/dashboard.ts`, teszt előbb): időszakok a bolt időzónájában (ma, 7 nap, 30 nap, idén), KPI-k (bevétel a visszatérítések nélkül, rendelésszám, átlagos kosárérték – egész bani), napi grafikon-sorozat (30 nap, hiányzó napok nullával), **adózási határfigyelő** (EUR/RON/HUF összeg az árfolyammal, százalék tizedre, 80% sárga / 95% piros) és a teendő-számlálók szabályai.
+- Szerver: `src/server/admin/dashboard.ts` (rendelések az időszakra, árfolyam a beállított forrásból – BNR vagy kézi –, teendők: megerősített/új, továbbításra váró, sikertelen továbbítás és szinkron-futás, alacsony készlet, moderálásra váró értékelés); határértékek beállításként (`tax.*` kulcsok, alapértékekkel) – nincs beégetve.
+- Admin: Irányítópult (KPI-kártyák időszakonként, SVG oszlopdiagram, teendők hivatkozásokkal, határfigyelő sávokkal), Beállítások → Áfa fül: „Adózási határértékek” kártya.
+- Tesztek: unit (időszakok DST-nél, KPI, grafikon, határfigyelő százalék és színek), DB (összesítés ismert tesztadatokkal), e2e (irányítópult + határérték mentése); képernyőkép S3.4.

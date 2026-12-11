@@ -12,7 +12,9 @@ import {
   StripeForm,
 } from '@/components/admin/settings/shipping-forms';
 import { StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
+import { TaxLimitsForm } from '@/components/admin/settings/tax-limits-form';
 import { VatForm } from '@/components/admin/settings/vat-form';
+import { getTaxLimits } from '@/server/admin/dashboard';
 import { getSettingsView } from '@/server/admin/settings';
 import { listBackups } from '@/server/backup';
 import { requireAdmin } from '@/server/admin-guard';
@@ -57,7 +59,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
           <TrackingForm values={view.tracking} />
         </>
       ) : null}
-      {current === 'vat' ? <VatForm values={view.vat} /> : null}
+      {current === 'vat' ? (
+        <>
+          <VatForm values={view.vat} />
+          <TaxLimitsForm values={await getTaxLimits()} />
+        </>
+      ) : null}
       {current === 'shipping' ? (
         <div className="flex flex-col gap-4">
           {view.shipping.map((m) => (

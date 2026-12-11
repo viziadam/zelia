@@ -839,3 +839,10 @@ SCREENSHOT_TARGETS['S3.3'] = [
     },
   },
 ];
+
+// ───────────── S3.4: dashboard ─────────────
+
+SCREENSHOT_TARGETS['S3.4'] = [
+  { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
+  { path: '/admin/settings/vat', name: 'admin-tax-limits', auth: 'admin' },
+];

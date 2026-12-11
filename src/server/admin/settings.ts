@@ -1,3 +1,4 @@
+import type { TaxLimits } from '@/domain/dashboard';
 import type { Prisma } from '@/generated/prisma/client';
 import type {
   CabinData,
@@ -217,6 +218,16 @@ export async function saveVat(adminId: string, d: VatData): Promise<void> {
     { key: K.vatNote('ro'), value: d.notes.ro },
     { key: K.vatNote('hu'), value: d.notes.hu },
     { key: K.vatNote('en'), value: d.notes.en },
+  ]);
+}
+
+/** The tax-threshold limits of the dashboard monitor (whole currency units). */
+export async function saveTaxLimits(adminId: string, d: TaxLimits): Promise<void> {
+  await writeSettings(adminId, 'settings.tax_limits', [
+    { key: K.taxEuDistanceEur, value: d.euDistanceEur },
+    { key: K.taxRoSmeRon, value: d.roSmeRon },
+    { key: K.taxEuSmeEur, value: d.euSmeEur },
+    { key: K.taxHufFlat, value: d.hufFlat },
   ]);
 }
 

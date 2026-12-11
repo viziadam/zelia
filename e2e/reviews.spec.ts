@@ -199,8 +199,11 @@ test('a signed-in customer finds the review link on the delivered order and it t
   await page.getByRole('button', { name: 'Intră în cont' }).click();
   await expect(page).toHaveURL(/\/cont$/);
   await page.goto(`/cont/comenzi/${order.publicId}`);
-  await page.getByTestId('write-review-link').click();
-  await expect(page).toHaveURL(/\/recenzie\?token=/, { timeout: 20_000 });
+  // a click before hydration is lost: repeat the (idempotent) navigation click
+  await expect(async () => {
+    await page.getByTestId('write-review-link').click({ timeout: 2000 });
+    await expect(page).toHaveURL(/\/recenzie\?token=/, { timeout: 4000 });
+  }).toPass({ timeout: 30_000 });
   await expect(page.getByLabel('Numele tău')).toHaveValue(/Ana Popa/);
   await db.query(
     `INSERT INTO "Review" (id, "productId", "orderItemId", "customerId", rating, body, locale, "authorName", status)

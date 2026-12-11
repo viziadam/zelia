@@ -1,5 +1,6 @@
 'use server';
 
+import { validateTaxLimits } from '@/domain/dashboard';
 import {
   validateCabinForm,
   validateEmailForm,
@@ -25,9 +26,11 @@ import {
   saveShippingMethod,
   saveStore,
   saveStripe,
+  saveTaxLimits,
   saveTracking,
   saveVat,
 } from '@/server/admin/settings';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/server/admin-guard';
 
 export type SettingsState =
@@ -75,6 +78,17 @@ export async function saveVatAction(fd: FormData): Promise<SettingsState> {
   const admin = await requireAdmin(area);
   const input = read(fd, ['mode', 'ratePercent', 'noteRo', 'noteHu', 'noteEn'] as const);
   return run(validateVatForm(input), (d) => saveVat(admin.id, d));
+}
+
+export async function saveTaxLimitsAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const v = validateTaxLimits(
+    read(fd, ['euDistanceEur', 'roSmeRon', 'euSmeEur', 'hufFlat'] as const),
+  );
+  if (!v.ok) return { ok: false, errors: v.errors };
+  await saveTaxLimits(admin.id, v.data);
+  revalidatePath('/admin');
+  return { ok: true };
 }
 
 export async function savePricingAction(fd: FormData): Promise<SettingsState> {

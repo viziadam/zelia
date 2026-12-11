@@ -76,10 +76,59 @@
   "dashboard": {
     "title": "Irányítópult",
     "welcome": "Üdv, {name}!",
-    "intro": "Az irányítópult mutatói (bevétel, teendők, adózási határfigyelő) a következő szeletekben készülnek el.",
     "role": "Szerepkör: {role}",
-    "failedForwards": "{count} rendelés továbbítása sikertelen.",
-    "openOrders": "Megerősített rendelések"
+    "period": {
+      "today": "Ma",
+      "week": "Utolsó 7 nap",
+      "month": "Utolsó 30 nap",
+      "year": "Idén"
+    },
+    "kpi": {
+      "revenue": "Bevétel",
+      "orders": "{count} rendelés",
+      "average": "átlagos kosárérték: {amount}",
+      "ordersLabel": "Rendelések"
+    },
+    "chart": {
+      "title": "Napi bevétel – utolsó 30 nap",
+      "label": "Napi bevétel oszlopdiagram, {from} – {to}",
+      "bar": "{day}: {amount} ({count} rendelés)",
+      "empty": "Az elmúlt 30 napban nem volt rendelés."
+    },
+    "todos": {
+      "title": "Teendők",
+      "allDone": "Nincs teendő.",
+      "newOrders": "új rendelés az elmúlt 24 órában",
+      "waitingForward": "rendelés vár továbbításra",
+      "failedForwards": "sikertelen továbbítás – kézi beavatkozás kell",
+      "failedSyncs": "sikertelen integrációs futás az elmúlt 24 órában",
+      "lowStock": "termék alacsony vagy elfogyott készlettel",
+      "pendingReviews": "értékelés vár moderálásra"
+    },
+    "tax": {
+      "title": "Adózási határfigyelő",
+      "hint": "{year}. évi forgalom (áfa nélkül, visszatérítések levonva) a határokhoz képest. 80%-tól sárga, 95%-tól piros jelzés. Az átváltás a(z) {source} árfolyammal történik ({date}).",
+      "sources": {
+        "bnr": "BNR",
+        "manual": "kézi"
+      },
+      "items": {
+        "euDistance": "Uniós távértékesítés (EUR)",
+        "roSme": "Román SME forgalom (RON)",
+        "euSme": "Teljes uniós forgalom (EUR)",
+        "hufFlat": "Átalányadó határ (HUF)"
+      },
+      "of": "{amount} / {limit}",
+      "level": {
+        "ok": "rendben",
+        "warn": "figyelem: 80% felett",
+        "danger": "kritikus: 95% felett",
+        "unknown": "nincs árfolyam"
+      },
+      "noRate": "Nincs elmentett árfolyam, ezért az átváltott értékek nem számolhatók. Frissítsd az árfolyamot a Beállítások → Árazás oldalon.",
+      "limitsLink": "Határértékek szerkesztése",
+      "scope": "Csak ennek a boltnak az eladásait számolja; más forrásból származó forgalmat a határfigyelő nem lát."
+    }
   },
   "forbidden": {
     "title": "Nincs jogosultságod",
@@ -1020,6 +1069,14 @@
       "done": "Mentés kész: {name}",
       "failed": "A mentés nem sikerült. Nézd meg a szerver naplóját.",
       "restoreHint": "Visszaállítás: a README „Mentés és visszaállítás” fejezete szerint, a szerveren."
+    },
+    "taxLimits": {
+      "title": "Adózási határértékek",
+      "hint": "Az irányítópult határfigyelőjének határai, egész számban. Az alapértékek a 2026-os határok; az átalányadós határ minden évben változhat.",
+      "euDistanceEur": "Uniós távértékesítés határa (EUR)",
+      "roSmeRon": "Román SME forgalmi határ (RON)",
+      "euSmeEur": "Uniós SME forgalmi határ (EUR)",
+      "hufFlat": "Átalányadós határ (HUF)"
     }
   },
   "integrations": {
