@@ -42,3 +42,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 34 unit/integrációs (köztük DB-teszt a `shop_test` adatbázison), 10 e2e – zöld
 - Megnézhető: `pnpm db:seed` után az adatok; admin: admin@example.com / `SEED_ADMIN_PASSWORD` (alap: ChangeMe!2026 – élesben cserélni)
 - Nyitott: TODO(owner-decision) GPSR gyártó-adatok, eladó adatai, kabinméretek (placeholder légitársaságok) → Döntésre vár
+
+## S0.6 – Admin váz (2026-12-11)
+- Kész: admin belépés (jelszó + TOTP, kötelező 2FA-beállítás QR-kóddal és helyreállító kódokkal, zárolás, replay-védelem), Owner/Operator szerepkörök, admin keret (oldalsáv, felső sáv, HU/EN váltó), AuditLog
+- Tesztek: 51 unit, 6 admin e2e (+ a korábbiak) – zöld
+- Megnézhető: docs/progress/S0.6/ (admin-login, admin-dashboard, admin-section-stub); helyben: `.env`-ben `AUTH_SECRET` és `APP_ENCRYPTION_KEY` (`openssl rand -base64 32`), `pnpm db:seed`, belépés admin@example.com / ChangeMe!2026 → 2FA beállítás
+- Nyitott: az admin szekciók helyőrzők (saját szeletükben készülnek); globális admin keresés S1.13-ban

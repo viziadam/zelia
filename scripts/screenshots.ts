@@ -4,17 +4,19 @@
  * Starts `next dev` on SCREENSHOT_PORT unless BASE_URL points to a running server.
  * Output: docs/progress/<slice-id>/<page>-<390|1440>.png (Romanian, the default locale).
  */
+import 'dotenv/config';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { SCREENSHOT_TARGETS } from './screenshot-targets';
+import { SCREENSHOT_TARGETS, type ScreenshotTarget } from './screenshot-targets';
+import { PASSWORD, createAdmin, currentCode, deleteAdmin, db } from '../e2e/support/admin-users';
 
 const [sliceId, ...extraPaths] = process.argv.slice(2);
 if (!sliceId) {
   console.error('usage: pnpm screenshots <slice-id> [path ...]');
   process.exit(1);
 }
-const targets = extraPaths.length
+const targets: ScreenshotTarget[] = extraPaths.length
   ? extraPaths.map((p) => ({
       path: p,
       name: p.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home',
@@ -38,6 +40,8 @@ async function waitForServer(url: string, ms = 120_000) {
 
 async function main() {
   let server: ChildProcess | undefined;
+  let adminId: string | undefined;
+  let admin: Awaited<ReturnType<typeof createAdmin>> | undefined;
   if (!process.env.BASE_URL) {
     server = spawn('pnpm', ['exec', 'next', 'dev', '-p', String(port)], {
       stdio: 'ignore',
@@ -57,7 +61,19 @@ async function main() {
         reducedMotion: 'reduce',
       });
       const page = await context.newPage();
+      let loggedIn = false;
       for (const t of targets) {
+        if (t.auth === 'admin' && !loggedIn) {
+          admin ??= await createAdmin('OWNER', { enrolled: true });
+          adminId = admin.id;
+          loggedIn = true;
+          await page.goto(`${baseURL}/admin/login`, { waitUntil: 'networkidle' });
+          await page.getByLabel('E-mail').fill(admin.email);
+          await page.getByLabel('Jelszó').fill(PASSWORD);
+          await page.getByLabel(/2FA/).fill(currentCode(admin.secret, width === 390 ? 0 : 1));
+          await page.getByRole('button', { name: 'Belépés' }).click();
+          await page.waitForURL(`${baseURL}/admin`);
+        }
         await page.goto(`${baseURL}${t.path}`, { waitUntil: 'networkidle' });
         await page.screenshot({ path: `${outDir}/${t.name}-${width}.png`, fullPage: true });
         console.log(`${outDir}/${t.name}-${width}.png`);
@@ -66,6 +82,8 @@ async function main() {
     }
     await browser.close();
   } finally {
+    if (adminId) await deleteAdmin(adminId);
+    await db.end();
     server?.kill('SIGTERM');
   }
 }

@@ -1,0 +1,90 @@
+{
+  "common": {
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "logout": "Kijelentkezés",
+    "language": "Nyelv",
+    "loading": "Betöltés…",
+    "hu": "Magyar",
+    "en": "English",
+    "role": {
+      "OWNER": "Tulajdonos",
+      "OPERATOR": "Operátor"
+    },
+    "skipToContent": "Ugrás a tartalomra"
+  },
+  "nav": {
+    "main": "Admin főmenü",
+    "dashboard": "Irányítópult",
+    "orders": "Rendelések",
+    "products": "Termékek",
+    "categories": "Kategóriák",
+    "attributes": "Tulajdonságok",
+    "customers": "Vásárlók",
+    "marketingGroup": "Marketing",
+    "coupons": "Kuponok",
+    "promotions": "Akciók",
+    "volumeDiscounts": "Mennyiségi kedvezmény",
+    "homepage": "Főoldal és bannerek",
+    "newsletter": "Hírlevél",
+    "feeds": "Termékfeedek",
+    "serviceGroup": "Ügyfélkapcsolat",
+    "loyalty": "Hűségprogram",
+    "reviews": "Értékelések",
+    "content": "Tartalom",
+    "systemGroup": "Rendszer",
+    "reports": "Riportok",
+    "integrations": "Integrációk",
+    "settings": "Beállítások",
+    "audit": "Napló"
+  },
+  "topbar": {
+    "search": "Keresés: termék, rendelés, vásárló…",
+    "searchSoon": "A globális keresés a listák elkészültével érhető el",
+    "notifications": "Értesítések",
+    "noNotifications": "Nincs új értesítés",
+    "userMenu": "Felhasználói menü",
+    "openMenu": "Menü megnyitása",
+    "closeMenu": "Menü bezárása"
+  },
+  "login": {
+    "title": "Bejelentkezés",
+    "subtitle": "Admin felület",
+    "email": "E-mail",
+    "password": "Jelszó",
+    "code": "Hitelesítő kód (2FA)",
+    "codeHint": "6 számjegy a hitelesítő alkalmazásból, vagy egy helyreállító kód. Első belépéskor hagyd üresen.",
+    "submit": "Belépés",
+    "errorInvalid": "Hibás e-mail, jelszó vagy kód.",
+    "errorLocked": "A fiók ideiglenesen zárolva van. Próbáld újra később.",
+    "errorRate": "Túl sok próbálkozás. Várj néhány percet."
+  },
+  "setup2fa": {
+    "title": "Kétlépcsős azonosítás beállítása",
+    "intro": "A belépéshez kötelező a kétlépcsős azonosítás. Olvasd be a QR-kódot egy hitelesítő alkalmazással (pl. Google Authenticator, Aegis), majd add meg a megjelenő 6 számjegyű kódot.",
+    "scan": "QR-kód",
+    "manualKey": "Kézi kulcs",
+    "code": "Hitelesítő kód",
+    "confirm": "Megerősítés",
+    "invalidCode": "A kód hibás vagy lejárt.",
+    "recoveryTitle": "Helyreállító kódok",
+    "recoveryText": "Mentsd el ezeket biztonságos helyre: egyenként egyszer használhatók, ha elveszíted a hitelesítő alkalmazást. Később nem jelennek meg újra.",
+    "done": "Tovább az adminhoz",
+    "alreadyDone": "A kétlépcsős azonosítás már be van állítva."
+  },
+  "dashboard": {
+    "title": "Irányítópult",
+    "welcome": "Üdv, {name}!",
+    "intro": "Az irányítópult mutatói (bevétel, teendők, adózási határfigyelő) a következő szeletekben készülnek el.",
+    "role": "Szerepkör: {role}"
+  },
+  "forbidden": {
+    "title": "Nincs jogosultságod",
+    "text": "Ehhez a területhez a szerepköröd nem ad hozzáférést.",
+    "back": "Vissza az irányítópultra"
+  },
+  "placeholder": {
+    "title": "Hamarosan",
+    "text": "Ez a modul a tervezett szeletek egyikében készül el."
+  }
+}

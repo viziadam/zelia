@@ -1,0 +1,90 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "logout": "Log out",
+    "language": "Language",
+    "loading": "Loading…",
+    "hu": "Magyar",
+    "en": "English",
+    "role": {
+      "OWNER": "Owner",
+      "OPERATOR": "Operator"
+    },
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "main": "Admin main menu",
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "products": "Products",
+    "categories": "Categories",
+    "attributes": "Attributes",
+    "customers": "Customers",
+    "marketingGroup": "Marketing",
+    "coupons": "Coupons",
+    "promotions": "Promotions",
+    "volumeDiscounts": "Volume discount",
+    "homepage": "Homepage and banners",
+    "newsletter": "Newsletter",
+    "feeds": "Product feeds",
+    "serviceGroup": "Customer care",
+    "loyalty": "Loyalty program",
+    "reviews": "Reviews",
+    "content": "Content",
+    "systemGroup": "System",
+    "reports": "Reports",
+    "integrations": "Integrations",
+    "settings": "Settings",
+    "audit": "Audit log"
+  },
+  "topbar": {
+    "search": "Search: product, order, customer…",
+    "searchSoon": "Global search becomes available once the lists are built",
+    "notifications": "Notifications",
+    "noNotifications": "No new notifications",
+    "userMenu": "User menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Admin area",
+    "email": "Email",
+    "password": "Password",
+    "code": "Authentication code (2FA)",
+    "codeHint": "6 digits from your authenticator app, or a recovery code. Leave empty on the first sign-in.",
+    "submit": "Sign in",
+    "errorInvalid": "Wrong email, password or code.",
+    "errorLocked": "The account is temporarily locked. Try again later.",
+    "errorRate": "Too many attempts. Wait a few minutes."
+  },
+  "setup2fa": {
+    "title": "Set up two-factor authentication",
+    "intro": "Two-factor authentication is mandatory. Scan the QR code with an authenticator app (e.g. Google Authenticator, Aegis), then enter the 6-digit code it shows.",
+    "scan": "QR code",
+    "manualKey": "Manual key",
+    "code": "Authentication code",
+    "confirm": "Confirm",
+    "invalidCode": "The code is wrong or expired.",
+    "recoveryTitle": "Recovery codes",
+    "recoveryText": "Store these somewhere safe: each can be used once if you lose your authenticator app. They will not be shown again.",
+    "done": "Continue to the admin",
+    "alreadyDone": "Two-factor authentication is already set up."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello, {name}!",
+    "intro": "Dashboard indicators (revenue, tasks, tax threshold monitor) are built in later slices.",
+    "role": "Role: {role}"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "text": "Your role does not give access to this area.",
+    "back": "Back to the dashboard"
+  },
+  "placeholder": {
+    "title": "Coming soon",
+    "text": "This module is built in one of the planned slices."
+  }
+}

@@ -13,7 +13,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S0.3 | Design rendszer | kész |
 | S0.4 | i18n és keret | kész |
 | S0.5 | Adatmodell és seed | kész |
-| S0.6 | Admin váz | todo |
+| S0.6 | Admin váz | kész |
 
 ## R1 – Eladásra kész (ez a legfontosabb)
 
@@ -128,3 +128,10 @@ Terv:
 - `src/server/db.ts` (lusta Prisma kliens + pg adapter), `/api/health` DB-ellenőrzéssel, `migrate` compose szolgáltatás
 Érintett fájlok: prisma/schema.prisma, prisma/migrations, prisma/seed/*, src/server/db.ts, docker-compose.yml, Dockerfile, .github/workflows/ci.yml
 Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblák), DB integrációs teszt (migráció + seed + újrafuttathatóság + unaccent/trgm)
+
+### S0.6 – Admin váz
+Állapot: kész
+- Auth.js (külön admin példány, `/api/admin/auth`, saját cookie), e-mail + jelszó + kötelező TOTP 2FA (első belépéskor kötelező beállítás, 8 helyreállító kód), 5 hibás kísérlet után 15 perc zárolás, replay-védelem
+- Szerepkörök: Owner / Operator; az Operator nem éri el a Beállítások, Integrációk, Riportok, Napló területet (menü + közvetlen URL → 403)
+- Admin keret: oldalsáv a SPEC 5. fejezete szerinti menüvel, felső sáv, magyar/angol admin nyelv, irányítópult és szekció-helyőrzők; AuditLog írás titokmaszkolással
+- Tesztek: unit (TOTP RFC-vektorok, titkosítás, rate limit, audit, jogosultságok), e2e (belépés, 2FA kényszer, Operator tiltás, nyelvváltás)

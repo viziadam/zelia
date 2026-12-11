@@ -1,0 +1,71 @@
+import type { AdminArea } from '@/domain/admin-permissions';
+
+export type NavItem = { key: string; href: string; area: AdminArea; icon: string };
+export type NavGroup = { key: string | null; items: NavItem[] };
+
+/** Admin sidebar (design-terv p12). `key` doubles as the translation key under `nav.*`. */
+export const ADMIN_NAV: NavGroup[] = [
+  {
+    key: null,
+    items: [
+      { key: 'dashboard', href: '/admin', area: 'dashboard', icon: 'layout-dashboard' },
+      { key: 'orders', href: '/admin/orders', area: 'orders', icon: 'receipt' },
+      { key: 'products', href: '/admin/products', area: 'products', icon: 'package' },
+      { key: 'categories', href: '/admin/categories', area: 'categories', icon: 'folder-tree' },
+      {
+        key: 'attributes',
+        href: '/admin/attributes',
+        area: 'attributes',
+        icon: 'sliders-horizontal',
+      },
+      { key: 'customers', href: '/admin/customers', area: 'customers', icon: 'users' },
+    ],
+  },
+  {
+    key: 'marketingGroup',
+    items: [
+      { key: 'coupons', href: '/admin/coupons', area: 'marketing', icon: 'ticket' },
+      { key: 'promotions', href: '/admin/promotions', area: 'marketing', icon: 'percent' },
+      {
+        key: 'volumeDiscounts',
+        href: '/admin/volume-discounts',
+        area: 'marketing',
+        icon: 'layers',
+      },
+      { key: 'homepage', href: '/admin/homepage', area: 'marketing', icon: 'layout-template' },
+      { key: 'newsletter', href: '/admin/newsletter', area: 'marketing', icon: 'mail' },
+      { key: 'feeds', href: '/admin/feeds', area: 'marketing', icon: 'rss' },
+    ],
+  },
+  {
+    key: 'serviceGroup',
+    items: [
+      { key: 'loyalty', href: '/admin/loyalty', area: 'loyalty', icon: 'gift' },
+      { key: 'reviews', href: '/admin/reviews', area: 'reviews', icon: 'star' },
+      { key: 'content', href: '/admin/content', area: 'content', icon: 'file-text' },
+    ],
+  },
+  {
+    key: 'systemGroup',
+    items: [
+      { key: 'reports', href: '/admin/reports', area: 'reports', icon: 'bar-chart' },
+      { key: 'integrations', href: '/admin/integrations', area: 'integrations', icon: 'plug' },
+      { key: 'settings', href: '/admin/settings', area: 'settings', icon: 'settings' },
+      { key: 'audit', href: '/admin/audit', area: 'audit', icon: 'scroll-text' },
+    ],
+  },
+];
+
+/** First path segment after /admin -> nav item (used by the generic placeholder page and permission checks). */
+export const SECTION_TO_ITEM = new Map<string, NavItem>(
+  ADMIN_NAV.flatMap((g) => g.items)
+    .filter((i) => i.href !== '/admin')
+    .map((i) => [i.href.replace('/admin/', ''), i]),
+);
+
+export function visibleNav(canAccessArea: (a: AdminArea) => boolean): NavGroup[] {
+  return ADMIN_NAV.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => canAccessArea(i.area)),
+  })).filter((g) => g.items.length > 0);
+}

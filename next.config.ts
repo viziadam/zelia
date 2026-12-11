@@ -7,6 +7,7 @@ const config: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: { authInterrupts: true },
 };
 
 export default withNextIntl(config);

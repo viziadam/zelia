@@ -1146,6 +1146,8 @@ model AdminUser {
   totpSecretEncrypted String?
   totpEnabledAt      DateTime?
   recoveryCodeHashes String[]
+  /// Last accepted TOTP time step (rejects code replay).
+  lastTotpStep       Int?
   active             Boolean   @default(true)
   failedLogins       Int       @default(0)
   lockedUntil        DateTime?
