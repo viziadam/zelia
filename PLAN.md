@@ -1,0 +1,79 @@
+# PLAN.md – szeletek állapota
+
+A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja meg. Itt az állapotot és a szeletenkénti rövid tervet vezeted.
+
+Állapotok: `todo` · `folyamatban` · `kész`. Egyszerre csak egy szelet lehet `folyamatban`.
+
+## R0 – Alapok (működő váz)
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S0.1 | Projektváz | todo |
+| S0.2 | CI/CD | todo |
+| S0.3 | Design rendszer | todo |
+| S0.4 | i18n és keret | todo |
+| S0.5 | Adatmodell és seed | todo |
+| S0.6 | Admin váz | todo |
+
+## R1 – Eladásra kész (ez a legfontosabb)
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S1.1 | Kategóriaoldal | todo |
+| S1.2 | Termékoldal | todo |
+| S1.3 | Főoldal | todo |
+| S1.4 | Keresés | todo |
+| S1.5 | Kosár | todo |
+| S1.6 | Pénztár utánvéttel | todo |
+| S1.7 | Kártyás fizetés | todo |
+| S1.8 | Tranzakciós e-mailek | todo |
+| S1.9 | Vásárlói fiók | todo |
+| S1.10 | Admin termékek | todo |
+| S1.11 | Admin CSV import/export | todo |
+| S1.12 | Admin kategóriák | todo |
+| S1.13 | Admin rendelések | todo |
+| S1.14 | Admin beállítások | todo |
+| S1.15 | Beszállítói továbbítás (Manual + Email adapter) | todo |
+| S1.16 | Jogi minimum | todo |
+| S1.17 | SEO | todo |
+| S1.18 | Élesítés | todo |
+
+## R2 – Marketing és hűség
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S2.1 | Akciók | todo |
+| S2.2 | Kuponok | todo |
+| S2.3 | Mennyiségi kedvezmény | todo |
+| S2.4 | Főoldal-szerkesztő és bannerek | todo |
+| S2.5 | Hűségprogram | todo |
+| S2.6 | Hírlevél | todo |
+| S2.7 | Értékelések | todo |
+| S2.8 | Termékfeedek | todo |
+| S2.9 | Admin vásárlók és visszaküldések | todo |
+
+## R3 – Integráció, riportok, finomhangolás
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S3.1 | FeedAdapter | todo |
+| S3.2 | Shoprenter API adapter | todo |
+| S3.3 | Számlázó adapter | todo |
+| S3.4 | Irányítópult | todo |
+| S3.5 | Riportok | todo |
+| S3.6 | Admin angolul és fordításkezelés | todo |
+| S3.7 | Végső minőségi kör | todo |
+
+
+## Szeletenkénti tervek
+
+Formátum, amikor egy szeletet elkezdesz:
+
+```
+### S0.1 – Projektváz
+Állapot: folyamatban
+Terv:
+- ...
+Érintett fájlok: ...
+Tesztelés: ...
+```

@@ -1,0 +1,305 @@
+{
+  "$description": "Design tokens for the Romanian bags & travel webshop. Contrast ratios checked against WCAG 2.1 AA (text >= 4.5:1, UI borders >= 3:1).",
+  "color": {
+    "bg": {
+      "value": "#FAF8F5",
+      "note": "Page background (warm white)"
+    },
+    "surface": {
+      "value": "#FFFFFF",
+      "note": "Cards, header, inputs"
+    },
+    "surface-sand": {
+      "value": "#F2EEE8",
+      "note": "Product image background, section bands"
+    },
+    "border-subtle": {
+      "value": "#E4DED5",
+      "note": "Dividers, card outlines (decorative only)"
+    },
+    "border-control": {
+      "value": "#8F877D",
+      "note": "Input/checkbox borders, 3.54:1 on white"
+    },
+    "text": {
+      "value": "#1E1C1A",
+      "note": "Ink, 16.99:1 on white"
+    },
+    "text-muted": {
+      "value": "#6B645C",
+      "note": "Secondary text, 5.83:1 on white, 5.04:1 on sand"
+    },
+    "primary": {
+      "value": "#1E1C1A",
+      "note": "Primary buttons (ink), white label 16.99:1"
+    },
+    "primary-hover": {
+      "value": "#3A3632"
+    },
+    "accent-clay": {
+      "value": "#A84F2B",
+      "note": "Sale price, discount badge, highlights; white label 5.5:1"
+    },
+    "accent-clay-soft": {
+      "value": "#F6E7DF",
+      "note": "Soft badge bg; text #8A3F21 = 6.19:1"
+    },
+    "accent-clay-text": {
+      "value": "#8A3F21"
+    },
+    "accent-pine": {
+      "value": "#2F4A3F",
+      "note": "Travel section, links, focus ring; 9.67:1 on white"
+    },
+    "accent-pine-soft": {
+      "value": "#E3EBE6",
+      "note": "Info / travel bands; pine text 7.96:1"
+    },
+    "success": {
+      "value": "#2E6A4E",
+      "note": "In stock, cabin-fit OK"
+    },
+    "warning": {
+      "value": "#8A5A12",
+      "note": "Low stock"
+    },
+    "error": {
+      "value": "#B42318",
+      "note": "Errors, out of stock, cabin-fit NO"
+    },
+    "focus": {
+      "value": "#2F4A3F",
+      "note": "2px outline + 2px offset"
+    }
+  },
+  "font": {
+    "display": {
+      "value": "Fraunces",
+      "weights": [
+        400,
+        500
+      ],
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "usage": "H1, H2, hero, editorial quotes only"
+    },
+    "body": {
+      "value": "Inter",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "usage": "Everything else, incl. prices and admin"
+    }
+  },
+  "typeScale": {
+    "display-xl": {
+      "font": "display",
+      "size": 56,
+      "lineHeight": 60,
+      "tracking": -0.02,
+      "mobileSize": 36,
+      "mobileLineHeight": 40
+    },
+    "h1": {
+      "font": "display",
+      "size": 40,
+      "lineHeight": 48,
+      "tracking": -0.015,
+      "mobileSize": 30,
+      "mobileLineHeight": 36
+    },
+    "h2": {
+      "font": "display",
+      "size": 30,
+      "lineHeight": 38,
+      "tracking": -0.01,
+      "mobileSize": 24,
+      "mobileLineHeight": 30
+    },
+    "h3": {
+      "font": "body",
+      "size": 20,
+      "lineHeight": 28,
+      "weight": 600
+    },
+    "h4": {
+      "font": "body",
+      "size": 16,
+      "lineHeight": 24,
+      "weight": 600
+    },
+    "body-lg": {
+      "font": "body",
+      "size": 18,
+      "lineHeight": 28
+    },
+    "body": {
+      "font": "body",
+      "size": 16,
+      "lineHeight": 26
+    },
+    "body-sm": {
+      "font": "body",
+      "size": 14,
+      "lineHeight": 22
+    },
+    "caption": {
+      "font": "body",
+      "size": 12,
+      "lineHeight": 16
+    },
+    "eyebrow": {
+      "font": "body",
+      "size": 12,
+      "lineHeight": 16,
+      "weight": 600,
+      "tracking": 0.08,
+      "transform": "uppercase"
+    },
+    "price": {
+      "font": "body",
+      "size": 18,
+      "lineHeight": 24,
+      "weight": 600,
+      "numeric": "tabular-nums"
+    },
+    "price-pdp": {
+      "font": "body",
+      "size": 28,
+      "lineHeight": 34,
+      "weight": 600,
+      "numeric": "tabular-nums"
+    }
+  },
+  "space": {
+    "unit": 4,
+    "scale": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ]
+  },
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "xl": 20,
+    "pill": 999,
+    "note": "Buttons & inputs md, cards lg, chips pill, images 0 or lg"
+  },
+  "shadow": {
+    "none": "none",
+    "sm": "0 1px 2px rgba(30,28,26,0.06)",
+    "md": "0 4px 16px rgba(30,28,26,0.08)",
+    "lg": "0 12px 40px rgba(30,28,26,0.12)",
+    "note": "Use shadows sparingly: dropdowns, drawers, sticky header after scroll. Cards are flat with border-subtle."
+  },
+  "layout": {
+    "containerMax": 1280,
+    "gutter": {
+      "mobile": 16,
+      "tablet": 24,
+      "desktop": 32
+    },
+    "columns": {
+      "mobile": 4,
+      "tablet": 8,
+      "desktop": 12
+    },
+    "breakpoints": {
+      "sm": 640,
+      "md": 768,
+      "lg": 1024,
+      "xl": 1280
+    },
+    "headerHeight": {
+      "desktop": 72,
+      "compact": 56,
+      "mobile": 56
+    },
+    "productImageRatio": "4:5",
+    "productGrid": {
+      "mobile": 2,
+      "tablet": 3,
+      "desktopWithSidebar": 3,
+      "desktopNoSidebar": 4,
+      "gap": {
+        "mobile": 12,
+        "desktop": 24
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": 120,
+      "base": 200,
+      "slow": 320
+    },
+    "easing": "cubic-bezier(0.2, 0, 0, 1)",
+    "note": "Respect prefers-reduced-motion. No parallax, no autoplay video."
+  },
+  "components": {
+    "button": {
+      "height": {
+        "sm": 36,
+        "md": 44,
+        "lg": 52
+      },
+      "paddingX": {
+        "sm": 14,
+        "md": 20,
+        "lg": 28
+      },
+      "radius": "md",
+      "variants": [
+        "primary (ink bg, white text)",
+        "secondary (white bg, ink border)",
+        "ghost (no border, ink text)",
+        "accent (clay bg, white text, only for promo CTAs)"
+      ]
+    },
+    "input": {
+      "height": 44,
+      "radius": "md",
+      "border": "border-control",
+      "focus": "2px focus ring"
+    },
+    "badge": {
+      "height": 24,
+      "radius": "sm",
+      "variants": [
+        "sale (clay bg, white)",
+        "new (ink bg, white)",
+        "low-stock (clay-soft bg, clay-text)",
+        "info (pine-soft bg, pine)"
+      ]
+    },
+    "chip": {
+      "height": 32,
+      "radius": "pill",
+      "border": "border-subtle",
+      "active": "ink bg, white text"
+    },
+    "card": {
+      "radius": "lg",
+      "border": "border-subtle",
+      "shadow": "none"
+    }
+  }
+}
