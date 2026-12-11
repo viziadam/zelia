@@ -19,7 +19,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S1.1 | Kategóriaoldal | todo |
+| S1.1 | Kategóriaoldal | kész |
 | S1.2 | Termékoldal | todo |
 | S1.3 | Főoldal | todo |
 | S1.4 | Keresés | todo |
@@ -135,3 +135,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerepkörök: Owner / Operator; az Operator nem éri el a Beállítások, Integrációk, Riportok, Napló területet (menü + közvetlen URL → 403)
 - Admin keret: oldalsáv a SPEC 5. fejezete szerinti menüvel, felső sáv, magyar/angol admin nyelv, irányítópult és szekció-helyőrzők; AuditLog írás titokmaszkolással
 - Tesztek: unit (TOTP RFC-vektorok, titkosítás, rate limit, audit, jogosultságok), e2e (belépés, 2FA kényszer, Operator tiltás, nyelvváltás)
+
+### S1.1 – Kategóriaoldal
+Állapot: kész
+- Domain (tesztek előbb): `src/domain/{stock,cabin,catalog-query,catalog-listing}.ts` – készletállapot, kabinméret-egyeztetés (rendezett méretekkel), az URL-paraméterek ki/beolvasása (`culoare`, `material`, `marca`, `pret-min/max`, `stoc`, `cabina`, `sortare`, `pagina`), variánsok összevonása egy kártyára, rendezés, lapozás
+- Szerver: `src/server/catalog/{categories,listing}.ts` – kategóriafa és útvonal-feloldás az adatbázisból (nyelvenként, román tartalék), szűrés/rendezés/lapozás Prismával, facet-ek (szín, anyag, márka, ár-tartomány, kabin)
+- UI: `[...path]` oldal (morzsamenü + JSON-LD, H1, „mai mult”, alkategória-chipek, szűrő oldalsáv / mobil alsó lap, aktív szűrő-chipek, rendezés, rács, lapozás + „Încarcă mai multe” szerver-akcióval), üres állapot
+- Fordítások: `catalog` névtér ro/hu/en; a fejléc menüje is az adatbázisból jön
+- Tesztek: unit a domainre, e2e: szűrés URL-be, rendezés, lapozás, load more, mobil lap

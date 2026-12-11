@@ -1,0 +1,155 @@
+import { cache } from 'react';
+import { buildCategoryTree, type CategoryNode } from '@/data/categories';
+import type { AppLocale } from '@/i18n/routing';
+import { prisma } from '@/server/db';
+
+export type CategoryView = Omit<CategoryNode, 'children'> & {
+  id: string;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  showInMenu: boolean;
+  /** Slug path per locale, for hreflang alternates. */
+  paths: Record<AppLocale, string[]>;
+  children: CategoryView[];
+};
+
+type Row = {
+  id: string;
+  key: string;
+  parentId: string | null;
+  position: number;
+  showInMenu: boolean;
+  translations: {
+    locale: AppLocale;
+    name: string;
+    slug: string;
+    description: string | null;
+    seoTitle: string | null;
+    seoDescription: string | null;
+  }[];
+};
+
+const LOCALES: AppLocale[] = ['ro', 'hu', 'en'];
+
+/** Builds the tree from rows; a missing translation falls back to Romanian (SPEC 3.3). Pure, for tests. */
+export function buildCategoryViews(rows: Row[], locale: AppLocale): CategoryView[] {
+  const byParent = new Map<string | null, Row[]>();
+  for (const r of rows) byParent.set(r.parentId, [...(byParent.get(r.parentId) ?? []), r]);
+  const pick = (r: Row, l: AppLocale) =>
+    r.translations.find((t) => t.locale === l) ?? r.translations.find((t) => t.locale === 'ro');
+
+  const build = (
+    parentId: string | null,
+    parentPaths: Record<AppLocale, string[]>,
+  ): CategoryView[] =>
+    (byParent.get(parentId) ?? [])
+      .sort((a, b) => a.position - b.position)
+      .flatMap((r) => {
+        const own = pick(r, locale);
+        if (!own) return [];
+        const paths = Object.fromEntries(
+          LOCALES.map((l) => [l, [...parentPaths[l], pick(r, l)?.slug ?? own.slug]]),
+        ) as Record<AppLocale, string[]>;
+        return [
+          {
+            id: r.id,
+            key: r.key,
+            name: own.name,
+            slug: own.slug,
+            path: paths[locale],
+            paths,
+            description: own.description,
+            seoTitle: own.seoTitle,
+            seoDescription: own.seoDescription,
+            showInMenu: r.showInMenu,
+            children: build(r.id, paths),
+          },
+        ];
+      });
+  return build(null, { ro: [], hu: [], en: [] });
+}
+
+/** Enabled categories as a tree for a locale. One query per request. */
+export const getCategoryTree = cache(async (locale: AppLocale): Promise<CategoryView[]> => {
+  const rows = await prisma.category.findMany({
+    where: { enabled: true },
+    select: {
+      id: true,
+      key: true,
+      parentId: true,
+      position: true,
+      showInMenu: true,
+      translations: {
+        select: {
+          locale: true,
+          name: true,
+          slug: true,
+          description: true,
+          seoTitle: true,
+          seoDescription: true,
+        },
+      },
+    },
+  });
+  return buildCategoryViews(rows as Row[], locale);
+});
+
+/** Menu tree: only categories shown in the menu. Falls back to the built-in seed tree if the database is unreachable. */
+export async function getMenuTree(locale: AppLocale): Promise<CategoryNode[]> {
+  try {
+    const prune = (nodes: CategoryView[]): CategoryNode[] =>
+      nodes
+        .filter((n) => n.showInMenu)
+        .map((n) => ({
+          key: n.key,
+          name: n.name,
+          slug: n.slug,
+          path: n.path,
+          children: prune(n.children),
+        }));
+    return prune(await getCategoryTree(locale));
+  } catch {
+    return buildCategoryTree(locale);
+  }
+}
+
+export type ResolvedCategory = {
+  category: CategoryView;
+  /** Root → category, for the breadcrumb. */
+  trail: CategoryView[];
+};
+
+/** Resolves a slug path (in the request locale) to a category, or null. Slugs of other locales do not match. */
+export function resolveCategoryPath(tree: CategoryView[], path: string[]): ResolvedCategory | null {
+  let level = tree;
+  const trail: CategoryView[] = [];
+  for (const segment of path) {
+    const node = level.find((n) => n.slug === segment);
+    if (!node) return null;
+    trail.push(node);
+    level = node.children;
+  }
+  const category = trail.at(-1);
+  return category ? { category, trail } : null;
+}
+
+/** The category and every descendant id (products of subcategories show in the parent). */
+export function descendantIds(category: CategoryView): string[] {
+  return [category.id, ...category.children.flatMap(descendantIds)];
+}
+
+/** Root → category trail for a category key, or null. */
+export function findTrailByKey(
+  nodes: CategoryView[],
+  key: string,
+  trail: CategoryView[] = [],
+): CategoryView[] | null {
+  for (const n of nodes) {
+    const here = [...trail, n];
+    if (n.key === key) return here;
+    const deeper = findTrailByKey(n.children, key, here);
+    if (deeper) return deeper;
+  }
+  return null;
+}

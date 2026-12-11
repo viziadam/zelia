@@ -97,5 +97,72 @@
     "title": "Pagina nu a fost găsită",
     "text": "Adresa nu există sau a fost mutată.",
     "cta": "Înapoi la prima pagină"
+  },
+  "catalog": {
+    "breadcrumb": "Navigare",
+    "home": "Acasă",
+    "readMore": "mai mult",
+    "readLess": "mai puțin",
+    "subcategories": "Subcategorii",
+    "allSubcategories": "Toate",
+    "productCount": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+    "filters": {
+      "title": "Filtre",
+      "open": "Filtre",
+      "close": "Închide filtrele",
+      "show": "Afișează {count, plural, one {# produs} few {# produse} other {# de produse}}",
+      "clear": "Șterge filtrele",
+      "removeFilter": "Elimină filtrul: {name}",
+      "active": "Filtre active",
+      "price": "Preț",
+      "priceMin": "De la",
+      "priceMax": "Până la",
+      "priceUnit": "lei",
+      "priceRange": "Interval de preț",
+      "priceMinSlider": "Preț minim",
+      "priceMaxSlider": "Preț maxim",
+      "brand": "Marcă",
+      "availability": "Disponibilitate",
+      "inStockOnly": "Doar produse în stoc",
+      "inStock": "În stoc",
+      "cabin": "Bagaj de cabină",
+      "cabinHint": "Arată doar trolerele care se potrivesc ca bagaj de cabină la compania aeriană aleasă.",
+      "cabinAny": "Orice companie",
+      "cabinFits": "Se potrivește: {airline}"
+    },
+    "sort": {
+      "label": "Sortează după",
+      "recommended": "Recomandate",
+      "newest": "Cele mai noi",
+      "price-asc": "Preț crescător",
+      "price-desc": "Preț descrescător",
+      "name": "Nume A–Z",
+      "rating": "Cele mai bine evaluate"
+    },
+    "card": {
+      "discount": "-{percent}%",
+      "new": "Nou",
+      "limitedStock": "Stoc limitat",
+      "wishlist": "Adaugă la favorite"
+    },
+    "pagination": {
+      "label": "Paginare",
+      "previous": "Pagina anterioară",
+      "next": "Pagina următoare",
+      "page": "Pagina {page}",
+      "currentPage": "Pagina {page}, pagina curentă",
+      "loadMore": "Încarcă mai multe",
+      "loading": "Se încarcă…",
+      "showing": "{shown} din {total} produse afișate"
+    },
+    "empty": {
+      "title": "Niciun produs nu corespunde filtrelor.",
+      "text": "Încearcă să elimini unele filtre sau vezi produsele noastre populare.",
+      "clear": "Șterge filtrele",
+      "popular": "Produse populare"
+    },
+    "meta": {
+      "fallbackDescription": "{name} – cumpără online de la {brand}. Livrare în toată România."
+    }
   }
 }

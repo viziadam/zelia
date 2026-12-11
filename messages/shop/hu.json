@@ -97,5 +97,72 @@
     "title": "Az oldal nem található",
     "text": "A cím nem létezik, vagy át lett helyezve.",
     "cta": "Vissza a főoldalra"
+  },
+  "catalog": {
+    "breadcrumb": "Navigáció",
+    "home": "Főoldal",
+    "readMore": "bővebben",
+    "readLess": "kevesebb",
+    "subcategories": "Alkategóriák",
+    "allSubcategories": "Összes",
+    "productCount": "{count} termék",
+    "filters": {
+      "title": "Szűrők",
+      "open": "Szűrők",
+      "close": "Szűrők bezárása",
+      "show": "{count} termék megjelenítése",
+      "clear": "Szűrők törlése",
+      "removeFilter": "Szűrő eltávolítása: {name}",
+      "active": "Aktív szűrők",
+      "price": "Ár",
+      "priceMin": "Mettől",
+      "priceMax": "Meddig",
+      "priceUnit": "lej",
+      "priceRange": "Ártartomány",
+      "priceMinSlider": "Minimális ár",
+      "priceMaxSlider": "Maximális ár",
+      "brand": "Márka",
+      "availability": "Elérhetőség",
+      "inStockOnly": "Csak raktáron lévő termékek",
+      "inStock": "Raktáron",
+      "cabin": "Kabinbőrönd",
+      "cabinHint": "Csak azokat a bőröndöket mutatja, amelyek kabinbőrönd-méretben megfelelnek a választott légitársaságnak.",
+      "cabinAny": "Bármelyik légitársaság",
+      "cabinFits": "Megfelel: {airline}"
+    },
+    "sort": {
+      "label": "Rendezés",
+      "recommended": "Ajánlott",
+      "newest": "Legújabb",
+      "price-asc": "Ár szerint növekvő",
+      "price-desc": "Ár szerint csökkenő",
+      "name": "Név szerint A–Z",
+      "rating": "Legjobban értékelt"
+    },
+    "card": {
+      "discount": "-{percent}%",
+      "new": "Új",
+      "limitedStock": "Korlátozott készlet",
+      "wishlist": "Hozzáadás a kívánságlistához"
+    },
+    "pagination": {
+      "label": "Lapozás",
+      "previous": "Előző oldal",
+      "next": "Következő oldal",
+      "page": "{page}. oldal",
+      "currentPage": "{page}. oldal, jelenlegi oldal",
+      "loadMore": "Továbbiak betöltése",
+      "loading": "Betöltés…",
+      "showing": "{shown} / {total} termék látható"
+    },
+    "empty": {
+      "title": "Egy termék sem felel meg a szűrőknek.",
+      "text": "Próbálj meg néhány szűrőt eltávolítani, vagy nézd meg a népszerű termékeinket.",
+      "clear": "Szűrők törlése",
+      "popular": "Népszerű termékek"
+    },
+    "meta": {
+      "fallbackDescription": "{name} – vásárolj online, {brand}. Szállítás egész Romániában."
+    }
   }
 }

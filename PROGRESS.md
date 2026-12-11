@@ -63,3 +63,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 3. Teljes stack: `docker compose up` (a `proxy` profil a Caddy-t is indítja éles doménnel). Telepítés: `scripts/deploy.sh` + CI `deploy-staging` job (`STAGING_*` titkok).
 
 **Döntésre vár** (részletek feljebb): márka/logó/domain, branch-stratégia (`main` vs. fejlesztői ág), staging szerver és titkok, GPSR gyártói adatok, eladó adatai, kabinméretek, GitHub App telepítése a push-hoz.
+
+## S1.1 – Kategóriaoldal (2026-12-11)
+- Kész: kategóriaoldal (`/genti/…`, HU/EN saját slugokkal): morzsamenü + BreadcrumbList JSON-LD, H1, „mai mult” leírás, alkategória-chipek, szűrők (ár-csúszka + mezők, szín-minták, anyag, márka, csak raktáron, kabinméret légitársaságonként), aktív szűrő-chipek, 6 rendezés, rács (variánsok egy kártyán), `?pagina=` linkek + „Încarcă mai multe”, üres állapot; a szűrők az URL-ben, szűrt lista `noindex` + kanonikus alap-URL, hreflang; a nyelvváltó a kategórián a másik nyelv slugjára visz; a menü már az adatbázisból jön
+- Tesztek: 105 unit/integrációs (köztük DB-lekérdezések a seeden), 28 e2e – zöld
+- Megnézhető: docs/progress/S1.1/ (category-genti, category-trolere, category-filtered, category-empty – 390/1440) – a PDF 8. oldalával egyezik
+- Nyitott: a kártyák linkje a `/p/…` termékoldalra S1.2-ben él; gyorsvásárlás gomb és kívánságlista-szív S1.5/S1.9-ben; a facet-darabszámok és az SQL-alapú rendezés (nagy katalógushoz) TODO; a „Nou/Stoc limitat” küszöb beállítása S1.14

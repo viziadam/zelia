@@ -15,3 +15,13 @@ SCREENSHOT_TARGETS['S0.6'] = [
   { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
   { path: '/admin/orders', name: 'admin-section-stub', auth: 'admin' },
 ];
+
+SCREENSHOT_TARGETS['S1.1'] = [
+  { path: '/genti', name: 'category-genti' },
+  { path: '/calatorie/trolere', name: 'category-trolere' },
+  {
+    path: '/calatorie/trolere?culoare=negru&stoc=1&sortare=pret-crescator',
+    name: 'category-filtered',
+  },
+  { path: '/genti?pret-min=5000', name: 'category-empty' },
+];

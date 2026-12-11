@@ -10,7 +10,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { Topbar } from '@/components/layout/topbar';
 import { RootHtml } from '@/components/root-html';
 import { routing } from '@/i18n/routing';
-import { getBrandName, getFreeShippingThreshold } from '@/lib/shop-settings';
+import { getBrandName, getFreeShippingThreshold, getSiteUrl } from '@/lib/shop-settings';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -25,6 +25,7 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'meta' });
   return {
+    metadataBase: new URL(getSiteUrl()),
     title: { default: t('title', { brand: getBrandName() }), template: `%s | ${getBrandName()}` },
     description: t('description'),
   };
@@ -39,6 +40,7 @@ const CLIENT_NAMESPACES = [
   'localeSuggestion',
   'cookie',
   'common',
+  'catalog',
 ] as const;
 
 export default async function LocaleLayout({

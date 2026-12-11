@@ -8,6 +8,7 @@ import 'dotenv/config';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { CONSENT_COOKIE, makeConsent } from '../src/lib/consent';
 import { SCREENSHOT_TARGETS, type ScreenshotTarget } from './screenshot-targets';
 import { PASSWORD, createAdmin, currentCode, deleteAdmin, db } from '../e2e/support/admin-users';
 
@@ -60,6 +61,14 @@ async function main() {
         locale: 'ro-RO',
         reducedMotion: 'reduce',
       });
+      // Necessary-only consent, so the cookie banner does not cover the page in screenshots.
+      await context.addCookies([
+        {
+          name: CONSENT_COOKIE,
+          value: encodeURIComponent(JSON.stringify(makeConsent(false, false, 0))),
+          url: baseURL,
+        },
+      ]);
       const page = await context.newPage();
       let loggedIn = false;
       for (const t of targets) {

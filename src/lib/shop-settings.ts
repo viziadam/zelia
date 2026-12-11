@@ -12,3 +12,8 @@ export function getFreeShippingThreshold(): Bani {
   const v = Number(process.env.FREE_SHIPPING_THRESHOLD_BANI);
   return Number.isInteger(v) && v > 0 ? v : 30000; // TODO(owner-decision): free shipping threshold (setting in S1.14)
 }
+
+/** Public base URL (no trailing slash) for canonical links and structured data. */
+export function getSiteUrl(): string {
+  return (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+}

@@ -97,5 +97,72 @@
     "title": "Page not found",
     "text": "The address does not exist or has been moved.",
     "cta": "Back to the home page"
+  },
+  "catalog": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "readMore": "more",
+    "readLess": "less",
+    "subcategories": "Subcategories",
+    "allSubcategories": "All",
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "filters": {
+      "title": "Filters",
+      "open": "Filters",
+      "close": "Close filters",
+      "show": "Show {count, plural, one {# product} other {# products}}",
+      "clear": "Clear filters",
+      "removeFilter": "Remove filter: {name}",
+      "active": "Active filters",
+      "price": "Price",
+      "priceMin": "From",
+      "priceMax": "To",
+      "priceUnit": "RON",
+      "priceRange": "Price range",
+      "priceMinSlider": "Minimum price",
+      "priceMaxSlider": "Maximum price",
+      "brand": "Brand",
+      "availability": "Availability",
+      "inStockOnly": "In stock only",
+      "inStock": "In stock",
+      "cabin": "Cabin luggage",
+      "cabinHint": "Shows only suitcases that meet the cabin-bag size of the chosen airline.",
+      "cabinAny": "Any airline",
+      "cabinFits": "Fits: {airline}"
+    },
+    "sort": {
+      "label": "Sort by",
+      "recommended": "Recommended",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "name": "Name A–Z",
+      "rating": "Best rated"
+    },
+    "card": {
+      "discount": "-{percent}%",
+      "new": "New",
+      "limitedStock": "Low stock",
+      "wishlist": "Add to wishlist"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}",
+      "currentPage": "Page {page}, current page",
+      "loadMore": "Load more",
+      "loading": "Loading…",
+      "showing": "{shown} of {total} products shown"
+    },
+    "empty": {
+      "title": "No product matches your filters.",
+      "text": "Try removing some filters or take a look at our popular products.",
+      "clear": "Clear filters",
+      "popular": "Popular products"
+    },
+    "meta": {
+      "fallbackDescription": "{name} – buy online from {brand}. Delivery across Romania."
+    }
   }
 }

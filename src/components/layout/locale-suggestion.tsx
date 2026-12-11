@@ -2,9 +2,9 @@
 
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
 import { useClientValue } from '@/lib/use-client-value';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
+import { useSwitchHref } from './alternate-locales';
 import type { AppLocale } from '@/i18n/routing';
 
 const DISMISS_KEY = 'locale_suggestion_dismissed';
@@ -13,8 +13,7 @@ const DISMISS_KEY = 'locale_suggestion_dismissed';
 export function LocaleSuggestion() {
   const t = useTranslations('localeSuggestion');
   const locale = useLocale() as AppLocale;
-  const pathname = usePathname();
-  const params = useParams();
+  const switchHref = useSwitchHref();
   const preferred = useClientValue(
     () => {
       if (localStorage.getItem(DISMISS_KEY)) return '';
@@ -37,7 +36,7 @@ export function LocaleSuggestion() {
         <Link
           lang={target}
           hrefLang={target}
-          href={{ pathname, params } as unknown as React.ComponentProps<typeof Link>['href']}
+          href={switchHref(target)}
           locale={target}
           className="font-semibold underline underline-offset-2"
         >

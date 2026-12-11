@@ -17,5 +17,7 @@ export default defineConfig({
     url: `${baseURL}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Small pages so the seed (a few dozen products) exercises pagination and "load more".
+    env: { CATALOG_PAGE_SIZE: '4' },
   },
 });

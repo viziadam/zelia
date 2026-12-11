@@ -95,4 +95,90 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
     expect(await prisma.product.count()).toBe(24);
     expect((await prisma.order.findFirstOrThrow({ orderBy: { number: 'asc' } })).number).toBe(1001);
   }, 60_000);
+
+  describe('category listing queries', () => {
+    const labels = {
+      discount: (p: number) => `-${p}%`,
+      isNew: 'Nou',
+      limitedStock: 'Stoc limitat',
+    };
+    const load = async () => {
+      process.env.DATABASE_URL = url; // the shared client reads it lazily
+      const { getCategoryTree, findTrailByKey } =
+        await import('../../src/server/catalog/categories');
+      const { getFacets, getListing } = await import('../../src/server/catalog/listing');
+      const { parseCatalogQuery } = await import('../../src/domain/catalog-query');
+      const tree = await getCategoryTree('ro');
+      const open = async (key: string, raw: Record<string, string> = {}) => {
+        const trail = findTrailByKey(tree, key)!;
+        const category = trail.at(-1)!;
+        const facets = await getFacets(category, trail, 'ro');
+        const query = parseCatalogQuery(
+          raw,
+          facets.attributes.map((a) => a.param),
+        );
+        return {
+          category,
+          facets,
+          listing: await getListing(category, facets, query, 'ro', labels, 50),
+        };
+      };
+      return { open };
+    };
+
+    it('lists one card per variant group, including subcategory products', async () => {
+      const { open } = await load();
+      const { listing } = await open('bags');
+      const groups = await prisma.variantGroup.count({
+        where: {
+          products: {
+            some: {
+              categories: {
+                some: { category: { OR: [{ key: 'bags' }, { parent: { key: 'bags' } }] } },
+              },
+            },
+          },
+        },
+      });
+      expect(listing.total).toBeGreaterThan(0);
+      expect(listing.total).toBeLessThanOrEqual(groups);
+      expect(new Set(listing.cards.map((c) => c.id)).size).toBe(listing.cards.length);
+    });
+
+    it('filters by colour, price and stock, and exposes facets', async () => {
+      const { open } = await load();
+      const all = await open('suitcases');
+      expect(all.facets.attributes.map((a) => a.param)).toContain('culoare');
+      expect(all.facets.price!.maxLei).toBeGreaterThanOrEqual(all.facets.price!.minLei);
+      expect(all.facets.cabinAirlines.length).toBeGreaterThan(0);
+
+      const black = await open('suitcases', { culoare: 'negru' });
+      expect(black.listing.total).toBeGreaterThan(0);
+      expect(black.listing.total).toBeLessThanOrEqual(all.listing.total);
+
+      const none = await open('suitcases', { 'pret-min': '99999' });
+      expect(none.listing.total).toBe(0);
+    });
+
+    it('sorts by price ascending', async () => {
+      const { open } = await load();
+      const { listing } = await open('bags', { sortare: 'pret-crescator' });
+      const prices = listing.cards.map((c) => c.priceBani);
+      expect(prices).toEqual([...prices].sort((a, b) => a - b));
+    });
+
+    it('cabin filter only keeps products that fit', async () => {
+      const { open } = await load();
+      const airlineKey = (await open('suitcases')).facets.cabinAirlines[0]!.key;
+      const fit = await open('suitcases', { cabina: airlineKey });
+      const dims = await prisma.product.findMany({
+        where: { id: { in: fit.listing.cards.map((c) => c.id) } },
+        select: { heightCm: true, widthCm: true, depthCm: true },
+      });
+      for (const d of dims)
+        expect(Math.max(d.heightCm ?? 999, d.widthCm ?? 999, d.depthCm ?? 999)).toBeLessThanOrEqual(
+          80,
+        );
+    });
+  });
 });

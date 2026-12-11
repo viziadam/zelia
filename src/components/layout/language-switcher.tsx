@@ -2,18 +2,11 @@
 
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Check, ChevronDown } from 'lucide-react';
-import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
+import { useSwitchHref } from './alternate-locales';
 import { LOCALES, type AppLocale } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
-
-/** Link target for "the same page in another locale" (not the home page). */
-function useSwitchHref() {
-  const pathname = usePathname();
-  const params = useParams();
-  return { pathname, params } as unknown as React.ComponentProps<typeof Link>['href'];
-}
 
 /** Desktop dropdown: "RO ▾". */
 export function LanguageSwitcher() {
@@ -38,7 +31,7 @@ export function LanguageSwitcher() {
           {LOCALES.map((l) => (
             <DropdownMenu.Item key={l} asChild>
               <Link
-                href={href}
+                href={href(l)}
                 locale={l}
                 lang={l}
                 hrefLang={l}
@@ -70,7 +63,7 @@ export function LanguageChips() {
       {LOCALES.map((l) => (
         <Link
           key={l}
-          href={href}
+          href={href(l)}
           locale={l}
           lang={l}
           hrefLang={l}
