@@ -2,11 +2,13 @@ import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
 import { priceCart, clampQuantity, MAX_CART_LINES, type CartTotals } from '@/domain/cart';
 import type { CouponRejection } from '@/domain/coupon';
-import { applyCouponToTotals } from '@/domain/pricing';
+import { applyDiscountsToTotals } from '@/domain/pricing';
+import { nextTier, volumeDiscount, type VolumeTier } from '@/domain/volume-discount';
 import { availableQuantity } from '@/domain/stock';
 import { isVatMode, vatDisplay, type VatDisplay } from '@/domain/vat';
 import type { AppLocale } from '@/i18n/routing';
 import { evaluateCartCoupon, type AppliedCoupon } from '@/server/coupons';
+import { loadVolumeTiers } from '@/server/volume-discount';
 import { prisma } from '@/server/db';
 import { asInt, getSettings } from '@/server/settings';
 
@@ -133,6 +135,11 @@ export type CartView = {
   shipping: { name: string; minDays: number; maxDays: number } | null;
   vat: VatDisplay;
   vatNoteOverride: string | null;
+  /** The volume tier in force and the next one up (the discount is already inside `totals`). */
+  volume: {
+    percentBps: number | null;
+    next: { percentBps: number; minCartBani: number; remainingBani: number } | null;
+  };
   /** The coupon in force (its discount is already inside `totals`). */
   coupon: AppliedCoupon | null;
   /** Why the stored coupon code no longer applies (shown next to the coupon box). */
@@ -244,6 +251,9 @@ export async function getCartView(
     };
   });
   const priced = priceCart(items, shipping?.rule ?? null);
+  const tiers: VolumeTier[] = await loadVolumeTiers();
+  const vol = volumeDiscount(priced.subtotalBani, tiers);
+  const upNext = nextTier(priced.subtotalBani, tiers);
   let coupon: AppliedCoupon | null = null;
   let couponProblem: CartView['couponProblem'] = null;
   if (cart.couponCode) {
@@ -255,13 +265,17 @@ export async function getCartView(
         lineTotalBani: l.lineTotalBani,
         onSale: sales.has(l.productId),
       })),
+      volumeDiscountBani: vol.discountBani,
       customerId: cart.customerId,
       now,
     });
     if (r.ok) coupon = r.coupon;
     else couponProblem = { code: cart.couponCode, reason: r.reason, minCartBani: r.minCartBani };
   }
-  const totals = applyCouponToTotals(priced, shipping?.rule ?? null, coupon);
+  const totals = applyDiscountsToTotals(priced, shipping?.rule ?? null, {
+    volumeDiscountBani: vol.discountBani,
+    coupon,
+  });
   const lines: CartViewLine[] = items.map((it, i) => {
     const l = totals.lines[i]!;
     return {
@@ -281,6 +295,16 @@ export async function getCartView(
       : null,
     vat: vatDisplay(mode, asInt(settings['vat.rateBps'], 2100)),
     vatNoteOverride: typeof override === 'string' && override ? override : null,
+    volume: {
+      percentBps: vol.tier?.percentBps ?? null,
+      next: upNext
+        ? {
+            percentBps: upNext.tier.percentBps,
+            minCartBani: upNext.tier.minCartBani,
+            remainingBani: upNext.remainingBani,
+          }
+        : null,
+    },
     coupon,
     couponProblem,
   };

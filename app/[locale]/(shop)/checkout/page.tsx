@@ -79,6 +79,7 @@ export default async function CheckoutPage({ params }: Props) {
               lineTotalBani: x.lineTotalBani,
             }))}
           subtotalBani={cart!.totals.subtotalBani}
+          volumeDiscountBani={cart!.totals.volumeDiscountBani}
           coupon={
             cart!.coupon
               ? {

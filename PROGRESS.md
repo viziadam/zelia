@@ -215,3 +215,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 28 új unit (coupon, pricing, coupon-form, checkout), 10 új DB (kosár, indoklás, kombinálhatóság, rendelés pillanatkép, limitek, verseny, lemondás), 3 új e2e; teljes gate zöld
 - Megnézhető: docs/progress/S2.2/ (admin lista + űrlap, kosár kuponnal, elutasított kupon)
 - Nyitott: kártyás, fizetésre váró rendelés is lefoglalja a kupont (automatikus lejárat-lemondás még nincs); a mennyiségi kedvezmény és a hűségpont a `discountedTotals`-ban előkészített, az S2.3 / S2.5 köti be
+
+## S2.3 – Mennyiségi kedvezmény (2026-12-11)
+- Kész: kosárérték-alapú (mennyiségi) kedvezmény: a legmagasabb elért sáv %-a az egész áruértékre (akciós árak után); termékoldali sávtáblázat, kosárban „még X lej a következő sávig" jelzés + sor az összegzőben, pénztári összegző sor; a rendelés pillanatképet ment (`volumeDiscountBani`); admin Marketing → Mennyiségi kedvezmény (sávok táblázatként: hozzáadás, törlés, be/ki, naplózva)
+- Sorrend és kombináció: akciós ár → mennyiségi → kupon; a kupon a mennyiségi kedvezmény utáni értéken számol, a nem kombinálható kupon mennyiségi kedvezmény mellett tiltott; az ingyenes szállítási küszöb a kedvezmények utáni áruértéken dől el
+- Tesztek: 12 új unit (volume-discount, pricing), 5 új DB (mentés/validáció, következő sáv, sáv utáni összeg, kupon-kombináció, rendelés pillanatkép), 1 új e2e; teljes gate zöld
+- Megnézhető: docs/progress/S2.3/ (admin sávok, termékoldali táblázat, kosár kedvezménnyel)
+- Nyitott: a demo sávok (300/400/500 lej, 3/4/6%) kikapcsolva vannak a seedben, az adminban kapcsolhatók be; a % kijelzés tizedesvessző nélküli (3,5% → 3.5)

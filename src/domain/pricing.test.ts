@@ -1,6 +1,6 @@
 import { priceCart } from './cart';
 import { describe, expect, it } from 'vitest';
-import { applyCouponToTotals, discountedTotals } from './pricing';
+import { applyDiscountsToTotals, discountedTotals } from './pricing';
 
 const ship = { priceBani: 1999, freeOverBani: 30_000 };
 
@@ -70,16 +70,18 @@ describe('discountedTotals (SPEC 5.7 order)', () => {
   });
 });
 
-describe('applyCouponToTotals', () => {
+describe('applyDiscountsToTotals', () => {
   const base = priceCart(
     [{ productId: 'a', quantity: 1, unitPriceBani: 31_000, compareAtBani: null, available: 5 }],
     ship,
   );
   it('leaves the totals alone without a coupon', () => {
-    expect(applyCouponToTotals(base, ship, null)).toBe(base);
+    expect(applyDiscountsToTotals(base, ship, {})).toBe(base);
   });
   it('reduces the total and re-judges the shipping threshold on what is left', () => {
-    const t = applyCouponToTotals(base, ship, { discountBani: 3100, freeShipping: false });
+    const t = applyDiscountsToTotals(base, ship, {
+      coupon: { discountBani: 3100, freeShipping: false },
+    });
     expect(t).toMatchObject({
       couponDiscountBani: 3100,
       shippingBani: 1999,
@@ -92,12 +94,35 @@ describe('applyCouponToTotals', () => {
       [{ productId: 'a', quantity: 1, unitPriceBani: 5000, compareAtBani: null, available: 5 }],
       ship,
     );
-    expect(applyCouponToTotals(small, ship, { discountBani: 0, freeShipping: true })).toMatchObject(
-      {
-        shippingBani: 0,
-        freeShipping: null,
-        totalBani: 5000,
-      },
-    );
+    expect(
+      applyDiscountsToTotals(small, ship, {
+        coupon: { discountBani: 0, freeShipping: true },
+      }),
+    ).toMatchObject({
+      shippingBani: 0,
+      freeShipping: null,
+      totalBani: 5000,
+    });
+  });
+  it('takes the volume discount off first and the shipping threshold follows what is left', () => {
+    // 31 000 − 500 still reaches the 30 000 threshold: free shipping stays
+    expect(applyDiscountsToTotals(base, ship, { volumeDiscountBani: 500 })).toMatchObject({
+      volumeDiscountBani: 500,
+      shippingBani: 0,
+      totalBani: 30_500,
+    });
+    // 31 000 − 1 240 falls below it: the shipping is charged
+    const t = applyDiscountsToTotals(base, ship, { volumeDiscountBani: 1240 });
+    expect(t).toMatchObject({
+      volumeDiscountBani: 1240,
+      couponDiscountBani: 0,
+      shippingBani: 1999,
+      totalBani: 31_000 - 1240 + 1999,
+    });
+    const both = applyDiscountsToTotals(base, ship, {
+      volumeDiscountBani: 1240,
+      coupon: { discountBani: 2000, freeShipping: false },
+    });
+    expect(both).toMatchObject({ shippingBani: 1999, totalBani: 31_000 - 1240 - 2000 + 1999 });
   });
 });

@@ -277,7 +277,12 @@
       "error": "We could not add the product. Please try again.",
       "view": "View cart"
     },
-    "wishlistAdded": "Saved to favorites."
+    "wishlistAdded": "Saved to favorites.",
+    "volume": {
+      "title": "Discount by cart value",
+      "note": "Applied automatically in the cart, after sale prices.",
+      "from": "Cart from {amount}"
+    }
   },
   "search": {
     "metaTitle": "Search: {query}",
@@ -367,6 +372,10 @@
         "rate_limited": "Too many attempts. Try again in a minute.",
         "empty": "Add products to your cart first."
       }
+    },
+    "volume": {
+      "summary": "Volume discount ({percent}%)",
+      "next": "Add {amount} more to your cart and get {percent}% off."
     }
   },
   "checkout": {
@@ -419,7 +428,8 @@
       "shippingLabel": "Shipping",
       "totalLabel": "Total",
       "couponLabel": "Coupon {code}",
-      "couponFreeShipping": "Free shipping"
+      "couponFreeShipping": "Free shipping",
+      "volumeLabel": "Volume discount"
     },
     "failures": {
       "empty_cart": "Your cart is empty or has expired.",

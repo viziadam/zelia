@@ -930,7 +930,9 @@
       "last_enabled": "At least one method must stay enabled.",
       "invalid": "Invalid request.",
       "unavailable": "The BNR server is not reachable right now.",
-      "invalid_file": "The downloaded file is not a usable BNR rates file."
+      "invalid_file": "The downloaded file is not a usable BNR rates file.",
+      "tiers_duplicate": "Two tiers cannot have the same threshold.",
+      "tiers_too_many": "At most 10 tiers are allowed."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -1132,5 +1134,17 @@
     "delete": "Delete",
     "confirmDelete": "Delete {code}?",
     "deleteBlocked": "Coupon {code} was used on orders and cannot be deleted. Switch it off instead."
+  },
+  "volumeDiscounts": {
+    "title": "Volume discount",
+    "intro": "A cart-value discount: when the goods total (after sale prices) reaches a tier's threshold, the highest tier reached gives its percentage off the whole cart. It shows as a table on the product page and as an \"add X more for the next tier\" hint in the cart.",
+    "tiers": "Tiers",
+    "tiersHint": "Threshold in lei and percentage. Blank rows are dropped; a disabled tier does not apply.",
+    "empty": "No tiers yet.",
+    "minCart": "Cart value from (lei)",
+    "percent": "Discount (%)",
+    "enabled": "Enabled",
+    "addRow": "Add tier",
+    "removeRow": "Remove tier"
   }
 }

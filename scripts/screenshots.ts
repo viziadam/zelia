@@ -36,7 +36,7 @@ const targets: ScreenshotTarget[] = extraPaths.length
       path: p,
       name: p.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home',
     }))
-  : (SCREENSHOT_TARGETS[sliceId] ?? []);
+  : (SCREENSHOT_TARGETS[sliceId as string] ?? []);
 const port = Number(process.env.SCREENSHOT_PORT ?? 3200);
 const baseURL = process.env.BASE_URL ?? `http://localhost:${port}`;
 
@@ -141,6 +141,7 @@ async function main() {
           await page.getByRole('button', { name: 'Intră în cont' }).click();
           await page.waitForURL(`${baseURL}/cont`);
         }
+        await t.before?.();
         for (const product of t.addProducts ?? []) {
           await page.goto(`${baseURL}${product}`, { waitUntil: 'networkidle' });
           const add = page
@@ -199,6 +200,7 @@ async function main() {
           await page.getByRole('listbox').getByRole('option').first().waitFor();
         }
         await page.screenshot({ path: `${outDir}/${t.name}-${width}.png`, fullPage: true });
+        await t.after?.();
         console.log(`${outDir}/${t.name}-${width}.png`);
       }
       await context.close();
@@ -214,6 +216,8 @@ async function main() {
     if (demoOrders.size) {
       await db.query(`DELETE FROM "Order" WHERE id = ANY($1)`, [[...demoOrders.values()]]);
     }
+    for (const t of SCREENSHOT_TARGETS[sliceId as string] ?? [])
+      await t.after?.().catch(() => undefined);
     if (adminId) await deleteAdmin(adminId);
     await db.end();
     server?.kill('SIGTERM');

@@ -7,6 +7,7 @@ import { BuyBox } from '@/components/product/buy-box';
 import { ProductGallery } from '@/components/product/gallery';
 import { RecentlyViewed } from '@/components/product/recently-viewed';
 import { VariantSelector } from '@/components/product/variant-selector';
+import { VolumeBands } from '@/components/product/volume-bands';
 import { Countdown } from '@/components/home/countdown';
 import { JsonLd } from '@/components/seo/json-ld';
 import { CabinCheck, StockStatus } from '@/components/shop/commerce-bits';
@@ -22,6 +23,7 @@ import { formatShortDate } from '@/lib/format-date';
 import { seoLinks } from '@/domain/seo';
 import { ogBase } from '@/server/seo/meta';
 import { getStoreInfo } from '@/server/store-settings';
+import { loadVolumeTiers } from '@/server/volume-discount';
 import { getCardLabels } from '@/server/catalog/actions';
 import { findProductBySlug, getProductView, getRelatedCards } from '@/server/catalog/product';
 
@@ -266,6 +268,8 @@ export default async function ProductPage({ params }: Props) {
               ) : null}
               <p className="text-caption text-text-muted">{vatNote}</p>
             </div>
+
+            <VolumeBands tiers={await loadVolumeTiers()} locale={locale as Locale} />
 
             <VariantSelector colors={p.colors} sizes={p.sizes} />
 

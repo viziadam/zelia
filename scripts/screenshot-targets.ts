@@ -8,6 +8,10 @@ export type ScreenshotTarget = {
   addProducts?: string[];
   /** Clicks the tab/button with this accessible name before the shot. */
   click?: string;
+  /** Prepares data (e.g. switches a feature on) before the page is opened; undone by `after`. */
+  before?: () => Promise<void>;
+  /** Undoes `before`, even when the shot fails. */
+  after?: () => Promise<void>;
   /** Arbitrary page interaction before the shot. */
   steps?: (page: import('playwright').Page) => Promise<void>;
 };
@@ -245,5 +249,27 @@ SCREENSHOT_TARGETS['S2.2'] = [
       await page.getByRole('button', { name: 'Aplică' }).click();
       await page.getByTestId('coupon-applied').waitFor();
     },
+  },
+];
+
+const setTiers = (enabled: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`UPDATE "VolumeDiscountTier" SET enabled = $1`, [enabled]);
+};
+
+SCREENSHOT_TARGETS['S2.3'] = [
+  { path: '/admin/volume-discounts', name: 'admin-volume-discounts', auth: 'admin' },
+  {
+    path: '/p/troler-polipropilena-albastru-s-ppb088-alb-s',
+    name: 'product-volume-bands',
+    before: setTiers(true),
+    after: setTiers(false),
+  },
+  {
+    path: '/cos',
+    name: 'cart-volume',
+    addProducts: [CART_ITEMS[0]!],
+    before: setTiers(true),
+    after: setTiers(false),
   },
 ];

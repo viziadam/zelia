@@ -29,6 +29,7 @@ export default async function CartPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('cart');
   const tc = await getTranslations('cart.coupon');
+  const tv2 = await getTranslations('cart.volume');
   const tv = await getTranslations('product.vat');
   const token = (await cookies()).get(CART_COOKIE)?.value;
   const cart = await getCartView(isCartToken(token) ? token : null, locale);
@@ -96,6 +97,17 @@ export default async function CartPage({ params }: Props) {
                 }
               />
             ) : null}
+            {cart.volume.next ? (
+              <p
+                className="rounded-md bg-surface-sand p-3 text-body-sm"
+                data-testid="cart-volume-next"
+              >
+                {tv2('next', {
+                  amount: money(cart.volume.next.remainingBani),
+                  percent: cart.volume.next.percentBps / 100,
+                })}
+              </p>
+            ) : null}
             <CouponBox
               coupon={
                 cart.coupon
@@ -113,6 +125,15 @@ export default async function CartPage({ params }: Props) {
                 <dt>{t('summary.subtotal')}</dt>
                 <dd className="tabular-nums">{money(totals.subtotalBani)}</dd>
               </div>
+              {totals.volumeDiscountBani > 0 ? (
+                <div
+                  className="flex justify-between gap-4 text-accent-clay"
+                  data-testid="cart-volume-line"
+                >
+                  <dt>{tv2('summary', { percent: (cart.volume.percentBps ?? 0) / 100 })}</dt>
+                  <dd className="tabular-nums">−{money(totals.volumeDiscountBani)}</dd>
+                </div>
+              ) : null}
               {cart.coupon ? (
                 <div
                   className="flex justify-between gap-4 text-accent-clay"

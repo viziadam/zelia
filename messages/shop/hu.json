@@ -277,7 +277,12 @@
       "error": "Nem sikerült a kosárba tenni a terméket. Próbáld újra.",
       "view": "Kosár megtekintése"
     },
-    "wishlistAdded": "Elmentve a kedvencek közé."
+    "wishlistAdded": "Elmentve a kedvencek közé.",
+    "volume": {
+      "title": "Kosárérték szerinti kedvezmény",
+      "note": "A kosárban automatikusan érvényesül, az akciós árak után.",
+      "from": "{amount} feletti kosárnál"
+    }
   },
   "search": {
     "metaTitle": "Keresés: {query}",
@@ -367,6 +372,10 @@
         "rate_limited": "Túl sok próbálkozás. Próbáld újra egy perc múlva.",
         "empty": "Előbb tegyél termékeket a kosárba."
       }
+    },
+    "volume": {
+      "summary": "Mennyiségi kedvezmény ({percent}%)",
+      "next": "Tegyél még {amount} értékben a kosárba, és {percent}% kedvezményt kapsz."
     }
   },
   "checkout": {
@@ -419,7 +428,8 @@
       "shippingLabel": "Szállítás",
       "totalLabel": "Összesen",
       "couponLabel": "Kupon {code}",
-      "couponFreeShipping": "Ingyenes szállítás"
+      "couponFreeShipping": "Ingyenes szállítás",
+      "volumeLabel": "Mennyiségi kedvezmény"
     },
     "failures": {
       "empty_cart": "A kosarad üres vagy lejárt.",

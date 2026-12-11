@@ -59,28 +59,35 @@ export function discountedTotals(
 }
 
 /**
- * The cart totals with a coupon taken off: the discount comes off the goods, the free-shipping
- * progress and the shipping are judged on what is left, and a free-shipping coupon waives the shipping.
+ * The cart totals with the volume discount and the coupon taken off, in that order: the discounts
+ * come off the goods, the free-shipping progress and the shipping are judged on what is left, and a
+ * free-shipping coupon waives the shipping.
  */
-export function applyCouponToTotals(
+export function applyDiscountsToTotals(
   totals: CartTotals,
   shipping: ShippingRule | null,
-  coupon: { discountBani: Bani; freeShipping: boolean } | null,
+  discounts: {
+    volumeDiscountBani?: Bani;
+    coupon?: { discountBani: Bani; freeShipping: boolean } | null;
+  },
 ): CartTotals {
-  if (!coupon) return totals;
+  const coupon = discounts.coupon ?? null;
+  if (!(discounts.volumeDiscountBani ?? 0) && !coupon) return totals;
   const d = discountedTotals(
     {
       subtotalBani: totals.subtotalBani,
-      couponDiscountBani: coupon.discountBani,
-      freeShippingCoupon: coupon.freeShipping,
+      volumeDiscountBani: discounts.volumeDiscountBani,
+      couponDiscountBani: coupon?.discountBani,
+      freeShippingCoupon: coupon?.freeShipping,
     },
     shipping,
   );
   return {
     ...totals,
+    volumeDiscountBani: d.volumeDiscountBani,
     couponDiscountBani: d.couponDiscountBani,
     shippingBani: d.shippingBani,
-    freeShipping: coupon.freeShipping
+    freeShipping: coupon?.freeShipping
       ? null
       : freeShippingProgress(d.goodsBani, shipping?.freeOverBani ?? null),
     totalBani: d.totalBani,

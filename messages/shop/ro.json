@@ -277,7 +277,12 @@
       "error": "Nu am putut adăuga produsul. Încearcă din nou.",
       "view": "Vezi coșul"
     },
-    "wishlistAdded": "Salvat la favorite."
+    "wishlistAdded": "Salvat la favorite.",
+    "volume": {
+      "title": "Reducere în funcție de valoarea coșului",
+      "note": "Se aplică automat în coș, după prețurile la ofertă.",
+      "from": "Coș de la {amount}"
+    }
   },
   "search": {
     "metaTitle": "Căutare: {query}",
@@ -367,6 +372,10 @@
         "rate_limited": "Prea multe încercări. Încearcă din nou peste un minut.",
         "empty": "Adaugă mai întâi produse în coș."
       }
+    },
+    "volume": {
+      "summary": "Reducere de volum ({percent}%)",
+      "next": "Mai adaugă {amount} în coș și primești {percent}% reducere."
     }
   },
   "checkout": {
@@ -419,7 +428,8 @@
       "shippingLabel": "Livrare",
       "totalLabel": "Total",
       "couponLabel": "Cupon {code}",
-      "couponFreeShipping": "Livrare gratuită"
+      "couponFreeShipping": "Livrare gratuită",
+      "volumeLabel": "Reducere de volum"
     },
     "failures": {
       "empty_cart": "Coșul tău este gol sau a expirat.",

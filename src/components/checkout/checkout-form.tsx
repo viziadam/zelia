@@ -48,6 +48,8 @@ type Props = {
   paymentOptions: CheckoutPaymentOption[];
   lines: CheckoutSummaryLine[];
   subtotalBani: number;
+  /** Volume discount in force (a percentage of the goods, already worked out by the server). */
+  volumeDiscountBani: number;
   /** The coupon already applied in the cart (its discount is judged again when the order is placed). */
   coupon: { code: string; discountBani: number; freeShipping: boolean } | null;
   vatNote: string;
@@ -77,6 +79,7 @@ export function CheckoutForm({
   paymentOptions,
   lines,
   subtotalBani,
+  volumeDiscountBani,
   coupon,
   vatNote,
   termsHref,
@@ -110,16 +113,18 @@ export function CheckoutForm({
 
   const shipping = shippingOptions.find((s) => s.code === values.shippingMethod);
   const discounts = {
+    volumeDiscountBani,
     couponDiscountBani: coupon?.discountBani ?? 0,
     freeShippingCoupon: coupon?.freeShipping ?? false,
   };
   const totals = shipping
     ? checkoutTotals(subtotalBani, shipping, values.paymentMethod, discounts)
     : {
+        volumeDiscountBani: discounts.volumeDiscountBani,
         couponDiscountBani: discounts.couponDiscountBani,
         shippingBani: 0,
         codFeeBani: 0,
-        totalBani: subtotalBani - discounts.couponDiscountBani,
+        totalBani: subtotalBani - discounts.volumeDiscountBani - discounts.couponDiscountBani,
       };
 
   const submit = (e: FormEvent) => {
@@ -360,6 +365,15 @@ export function CheckoutForm({
             <dt>{t('summary.subtotalLabel')}</dt>
             <dd className="tabular-nums">{money(subtotalBani)}</dd>
           </div>
+          {totals.volumeDiscountBani > 0 ? (
+            <div
+              className="flex justify-between gap-4 text-accent-clay"
+              data-testid="checkout-volume"
+            >
+              <dt>{t('summary.volumeLabel')}</dt>
+              <dd className="tabular-nums">−{money(totals.volumeDiscountBani)}</dd>
+            </div>
+          ) : null}
           {coupon ? (
             <div
               className="flex justify-between gap-4 text-accent-clay"

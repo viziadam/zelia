@@ -930,7 +930,9 @@
       "last_enabled": "Legalább egy módnak engedélyezve kell maradnia.",
       "invalid": "Érvénytelen kérés.",
       "unavailable": "A BNR szervere most nem érhető el.",
-      "invalid_file": "A letöltött fájl nem használható BNR árfolyamfájl."
+      "invalid_file": "A letöltött fájl nem használható BNR árfolyamfájl.",
+      "tiers_duplicate": "Két sávnak nem lehet ugyanaz a küszöbe.",
+      "tiers_too_many": "Legfeljebb 10 sáv adható meg."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -1132,5 +1134,17 @@
     "delete": "Törlés",
     "confirmDelete": "Biztosan törlöd: {code}?",
     "deleteBlocked": "A(z) {code} kupont rendeléseken használták, ezért nem törölhető. Kapcsold ki."
+  },
+  "volumeDiscounts": {
+    "title": "Mennyiségi kedvezmény",
+    "intro": "Kosárérték-alapú kedvezmény: a kosár áruértéke (az akciós árak után) eléri valamelyik sáv küszöbét, a legmagasabb elért sáv százaléka az egész kosárra érvényes. A termékoldalon táblázatként, a kosárban pedig „még X lej a következő sávig” jelzésként látszik.",
+    "tiers": "Sávok",
+    "tiersHint": "Küszöb lejben és százalék. Az üres sorok kimaradnak; kikapcsolt sáv nem érvényesül.",
+    "empty": "Még nincs sáv.",
+    "minCart": "Kosárérték innen (lej)",
+    "percent": "Kedvezmény (%)",
+    "enabled": "Bekapcsolva",
+    "addRow": "Sáv hozzáadása",
+    "removeRow": "Sáv törlése"
   }
 }

@@ -4,6 +4,7 @@ import { priceCart } from '@/domain/cart';
 import { shippingCost } from '@/domain/cart';
 import { checkoutTotals, type CheckoutData } from '@/domain/checkout';
 import { estimateDelivery } from '@/domain/delivery';
+import { volumeDiscount } from '@/domain/volume-discount';
 import { availableQuantity } from '@/domain/stock';
 import { isVatMode, vatIncludedBani } from '@/domain/vat';
 import type { AppLocale } from '@/i18n/routing';
@@ -12,6 +13,7 @@ import { evaluateCartCoupon, type AppliedCoupon } from '@/server/coupons';
 import { prisma } from '@/server/db';
 import { consentTexts } from '@/server/legal/consent';
 import { asInt, getSettings } from '@/server/settings';
+import { loadVolumeTiers } from '@/server/volume-discount';
 import { getHolidays } from '@/server/store-settings';
 
 export type PlaceOrderFailure =
@@ -116,6 +118,8 @@ export async function placeOrder(args: {
 
       // The coupon is judged again here, with the customer's e-mail and the coupon row locked, so the
       // usage limits hold even when two orders are placed at the same moment.
+      // Step 2 of the discount order: the volume tier reached by the goods total.
+      const volume = volumeDiscount(priced.subtotalBani, await loadVolumeTiers());
       let coupon: AppliedCoupon | null = null;
       if (cart.couponCode) {
         const r = await evaluateCartCoupon({
@@ -126,6 +130,7 @@ export async function placeOrder(args: {
             lineTotalBani: l.lineTotalBani,
             onSale: sales.has(l.productId),
           })),
+          volumeDiscountBani: volume.discountBani,
           email: data.email,
           customerId: args.customerId ?? null,
           now,
@@ -136,6 +141,7 @@ export async function placeOrder(args: {
         coupon = r.coupon;
       }
       const totals = checkoutTotals(priced.subtotalBani, method, data.paymentMethod, {
+        volumeDiscountBani: volume.discountBani,
         couponDiscountBani: coupon?.discountBani ?? 0,
         freeShippingCoupon: coupon?.freeShipping ?? false,
       });
@@ -182,6 +188,7 @@ export async function placeOrder(args: {
           vatIncludedBani: vatIncludedBani(vatMode, vatRateBps, totals.totalBani),
           subtotalBani: priced.subtotalBani,
           shippingBani: totals.shippingBani,
+          volumeDiscountBani: totals.volumeDiscountBani,
           couponCode: coupon?.code ?? null,
           couponDiscountBani: totals.couponDiscountBani,
           codFeeBani: totals.codFeeBani,

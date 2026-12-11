@@ -43,6 +43,8 @@ export type CartTotals = {
   /** Units that are actually charged. */
   itemCount: number;
   subtotalBani: Bani;
+  /** Volume discount (step 2 of the discount order); 0 when no tier is reached. */
+  volumeDiscountBani: Bani;
   /** Coupon discount (step 3 of the discount order); 0 until a coupon is applied. */
   couponDiscountBani: Bani;
   /** Total saved against compare-at prices. */
@@ -110,6 +112,7 @@ export function priceCart(lines: CartLineInput[], shipping: ShippingRule | null)
     lines: priced,
     itemCount,
     subtotalBani,
+    volumeDiscountBani: 0,
     couponDiscountBani: 0,
     savingsBani: priced.reduce((s, l) => s + l.lineSavingsBani, 0),
     shippingBani,

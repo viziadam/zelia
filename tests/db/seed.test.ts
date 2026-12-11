@@ -3717,4 +3717,149 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       codes.splice(codes.indexOf('T-CANCEL'), 1);
     });
   });
+
+  describe('volume discount (S2.3)', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [vol, cart, order, coupons] = await Promise.all([
+        import('../../src/server/admin/volume-discounts'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/admin/coupons'),
+      ]);
+      return { ...vol, ...cart, ...order, ...coupons };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const sku = (c: string) => prisma.product.findFirstOrThrow({ where: { sku: c } });
+    const cartWith = async (code: string, qty: number, couponCode: string | null = null) => {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(token, 'ro', (await sku(code)).id, qty);
+      if (couponCode) await prisma.cart.update({ where: { token }, data: { couponCode } });
+      return token;
+    };
+    const tierRows = [
+      { minCart: '300', percent: '3', enabled: true },
+      { minCart: '400', percent: '4', enabled: true },
+      { minCart: '500', percent: '6', enabled: true },
+    ];
+    beforeAll(async () => {
+      const m = await load();
+      expect((await m.saveVolumeTiers(await adminId(), tierRows)).ok).toBe(true);
+    });
+    afterAll(async () => {
+      // back to the seeded state: three tiers, switched off
+      const m = await load();
+      await m.saveVolumeTiers(
+        await adminId(),
+        tierRows.map((r) => ({ ...r, enabled: false })),
+      );
+      await prisma.coupon.deleteMany({ where: { code: { startsWith: 'T-VOL' } } });
+    });
+
+    it('saving validates the rows and keeps the table consistent', async () => {
+      const m = await load();
+      const bad = await m.saveVolumeTiers(await adminId(), [
+        { minCart: 'x', percent: '3', enabled: true },
+      ]);
+      expect(bad).toMatchObject({ ok: false, rowErrors: [{ minCart: 'invalid' }] });
+      expect(await prisma.volumeDiscountTier.count()).toBe(3);
+      expect(
+        await prisma.auditLog.count({ where: { action: 'volumeDiscount.update' } }),
+      ).toBeGreaterThan(0);
+    });
+
+    it('below the first tier there is no discount, only a hint about the next one', async () => {
+      const m = await load();
+      const view = (await m.getCartView(await cartWith('COSM1-NEG', 2), 'ro'))!;
+      expect(view.totals.volumeDiscountBani).toBe(0);
+      expect(view.volume).toEqual({
+        percentBps: null,
+        next: {
+          percentBps: 300,
+          minCartBani: 30_000,
+          remainingBani: 30_000 - view.totals.subtotalBani,
+        },
+      });
+    });
+
+    it('the tier reached lowers the total, and the free-shipping threshold follows the goods left', async () => {
+      const m = await load();
+      const p = await sku('PPB088-ALB-S');
+      const view = (await m.getCartView(await cartWith('PPB088-ALB-S', 1), 'ro'))!;
+      const discount = Math.round(p.priceBani * 0.03);
+      expect(view.volume.percentBps).toBe(300);
+      expect(view.totals.volumeDiscountBani).toBe(discount);
+      expect(view.totals.totalBani).toBe(p.priceBani - discount + view.totals.shippingBani);
+      expect(view.volume.next).toMatchObject({ percentBps: 400, minCartBani: 40_000 });
+    });
+
+    it('a non-combinable coupon is refused while a volume discount applies; a combinable one works on what is left', async () => {
+      const m = await load();
+      const base = {
+        type: 'PERCENT' as const,
+        value: '10',
+        minCart: '',
+        startsAt: '',
+        endsAt: '',
+        maxRedemptions: '',
+        maxPerCustomer: '',
+        enabled: true,
+        descriptionRo: 'Test',
+        descriptionHu: '',
+        descriptionEn: '',
+        skus: '',
+        categories: [] as string[],
+      };
+      const id = await adminId();
+      expect(
+        (await m.saveCoupon(id, null, { ...base, code: 'T-VOL-NO', combinable: false })).ok,
+      ).toBe(true);
+      expect(
+        (await m.saveCoupon(id, null, { ...base, code: 'T-VOL-OK', combinable: true })).ok,
+      ).toBe(true);
+      const p = await sku('PPB088-ALB-S');
+      const no = (await m.getCartView(await cartWith('PPB088-ALB-S', 1, 'T-VOL-NO'), 'ro'))!;
+      expect(no.coupon).toBeNull();
+      expect(no.couponProblem?.reason).toBe('not_combinable');
+      const ok = (await m.getCartView(await cartWith('PPB088-ALB-S', 1, 'T-VOL-OK'), 'ro'))!;
+      const afterVolume = p.priceBani - Math.round(p.priceBani * 0.03);
+      expect(ok.coupon?.discountBani).toBe(Math.round(afterVolume * 0.1));
+      expect(ok.totals.totalBani).toBe(
+        afterVolume - Math.round(afterVolume * 0.1) + ok.totals.shippingBani,
+      );
+    });
+
+    it('an order snapshots the volume discount', async () => {
+      const m = await load();
+      const p = await sku('PPB088-ALB-S');
+      const r = await m.placeOrder({
+        token: await cartWith('PPB088-ALB-S', 1),
+        locale: 'ro',
+        data: {
+          firstName: 'Ana',
+          lastName: 'Popescu',
+          phone: '+40721234567',
+          email: 'volume@example.ro',
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Memorandumului 10',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+        vatNote: '',
+      });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const o = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      const discount = Math.round(p.priceBani * 0.03);
+      expect(o.subtotalBani).toBe(p.priceBani);
+      expect(o.volumeDiscountBani).toBe(discount);
+      expect(o.totalBani).toBe(p.priceBani - discount + o.shippingBani + o.codFeeBani);
+    });
+  });
 });

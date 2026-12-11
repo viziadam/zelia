@@ -44,7 +44,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S2.1 | Akciók | kész |
 | S2.2 | Kuponok | kész |
-| S2.3 | Mennyiségi kedvezmény | todo |
+| S2.3 | Mennyiségi kedvezmény | kész |
 | S2.4 | Főoldal-szerkesztő és bannerek | todo |
 | S2.5 | Hűségprogram | todo |
 | S2.6 | Hírlevél | todo |
@@ -286,3 +286,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/coupons.ts` (betöltés, használat-számlálás, kosár-kiértékelés), kosár `couponCode` + alkalmazás/eltávolítás action (rate limit), `getCartView` kuponnal, `placeOrder`: újraellenőrzés zárolt kuponsorral, `CouponRedemption`, rendelés pillanatkép; lemondáskor a beváltás visszavonva.
 - Felület: kosár kuponmező + összegző sor, pénztár összegző; admin Marketing → Kuponok (lista, szerkesztő, használat); hu/en/ro szövegek.
 - Teszt: unit (coupon, pricing, coupon-form), DB (limitek, vásárlónkénti limit, rendelés pillanatkép, kombinálhatóság), e2e (kosár → pénztár kuponnal, admin létrehozás); képernyőképek.
+
+- Mit: kosárérték-alapú (mennyiségi) kedvezmény: sávok lejben + %, a legmagasabb elért sáv az egész kosárra; a termékoldalon táblázat, a kosárban „még X lej a következő sávig" jelzés és sor az összegzőben; admin Marketing → Mennyiségi kedvezmény (sávok szerkesztése, be/ki).
+- Domain (teszt előbb): `src/domain/volume-discount.ts` (aktív sávok, `volumeDiscount`, `nextTier`, `validateTierForm`); `applyCouponToTotals` → a mennyiségi kedvezményt is kezeli (`pricing.ts`).
+- Szerver: `src/server/volume-discount.ts` (sávok betöltése), `getCartView` + `placeOrder` + `checkoutTotals` bekötés (a kupon a mennyiségi kedvezmény utáni értéken számol, a nem kombinálható kupon tiltva); admin mentés auditálva.
+- Felület: termékoldali sávtáblázat, kosár/pénztár sor és jelzés, admin szerkesztő (sorok hozzáadása/törlése); hu/en/ro szövegek.
+- Teszt: unit (sávválasztás, határérték, következő sáv, űrlap), DB (kosár, rendelés pillanatkép, kupon-kombináció), e2e (termékoldali táblázat, kosár küszöb átlépése, admin szerkesztés); képernyőképek.
