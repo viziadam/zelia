@@ -21,7 +21,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S1.1 | Kategóriaoldal | kész |
 | S1.2 | Termékoldal | kész |
-| S1.3 | Főoldal | todo |
+| S1.3 | Főoldal | kész |
 | S1.4 | Keresés | todo |
 | S1.5 | Kosár | todo |
 | S1.6 | Pénztár utánvéttel | todo |
@@ -151,3 +151,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - UI: `/p/[slug]` – galéria (bélyegképek, hover-nagyítás, teljes képernyős nézet, mobilon görgethető), fejléc, ár + Omnibus + áfa-megjegyzés, variánsválasztó (külön URL), készlet + kézbesítés, mennyiség + „Adaugă în coș” (a kosár S1.5-ben köt be), mobil ragadós sáv, kabin-ellenőrző, lenyílók (Descriere, Specificații, Livrare și retur, Siguranța produsului/GPSR, Recenzii), kapcsolódó és utoljára megnézett termékek, JSON-LD Product + BreadcrumbList, OG, hreflang
 - Fordítások: `product` névtér ro/hu/en; nyelvváltó a másik nyelv slugjára visz
 - Tesztek: unit a domainre + DB-teszt a betöltőre; e2e: variánsváltás URL-t vált, JSON-LD, kabin-ellenőrző, mobil
+
+### S1.3 – Főoldal
+Állapot: kész
+- Domain (tesztek előbb): `countdown` (hátralévő idő napra/órára/percre), `home-blocks` (ütemezett, engedélyezett blokkok sorrendben, ismeretlen típus kihagyása)
+- Adat: `HomepageBlock` + `Banner` + fordítások a seedből (`prisma/seed/homepage.ts`): hero (2 dia), kategória-csempék, Noutăți, Promoții (visszaszámlálóval), utazási blokk (kabinméretek az adatbázisból), USP-sáv; a hírlevél-blokk típusa megvan, a megjelenítése S2.6-ban
+- Szerver: `src/server/home.ts` (blokkok betöltése, termékforrások: új / akciós, csoportonként egy kártya, link-feloldó `category:<key>`)
+- UI: `src/components/home/*`, az oldal a blokkokat a megadott sorrendben rendereli; hero dia-váltó (automatikus, szüneteltethető, reduced-motion tiszteletben)
+- Tesztek: unit + DB-teszt a betöltőre; e2e: blokkok, hero-váltás, linkek, 3 nyelv; képernyőképek a PDF 7. oldalához

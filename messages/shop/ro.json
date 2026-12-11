@@ -89,9 +89,22 @@
     "policy": "Politica cookies"
   },
   "home": {
-    "eyebrow": "Colecția toamnă–iarnă",
-    "title": "Genți pentru fiecare zi și fiecare drum",
-    "text": "Modele noi de genți și trolere, livrate în 2–4 zile lucrătoare, cu plata la livrare."
+    "slidesLabel": "Bannere principale",
+    "slideDot": "Arată bannerul {n}",
+    "pause": "Oprește derularea",
+    "play": "Pornește derularea",
+    "tilesLabel": "Categorii",
+    "countdown": {
+      "caption": "Se termină în",
+      "d": "{n} z",
+      "h": "{n} h",
+      "m": "{n} m"
+    },
+    "travel": {
+      "allowed": "Dimensiuni admise",
+      "bagType": "Tip bagaj"
+    },
+    "uspLabel": "Avantaje"
   },
   "notFound": {
     "title": "Pagina nu a fost găsită",

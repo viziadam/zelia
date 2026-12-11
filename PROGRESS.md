@@ -75,3 +75,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 134 unit/integrációs (várható kézbesítés, Omnibus, variánsok, áfa, termék-betöltő a seeden), 38 e2e – zöld
 - Megnézhető: docs/progress/S1.2/ (product-suitcase[-hu], 390/1440) – a PDF 9. oldalával egyezik
 - Nyitott: „Adaugă în coș” és kívánságlista bekötése S1.5/S1.9; hűségpont-sor és mennyiségi kedvezmény táblázat S2.x; értékelések S2.7; ünnepnapok és az áfa-megjegyzés szövegei (EU_SME) beállításból TODO(owner-decision) S1.14
+
+## S1.3 – Főoldal (2026-12-11)
+- Kész: adatvezérelt főoldal (hero-carousel szünet/lapozás, kategóriacsempék, Noutăți, Promoții visszaszámlálóval, utazási útmutató légitársaság-szűrővel, USP-sáv), seed-elt blokkok és bannerek, ro/hu/en fordítás
+- Tesztek: 144 unit/integrációs (countdown, home-blocks új), 44 e2e (főoldal 6 új) – zöld
+- Megnézhető: docs/progress/S1.3/ (ro/hu/en, 390 és 1440 px)
+- Nyitott: hírlevél blokk az S2.6-ban jelenik meg

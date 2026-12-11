@@ -89,9 +89,22 @@
     "policy": "Cookie policy"
   },
   "home": {
-    "eyebrow": "Autumn–winter collection",
-    "title": "Bags for every day and every journey",
-    "text": "New bags and suitcases, delivered in 2–4 working days, with cash on delivery."
+    "slidesLabel": "Main banners",
+    "slideDot": "Show banner {n}",
+    "pause": "Pause slideshow",
+    "play": "Start slideshow",
+    "tilesLabel": "Categories",
+    "countdown": {
+      "caption": "Ends in",
+      "d": "{n} d",
+      "h": "{n} h",
+      "m": "{n} m"
+    },
+    "travel": {
+      "allowed": "Allowed size",
+      "bagType": "Bag type"
+    },
+    "uspLabel": "Benefits"
   },
   "notFound": {
     "title": "Page not found",

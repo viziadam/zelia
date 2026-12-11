@@ -89,9 +89,22 @@
     "policy": "Cookie-szabályzat"
   },
   "home": {
-    "eyebrow": "Ősz–téli kollekció",
-    "title": "Táskák minden napra és minden útra",
-    "text": "Új táska- és bőröndmodellek, 2–4 munkanapos szállítással, utánvétes fizetéssel."
+    "slidesLabel": "Főbb bannerek",
+    "slideDot": "{n}. banner megjelenítése",
+    "pause": "Léptetés megállítása",
+    "play": "Léptetés indítása",
+    "tilesLabel": "Kategóriák",
+    "countdown": {
+      "caption": "Vége:",
+      "d": "{n} n",
+      "h": "{n} ó",
+      "m": "{n} p"
+    },
+    "travel": {
+      "allowed": "Engedélyezett méretek",
+      "bagType": "Poggyász típusa"
+    },
+    "uspLabel": "Előnyök"
   },
   "notFound": {
     "title": "Az oldal nem található",

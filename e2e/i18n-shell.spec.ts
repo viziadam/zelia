@@ -2,9 +2,14 @@ import { expect, test } from '@playwright/test';
 
 test.describe('storefront shell in three languages', () => {
   const cases = [
-    { path: '/', lang: 'ro', h1: 'Genți pentru fiecare zi și fiecare drum', nav: 'Călătorie' },
+    {
+      path: '/',
+      lang: 'ro',
+      h1: 'Genți create pentru fiecare zi și fiecare drum',
+      nav: 'Călătorie',
+    },
     { path: '/hu', lang: 'hu', h1: 'Táskák minden napra és minden útra', nav: 'Utazás' },
-    { path: '/en', lang: 'en', h1: 'Bags for every day and every journey', nav: 'Travel' },
+    { path: '/en', lang: 'en', h1: 'Bags made for every day and every journey', nav: 'Travel' },
   ];
   for (const c of cases) {
     test(`home renders in ${c.lang}`, async ({ page }) => {
@@ -31,13 +36,12 @@ test.describe('storefront shell in three languages', () => {
     // Hover handlers attach on hydration; retry until the panel opens.
     await expect(async () => {
       await page.getByRole('link', { name: 'Călătorie' }).first().hover();
-      await expect(page.getByRole('link', { name: 'Trolere' }).first()).toBeVisible({
+      await expect(page.getByRole('link', { name: 'Bagaj de cabină', exact: true })).toBeVisible({
         timeout: 1000,
       });
     }).toPass({ timeout: 15_000 });
-    await expect(page.getByRole('link', { name: 'Bagaj de cabină' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('link', { name: 'Bagaj de cabină' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Bagaj de cabină', exact: true })).toBeHidden();
   });
 
   test('cookie banner defaults to necessary only and remembers the choice', async ({ page }) => {
