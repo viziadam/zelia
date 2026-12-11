@@ -257,7 +257,13 @@
     "reviewsNone": "Încă nu există recenzii pentru acest produs.",
     "related": "Produse similare",
     "recent": "Văzute recent",
-    "stickyLabel": "Comandă rapidă"
+    "stickyLabel": "Comandă rapidă",
+    "cart": {
+      "added": "Produsul a fost adăugat în coș.",
+      "limited": "Am adăugat cantitatea maximă disponibilă în stoc.",
+      "error": "Nu am putut adăuga produsul. Încearcă din nou.",
+      "view": "Vezi coșul"
+    }
   },
   "search": {
     "metaTitle": "Căutare: {query}",
@@ -283,5 +289,46 @@
       "popular": "Produse populare",
       "home": "Înapoi la prima pagină"
     }
+  },
+  "cart": {
+    "title": "Coșul tău",
+    "titleCount": "Coșul tău ({count})",
+    "metaTitle": "Coșul tău",
+    "empty": {
+      "title": "Coșul tău este gol",
+      "text": "Descoperă genți și bagaje create pentru fiecare drum.",
+      "cta": "Descoperă produsele"
+    },
+    "line": {
+      "remove": "Șterge",
+      "removeLabel": "Șterge din coș: {name}",
+      "quantity": "Cantitate pentru {name}",
+      "decrease": "Scade cantitatea",
+      "increase": "Crește cantitatea",
+      "each": "{price} / buc.",
+      "total": "Total produs"
+    },
+    "issue": {
+      "out_of_stock": "Produs epuizat. Șterge-l din coș pentru a continua.",
+      "quantity_reduced": "Mai sunt doar {count} bucăți în stoc."
+    },
+    "summary": {
+      "title": "Sumar comandă",
+      "subtotal": "Subtotal",
+      "savings": "Ai economisit {amount}",
+      "shipping": "Livrare",
+      "free": "Gratuit",
+      "total": "Total",
+      "shippingCalculated": "{name}"
+    },
+    "freeShipping": {
+      "remaining": "Mai adaugă {amount} pentru livrare gratuită",
+      "reached": "Ai livrare gratuită!"
+    },
+    "checkout": "Finalizează comanda",
+    "continue": "Continuă cumpărăturile",
+    "blocked": "Rezolvă problemele din coș pentru a continua.",
+    "updating": "Se actualizează coșul…",
+    "stickyLabel": "Total coș"
   }
 }

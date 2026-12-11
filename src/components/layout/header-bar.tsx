@@ -7,6 +7,8 @@ import type { CategoryNode } from '@/data/categories';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
+import { CART_CHANGED_EVENT, readCartCount } from '@/lib/cart-count';
+import { useClientValue } from '@/lib/use-client-value';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 import { MegaMenu } from './mega-menu';
@@ -20,14 +22,13 @@ export function HeaderBar({
   brand,
   homeLabel,
   tree,
-  cartCount,
 }: {
   brand: string;
   homeLabel: string;
   tree: CategoryNode[];
-  cartCount: number;
 }) {
   const t = useTranslations('header');
+  const cartCount = useClientValue(readCartCount, 0, [CART_CHANGED_EVENT]);
   const locale = useLocale() as AppLocale;
   const [compact, setCompact] = useState(false);
   useEffect(() => {

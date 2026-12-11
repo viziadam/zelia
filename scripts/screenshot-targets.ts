@@ -4,6 +4,8 @@ export type ScreenshotTarget = {
   auth?: 'admin';
   /** Types this into the (visible) search box and waits for suggestions before the shot. */
   typeSearch?: string;
+  /** Product pages (path after the locale prefix) whose "add to cart" is clicked first. */
+  addProducts?: string[];
 };
 
 /** Pages to capture per slice (Romanian default locale has no URL prefix). */
@@ -49,4 +51,20 @@ SCREENSHOT_TARGETS['S1.4'] = [
   { path: '/en/search?q=bag', name: 'search-results-en' },
   { path: '/cautare?q=xyzabc', name: 'search-empty' },
   { path: '/', name: 'search-suggestions', typeSearch: 'troler' },
+];
+
+const CART_ITEMS = [
+  '/p/troler-polipropilena-albastru-s-ppb088-alb-s',
+  '/p/geanta-cosmetica-de-calatorie-negru-cosm1-neg',
+];
+SCREENSHOT_TARGETS['S1.5'] = [
+  { path: '/cos', name: 'cart-empty' },
+  { path: '/cos', name: 'cart-ro', addProducts: CART_ITEMS },
+  { path: '/hu/kosar', name: 'cart-hu' },
+  { path: '/en/cart', name: 'cart-en' },
+  {
+    path: '/p/troler-polipropilena-albastru-s-ppb088-alb-s',
+    name: 'product-added',
+    addProducts: [CART_ITEMS[0]!],
+  },
 ];

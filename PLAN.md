@@ -23,7 +23,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.2 | Termékoldal | kész |
 | S1.3 | Főoldal | kész |
 | S1.4 | Keresés | kész |
-| S1.5 | Kosár | todo |
+| S1.5 | Kosár | kész |
 | S1.6 | Pénztár utánvéttel | todo |
 | S1.7 | Kártyás fizetés | todo |
 | S1.8 | Tranzakciós e-mailek | todo |
@@ -166,3 +166,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/catalog/search.ts` – nyers SQL: `unaccent(lower(...))` + szavankénti `ILIKE` + `pg_trgm` hasonlóság az elgépelésekre; az aktuális nyelv mezői, román tartalék; javaslatok (termék + kategória).
 - UI: fejlécben azonnali javaslatok (combobox, billentyűzet, debounce), `/search?q=` találati oldal (rendezés, kategória-szűrő, lapozás, noindex).
 - Teszt: unit (normalizálás, rangsor), DB teszt („geanta” → „geantă”), e2e (javaslat, találati oldal, ékezetmentes, üres találat).
+
+### S1.5 – Kosár
+Állapot: kész
+- Domain: `src/domain/cart.ts` – mennyiség-korlátozás, szállítási díj, ingyenes szállítás sáv, összesítés egész baniban, készlethiány jelzése; unit teszt előbb.
+- Szerver: `src/server/cart/` – süti-token (httpOnly) azonosítja a vendégkosarat az adatbázisban (túléli a frissítést); szerver-akciók: hozzáadás, mennyiség, törlés; a darabszámot külön, nem titkos süti viszi a fejlécnek (a layout statikus marad).
+- UI: `/cart` oldal (tételek, stepper, törlés, ingyenes szállítás sáv, összesítő áfa-megjegyzéssel, üres állapot), fejléc-jelvény, a termékoldal „Adaugă în coș” gombja bekötve, visszajelzés hozzáadás után.
+- Teszt: unit (domain), DB teszt (kosár-műveletek), e2e (hozzáadás, frissítés utáni megmaradás, mennyiség, törlés, ingyenes szállítás sáv, 3 nyelv).
+- Későbbre: kupon és hűségpont (S2.x), kívánságlistára mentés (S1.9), gyors hozzáadás a kártyán (TODO), vendég→fiók kosár-összefésülés (S1.9).

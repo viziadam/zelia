@@ -83,6 +83,15 @@ async function main() {
           await page.getByRole('button', { name: 'Belépés' }).click();
           await page.waitForURL(`${baseURL}/admin`);
         }
+        for (const product of t.addProducts ?? []) {
+          await page.goto(`${baseURL}${product}`, { waitUntil: 'networkidle' });
+          const add = page
+            .getByRole('button', { name: 'Adaugă în coș' })
+            .locator('visible=true')
+            .first();
+          await add.click();
+          await page.getByRole('status').filter({ hasText: 'adăugat în coș' }).waitFor();
+        }
         await page.goto(`${baseURL}${t.path}`, { waitUntil: 'networkidle' });
         if (t.typeSearch) {
           // Mobile keeps the search inside the menu drawer; desktop shows it in the header.

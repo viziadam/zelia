@@ -315,4 +315,92 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect((await getSuggestions('  ', 'ro')).products).toEqual([]);
     });
   });
+
+  describe('cart', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      return import('../../src/server/cart/cart');
+    };
+    const product = (sku: string) => prisma.product.findFirstOrThrow({ where: { sku } });
+
+    it('adds, merges and caps quantities at the available stock', async () => {
+      const { addToCart, getCartView, newCartToken } = await load();
+      const token = newCartToken();
+      const p = await product('PPB088-ALB-S');
+      const available = Math.max(0, p.supplierStock - p.stockBuffer);
+      expect(available).toBeGreaterThan(1);
+      expect((await addToCart(token, 'ro', p.id, 1)).status).toBe('added');
+      const second = await addToCart(token, 'ro', p.id, 1);
+      expect(second).toEqual({ status: 'added', count: 2 });
+      const capped = await addToCart(token, 'ro', p.id, 500);
+      expect(capped.status).toBe('limited');
+      expect(capped.count).toBe(Math.min(99, available));
+      const view = (await getCartView(token, 'ro'))!;
+      expect(view.lines).toHaveLength(1);
+      expect(view.lines[0]!.variant).toContain('Albastru');
+      expect(view.totals.subtotalBani).toBe(p.priceBani * Math.min(99, available));
+    });
+
+    it('rejects sold-out, unknown and inactive products and bad quantities', async () => {
+      const { addToCart, newCartToken } = await load();
+      const token = newCartToken();
+      const soldOut = await product('ELARA-NEG');
+      expect((await addToCart(token, 'ro', soldOut.id, 1)).status).toBe('sold_out');
+      expect((await addToCart(token, 'ro', 'nope', 1)).status).toBe('invalid');
+      const ok = await product('PPB088-ALB-S');
+      expect((await addToCart(token, 'ro', ok.id, 0)).status).toBe('invalid');
+      expect((await addToCart(token, 'ro', ok.id, Number.NaN)).status).toBe('invalid');
+      await prisma.product.update({ where: { id: ok.id }, data: { status: 'DRAFT' } });
+      expect((await addToCart(token, 'ro', ok.id, 1)).status).toBe('invalid');
+      await prisma.product.update({ where: { id: ok.id }, data: { status: 'ACTIVE' } });
+    });
+
+    it('updates and removes lines; the cart is found again by its token', async () => {
+      const { addToCart, setQuantity, getCartView, newCartToken } = await load();
+      const token = newCartToken();
+      const a = await product('PPB088-ALB-S');
+      const b = await product('PPB088-NEG-S');
+      await addToCart(token, 'hu', a.id, 1);
+      await addToCart(token, 'hu', b.id, 2);
+      expect(await setQuantity(token, a.id, 3)).toBe(5);
+      expect(await setQuantity(token, b.id, 0)).toBe(3);
+      const view = (await getCartView(token, 'hu'))!;
+      expect(view.lines.map((l) => l.productId)).toEqual([a.id]);
+      expect(await setQuantity('unknown-token-0000000000', a.id, 1)).toBeNull();
+      expect(await getCartView(null, 'ro')).toBeNull();
+      expect(await getCartView('unknown-token-0000000000', 'ro')).toBeNull();
+    });
+
+    it('flags lines whose product sold out or was deactivated after being added', async () => {
+      const { addToCart, getCartView, newCartToken } = await load();
+      const token = newCartToken();
+      const p = await product('PPB088-ALB-M');
+      await addToCart(token, 'ro', p.id, 2);
+      await prisma.product.update({ where: { id: p.id }, data: { supplierStock: 2 } });
+      let v = (await getCartView(token, 'ro'))!;
+      expect(v.lines[0]).toMatchObject({ issue: 'quantity_reduced', effectiveQuantity: 1 });
+      await prisma.product.update({ where: { id: p.id }, data: { supplierStock: 0 } });
+      v = (await getCartView(token, 'ro'))!;
+      expect(v.lines[0]).toMatchObject({ issue: 'out_of_stock', effectiveQuantity: 0 });
+      expect(v.totals.subtotalBani).toBe(0);
+      await prisma.product.update({
+        where: { id: p.id },
+        data: { supplierStock: p.supplierStock },
+      });
+    });
+
+    it('applies the shipping rule of the default method (free over the threshold)', async () => {
+      const { addToCart, getCartView, newCartToken } = await load();
+      const token = newCartToken();
+      const p = await product('PPB088-NEG-M');
+      await addToCart(token, 'ro', p.id, 1);
+      const v = (await getCartView(token, 'ro'))!;
+      expect(v.shipping?.name).toMatch(/Curier/);
+      const method = await prisma.shippingMethod.findFirstOrThrow({ orderBy: { position: 'asc' } });
+      expect(v.totals.shippingBani).toBe(
+        v.totals.subtotalBani >= method.freeOverBani! ? 0 : method.priceBani,
+      );
+      expect(v.totals.freeShipping?.thresholdBani).toBe(method.freeOverBani);
+    });
+  });
 });

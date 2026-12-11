@@ -257,7 +257,13 @@
     "reviewsNone": "Ehhez a termékhez még nincs értékelés.",
     "related": "Hasonló termékek",
     "recent": "Utoljára megtekintett",
-    "stickyLabel": "Gyors rendelés"
+    "stickyLabel": "Gyors rendelés",
+    "cart": {
+      "added": "A terméket a kosárba tettük.",
+      "limited": "A készleten lévő legnagyobb mennyiséget tettük a kosárba.",
+      "error": "Nem sikerült a kosárba tenni a terméket. Próbáld újra.",
+      "view": "Kosár megtekintése"
+    }
   },
   "search": {
     "metaTitle": "Keresés: {query}",
@@ -283,5 +289,46 @@
       "popular": "Népszerű termékek",
       "home": "Vissza a főoldalra"
     }
+  },
+  "cart": {
+    "title": "Kosarad",
+    "titleCount": "Kosarad ({count})",
+    "metaTitle": "Kosarad",
+    "empty": {
+      "title": "A kosarad üres",
+      "text": "Fedezd fel az utazáshoz és a mindennapokra tervezett táskákat.",
+      "cta": "Termékek böngészése"
+    },
+    "line": {
+      "remove": "Törlés",
+      "removeLabel": "Törlés a kosárból: {name}",
+      "quantity": "Mennyiség: {name}",
+      "decrease": "Mennyiség csökkentése",
+      "increase": "Mennyiség növelése",
+      "each": "{price} / db",
+      "total": "Tétel összesen"
+    },
+    "issue": {
+      "out_of_stock": "A termék elfogyott. A folytatáshoz töröld a kosárból.",
+      "quantity_reduced": "Már csak {count} darab van készleten."
+    },
+    "summary": {
+      "title": "Rendelés összegzése",
+      "subtotal": "Részösszeg",
+      "savings": "Megtakarításod: {amount}",
+      "shipping": "Szállítás",
+      "free": "Ingyenes",
+      "total": "Összesen",
+      "shippingCalculated": "{name}"
+    },
+    "freeShipping": {
+      "remaining": "Még {amount} és ingyenes a szállítás",
+      "reached": "Ingyenes a szállításod!"
+    },
+    "checkout": "Tovább a pénztárhoz",
+    "continue": "Vásárlás folytatása",
+    "blocked": "A folytatáshoz oldd meg a kosárban jelzett problémákat.",
+    "updating": "A kosár frissül…",
+    "stickyLabel": "Kosár összesen"
   }
 }

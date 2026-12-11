@@ -87,3 +87,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 160 unit/DB (domain/search 10, DB keresés 6 új), 55 e2e (11 új) – zöld
 - Megnézhető: docs/progress/S1.4/ (ro/hu/en eredmények, üres állapot, javaslatpanel; 390 és 1440 px)
 - Nyitott: TODO(scale) az indexelés – most menet közbeni `unaccent` + `ILIKE`; néhány ezer terméknél tsvector/GIN index kell
+
+## S1.5 – Kosár (2026-12-11)
+- Kész: vendég-kosár adatbázisban, httpOnly süti-tokennel (frissítés után megmarad); hozzáadás a termékoldalról (összevonás, készletkorlát), `/cos` oldal (stepper, törlés, ingyenes szállítás sáv, összesítő áfa-megjegyzéssel, kedvezmény-megtakarítás, üres állapot, mobil ragadós sáv), fejléc-jelvény külön számláló sütiből (a layout statikus marad), készlethiány jelzése soronként
+- Tesztek: 175 unit/DB (domain/cart 10, DB kosár 5 új), 64 e2e (cart 9 új) – zöld
+- Megnézhető: docs/progress/S1.5/ (üres, ro/hu/en, termékoldal visszajelzéssel; 390 és 1440 px)
+- Nyitott: kupon + hűségpont (S2.x), „Mută la favorite” (S1.9), vendég→fiók kosár-összefésülés (S1.9), gyors hozzáadás a kártyán, régi vendégkosarak takarítása (worker, S1.18)

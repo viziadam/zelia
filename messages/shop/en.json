@@ -257,7 +257,13 @@
     "reviewsNone": "There are no reviews for this product yet.",
     "related": "Similar products",
     "recent": "Recently viewed",
-    "stickyLabel": "Quick order"
+    "stickyLabel": "Quick order",
+    "cart": {
+      "added": "The product was added to your cart.",
+      "limited": "We added the maximum quantity available in stock.",
+      "error": "We could not add the product. Please try again.",
+      "view": "View cart"
+    }
   },
   "search": {
     "metaTitle": "Search: {query}",
@@ -283,5 +289,46 @@
       "popular": "Popular products",
       "home": "Back to the home page"
     }
+  },
+  "cart": {
+    "title": "Your cart",
+    "titleCount": "Your cart ({count})",
+    "metaTitle": "Your cart",
+    "empty": {
+      "title": "Your cart is empty",
+      "text": "Discover bags and luggage made for every journey.",
+      "cta": "Browse products"
+    },
+    "line": {
+      "remove": "Remove",
+      "removeLabel": "Remove from cart: {name}",
+      "quantity": "Quantity for {name}",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "each": "{price} each",
+      "total": "Line total"
+    },
+    "issue": {
+      "out_of_stock": "This product is sold out. Remove it from the cart to continue.",
+      "quantity_reduced": "Only {count} left in stock."
+    },
+    "summary": {
+      "title": "Order summary",
+      "subtotal": "Subtotal",
+      "savings": "You save {amount}",
+      "shipping": "Shipping",
+      "free": "Free",
+      "total": "Total",
+      "shippingCalculated": "{name}"
+    },
+    "freeShipping": {
+      "remaining": "Add {amount} more for free shipping",
+      "reached": "You get free shipping!"
+    },
+    "checkout": "Proceed to checkout",
+    "continue": "Continue shopping",
+    "blocked": "Fix the issues in your cart to continue.",
+    "updating": "Updating your cart…",
+    "stickyLabel": "Cart total"
   }
 }

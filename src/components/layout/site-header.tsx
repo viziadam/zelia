@@ -9,5 +9,5 @@ export async function SiteHeader() {
   const t = await getTranslations('header');
   const tree = await getMenuTree(locale);
   const brand = getBrandName();
-  return <HeaderBar brand={brand} homeLabel={t('home', { brand })} tree={tree} cartCount={0} />;
+  return <HeaderBar brand={brand} homeLabel={t('home', { brand })} tree={tree} />;
 }
