@@ -1,0 +1,835 @@
+{
+  "meta": {
+    "title": "{brand} – genți și articole de călătorie",
+    "description": "Genți, trolere și rucsacuri livrate în 2–4 zile lucrătoare în toată România."
+  },
+  "common": {
+    "close": "Închide",
+    "loading": "Se încarcă…",
+    "seeAll": "Vezi toate",
+    "skipToContent": "Sari la conținut"
+  },
+  "topbar": {
+    "freeShipping": "Livrare gratuită în toată România pentru comenzi peste {threshold} lei",
+    "returns": "Retur în 14 zile",
+    "region": "Anunțuri"
+  },
+  "header": {
+    "menu": "Meniu",
+    "closeMenu": "Închide meniul",
+    "search": "Caută",
+    "searchPlaceholder": "Caută genți, trolere...",
+    "account": "Contul meu",
+    "wishlist": "Favorite",
+    "cart": "Coș",
+    "cartCount": "Coș, {count, plural, one {# produs} other {# produse}}",
+    "home": "{brand} – pagina principală",
+    "mobileMenuTitle": "Meniu principal",
+    "suggestions": {
+      "label": "Sugestii de căutare",
+      "categories": "Categorii",
+      "products": "Produse",
+      "all": "Vezi toate rezultatele pentru „{query}”",
+      "none": "Niciun rezultat pentru „{query}”",
+      "hint": "Scrie cel puțin 2 litere"
+    }
+  },
+  "nav": {
+    "main": "Navigare principală",
+    "bags": "Genți",
+    "travel": "Călătorie",
+    "promotions": "Promoții",
+    "toggleSubmenu": "Deschide submeniul {name}"
+  },
+  "menu": {
+    "seeAll": "Vezi toate: {name}",
+    "featuredEyebrow": "Colecția toamnă–iarnă",
+    "featuredTitle": "Noutăți în colecție",
+    "deliveryAndReturns": "Livrare și retur",
+    "language": "Limba"
+  },
+  "language": {
+    "label": "Limba",
+    "change": "Schimbă limba",
+    "ro": "Română",
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "localeSuggestion": {
+    "hu": {
+      "text": "Magyarul is elérhető",
+      "action": "átváltás",
+      "dismiss": "Bezárás"
+    },
+    "en": {
+      "text": "Also available in English",
+      "action": "switch",
+      "dismiss": "Dismiss"
+    }
+  },
+  "footer": {
+    "tagline": "Genți și articole de călătorie, livrate direct la tine.",
+    "shop": "Cumpărături",
+    "info": "Informații",
+    "contact": "Contact",
+    "links": {
+      "terms": "Termeni și condiții",
+      "privacy": "Politica de confidențialitate",
+      "cookies": "Politica cookies",
+      "delivery": "Livrare și plată",
+      "returns": "Retur și rambursare",
+      "withdrawal": "Formular de retragere",
+      "contact": "Contact",
+      "about": "Despre noi"
+    },
+    "sellerPlaceholder": "[Numele vânzătorului, adresa]",
+    "taxIdPlaceholder": "[Cod fiscal]",
+    "payments": "Plată securizată: card bancar sau ramburs",
+    "shipping": "Livrare prin curier în toată România",
+    "anpc": "ANPC – Soluționarea alternativă a litigiilor",
+    "copyright": "© {year} {brand}. Toate drepturile rezervate.",
+    "taxIdLine": "Cod fiscal: {value}",
+    "vatIdLine": "Cod TVA UE: {value}",
+    "exIdLine": "ID scutire (EX): {value}",
+    "cookieSettings": "Setări cookie-uri"
+  },
+  "cookie": {
+    "title": "Folosim cookie-uri",
+    "text": "Folosim cookie-uri necesare pentru funcționarea magazinului. Cu acordul tău, folosim și cookie-uri de statistică și marketing.",
+    "acceptAll": "Acceptă toate",
+    "necessaryOnly": "Doar necesare",
+    "policy": "Politica cookies",
+    "settings": "Setări",
+    "save": "Salvează alegerea",
+    "necessary": "Necesare",
+    "necessaryText": "Fac magazinul să funcționeze (coș, cont, securitate). Sunt mereu active.",
+    "statistics": "Statistică",
+    "statisticsText": "Ne arată cum este folosit magazinul, în mod agregat.",
+    "marketing": "Marketing",
+    "marketingText": "Măsoară reclamele și personalizează ofertele.",
+    "reopen": "Setări cookie-uri"
+  },
+  "home": {
+    "slidesLabel": "Bannere principale",
+    "slideDot": "Arată bannerul {n}",
+    "pause": "Oprește derularea",
+    "play": "Pornește derularea",
+    "tilesLabel": "Categorii",
+    "countdown": {
+      "caption": "Se termină în",
+      "d": "{n} z",
+      "h": "{n} h",
+      "m": "{n} m"
+    },
+    "travel": {
+      "allowed": "Dimensiuni admise",
+      "bagType": "Tip bagaj"
+    },
+    "uspLabel": "Avantaje"
+  },
+  "notFound": {
+    "title": "Pagina nu a fost găsită",
+    "text": "Adresa nu există sau a fost mutată.",
+    "cta": "Înapoi la prima pagină"
+  },
+  "catalog": {
+    "productList": "Lista de produse",
+    "breadcrumb": "Navigare",
+    "home": "Acasă",
+    "readMore": "mai mult",
+    "readLess": "mai puțin",
+    "subcategories": "Subcategorii",
+    "allSubcategories": "Toate",
+    "productCount": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+    "filters": {
+      "title": "Filtre",
+      "open": "Filtre",
+      "close": "Închide filtrele",
+      "show": "Afișează {count, plural, one {# produs} few {# produse} other {# de produse}}",
+      "clear": "Șterge filtrele",
+      "removeFilter": "Elimină filtrul: {name}",
+      "active": "Filtre active",
+      "price": "Preț",
+      "priceMin": "De la",
+      "priceMax": "Până la",
+      "priceUnit": "lei",
+      "priceRange": "Interval de preț",
+      "priceMinSlider": "Preț minim",
+      "priceMaxSlider": "Preț maxim",
+      "brand": "Marcă",
+      "availability": "Disponibilitate",
+      "inStockOnly": "Doar produse în stoc",
+      "inStock": "În stoc",
+      "cabin": "Bagaj de cabină",
+      "cabinHint": "Arată doar trolerele care se potrivesc ca bagaj de cabină la compania aeriană aleasă.",
+      "cabinAny": "Orice companie",
+      "cabinFits": "Se potrivește: {airline}"
+    },
+    "sort": {
+      "label": "Sortează după",
+      "recommended": "Recomandate",
+      "newest": "Cele mai noi",
+      "price-asc": "Preț crescător",
+      "price-desc": "Preț descrescător",
+      "name": "Nume A–Z",
+      "rating": "Cele mai bine evaluate"
+    },
+    "card": {
+      "discount": "-{percent}%",
+      "new": "Nou",
+      "limitedStock": "Stoc limitat",
+      "wishlist": "Adaugă la favorite"
+    },
+    "pagination": {
+      "label": "Paginare",
+      "previous": "Pagina anterioară",
+      "next": "Pagina următoare",
+      "page": "Pagina {page}",
+      "currentPage": "Pagina {page}, pagina curentă",
+      "loadMore": "Încarcă mai multe",
+      "loading": "Se încarcă…",
+      "showing": "{shown} din {total} produse afișate"
+    },
+    "empty": {
+      "title": "Niciun produs nu corespunde filtrelor.",
+      "text": "Încearcă să elimini unele filtre sau vezi produsele noastre populare.",
+      "clear": "Șterge filtrele",
+      "popular": "Produse populare"
+    },
+    "meta": {
+      "fallbackDescription": "{name} – cumpără online de la {brand}. Livrare în toată România."
+    }
+  },
+  "product": {
+    "code": "Cod produs: {sku}",
+    "color": "Culoare",
+    "size": "Mărime",
+    "colorValue": "Culoare: {name}",
+    "sizeValue": "Mărime: {name}",
+    "soldOutVariant": "{name} (stoc epuizat)",
+    "omnibus": "Cel mai mic preț din ultimele 30 de zile: {price}",
+    "vat": {
+      "exempt": "Prețul nu include TVA – vânzător scutit de TVA (regim de scutire pentru întreprinderi mici, Ungaria).",
+      "smeCrossBorder": "Prețul nu include TVA – vânzător scutit de TVA (regim de scutire pentru întreprinderi mici).",
+      "ossIncluded": "Prețul include TVA {rate}%."
+    },
+    "stock": {
+      "in": "În stoc",
+      "low": "Stoc limitat",
+      "out": "Stoc epuizat",
+      "lowDetail": "doar {count} buc."
+    },
+    "delivery": {
+      "range": "Livrare estimată: {from} – {to}",
+      "single": "Livrare estimată: {date}",
+      "unavailable": "Momentan indisponibil. Revino în curând."
+    },
+    "quantity": {
+      "label": "Cantitate",
+      "decrease": "Scade cantitatea",
+      "increase": "Crește cantitatea"
+    },
+    "addToCart": "Adaugă în coș",
+    "soldOut": "Stoc epuizat",
+    "wishlist": "Adaugă la favorite",
+    "gallery": {
+      "label": "Galeria produsului",
+      "slide": "Imaginea {n} din {total}",
+      "thumbnails": "Imagini produs",
+      "showImage": "Arată imaginea {n}",
+      "zoom": "Mărește imaginea",
+      "close": "Închide",
+      "previous": "Imaginea anterioară",
+      "next": "Imaginea următoare",
+      "fullscreen": "Imagine mărită"
+    },
+    "cabin": {
+      "title": "Încape în bagajul de cabină?",
+      "yes": "Da",
+      "no": "Nu",
+      "footnote": "Dimensiunile sunt orientative. Verifică regulile actuale ale companiei aeriene înainte de zbor."
+    },
+    "sections": {
+      "description": "Descriere",
+      "specs": "Specificații",
+      "shipping": "Livrare și retur",
+      "safety": "Siguranța produsului",
+      "reviews": "Recenzii"
+    },
+    "shipping": {
+      "text": "Livrare prin curier în toată România. Ai dreptul să te răzgândești în 14 zile de la primirea coletului.",
+      "deliveryLink": "Livrare și plată",
+      "returnLink": "Retur și rambursare"
+    },
+    "safety": {
+      "manufacturer": "Producător",
+      "address": "Adresă",
+      "email": "Contact",
+      "warnings": "Avertismente",
+      "missing": "[Datele producătorului – de completat]"
+    },
+    "related": "Produse similare",
+    "recent": "Văzute recent",
+    "stickyLabel": "Comandă rapidă",
+    "cart": {
+      "added": "Produsul a fost adăugat în coș.",
+      "limited": "Am adăugat cantitatea maximă disponibilă în stoc.",
+      "error": "Nu am putut adăuga produsul. Încearcă din nou.",
+      "view": "Vezi coșul"
+    },
+    "wishlistAdded": "Salvat la favorite.",
+    "volume": {
+      "title": "Reducere în funcție de valoarea coșului",
+      "note": "Se aplică automat în coș, după prețurile la ofertă.",
+      "from": "Coș de la {amount}"
+    },
+    "earnPoints": "Câștigi {points} puncte de fidelitate",
+    "reviewsLink": "{count, plural, one {# recenzie} other {# recenzii}}"
+  },
+  "search": {
+    "metaTitle": "Căutare: {query}",
+    "metaTitleEmpty": "Căutare",
+    "title": "Rezultate pentru „{query}”",
+    "titleEmpty": "Căutare",
+    "promptText": "Scrie în caseta de căutare ce produs cauți: geantă, troler, rucsac…",
+    "count": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+    "categories": "Categorii",
+    "allCategories": "Toate",
+    "categoriesLabel": "Restrânge după categorie",
+    "sortLabel": "Sortează după",
+    "sort": {
+      "recommended": "Relevanță",
+      "newest": "Cele mai noi",
+      "price-asc": "Preț crescător",
+      "price-desc": "Preț descrescător",
+      "name": "Nume A–Z"
+    },
+    "empty": {
+      "title": "Nu am găsit nimic pentru „{query}”",
+      "text": "Verifică ortografia sau încearcă un termen mai general, de exemplu „geantă” sau „troler”.",
+      "popular": "Produse populare",
+      "home": "Înapoi la prima pagină"
+    }
+  },
+  "cart": {
+    "title": "Coșul tău",
+    "titleCount": "Coșul tău ({count})",
+    "metaTitle": "Coșul tău",
+    "empty": {
+      "title": "Coșul tău este gol",
+      "text": "Descoperă genți și bagaje create pentru fiecare drum.",
+      "cta": "Descoperă produsele"
+    },
+    "line": {
+      "remove": "Șterge",
+      "removeLabel": "Șterge din coș: {name}",
+      "quantity": "Cantitate pentru {name}",
+      "decrease": "Scade cantitatea",
+      "increase": "Crește cantitatea",
+      "each": "{price} / buc.",
+      "total": "Total produs",
+      "moveToFavorites": "Mută la favorite"
+    },
+    "issue": {
+      "out_of_stock": "Produs epuizat. Șterge-l din coș pentru a continua.",
+      "quantity_reduced": "Mai sunt doar {count} bucăți în stoc."
+    },
+    "summary": {
+      "title": "Sumar comandă",
+      "subtotal": "Subtotal",
+      "savings": "Ai economisit {amount}",
+      "shipping": "Livrare",
+      "free": "Gratuit",
+      "total": "Total",
+      "shippingCalculated": "{name}"
+    },
+    "freeShipping": {
+      "remaining": "Mai adaugă {amount} pentru livrare gratuită",
+      "reached": "Ai livrare gratuită!"
+    },
+    "checkout": "Finalizează comanda",
+    "continue": "Continuă cumpărăturile",
+    "blocked": "Rezolvă problemele din coș pentru a continua.",
+    "updating": "Se actualizează coșul…",
+    "stickyLabel": "Total coș",
+    "coupon": {
+      "title": "Cod de reducere",
+      "label": "Cod de reducere",
+      "apply": "Aplică",
+      "remove": "Elimină codul",
+      "applied": "Cod aplicat: {code}",
+      "problem": "Codul {code} nu se mai aplică acestui coș.",
+      "summary": "Cupon {code}",
+      "freeShipping": "Livrare gratuită",
+      "reason": {
+        "not_found": "Codul nu există.",
+        "disabled": "Codul nu este activ.",
+        "not_started": "Codul nu este încă valabil.",
+        "expired": "Codul a expirat.",
+        "min_cart": "Valoarea minimă a coșului este {amount}.",
+        "limit_reached": "Codul a fost folosit de prea multe ori.",
+        "customer_limit": "Ai folosit deja acest cod de numărul maxim de ori.",
+        "no_eligible": "Codul nu se aplică produselor din coș.",
+        "not_combinable": "Codul nu se poate combina cu produsele la ofertă sau cu reducerea de volum.",
+        "rate_limited": "Prea multe încercări. Încearcă din nou peste un minut.",
+        "empty": "Adaugă mai întâi produse în coș."
+      }
+    },
+    "volume": {
+      "summary": "Reducere de volum ({percent}%)",
+      "next": "Mai adaugă {amount} în coș și primești {percent}% reducere."
+    },
+    "points": {
+      "title": "Puncte de fidelitate",
+      "label": "Puncte de folosit",
+      "apply": "Folosește",
+      "remove": "Nu folosi punctele",
+      "applied": "Folosești {points} puncte (−{amount})",
+      "balance": "Ai {points} puncte de fidelitate ({amount})",
+      "pending": "{points} puncte în așteptare (devin utilizabile la 14 zile după livrare)",
+      "earn": "Cu această comandă câștigi {points} puncte.",
+      "range": "Între {min} și {max} puncte",
+      "notEnough": "Poți folosi puncte începând de la {min} puncte, în limita valorii coșului.",
+      "summary": "Puncte de fidelitate",
+      "guestEarn": "Cu această comandă câștigi {points} puncte de fidelitate.",
+      "guestLogin": "Intră în cont pentru a le folosi și a le colecta.",
+      "reason": {
+        "below_minimum": "Poți folosi cel puțin {min} puncte.",
+        "above_maximum": "Poți folosi cel mult {max} puncte pentru acest coș.",
+        "invalid": "Introdu un număr întreg de puncte.",
+        "not_signed_in": "Intră în cont pentru a folosi punctele.",
+        "empty": "Adaugă mai întâi produse în coș."
+      }
+    }
+  },
+  "checkout": {
+    "metaTitle": "Finalizare comandă",
+    "title": "Finalizează comanda",
+    "sections": {
+      "contact": "Date de contact",
+      "address": "Adresa de livrare",
+      "shipping": "Metoda de livrare",
+      "payment": "Metoda de plată"
+    },
+    "fields": {
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "phoneHint": "Ex.: 0721 234 567 sau +40 721 234 567",
+      "county": "Județ",
+      "countyPlaceholder": "Alege județul",
+      "city": "Localitate",
+      "street": "Stradă și număr",
+      "details": "Bloc / Scară / Apartament (opțional)",
+      "postalCode": "Cod poștal",
+      "postalHint": "6 cifre"
+    },
+    "errors": {
+      "required": "Completează acest câmp.",
+      "invalid": "Verifică valoarea introdusă.",
+      "too_long": "Textul este prea lung.",
+      "terms": "Pentru a continua trebuie să accepți termenii și politica de confidențialitate."
+    },
+    "shippingEta": "{min}–{max} zile lucrătoare",
+    "shippingFree": "Gratuit",
+    "payment": {
+      "COD": "Plată la livrare (ramburs)",
+      "CARD": "Card bancar",
+      "codFee": "Taxă ramburs: {amount}",
+      "codNote": "Plătești curierului când primești coletul."
+    },
+    "terms": "Am citit și accept <terms>Termenii și condițiile</terms> și <privacy>Politica de confidențialitate</privacy>.",
+    "newsletter": "Vreau să primesc oferte și noutăți pe e-mail (opțional).",
+    "submit": "Plasează comanda cu obligație de plată",
+    "submitting": "Se trimite comanda…",
+    "summary": {
+      "title": "Comanda ta",
+      "codFee": "Taxă ramburs",
+      "quantity": "Cantitate: {count}",
+      "edit": "Modifică coșul",
+      "subtotalLabel": "Subtotal",
+      "shippingLabel": "Livrare",
+      "totalLabel": "Total",
+      "couponLabel": "Cupon {code}",
+      "couponFreeShipping": "Livrare gratuită",
+      "volumeLabel": "Reducere de volum",
+      "pointsLabel": "Puncte de fidelitate"
+    },
+    "failures": {
+      "empty_cart": "Coșul tău este gol sau a expirat.",
+      "cart_issues": "Unele produse din coș nu mai sunt disponibile în cantitatea aleasă. Verifică coșul.",
+      "invalid_shipping": "Metoda de livrare aleasă nu mai este disponibilă.",
+      "invalid_payment": "Metoda de plată aleasă nu mai este disponibilă.",
+      "conflict": "Comanda a fost deja trimisă sau coșul s-a schimbat. Verifică coșul.",
+      "rate_limited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
+      "generic": "Nu am putut plasa comanda. Încearcă din nou.",
+      "coupon_invalid": "Codul de reducere nu mai este valabil pentru acest coș. Verifică coșul.",
+      "points_invalid": "Punctele de fidelitate nu mai pot fi folosite în această sumă. Verifică coșul."
+    },
+    "errorSummary": "Verifică câmpurile marcate."
+  },
+  "confirmation": {
+    "metaTitle": "Comanda a fost plasată",
+    "title": "Mulțumim pentru comandă!",
+    "orderNumber": "Comanda nr. {number}",
+    "emailNote": "Vei primi confirmarea pe e-mail la {email}.",
+    "deliveryEta": "Livrare estimată până la {date}",
+    "paymentCod": "Plată la livrare: {amount}. Plătești curierului când primești coletul.",
+    "paymentCard": "Plătit cu cardul.",
+    "paymentPending": "Așteptăm confirmarea plății.",
+    "items": "Produse",
+    "address": "Adresa de livrare",
+    "totals": "Sumar",
+    "subtotal": "Subtotal",
+    "shipping": "Livrare",
+    "codFee": "Taxă ramburs",
+    "total": "Total",
+    "free": "Gratuit",
+    "quantity": "Cantitate: {count}",
+    "withdrawalTitle": "Retragere din contract și retur",
+    "withdrawalText": "Informații despre retur și formularul de retragere:",
+    "withdrawalForm": "Formular de retragere",
+    "returnsInfo": "Retur și rambursare",
+    "continue": "Continuă cumpărăturile",
+    "notFound": "Comanda nu a fost găsită.",
+    "awaitingTitle": "Mai e un pas: plătește comanda"
+  },
+  "payment": {
+    "title": "Plătește cu cardul",
+    "amount": "Sumă de plată: {amount}",
+    "pay": "Plătește {amount}",
+    "paying": "Se procesează plata…",
+    "failed": "Plata nu a reușit. Verifică datele cardului sau încearcă alt card.",
+    "declined": "Cardul a fost refuzat. Încearcă alt card.",
+    "unavailable": "Plata cu cardul nu este disponibilă momentan. Te rugăm să ne contactezi, menționând numărul comenzii.",
+    "mockNotice": "Mod de test: nu se efectuează nicio plată reală. Card de test: 4242 4242 4242 4242 (reușită) sau 4000 0000 0000 0002 (refuzată).",
+    "cardNumber": "Număr card (test)",
+    "secure": "Plata este procesată securizat de Stripe; datele cardului nu ajung la noi."
+  },
+  "account": {
+    "metaTitle": "Contul meu",
+    "nav": {
+      "label": "Contul meu",
+      "overview": "Prezentare generală",
+      "orders": "Comenzi",
+      "addresses": "Adrese",
+      "favorites": "Favorite",
+      "settings": "Setări",
+      "logout": "Ieși din cont",
+      "loyalty": "Puncte de fidelitate"
+    },
+    "login": {
+      "metaTitle": "Autentificare",
+      "title": "Intră în cont",
+      "email": "E-mail",
+      "password": "Parolă",
+      "submit": "Intră în cont",
+      "submitting": "Se verifică…",
+      "forgot": "Ai uitat parola?",
+      "noAccount": "Nu ai cont încă?",
+      "register": "Creează un cont",
+      "guestNote": "Poți comanda și fără cont.",
+      "errors": {
+        "invalid": "E-mailul sau parola nu sunt corecte."
+      }
+    },
+    "register": {
+      "metaTitle": "Creează un cont",
+      "title": "Creează un cont",
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "email": "E-mail",
+      "password": "Parolă",
+      "passwordHint": "Cel puțin 10 caractere.",
+      "terms": "Am citit și accept Termenii și condițiile și Politica de confidențialitate.",
+      "termsLabel": "Am citit și accept <terms>Termenii și condițiile</terms> și <privacy>Politica de confidențialitate</privacy>.",
+      "submit": "Creează contul",
+      "submitting": "Se creează contul…",
+      "haveAccount": "Ai deja cont?",
+      "login": "Intră în cont",
+      "errors": {
+        "required": "Completează acest câmp.",
+        "invalid": "Verifică valoarea introdusă.",
+        "too_long": "Textul este prea lung.",
+        "too_short": "Parola trebuie să aibă cel puțin 10 caractere.",
+        "same_as_email": "Parola nu poate fi adresa de e-mail.",
+        "termsAccepted": "Pentru a continua trebuie să accepți termenii și politica de confidențialitate.",
+        "email_taken": "Există deja un cont cu acest e-mail. Intră în cont sau resetează parola.",
+        "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
+        "signin": "Contul a fost creat, dar autentificarea a eșuat. Intră în cont.",
+        "generic": "Nu am putut crea contul. Încearcă din nou."
+      },
+      "passwordTooLong": "Parola este prea lungă."
+    },
+    "forgot": {
+      "metaTitle": "Parolă uitată",
+      "title": "Ai uitat parola?",
+      "text": "Scrie adresa de e-mail a contului și îți trimitem un link pentru a alege o parolă nouă.",
+      "email": "E-mail",
+      "submit": "Trimite linkul",
+      "done": "Dacă există un cont cu această adresă, ți-am trimis un e-mail cu instrucțiuni. Verifică și dosarul Spam.",
+      "back": "Înapoi la autentificare"
+    },
+    "reset": {
+      "metaTitle": "Parolă nouă",
+      "title": "Alege o parolă nouă",
+      "password": "Parolă nouă",
+      "submit": "Salvează parola",
+      "invalid": "Linkul nu mai este valabil. Cere unul nou.",
+      "requestNew": "Cere un link nou",
+      "done": "Parola a fost schimbată. Acum poți intra în cont.",
+      "goLogin": "Intră în cont",
+      "errors": {
+        "too_short": "Parola trebuie să aibă cel puțin 10 caractere.",
+        "too_long": "Parola este prea lungă.",
+        "same_as_email": "Parola nu poate fi adresa de e-mail.",
+        "invalid_token": "Linkul nu mai este valabil. Cere unul nou."
+      }
+    },
+    "overview": {
+      "metaTitle": "Contul meu",
+      "title": "Contul meu",
+      "hello": "Bună, {name}!",
+      "helloAnonymous": "Bine ai venit!",
+      "lastOrders": "Ultimele comenzi",
+      "noOrders": "Nu ai plasat încă nicio comandă.",
+      "viewAll": "Vezi toate comenzile",
+      "startShopping": "Descoperă produsele",
+      "shortcuts": "Scurtături"
+    },
+    "orders": {
+      "metaTitle": "Comenzile mele",
+      "title": "Comenzile mele",
+      "empty": "Nu ai plasat încă nicio comandă.",
+      "orderNumber": "Comanda nr. {number}",
+      "placedOn": "Plasată la {date}",
+      "total": "Total",
+      "view": "Vezi detalii",
+      "track": "Urmărește coletul",
+      "moreItems": "+{count} produse",
+      "status": {
+        "NEW": "Nouă",
+        "AWAITING_PAYMENT": "Așteaptă plata",
+        "CONFIRMED": "Confirmată",
+        "FORWARDED": "Se pregătește",
+        "SUPPLIER_CONFIRMED": "Se pregătește",
+        "SHIPPED": "Expediată",
+        "DELIVERED": "Livrată",
+        "CLOSED": "Finalizată",
+        "CANCELLED": "Anulată",
+        "RETURN_IN_PROGRESS": "Retur în curs",
+        "REFUNDED": "Rambursată"
+      }
+    },
+    "order": {
+      "metaTitle": "Comanda nr. {number}",
+      "title": "Comanda nr. {number}",
+      "back": "Înapoi la comenzi",
+      "status": "Stare",
+      "payment": "Plată",
+      "carrier": "Curier",
+      "tracking": "Număr de urmărire",
+      "trackLink": "Urmărește coletul",
+      "delivery": "Livrare estimată până la {date}",
+      "withdrawal": "Formular de retragere"
+    },
+    "addresses": {
+      "metaTitle": "Adresele mele",
+      "title": "Adresele mele",
+      "empty": "Nu ai nicio adresă salvată.",
+      "add": "Adaugă o adresă",
+      "edit": "Modifică",
+      "delete": "Șterge",
+      "deleteConfirm": "Sigur vrei să ștergi această adresă?",
+      "default": "Implicită",
+      "makeDefault": "Folosește ca adresă implicită",
+      "save": "Salvează adresa",
+      "saving": "Se salvează…",
+      "cancel": "Renunță",
+      "tooMany": "Poți salva cel mult 10 adrese.",
+      "saved": "Adresa a fost salvată.",
+      "deleted": "Adresa a fost ștearsă.",
+      "generic": "Nu am putut salva adresa. Încearcă din nou."
+    },
+    "favorites": {
+      "metaTitle": "Favorite",
+      "title": "Favorite",
+      "empty": "Nu ai produse favorite încă. Apasă inima de pe un produs pentru a-l salva aici.",
+      "browse": "Descoperă produsele",
+      "count": "{count, plural, one {# produs} other {# produse}}"
+    },
+    "favorite": {
+      "add": "Adaugă la favorite",
+      "remove": "Șterge din favorite",
+      "added": "Salvat la favorite.",
+      "removed": "Șters din favorite.",
+      "loginRequired": "Intră în cont ca să salvezi produse la favorite.",
+      "login": "Intră în cont",
+      "moveToFavorites": "Mută la favorite",
+      "moved": "Produsul a fost mutat la favorite.",
+      "error": "Nu am putut actualiza favoritele."
+    },
+    "settings": {
+      "metaTitle": "Setări cont",
+      "title": "Setări cont",
+      "profile": "Date personale",
+      "email": "E-mail",
+      "emailHint": "Adresa de e-mail nu se poate schimba aici.",
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "phone": "Telefon (opțional)",
+      "language": "Limba preferată",
+      "languages": {
+        "ro": "Română",
+        "hu": "Magyar",
+        "en": "English"
+      },
+      "newsletter": "Vreau să primesc oferte și noutăți pe e-mail.",
+      "save": "Salvează",
+      "saving": "Se salvează…",
+      "saved": "Modificările au fost salvate.",
+      "generic": "Nu am putut salva modificările.",
+      "privacy": "Datele tale (GDPR)",
+      "privacyText": "Poți descărca toate datele pe care le avem despre tine sau poți cere ștergerea contului.",
+      "export": "Descarcă datele (JSON)",
+      "deletion": "Ștergerea contului",
+      "deletionText": "După cererea de ștergere, contul este anonimizat. Comenzile deja plasate se păstrează în evidențele contabile, așa cum cere legea.",
+      "deletionRequest": "Cere ștergerea contului",
+      "deletionRequested": "Ai cerut ștergerea contului la {date}. Te vom contacta pentru confirmare.",
+      "deletionCancel": "Retrage cererea"
+    },
+    "errors": {
+      "required": "Completează acest câmp.",
+      "invalid": "Verifică valoarea introdusă.",
+      "too_long": "Textul este prea lung."
+    },
+    "logoutDone": "Ai ieșit din cont.",
+    "loyalty": {
+      "metaTitle": "Puncte de fidelitate",
+      "title": "Puncte de fidelitate",
+      "disabled": "Programul de fidelitate nu este activ momentan.",
+      "intro": "Primești {percent}% din valoarea plătită înapoi în puncte; un punct valorează {value}. Punctele devin utilizabile la {days} zile după livrare.",
+      "available": "Puncte utilizabile",
+      "pending": "Puncte în așteptare",
+      "pendingHint": "Devin utilizabile la {days} zile după livrare",
+      "history": "Istoric",
+      "empty": "Încă nu ai puncte. Le primești la fiecare comandă.",
+      "availableOn": "utilizabile din {date}",
+      "expiresOn": "valabile până la {date}",
+      "type": {
+        "EARN_PENDING": "Puncte câștigate",
+        "EARN_AVAILABLE": "Puncte câștigate",
+        "REDEEM": "Puncte folosite",
+        "EXPIRE": "Puncte expirate",
+        "REVERT": "Puncte anulate",
+        "ADJUST": "Corecție"
+      },
+      "reason": {
+        "registration_bonus": "Bonus de înregistrare",
+        "order_cancelled": "Comandă anulată",
+        "expired": "Puncte expirate"
+      }
+    }
+  },
+  "pages": {
+    "romanianPrevails": "Versiunea în limba română prevalează.",
+    "sellerTitle": "Date vânzător",
+    "name": "Vânzător",
+    "address": "Adresă",
+    "taxId": "Cod fiscal",
+    "vatId": "Cod TVA UE",
+    "exId": "ID scutire (EX)",
+    "contactEmail": "E-mail",
+    "contactPhone": "Telefon",
+    "notSet": "[de completat]"
+  },
+  "withdrawal": {
+    "title": "Anunță retragerea din contract",
+    "intro": "Completează datele comenzii. Primești o copie pe e-mail, iar noi revenim cu pașii următori.",
+    "name": "Nume și prenume",
+    "email": "E-mail folosit la comandă",
+    "orderNumber": "Număr comandă",
+    "orderNumberHint": "Îl găsești în e-mailul de confirmare, de exemplu 1042.",
+    "items": "Produse (opțional)",
+    "itemsHint": "Dacă lași gol, ne referim la întreaga comandă.",
+    "reason": "Motiv (opțional)",
+    "submit": "Trimite",
+    "submitting": "Se trimite…",
+    "success": "Am primit anunțul tău. Ți-am trimis o copie pe e-mail.",
+    "sendFailed": "Nu am putut trimite anunțul acum. Încearcă din nou sau scrie-ne la adresa de contact.",
+    "rateLimited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
+    "download": "Descarcă formularul-model (.txt)",
+    "sampleTitle": "Formular de retragere",
+    "errors": {
+      "required": "Câmp obligatoriu.",
+      "invalid": "Valoare invalidă.",
+      "too_long": "Text prea lung."
+    }
+  },
+  "newsletter": {
+    "footerTitle": "Newsletter",
+    "footerText": "Oferte și noutăți, direct în e-mail.",
+    "label": "Adresa ta de e-mail",
+    "placeholder": "adresa@exemplu.ro",
+    "submit": "Abonează-te",
+    "notice": "Îți trimitem un e-mail de confirmare. Te poți dezabona oricând.",
+    "success": "Verifică-ți e-mailul: ți-am trimis un link de confirmare.",
+    "errors": {
+      "invalid": "Introdu o adresă de e-mail validă.",
+      "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
+    },
+    "confirm": {
+      "title": "Abonare la newsletter",
+      "ok": "Mulțumim! Abonarea ta este confirmată.",
+      "invalid": "Linkul nu mai este valabil.",
+      "expired": "Linkul a expirat. Te rugăm să te abonezi din nou.",
+      "home": "Înapoi la magazin"
+    },
+    "unsubscribe": {
+      "title": "Dezabonare de la newsletter",
+      "ok": "Te-ai dezabonat. Nu vei mai primi e-mailuri de la noi.",
+      "invalid": "Linkul nu este valabil.",
+      "home": "Înapoi la magazin"
+    }
+  },
+  "reviews": {
+    "title": "Recenzii",
+    "ratingLabel": "{average} din 5, {count, plural, one {# recenzie} other {# recenzii}}",
+    "summary": "{count, plural, one {# recenzie} other {# recenzii}}",
+    "none": "Încă nu există recenzii pentru acest produs.",
+    "verifiedNote": "Recenziile sunt scrise doar de clienți care au primit produsul.",
+    "shopReply": "Răspunsul magazinului",
+    "starsLabel": "{count, plural, one {# stea} other {# stele}}",
+    "distribution": "{count} recenzii de {stars} stele",
+    "orderLink": "Scrie o recenzie",
+    "orderDone": "Recenzie trimisă",
+    "write": {
+      "metaTitle": "Scrie o recenzie",
+      "title": "Scrie o recenzie",
+      "intro": "Spune-ne cum ți s-a părut produsul.",
+      "rating": "Nota ta",
+      "ratingOption": "{count} din 5",
+      "titleLabel": "Titlu (opțional)",
+      "body": "Recenzia ta",
+      "bodyHint": "Cel puțin 10 caractere.",
+      "name": "Numele tău",
+      "nameHint": "Se afișează doar prenumele și inițiala numelui de familie.",
+      "submit": "Trimite recenzia",
+      "success": "Mulțumim! Recenzia ta va apărea după verificare.",
+      "back": "Înapoi la magazin",
+      "errors": {
+        "rating": "Alege o notă de la 1 la 5.",
+        "required": "Câmp obligatoriu.",
+        "too_short": "Prea scurt.",
+        "too_long": "Prea lung.",
+        "invalid": "Valoare invalidă.",
+        "invalid_token": "Linkul nu este valabil.",
+        "not_delivered": "Poți scrie o recenzie după ce primești comanda.",
+        "already_reviewed": "Ai trimis deja o recenzie pentru acest produs.",
+        "no_product": "Produsul nu mai este disponibil pentru recenzii.",
+        "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
+      }
+    }
+  }
+}

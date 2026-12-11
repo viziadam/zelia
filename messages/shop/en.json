@@ -1,0 +1,835 @@
+{
+  "meta": {
+    "title": "{brand} – bags and travel gear",
+    "description": "Bags, suitcases and backpacks delivered in 2–4 working days across Romania."
+  },
+  "common": {
+    "close": "Close",
+    "loading": "Loading…",
+    "seeAll": "See all",
+    "skipToContent": "Skip to content"
+  },
+  "topbar": {
+    "freeShipping": "Free delivery across Romania on orders over {threshold} lei",
+    "returns": "14-day returns",
+    "region": "Announcements"
+  },
+  "header": {
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "search": "Search",
+    "searchPlaceholder": "Search bags, suitcases...",
+    "account": "My account",
+    "wishlist": "Wishlist",
+    "cart": "Cart",
+    "cartCount": "Cart, {count, plural, one {# item} other {# items}}",
+    "home": "{brand} – home page",
+    "mobileMenuTitle": "Main menu",
+    "suggestions": {
+      "label": "Search suggestions",
+      "categories": "Categories",
+      "products": "Products",
+      "all": "See all results for “{query}”",
+      "none": "No results for “{query}”",
+      "hint": "Type at least 2 letters"
+    }
+  },
+  "nav": {
+    "main": "Main navigation",
+    "bags": "Bags",
+    "travel": "Travel",
+    "promotions": "Sale",
+    "toggleSubmenu": "Open {name} submenu"
+  },
+  "menu": {
+    "seeAll": "See all: {name}",
+    "featuredEyebrow": "Autumn–winter collection",
+    "featuredTitle": "New in the collection",
+    "deliveryAndReturns": "Delivery and returns",
+    "language": "Language"
+  },
+  "language": {
+    "label": "Language",
+    "change": "Change language",
+    "ro": "Română",
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "localeSuggestion": {
+    "hu": {
+      "text": "Magyarul is elérhető",
+      "action": "átváltás",
+      "dismiss": "Bezárás"
+    },
+    "en": {
+      "text": "Also available in English",
+      "action": "switch",
+      "dismiss": "Dismiss"
+    }
+  },
+  "footer": {
+    "tagline": "Bags and travel gear, delivered straight to you.",
+    "shop": "Shop",
+    "info": "Information",
+    "contact": "Contact",
+    "links": {
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie policy",
+      "delivery": "Delivery and payment",
+      "returns": "Returns and refunds",
+      "withdrawal": "Withdrawal form",
+      "contact": "Contact",
+      "about": "About us"
+    },
+    "sellerPlaceholder": "[Seller name, address]",
+    "taxIdPlaceholder": "[Tax ID]",
+    "payments": "Secure payment: bank card or cash on delivery",
+    "shipping": "Courier delivery across Romania",
+    "anpc": "ANPC – Alternative dispute resolution",
+    "copyright": "© {year} {brand}. All rights reserved.",
+    "taxIdLine": "Tax number: {value}",
+    "vatIdLine": "EU VAT number: {value}",
+    "exIdLine": "Exemption ID (EX): {value}",
+    "cookieSettings": "Cookie settings"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "text": "We use cookies that are necessary for the shop to work. With your consent we also use statistics and marketing cookies.",
+    "acceptAll": "Accept all",
+    "necessaryOnly": "Necessary only",
+    "policy": "Cookie policy",
+    "settings": "Settings",
+    "save": "Save choice",
+    "necessary": "Necessary",
+    "necessaryText": "They make the shop work (cart, account, security). Always on.",
+    "statistics": "Statistics",
+    "statisticsText": "Show in aggregate how the shop is used.",
+    "marketing": "Marketing",
+    "marketingText": "Measure ads and personalise offers.",
+    "reopen": "Cookie settings"
+  },
+  "home": {
+    "slidesLabel": "Main banners",
+    "slideDot": "Show banner {n}",
+    "pause": "Pause slideshow",
+    "play": "Start slideshow",
+    "tilesLabel": "Categories",
+    "countdown": {
+      "caption": "Ends in",
+      "d": "{n} d",
+      "h": "{n} h",
+      "m": "{n} m"
+    },
+    "travel": {
+      "allowed": "Allowed size",
+      "bagType": "Bag type"
+    },
+    "uspLabel": "Benefits"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address does not exist or has been moved.",
+    "cta": "Back to the home page"
+  },
+  "catalog": {
+    "productList": "Product list",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "readMore": "more",
+    "readLess": "less",
+    "subcategories": "Subcategories",
+    "allSubcategories": "All",
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "filters": {
+      "title": "Filters",
+      "open": "Filters",
+      "close": "Close filters",
+      "show": "Show {count, plural, one {# product} other {# products}}",
+      "clear": "Clear filters",
+      "removeFilter": "Remove filter: {name}",
+      "active": "Active filters",
+      "price": "Price",
+      "priceMin": "From",
+      "priceMax": "To",
+      "priceUnit": "RON",
+      "priceRange": "Price range",
+      "priceMinSlider": "Minimum price",
+      "priceMaxSlider": "Maximum price",
+      "brand": "Brand",
+      "availability": "Availability",
+      "inStockOnly": "In stock only",
+      "inStock": "In stock",
+      "cabin": "Cabin luggage",
+      "cabinHint": "Shows only suitcases that meet the cabin-bag size of the chosen airline.",
+      "cabinAny": "Any airline",
+      "cabinFits": "Fits: {airline}"
+    },
+    "sort": {
+      "label": "Sort by",
+      "recommended": "Recommended",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "name": "Name A–Z",
+      "rating": "Best rated"
+    },
+    "card": {
+      "discount": "-{percent}%",
+      "new": "New",
+      "limitedStock": "Low stock",
+      "wishlist": "Add to wishlist"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}",
+      "currentPage": "Page {page}, current page",
+      "loadMore": "Load more",
+      "loading": "Loading…",
+      "showing": "{shown} of {total} products shown"
+    },
+    "empty": {
+      "title": "No product matches your filters.",
+      "text": "Try removing some filters or take a look at our popular products.",
+      "clear": "Clear filters",
+      "popular": "Popular products"
+    },
+    "meta": {
+      "fallbackDescription": "{name} – buy online from {brand}. Delivery across Romania."
+    }
+  },
+  "product": {
+    "code": "Product code: {sku}",
+    "color": "Color",
+    "size": "Size",
+    "colorValue": "Color: {name}",
+    "sizeValue": "Size: {name}",
+    "soldOutVariant": "{name} (sold out)",
+    "omnibus": "Lowest price in the last 30 days: {price}",
+    "vat": {
+      "exempt": "Price excludes VAT – seller exempt from VAT (small business exemption, Hungary).",
+      "smeCrossBorder": "Price excludes VAT – seller exempt from VAT (small business exemption).",
+      "ossIncluded": "Price includes {rate}% VAT."
+    },
+    "stock": {
+      "in": "In stock",
+      "low": "Low stock",
+      "out": "Sold out",
+      "lowDetail": "only {count} left"
+    },
+    "delivery": {
+      "range": "Estimated delivery: {from} – {to}",
+      "single": "Estimated delivery: {date}",
+      "unavailable": "Currently unavailable. Please check back soon."
+    },
+    "quantity": {
+      "label": "Quantity",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity"
+    },
+    "addToCart": "Add to cart",
+    "soldOut": "Sold out",
+    "wishlist": "Add to wishlist",
+    "gallery": {
+      "label": "Product gallery",
+      "slide": "Image {n} of {total}",
+      "thumbnails": "Product images",
+      "showImage": "Show image {n}",
+      "zoom": "Zoom image",
+      "close": "Close",
+      "previous": "Previous image",
+      "next": "Next image",
+      "fullscreen": "Enlarged image"
+    },
+    "cabin": {
+      "title": "Does it fit as cabin luggage?",
+      "yes": "Yes",
+      "no": "No",
+      "footnote": "Dimensions are indicative. Check the airline's current rules before you fly."
+    },
+    "sections": {
+      "description": "Description",
+      "specs": "Specifications",
+      "shipping": "Delivery and returns",
+      "safety": "Product safety",
+      "reviews": "Reviews"
+    },
+    "shipping": {
+      "text": "We deliver by courier across Romania. You may withdraw from the purchase within 14 days of receiving the parcel.",
+      "deliveryLink": "Delivery and payment",
+      "returnLink": "Returns and refunds"
+    },
+    "safety": {
+      "manufacturer": "Manufacturer",
+      "address": "Address",
+      "email": "Contact",
+      "warnings": "Warnings",
+      "missing": "[Manufacturer details – to be completed]"
+    },
+    "related": "Similar products",
+    "recent": "Recently viewed",
+    "stickyLabel": "Quick order",
+    "cart": {
+      "added": "The product was added to your cart.",
+      "limited": "We added the maximum quantity available in stock.",
+      "error": "We could not add the product. Please try again.",
+      "view": "View cart"
+    },
+    "wishlistAdded": "Saved to favorites.",
+    "volume": {
+      "title": "Discount by cart value",
+      "note": "Applied automatically in the cart, after sale prices.",
+      "from": "Cart from {amount}"
+    },
+    "earnPoints": "You earn {points} loyalty points",
+    "reviewsLink": "{count, plural, one {# review} other {# reviews}}"
+  },
+  "search": {
+    "metaTitle": "Search: {query}",
+    "metaTitleEmpty": "Search",
+    "title": "Results for “{query}”",
+    "titleEmpty": "Search",
+    "promptText": "Type what you are looking for in the search box: bag, suitcase, backpack…",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "categories": "Categories",
+    "allCategories": "All",
+    "categoriesLabel": "Narrow by category",
+    "sortLabel": "Sort by",
+    "sort": {
+      "recommended": "Relevance",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "name": "Name A–Z"
+    },
+    "empty": {
+      "title": "Nothing found for “{query}”",
+      "text": "Check the spelling or try a more general term, for example “bag” or “suitcase”.",
+      "popular": "Popular products",
+      "home": "Back to the home page"
+    }
+  },
+  "cart": {
+    "title": "Your cart",
+    "titleCount": "Your cart ({count})",
+    "metaTitle": "Your cart",
+    "empty": {
+      "title": "Your cart is empty",
+      "text": "Discover bags and luggage made for every journey.",
+      "cta": "Browse products"
+    },
+    "line": {
+      "remove": "Remove",
+      "removeLabel": "Remove from cart: {name}",
+      "quantity": "Quantity for {name}",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "each": "{price} each",
+      "total": "Line total",
+      "moveToFavorites": "Move to favorites"
+    },
+    "issue": {
+      "out_of_stock": "This product is sold out. Remove it from the cart to continue.",
+      "quantity_reduced": "Only {count} left in stock."
+    },
+    "summary": {
+      "title": "Order summary",
+      "subtotal": "Subtotal",
+      "savings": "You save {amount}",
+      "shipping": "Shipping",
+      "free": "Free",
+      "total": "Total",
+      "shippingCalculated": "{name}"
+    },
+    "freeShipping": {
+      "remaining": "Add {amount} more for free shipping",
+      "reached": "You get free shipping!"
+    },
+    "checkout": "Proceed to checkout",
+    "continue": "Continue shopping",
+    "blocked": "Fix the issues in your cart to continue.",
+    "updating": "Updating your cart…",
+    "stickyLabel": "Cart total",
+    "coupon": {
+      "title": "Discount code",
+      "label": "Discount code",
+      "apply": "Apply",
+      "remove": "Remove code",
+      "applied": "Code applied: {code}",
+      "problem": "The code {code} no longer applies to this cart.",
+      "summary": "Coupon {code}",
+      "freeShipping": "Free shipping",
+      "reason": {
+        "not_found": "This code does not exist.",
+        "disabled": "This code is not active.",
+        "not_started": "This code is not valid yet.",
+        "expired": "This code has expired.",
+        "min_cart": "The minimum cart value is {amount}.",
+        "limit_reached": "This code has been used too many times.",
+        "customer_limit": "You have already used this code the maximum number of times.",
+        "no_eligible": "This code does not apply to the products in your cart.",
+        "not_combinable": "This code cannot be combined with sale items or the volume discount.",
+        "rate_limited": "Too many attempts. Try again in a minute.",
+        "empty": "Add products to your cart first."
+      }
+    },
+    "volume": {
+      "summary": "Volume discount ({percent}%)",
+      "next": "Add {amount} more to your cart and get {percent}% off."
+    },
+    "points": {
+      "title": "Loyalty points",
+      "label": "Points to use",
+      "apply": "Use points",
+      "remove": "Do not use points",
+      "applied": "Using {points} points (−{amount})",
+      "balance": "You have {points} loyalty points ({amount})",
+      "pending": "{points} points pending (usable 14 days after delivery)",
+      "earn": "You earn {points} points with this order.",
+      "range": "Between {min} and {max} points",
+      "notEnough": "You can use points from {min} points, up to the value of the cart.",
+      "summary": "Loyalty points",
+      "guestEarn": "You earn {points} loyalty points with this order.",
+      "guestLogin": "Sign in to collect and use them.",
+      "reason": {
+        "below_minimum": "You can use at least {min} points.",
+        "above_maximum": "You can use at most {max} points on this cart.",
+        "invalid": "Enter a whole number of points.",
+        "not_signed_in": "Sign in to use your points.",
+        "empty": "Add products to the cart first."
+      }
+    }
+  },
+  "checkout": {
+    "metaTitle": "Checkout",
+    "title": "Checkout",
+    "sections": {
+      "contact": "Contact details",
+      "address": "Delivery address",
+      "shipping": "Delivery method",
+      "payment": "Payment method"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "phoneHint": "E.g. 0721 234 567 or +40 721 234 567",
+      "county": "County (Județ)",
+      "countyPlaceholder": "Choose a county",
+      "city": "City / town",
+      "street": "Street and number",
+      "details": "Block / Staircase / Apartment (optional)",
+      "postalCode": "Postal code",
+      "postalHint": "6 digits"
+    },
+    "errors": {
+      "required": "Please fill in this field.",
+      "invalid": "Please check the value.",
+      "too_long": "The text is too long.",
+      "terms": "You need to accept the terms and the privacy policy to continue."
+    },
+    "shippingEta": "{min}–{max} working days",
+    "shippingFree": "Free",
+    "payment": {
+      "COD": "Cash on delivery",
+      "CARD": "Bank card",
+      "codFee": "Cash-on-delivery fee: {amount}",
+      "codNote": "You pay the courier when you receive the parcel."
+    },
+    "terms": "I have read and accept the <terms>Terms and conditions</terms> and the <privacy>Privacy policy</privacy>.",
+    "newsletter": "I would like to receive offers and news by e-mail (optional).",
+    "submit": "Place order with obligation to pay",
+    "submitting": "Placing your order…",
+    "summary": {
+      "title": "Your order",
+      "codFee": "Cash-on-delivery fee",
+      "quantity": "Quantity: {count}",
+      "edit": "Edit cart",
+      "subtotalLabel": "Subtotal",
+      "shippingLabel": "Shipping",
+      "totalLabel": "Total",
+      "couponLabel": "Coupon {code}",
+      "couponFreeShipping": "Free shipping",
+      "volumeLabel": "Volume discount",
+      "pointsLabel": "Loyalty points"
+    },
+    "failures": {
+      "empty_cart": "Your cart is empty or has expired.",
+      "cart_issues": "Some products are no longer available in the chosen quantity. Please check your cart.",
+      "invalid_shipping": "The chosen delivery method is no longer available.",
+      "invalid_payment": "The chosen payment method is no longer available.",
+      "conflict": "The order was already placed or your cart changed. Please check your cart.",
+      "rate_limited": "Too many attempts. Please try again in a few minutes.",
+      "generic": "We could not place your order. Please try again.",
+      "coupon_invalid": "The discount code is no longer valid for this cart. Check your cart.",
+      "points_invalid": "The loyalty points can no longer be used for this amount. Check your cart."
+    },
+    "errorSummary": "Please check the highlighted fields."
+  },
+  "confirmation": {
+    "metaTitle": "Order placed",
+    "title": "Thank you for your order!",
+    "orderNumber": "Order no. {number}",
+    "emailNote": "You will receive the confirmation by e-mail at {email}.",
+    "deliveryEta": "Estimated delivery by {date}",
+    "paymentCod": "Pay on delivery: {amount}. You pay the courier when you receive the parcel.",
+    "paymentCard": "Paid by card.",
+    "paymentPending": "We are waiting for the payment confirmation.",
+    "items": "Items",
+    "address": "Delivery address",
+    "totals": "Summary",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "codFee": "Cash-on-delivery fee",
+    "total": "Total",
+    "free": "Free",
+    "quantity": "Quantity: {count}",
+    "withdrawalTitle": "Withdrawal and returns",
+    "withdrawalText": "Information about returns and the withdrawal form:",
+    "withdrawalForm": "Withdrawal form",
+    "returnsInfo": "Returns and refunds",
+    "continue": "Continue shopping",
+    "notFound": "Order not found.",
+    "awaitingTitle": "One more step: pay for your order"
+  },
+  "payment": {
+    "title": "Pay by card",
+    "amount": "Amount due: {amount}",
+    "pay": "Pay {amount}",
+    "paying": "Processing payment…",
+    "failed": "The payment did not go through. Check your card details or try another card.",
+    "declined": "The card was declined. Try another card.",
+    "unavailable": "Card payment is not available right now. Please contact us and mention your order number.",
+    "mockNotice": "Test mode: no real payment is made. Test card: 4242 4242 4242 4242 (success) or 4000 0000 0000 0002 (declined).",
+    "cardNumber": "Card number (test)",
+    "secure": "The payment is processed securely by Stripe; your card details never reach us."
+  },
+  "account": {
+    "metaTitle": "My account",
+    "nav": {
+      "label": "My account",
+      "overview": "Overview",
+      "orders": "Orders",
+      "addresses": "Addresses",
+      "favorites": "Favorites",
+      "settings": "Settings",
+      "logout": "Sign out",
+      "loyalty": "Loyalty points"
+    },
+    "login": {
+      "metaTitle": "Sign in",
+      "title": "Sign in",
+      "email": "E-mail",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Checking…",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "register": "Create an account",
+      "guestNote": "You can also order without an account.",
+      "errors": {
+        "invalid": "The e-mail or password is not correct."
+      }
+    },
+    "register": {
+      "metaTitle": "Create an account",
+      "title": "Create an account",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "E-mail",
+      "password": "Password",
+      "passwordHint": "At least 10 characters.",
+      "terms": "I have read and accept the Terms and Conditions and the Privacy Policy.",
+      "termsLabel": "I have read and accept the <terms>Terms and Conditions</terms> and the <privacy>Privacy Policy</privacy>.",
+      "submit": "Create account",
+      "submitting": "Creating your account…",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "errors": {
+        "required": "Please fill in this field.",
+        "invalid": "Please check the value.",
+        "too_long": "The text is too long.",
+        "too_short": "The password must have at least 10 characters.",
+        "same_as_email": "The password cannot be your e-mail address.",
+        "termsAccepted": "To continue you must accept the terms and the privacy policy.",
+        "email_taken": "An account with this e-mail already exists. Sign in or reset your password.",
+        "rate_limited": "Too many attempts. Please try again later.",
+        "signin": "Your account was created but signing in failed. Please sign in.",
+        "generic": "We could not create the account. Please try again."
+      },
+      "passwordTooLong": "The password is too long."
+    },
+    "forgot": {
+      "metaTitle": "Forgot password",
+      "title": "Forgot your password?",
+      "text": "Enter the e-mail address of your account and we will send you a link to choose a new password.",
+      "email": "E-mail",
+      "submit": "Send the link",
+      "done": "If an account exists for this address, we have sent an e-mail with instructions. Check your spam folder too.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "metaTitle": "New password",
+      "title": "Choose a new password",
+      "password": "New password",
+      "submit": "Save password",
+      "invalid": "This link is no longer valid. Please request a new one.",
+      "requestNew": "Request a new link",
+      "done": "Your password has been changed. You can sign in now.",
+      "goLogin": "Sign in",
+      "errors": {
+        "too_short": "The password must have at least 10 characters.",
+        "too_long": "The password is too long.",
+        "same_as_email": "The password cannot be your e-mail address.",
+        "invalid_token": "This link is no longer valid. Please request a new one."
+      }
+    },
+    "overview": {
+      "metaTitle": "My account",
+      "title": "My account",
+      "hello": "Hello, {name}!",
+      "helloAnonymous": "Welcome back!",
+      "lastOrders": "Latest orders",
+      "noOrders": "You have not placed an order yet.",
+      "viewAll": "View all orders",
+      "startShopping": "Browse products",
+      "shortcuts": "Shortcuts"
+    },
+    "orders": {
+      "metaTitle": "My orders",
+      "title": "My orders",
+      "empty": "You have not placed an order yet.",
+      "orderNumber": "Order no. {number}",
+      "placedOn": "Placed on {date}",
+      "total": "Total",
+      "view": "View details",
+      "track": "Track the parcel",
+      "moreItems": "+{count} items",
+      "status": {
+        "NEW": "New",
+        "AWAITING_PAYMENT": "Awaiting payment",
+        "CONFIRMED": "Confirmed",
+        "FORWARDED": "Being prepared",
+        "SUPPLIER_CONFIRMED": "Being prepared",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CLOSED": "Completed",
+        "CANCELLED": "Cancelled",
+        "RETURN_IN_PROGRESS": "Return in progress",
+        "REFUNDED": "Refunded"
+      }
+    },
+    "order": {
+      "metaTitle": "Order no. {number}",
+      "title": "Order no. {number}",
+      "back": "Back to orders",
+      "status": "Status",
+      "payment": "Payment",
+      "carrier": "Carrier",
+      "tracking": "Tracking number",
+      "trackLink": "Track the parcel",
+      "delivery": "Estimated delivery by {date}",
+      "withdrawal": "Withdrawal form"
+    },
+    "addresses": {
+      "metaTitle": "My addresses",
+      "title": "My addresses",
+      "empty": "You have no saved address.",
+      "add": "Add an address",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Do you really want to delete this address?",
+      "default": "Default",
+      "makeDefault": "Use as default address",
+      "save": "Save address",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "tooMany": "You can save up to 10 addresses.",
+      "saved": "The address was saved.",
+      "deleted": "The address was deleted.",
+      "generic": "We could not save the address. Please try again."
+    },
+    "favorites": {
+      "metaTitle": "Favorites",
+      "title": "Favorites",
+      "empty": "You have no favorites yet. Tap the heart on a product to save it here.",
+      "browse": "Browse products",
+      "count": "{count, plural, one {# product} other {# products}}"
+    },
+    "favorite": {
+      "add": "Add to favorites",
+      "remove": "Remove from favorites",
+      "added": "Saved to favorites.",
+      "removed": "Removed from favorites.",
+      "loginRequired": "Sign in to save products to your favorites.",
+      "login": "Sign in",
+      "moveToFavorites": "Move to favorites",
+      "moved": "The product was moved to your favorites.",
+      "error": "We could not update your favorites."
+    },
+    "settings": {
+      "metaTitle": "Account settings",
+      "title": "Account settings",
+      "profile": "Personal details",
+      "email": "E-mail",
+      "emailHint": "The e-mail address cannot be changed here.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone (optional)",
+      "language": "Preferred language",
+      "languages": {
+        "ro": "Română",
+        "hu": "Magyar",
+        "en": "English"
+      },
+      "newsletter": "I want to receive offers and news by e-mail.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Your changes were saved.",
+      "generic": "We could not save your changes.",
+      "privacy": "Your data (GDPR)",
+      "privacyText": "You can download all the data we hold about you, or ask for your account to be deleted.",
+      "export": "Download my data (JSON)",
+      "deletion": "Delete account",
+      "deletionText": "After a deletion request the account is anonymised. Orders already placed are kept in our accounting records, as the law requires.",
+      "deletionRequest": "Request account deletion",
+      "deletionRequested": "You asked for your account to be deleted on {date}. We will contact you to confirm.",
+      "deletionCancel": "Withdraw the request"
+    },
+    "errors": {
+      "required": "Please fill in this field.",
+      "invalid": "Please check the value.",
+      "too_long": "The text is too long."
+    },
+    "logoutDone": "You have signed out.",
+    "loyalty": {
+      "metaTitle": "Loyalty points",
+      "title": "Loyalty points",
+      "disabled": "The loyalty program is not active at the moment.",
+      "intro": "You get {percent}% of what you pay back in points; one point is worth {value}. Points become usable {days} days after delivery.",
+      "available": "Usable points",
+      "pending": "Pending points",
+      "pendingHint": "Usable {days} days after delivery",
+      "history": "History",
+      "empty": "You have no points yet. You get them with every order.",
+      "availableOn": "usable from {date}",
+      "expiresOn": "valid until {date}",
+      "type": {
+        "EARN_PENDING": "Points earned",
+        "EARN_AVAILABLE": "Points earned",
+        "REDEEM": "Points used",
+        "EXPIRE": "Points expired",
+        "REVERT": "Points revoked",
+        "ADJUST": "Adjustment"
+      },
+      "reason": {
+        "registration_bonus": "Welcome bonus",
+        "order_cancelled": "Order cancelled",
+        "expired": "Points expired"
+      }
+    }
+  },
+  "pages": {
+    "romanianPrevails": "The Romanian version prevails.",
+    "sellerTitle": "Seller details",
+    "name": "Seller",
+    "address": "Address",
+    "taxId": "Tax number",
+    "vatId": "EU VAT number",
+    "exId": "Exemption ID (EX)",
+    "contactEmail": "E-mail",
+    "contactPhone": "Phone",
+    "notSet": "[to be completed]"
+  },
+  "withdrawal": {
+    "title": "Notify your withdrawal",
+    "intro": "Enter the order details. You get a copy by e-mail and we come back with the next steps.",
+    "name": "Full name",
+    "email": "E-mail used for the order",
+    "orderNumber": "Order number",
+    "orderNumberHint": "You find it in the confirmation e-mail, for example 1042.",
+    "items": "Items (optional)",
+    "itemsHint": "Leave empty to refer to the whole order.",
+    "reason": "Reason (optional)",
+    "submit": "Send",
+    "submitting": "Sending…",
+    "success": "We received your notice. A copy was sent to your e-mail.",
+    "sendFailed": "The notice could not be sent right now. Try again or write to the contact address.",
+    "rateLimited": "Too many attempts. Try again in a few minutes.",
+    "download": "Download the model form (.txt)",
+    "sampleTitle": "Withdrawal form",
+    "errors": {
+      "required": "Required.",
+      "invalid": "Invalid value.",
+      "too_long": "Text is too long."
+    }
+  },
+  "newsletter": {
+    "footerTitle": "Newsletter",
+    "footerText": "Offers and news straight to your inbox.",
+    "label": "Your e-mail address",
+    "placeholder": "you@example.com",
+    "submit": "Subscribe",
+    "notice": "We send a confirmation e-mail. You can unsubscribe at any time.",
+    "success": "Check your inbox: we sent you a confirmation link.",
+    "errors": {
+      "invalid": "Enter a valid e-mail address.",
+      "rate_limited": "Too many attempts. Please try again later."
+    },
+    "confirm": {
+      "title": "Newsletter subscription",
+      "ok": "Thank you! Your subscription is confirmed.",
+      "invalid": "The link is no longer valid.",
+      "expired": "The link has expired. Please subscribe again.",
+      "home": "Back to the shop"
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe from the newsletter",
+      "ok": "You are unsubscribed. We will not send you any more e-mails.",
+      "invalid": "The link is not valid.",
+      "home": "Back to the shop"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "ratingLabel": "{average} out of 5, {count, plural, one {# review} other {# reviews}}",
+    "summary": "{count, plural, one {# review} other {# reviews}}",
+    "none": "There are no reviews for this product yet.",
+    "verifiedNote": "Only customers who received the product can write a review.",
+    "shopReply": "Reply from the shop",
+    "starsLabel": "{count, plural, one {# star} other {# stars}}",
+    "distribution": "{count} reviews with {stars} stars",
+    "orderLink": "Write a review",
+    "orderDone": "Review sent",
+    "write": {
+      "metaTitle": "Write a review",
+      "title": "Write a review",
+      "intro": "Tell us how the product worked out for you.",
+      "rating": "Your rating",
+      "ratingOption": "{count} out of 5",
+      "titleLabel": "Title (optional)",
+      "body": "Your review",
+      "bodyHint": "At least 10 characters.",
+      "name": "Your name",
+      "nameHint": "Only your first name and the initial of your last name are shown.",
+      "submit": "Send review",
+      "success": "Thank you! Your review will appear once it has been checked.",
+      "back": "Back to the shop",
+      "errors": {
+        "rating": "Pick a rating from 1 to 5.",
+        "required": "Required field.",
+        "too_short": "Too short.",
+        "too_long": "Too long.",
+        "invalid": "Invalid value.",
+        "invalid_token": "The link is not valid.",
+        "not_delivered": "You can write a review once your order has arrived.",
+        "already_reviewed": "You have already sent a review for this product.",
+        "no_product": "This product can no longer be reviewed.",
+        "rate_limited": "Too many attempts. Please try again later."
+      }
+    }
+  }
+}

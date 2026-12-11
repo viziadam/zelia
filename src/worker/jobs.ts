@@ -1,0 +1,126 @@
+import { runFeedSyncIfDue } from '@/server/suppliers/feed-sync';
+import {
+  pollSupplierOrderStatuses,
+  runShoprenterSyncIfDue,
+} from '@/server/suppliers/shoprenter-sync';
+import { isDue } from '@/domain/backup';
+import { listBackups, runBackup } from '@/server/backup';
+import { latestRates, refreshBnrRates } from '@/server/fx';
+import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
+import { runAbandonedCartPass } from '@/server/newsletter';
+import { runReviewRequestPass } from '@/server/reviews';
+import { runForwardingPass } from '@/server/suppliers/forward';
+
+export type JobLog = (msg: string, extra?: Record<string, unknown>) => void;
+
+/** Orders confirmed and not yet forwarded go to the supplier (when automatic forwarding is on). */
+export async function forwardingJob(log: JobLog, now = new Date()): Promise<void> {
+  const r = await runForwardingPass(now);
+  if (r.forwarded || r.failed) log('forwarding pass', r);
+}
+
+/**
+ * Downloads the BNR reference rates once a day. The BNR publishes on working days around 13:00
+ * Bucharest time, so from 12:00 UTC a day without a stored rate is retried (at most every 30 minutes).
+ */
+let lastRatesAttempt = 0;
+const RATES_RETRY_MS = 30 * 60_000;
+
+export async function ratesJob(log: JobLog, now = new Date()): Promise<void> {
+  const day = now.getUTCDay();
+  if (day === 0 || day === 6 || now.getUTCHours() < 12) return;
+  const latest = await latestRates('bnr');
+  const today = now.toISOString().slice(0, 10);
+  if (latest.eurRon?.date.toISOString().slice(0, 10) === today) return;
+  if (now.getTime() - lastRatesAttempt < RATES_RETRY_MS) return;
+  lastRatesAttempt = now.getTime();
+  const r = await refreshBnrRates();
+  log(
+    r.ok ? 'bnr rates stored' : 'bnr rates unavailable',
+    r.ok ? { date: r.rates.date } : { reason: r.reason },
+  );
+}
+
+/** A database backup once a day (when the newest one is 24 hours old); a failed attempt is retried after 30 minutes. */
+let lastBackupAttempt = 0;
+const BACKUP_RETRY_MS = 30 * 60_000;
+
+export async function backupJob(log: JobLog, now = new Date()): Promise<void> {
+  const [latest] = await listBackups();
+  if (!isDue(latest?.at ?? null, now)) return;
+  if (now.getTime() - lastBackupAttempt < BACKUP_RETRY_MS) return;
+  lastBackupAttempt = now.getTime();
+  const r = await runBackup(now);
+  log(
+    r.ok ? 'backup written' : 'backup failed',
+    r.ok ? { file: r.file.name, bytes: r.file.bytes } : { error: r.error },
+  );
+}
+
+/**
+ * Loyalty housekeeping, at most every 30 minutes: pending points whose withdrawal period is over
+ * become available, and points past their validity are written off with an EXPIRE entry. Both are
+ * idempotent (balances are derived from the ledger either way), so running on two workers is harmless.
+ */
+let lastLoyaltyRun = 0;
+const LOYALTY_EVERY_MS = 30 * 60_000;
+
+export async function loyaltyJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastLoyaltyRun < LOYALTY_EVERY_MS) return;
+  lastLoyaltyRun = now.getTime();
+  const released = await releaseDueEarnings(now);
+  const expired = await expireDuePoints(now);
+  if (released || expired.points) log('loyalty pass', { released, ...expired });
+}
+
+/** Abandoned-cart reminders, checked every 15 minutes (the delay itself is a setting; see `isAbandonedCartDue`). */
+let lastAbandonedRun = 0;
+const ABANDONED_EVERY_MS = 15 * 60_000;
+
+export async function abandonedCartJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastAbandonedRun < ABANDONED_EVERY_MS) return;
+  lastAbandonedRun = now.getTime();
+  const r = await runAbandonedCartPass(now);
+  if (r.sent) log('abandoned cart reminders', r);
+}
+
+/** Review requests after delivery, checked every 30 minutes (the delay itself is a setting). */
+let lastReviewRun = 0;
+const REVIEW_EVERY_MS = 30 * 60_000;
+
+export async function reviewRequestJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastReviewRun < REVIEW_EVERY_MS) return;
+  lastReviewRun = now.getTime();
+  const r = await runReviewRequestPass(now);
+  if (r.sent) log('review requests', r);
+}
+
+/**
+ * Supplier feed import: runs when the feed mode is on and the configured interval has passed since
+ * the last run (the run history is the schedule, so a restart does not skip or double a run).
+ * A failed run is also a run: the next attempt comes after one interval, never every minute.
+ */
+export async function feedSyncJob(log: JobLog, now = new Date()): Promise<void> {
+  const r = await runFeedSyncIfDue(now);
+  if (!r) return;
+  log(
+    r.ok ? 'supplier feed synced' : 'supplier feed failed',
+    r.ok ? { ...r.stats } : { error: r.code },
+  );
+}
+
+/**
+ * Shoprenter mode: stock and prices are polled at the configured interval (the shop has no webhook
+ * for products), and forwarded orders are asked about every 10 minutes so a shipment reaches the
+ * customer even when a webhook was missed. Both are no-ops in any other mode.
+ */
+export async function shoprenterJob(log: JobLog, now = new Date()): Promise<void> {
+  const sync = await runShoprenterSyncIfDue(now);
+  if (sync)
+    log(
+      sync.ok ? 'shoprenter stock synced' : 'shoprenter sync failed',
+      sync.ok ? { ...sync.stats } : { error: sync.code },
+    );
+  const poll = await pollSupplierOrderStatuses(now);
+  if (poll) log('shoprenter order statuses checked', { ...poll });
+}

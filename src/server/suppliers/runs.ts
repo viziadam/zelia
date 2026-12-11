@@ -1,0 +1,62 @@
+import type { Prisma } from '@/generated/prisma/client';
+import { prisma } from '@/server/db';
+
+/** The supplier connection row, created on first use so runs and logs have somewhere to hang. */
+export async function ensureSupplierConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'SUPPLIER' },
+    update: {},
+    create: { type: 'SUPPLIER', adapterId: 'manual', config: {}, enabled: true },
+  });
+}
+
+/** The invoicing connection row, created on first use (manual invoicing until configured). */
+export async function ensureInvoicingConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'INVOICING' },
+    update: {},
+    create: { type: 'INVOICING', adapterId: 'noop', config: {}, enabled: true },
+  });
+}
+
+/** One integration run with its outcome (shown on the Integrations page). Never throws. */
+export async function recordRun(a: {
+  /** Which connection the run belongs to (the supplier by default). */
+  connection?: 'SUPPLIER' | 'INVOICING';
+  job: string;
+  ok: boolean;
+  stats?: Record<string, unknown>;
+  error?: string | null;
+  logs?: { level?: 'info' | 'warn' | 'error'; message: string; data?: Record<string, unknown> }[];
+}): Promise<void> {
+  try {
+    const conn =
+      a.connection === 'INVOICING'
+        ? await ensureInvoicingConnection()
+        : await ensureSupplierConnection();
+    const now = new Date();
+    const run = await prisma.integrationRun.create({
+      data: {
+        connectionId: conn.id,
+        job: a.job,
+        status: a.ok ? 'SUCCESS' : 'ERROR',
+        startedAt: now,
+        finishedAt: now,
+        stats: (a.stats ?? {}) as Prisma.InputJsonValue,
+        error: a.error ? a.error.slice(0, 500) : null,
+      },
+    });
+    for (const l of a.logs ?? [])
+      await prisma.integrationLog.create({
+        data: {
+          connectionId: conn.id,
+          runId: run.id,
+          level: l.level ?? 'info',
+          message: l.message.slice(0, 500),
+          data: (l.data ?? undefined) as Prisma.InputJsonValue | undefined,
+        },
+      });
+  } catch (e) {
+    console.error(JSON.stringify({ level: 'error', msg: 'recordRun failed', error: String(e) }));
+  }
+}

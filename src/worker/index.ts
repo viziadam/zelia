@@ -1,0 +1,58 @@
+// Background worker (S1.15): a small database-backed scheduler. Jobs read their own queue from
+// Postgres (e.g. confirmed orders not yet forwarded), claim work with conditional updates and are
+// therefore safe to run twice or on two workers at once; there is no separate job broker to run.
+import {
+  abandonedCartJob,
+  backupJob,
+  feedSyncJob,
+  forwardingJob,
+  loyaltyJob,
+  ratesJob,
+  shoprenterJob,
+  reviewRequestJob,
+  type JobLog,
+} from './jobs';
+
+const log: JobLog = (msg, extra) =>
+  console.log(JSON.stringify({ level: 'info', service: 'worker', msg, ...extra }));
+const fail = (job: string, e: unknown) =>
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      service: 'worker',
+      job,
+      error: e instanceof Error ? e.message : String(e),
+    }),
+  );
+
+const TICK_MS = 60_000;
+let running = false;
+
+async function tick() {
+  if (running) return; // a slow pass never overlaps the next one
+  running = true;
+  try {
+    await forwardingJob(log).catch((e) => fail('forwarding', e));
+    await feedSyncJob(log).catch((e) => fail('feed-sync', e));
+    await shoprenterJob(log).catch((e) => fail('shoprenter', e));
+    await ratesJob(log).catch((e) => fail('rates', e));
+    await backupJob(log).catch((e) => fail('backup', e));
+    await loyaltyJob(log).catch((e) => fail('loyalty', e));
+    await abandonedCartJob(log).catch((e) => fail('abandoned-cart', e));
+    await reviewRequestJob(log).catch((e) => fail('review-request', e));
+  } finally {
+    running = false;
+  }
+}
+
+log('worker started');
+void tick();
+const timer = setInterval(() => void tick(), TICK_MS);
+
+const shutdown = () => {
+  log('worker stopping');
+  clearInterval(timer);
+  process.exit(0);
+};
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

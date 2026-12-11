@@ -1,0 +1,947 @@
+export type ScreenshotTarget = {
+  path: string;
+  name: string;
+  auth?: 'admin' | 'customer';
+  /** Types this into the (visible) search box and waits for suggestions before the shot. */
+  typeSearch?: string;
+  /** Product pages (path after the locale prefix) whose "add to cart" is clicked first. */
+  addProducts?: string[];
+  /** Clicks the tab/button with this accessible name before the shot. */
+  click?: string;
+  /** Prepares data (e.g. switches a feature on) before the page is opened; undone by `after`. */
+  before?: () => Promise<void>;
+  /** Undoes `before`, even when the shot fails. */
+  after?: () => Promise<void>;
+  /** Arbitrary page interaction before the shot. */
+  steps?: (page: import('playwright').Page) => Promise<void>;
+};
+
+/** Pages to capture per slice (Romanian default locale has no URL prefix). */
+export const SCREENSHOT_TARGETS: Record<string, ScreenshotTarget[]> = {
+  'S0.3': [{ path: '/dev/ui', name: 'dev-ui' }],
+};
+SCREENSHOT_TARGETS['S0.4'] = [
+  { path: '/', name: 'home-ro' },
+  { path: '/hu', name: 'home-hu' },
+  { path: '/en', name: 'home-en' },
+];
+
+SCREENSHOT_TARGETS['S0.6'] = [
+  { path: '/admin/login', name: 'admin-login' },
+  { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
+  { path: '/admin/orders', name: 'admin-section-stub', auth: 'admin' },
+];
+
+SCREENSHOT_TARGETS['S1.3'] = [
+  { path: '/', name: 'home-ro' },
+  { path: '/hu', name: 'home-hu' },
+  { path: '/en', name: 'home-en' },
+];
+
+SCREENSHOT_TARGETS['S1.2'] = [
+  { path: '/p/troler-polipropilena-albastru-s-ppb088-alb-s', name: 'product-suitcase' },
+  { path: '/hu/p/troler-polipropilena-albastru-s-ppb088-alb-s', name: 'product-suitcase-hu' },
+];
+
+SCREENSHOT_TARGETS['S1.1'] = [
+  { path: '/genti', name: 'category-genti' },
+  { path: '/calatorie/trolere', name: 'category-trolere' },
+  {
+    path: '/calatorie/trolere?culoare=negru&stoc=1&sortare=pret-crescator',
+    name: 'category-filtered',
+  },
+  { path: '/genti?pret-min=5000', name: 'category-empty' },
+];
+
+SCREENSHOT_TARGETS['S1.4'] = [
+  { path: '/cautare?q=geanta', name: 'search-results-ro' },
+  { path: '/hu/kereses?q=taska', name: 'search-results-hu' },
+  { path: '/en/search?q=bag', name: 'search-results-en' },
+  { path: '/cautare?q=xyzabc', name: 'search-empty' },
+  { path: '/', name: 'search-suggestions', typeSearch: 'troler' },
+];
+
+const CART_ITEMS = [
+  '/p/troler-polipropilena-albastru-s-ppb088-alb-s',
+  '/p/geanta-cosmetica-de-calatorie-negru-cosm1-neg',
+];
+SCREENSHOT_TARGETS['S1.5'] = [
+  { path: '/cos', name: 'cart-empty' },
+  { path: '/cos', name: 'cart-ro', addProducts: CART_ITEMS },
+  { path: '/hu/kosar', name: 'cart-hu' },
+  { path: '/en/cart', name: 'cart-en' },
+  {
+    path: '/p/troler-polipropilena-albastru-s-ppb088-alb-s',
+    name: 'product-added',
+    addProducts: [CART_ITEMS[0]!],
+  },
+];
+
+SCREENSHOT_TARGETS['S1.6'] = [
+  {
+    path: '/finalizare-comanda',
+    name: 'checkout-ro',
+    addProducts: [CART_ITEMS[0]!, CART_ITEMS[1]!],
+  },
+  { path: '/hu/penztar', name: 'checkout-hu' },
+  { path: '/en/checkout', name: 'checkout-en' },
+];
+
+SCREENSHOT_TARGETS['S1.9'] = [
+  { path: '/cont/autentificare', name: 'login-ro' },
+  { path: '/cont/inregistrare', name: 'register-ro' },
+  { path: '/cont', name: 'account-ro', auth: 'customer' },
+  { path: '/cont/comenzi', name: 'orders-ro', auth: 'customer' },
+  { path: '/cont/adrese', name: 'addresses-ro', auth: 'customer' },
+  { path: '/cont/favorite', name: 'favorites-ro', auth: 'customer' },
+  { path: '/cont/setari', name: 'settings-ro', auth: 'customer' },
+  { path: '/hu/fiok/belepes', name: 'login-hu' },
+  { path: '/en/account/register', name: 'register-en' },
+];
+
+// "{{firstProductId}}" is replaced with the id of the first seeded product.
+SCREENSHOT_TARGETS['S1.10'] = [
+  { path: '/admin/products', name: 'admin-products', auth: 'admin' },
+  { path: '/admin/products/new', name: 'admin-product-new', auth: 'admin' },
+  { path: '/admin/products/{{firstProductId}}', name: 'admin-product-basic', auth: 'admin' },
+  {
+    path: '/admin/products/{{firstProductId}}',
+    name: 'admin-product-pricing',
+    auth: 'admin',
+    click: 'Ár és árrés',
+  },
+  {
+    path: '/admin/products/{{firstProductId}}',
+    name: 'admin-product-images',
+    auth: 'admin',
+    click: 'Képek',
+  },
+];
+
+SCREENSHOT_TARGETS['S1.11'] = [
+  { path: '/admin/products/import', name: 'admin-import-empty', auth: 'admin' },
+  {
+    path: '/admin/products/import',
+    name: 'admin-import-dry-run',
+    auth: 'admin',
+    steps: async (page) => {
+      const csv = [
+        'sku;brand;price;name_ro;name_hu;categories',
+        'SHOT-1;Zellia;129,99;Rucsac de oraș;Városi hátizsák;backpacks',
+        'SHOT-2;Zellia;nu e număr;Geantă greșită;;backpacks',
+        'SHOT-3;Zellia;49,90;Portofel;;nu-exista',
+        ';Zellia;10;Fără SKU;;',
+      ].join('\r\n');
+      await page.getByLabel(/CSV-fájl/).setInputFiles({
+        name: 'products.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(csv, 'utf8'),
+      });
+      await page.getByRole('button', { name: 'Fájl beolvasása' }).click();
+      await page.getByRole('heading', { name: 'Oszlopok leképezése' }).waitFor();
+      await page.getByRole('button', { name: 'Próbafuttatás' }).click();
+      await page.getByTestId('import-summary').waitFor();
+    },
+  },
+];
+
+// "{{categoryId:<key>}}" / "{{attributeId:<key>}}" resolve to the id of the seeded row with that key.
+SCREENSHOT_TARGETS['S1.12'] = [
+  { path: '/admin/categories', name: 'admin-categories', auth: 'admin' },
+  { path: '/admin/categories/new', name: 'admin-category-new', auth: 'admin' },
+  {
+    path: '/admin/categories/{{categoryId:backpacks}}',
+    name: 'admin-category-edit',
+    auth: 'admin',
+  },
+  { path: '/admin/attributes', name: 'admin-attributes', auth: 'admin' },
+  { path: '/admin/attributes/{{attributeId:color}}', name: 'admin-attribute-edit', auth: 'admin' },
+];
+
+// "{{orderId:<tag>}}" creates (and afterwards removes) a demo order, see DEMO_ORDERS in screenshots.ts.
+SCREENSHOT_TARGETS['S1.13'] = [
+  // detail pages first: they create the demo orders that the list and the search then show
+  { path: '/admin/orders/{{orderId:cod}}', name: 'admin-order-cod', auth: 'admin' },
+  { path: '/admin/orders/{{orderId:shipped}}', name: 'admin-order-shipped', auth: 'admin' },
+  { path: '/admin/orders?q=shot', name: 'admin-orders', auth: 'admin' },
+  { path: '/admin/search?q=Popa', name: 'admin-search', auth: 'admin' },
+];
+
+SCREENSHOT_TARGETS['S1.14'] = ['store', 'vat', 'shipping', 'pricing', 'cabin', 'email'].map(
+  (tab) => ({
+    path: `/admin/settings/${tab}`,
+    name: `admin-settings-${tab}`,
+    auth: 'admin' as const,
+  }),
+);
+
+SCREENSHOT_TARGETS['S1.15'] = [
+  { path: '/admin/integrations', name: 'admin-integrations', auth: 'admin' },
+  { path: '/admin/orders/{{orderId:cod}}', name: 'admin-order-supplier', auth: 'admin' },
+  { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
+];
+
+SCREENSHOT_TARGETS['S1.16'] = [
+  { path: '/pagini/formular-de-retragere', name: 'withdrawal-form' },
+  { path: '/pagini/politica-cookies', name: 'cookies-page' },
+  { path: '/pagini/contact', name: 'contact' },
+  { path: '/admin/settings/store', name: 'admin-tracking', auth: 'admin' },
+  {
+    // Last: drops the consent cookie so the banner shows with its settings expanded.
+    path: '/',
+    name: 'cookie-banner',
+    steps: async (page) => {
+      await page.context().clearCookies();
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Setări', exact: false }).first().click();
+    },
+  },
+];
+
+SCREENSHOT_TARGETS['S1.17'] = [
+  {
+    path: '/admin/redirects',
+    name: 'admin-redirects',
+    auth: 'admin',
+    steps: async (page) => {
+      // One example row (created once, so the second viewport shows the clean table).
+      const row = page.getByRole('cell', { name: '/hu/regi-taska', exact: true });
+      if ((await row.count()) === 0) {
+        await page.getByLabel('Régi cím').fill('/hu/regi-taska');
+        await page.getByLabel('Új cím').fill('/hu/taskak');
+        await page.getByRole('button', { name: 'Mentés' }).click();
+        await row.waitFor();
+      }
+    },
+  },
+];
+
+SCREENSHOT_TARGETS['S1.18'] = [
+  { path: '/admin/settings/backup', name: 'admin-backup', auth: 'admin' },
+];
+
+SCREENSHOT_TARGETS['S2.1'] = [
+  { path: '/admin/promotions', name: 'admin-promotions', auth: 'admin' },
+  { path: '/admin/promotions/new', name: 'admin-promotion-new', auth: 'admin' },
+  { path: '/p/geanta-sport-weekend-45-l-negru-wknd45-neg', name: 'product-on-promotion' },
+  { path: '/genti-sport', name: 'category-with-promotion' },
+];
+
+SCREENSHOT_TARGETS['S2.2'] = [
+  { path: '/admin/coupons', name: 'admin-coupons', auth: 'admin' },
+  { path: '/admin/coupons/new', name: 'admin-coupon-new', auth: 'admin' },
+  {
+    path: '/cos',
+    name: 'cart-coupon-refused',
+    addProducts: [CART_ITEMS[1]!],
+    steps: async (page) => {
+      await page.getByRole('textbox', { name: 'Cod de reducere' }).fill('welcome10');
+      await page.getByRole('button', { name: 'Aplică' }).click();
+      await page.getByTestId('coupon-error').waitFor();
+    },
+  },
+  {
+    path: '/cos',
+    name: 'cart-with-coupon',
+    addProducts: [CART_ITEMS[0]!],
+    steps: async (page) => {
+      await page.getByRole('textbox', { name: 'Cod de reducere' }).fill('welcome10');
+      await page.getByRole('button', { name: 'Aplică' }).click();
+      await page.getByTestId('coupon-applied').waitFor();
+    },
+  },
+];
+
+const setTiers = (enabled: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`UPDATE "VolumeDiscountTier" SET enabled = $1`, [enabled]);
+};
+
+SCREENSHOT_TARGETS['S2.3'] = [
+  { path: '/admin/volume-discounts', name: 'admin-volume-discounts', auth: 'admin' },
+  {
+    path: '/p/troler-polipropilena-albastru-s-ppb088-alb-s',
+    name: 'product-volume-bands',
+    before: setTiers(true),
+    after: setTiers(false),
+  },
+  {
+    path: '/cos',
+    name: 'cart-volume',
+    addProducts: [CART_ITEMS[0]!],
+    before: setTiers(true),
+    after: setTiers(false),
+  },
+];
+
+const SHOT_TOPBAR = 'Nou: pungi de organizare la -20% această săptămână';
+const addTopbarLine = async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  const id = 'shot-topbar-line';
+  await db.query(`DELETE FROM "TopbarMessage" WHERE id = $1`, [id]);
+  await db.query(`INSERT INTO "TopbarMessage" (id, position, enabled) VALUES ($1, 0, true)`, [id]);
+  await db.query(
+    `INSERT INTO "TopbarMessageTranslation" ("messageId", locale, text) VALUES ($1, 'ro', $2)`,
+    [id, SHOT_TOPBAR],
+  );
+};
+const removeTopbarLine = async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "TopbarMessage" WHERE id = 'shot-topbar-line'`);
+};
+
+SCREENSHOT_TARGETS['S2.4'] = [
+  { path: '/admin/homepage', name: 'admin-homepage', auth: 'admin' },
+  {
+    path: '/admin/homepage',
+    name: 'admin-homepage-hero',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByRole('link', { name: 'Nyitó banner (hero)' }).click();
+      await page.getByRole('heading', { name: 'Bannerek' }).waitFor();
+    },
+  },
+  {
+    path: '/admin/homepage',
+    name: 'admin-homepage-usp',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByRole('link', { name: 'Előnyök sáv' }).click();
+      await page.getByTestId('usp-item').first().waitFor();
+    },
+  },
+  { path: '/admin/homepage/topbar', name: 'admin-topbar', auth: 'admin' },
+  { path: '/', name: 'home-custom-topbar', before: addTopbarLine, after: removeTopbarLine },
+];
+
+SCREENSHOT_TARGETS['S2.5'] = [
+  { path: '/cont/puncte', name: 'account-points', auth: 'customer' },
+  {
+    path: '/cos',
+    name: 'cart-points-applied',
+    auth: 'customer',
+    // the cart belongs to the account and would carry over to the next viewport
+    after: async () => {
+      const { db } = await import('../e2e/support/admin-users');
+      await db.query(
+        `DELETE FROM "Cart" WHERE "customerId" IN (SELECT id FROM "Customer" WHERE email LIKE 'screenshots-%')`,
+      );
+    },
+    addProducts: [CART_ITEMS[0]!],
+    steps: async (page) => {
+      await page.getByRole('spinbutton', { name: 'Puncte de folosit' }).fill('300');
+      await page.getByRole('button', { name: 'Folosește' }).click();
+      await page.getByTestId('points-applied').waitFor();
+    },
+  },
+  { path: '/admin/loyalty', name: 'admin-loyalty', auth: 'admin' },
+  {
+    path: '/admin/loyalty',
+    name: 'admin-loyalty-account',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByRole('link', { name: 'Ana Popescu' }).first().click();
+      await page.getByTestId('ledger').waitFor();
+    },
+  },
+];
+
+const S26_TOKEN = 'screenshots-confirm-token-abcdefghijkl';
+const s26Db = async () => (await import('../e2e/support/admin-users')).db;
+
+SCREENSHOT_TARGETS['S2.6'] = [
+  { path: '/', name: 'home-newsletter' },
+  {
+    path: '/',
+    name: 'footer-subscribed',
+    steps: async (page) => {
+      const form = page.getByTestId('newsletter-form-footer');
+      await form.scrollIntoViewIfNeeded();
+      await form.getByLabel('Adresa ta de e-mail').fill('maria.ionescu@exemplu.ro');
+      await form.getByRole('button', { name: 'Abonează-te' }).click();
+      await form.getByText('Verifică-ți e-mailul').waitFor();
+    },
+    // the shot subscribes a made-up address; remove it again
+    after: async () => {
+      const db = await s26Db();
+      await db.query(`DELETE FROM "NewsletterSubscriber" WHERE email = 'maria.ionescu@exemplu.ro'`);
+    },
+  },
+  {
+    path: `/newsletter/confirmare?token=${S26_TOKEN}`,
+    name: 'confirm',
+    before: async () => {
+      const db = await s26Db();
+      const { createHash } = await import('node:crypto');
+      await db.query(
+        `INSERT INTO "NewsletterSubscriber" (id, email, status, locale, "doubleOptInToken", "consentAt", source)
+         VALUES (gen_random_uuid()::text, 'screenshots-confirm@example.test', 'PENDING', 'ro', $1, now(), 'footer')
+         ON CONFLICT (email) DO UPDATE SET status = 'PENDING', "doubleOptInToken" = $1`,
+        [createHash('sha256').update(S26_TOKEN).digest('hex')],
+      );
+    },
+    after: async () => {
+      const db = await s26Db();
+      await db.query(
+        `DELETE FROM "NewsletterSubscriber" WHERE email = 'screenshots-confirm@example.test'`,
+      );
+    },
+  },
+  {
+    path: '/admin/newsletter',
+    name: 'admin-newsletter',
+    auth: 'admin',
+    before: async () => {
+      const db = await s26Db();
+      await db.query(
+        `INSERT INTO "NewsletterSubscriber" (id, email, status, locale, "consentAt", "confirmedAt", source) VALUES
+          (gen_random_uuid()::text, 'screenshots-a@example.test', 'ACTIVE', 'ro', now() - interval '3 days', now() - interval '3 days', 'footer'),
+          (gen_random_uuid()::text, 'screenshots-b@example.test', 'ACTIVE', 'hu', now() - interval '2 days', now() - interval '2 days', 'homepage'),
+          (gen_random_uuid()::text, 'screenshots-c@example.test', 'PENDING', 'ro', now() - interval '1 hour', NULL, 'checkout'),
+          (gen_random_uuid()::text, 'screenshots-d@example.test', 'UNSUBSCRIBED', 'en', now() - interval '9 days', now() - interval '9 days', 'account')
+         ON CONFLICT (email) DO NOTHING`,
+      );
+    },
+    after: async () => {
+      const db = await s26Db();
+      await db.query(
+        `DELETE FROM "NewsletterSubscriber" WHERE email LIKE 'screenshots-%@example.test'`,
+      );
+    },
+  },
+];
+
+const S27_ITEM_PREFIX = 'screenshots-review-';
+const s27Db = async () => (await import('../e2e/support/admin-users')).db;
+
+/** A delivered order with one reviewable line, so the write page has something to show. */
+async function s27SeedOrder(): Promise<string> {
+  const { createHmac, randomUUID } = await import('node:crypto');
+  const db = await s27Db();
+  const orderId = randomUUID();
+  const itemId = `${S27_ITEM_PREFIX}${randomUUID().slice(0, 8)}`;
+  const product = (
+    await db.query<{ id: string }>(`SELECT id FROM "Product" WHERE sku = 'AERO40-NEG'`)
+  ).rows[0]!;
+  await db.query(
+    `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty", "shipCity",
+       "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+       "shippingMethodCode", "shippingMethodName", "deliveredAt", "termsAcceptedAt", "updatedAt")
+     VALUES ($1, $2, 'DELIVERED', 'ro', 'screenshots-review@example.test', '+40721000111', 'Maria', 'Ionescu', 'Cluj', 'Cluj-Napoca',
+       'Strada Test 1', '400114', 'HU_SUBJECT_EXEMPT', 18000, 20000, 'COD', 'COD', 'courier', 'Curier', now() - interval '8 days', now(), now())`,
+    [orderId, `screenshots-review-${orderId.slice(0, 8)}`],
+  );
+  await db.query(
+    `INSERT INTO "OrderItem" (id, "orderId", "productId", sku, name, "variantLabel", quantity, "unitPriceBani", "lineTotalBani")
+     VALUES ($1, $2, $3, 'AERO40-NEG', 'Rucsac Aero 40 L impermeabil', 'Negru', 1, 18000, 18000)`,
+    [itemId, orderId, product.id],
+  );
+  const mac = createHmac('sha256', process.env.AUTH_SECRET!)
+    .update(`review:${itemId}`)
+    .digest('base64url');
+  return `${itemId}.${mac}`;
+}
+
+const s27Cleanup = async () => {
+  const db = await s27Db();
+  await db.query(
+    `DELETE FROM "Review" WHERE "orderItemId" LIKE '${S27_ITEM_PREFIX}%' OR body LIKE 'screenshots-%'`,
+  );
+  await db.query(`DELETE FROM "Order" WHERE email = 'screenshots-review@example.test'`);
+};
+
+SCREENSHOT_TARGETS['S2.7'] = [
+  { path: '/p/rucsac-aero-40-l-impermeabil-negru-aero40-neg', name: 'product-reviews' },
+  { path: '/cautare?q=rucsac+aero', name: 'search-stars' },
+  {
+    path: '/recenzie',
+    name: 'write-review',
+    before: s27Cleanup,
+    after: s27Cleanup,
+    steps: async (page) => {
+      const token = await s27SeedOrder();
+      await page.goto(`${new URL(page.url()).origin}/recenzie?token=${encodeURIComponent(token)}`);
+      await page.getByLabel('4 din 5', { exact: true }).check({ force: true });
+      await page.getByLabel('Titlu (opțional)').fill('Foarte practic');
+      await page
+        .getByLabel('Recenzia ta')
+        .fill('Încape mult și are buzunare bine gândite. Îl recomand.');
+      await page.getByText('4 din 5', { exact: true }).last().waitFor();
+    },
+  },
+  {
+    path: '/admin/reviews',
+    name: 'admin-reviews',
+    auth: 'admin',
+    before: async () => {
+      await s27Cleanup();
+      const { randomUUID } = await import('node:crypto');
+      const db = await s27Db();
+      const product = (
+        await db.query<{ id: string }>(`SELECT id FROM "Product" WHERE sku = 'AERO40-NEG'`)
+      ).rows[0]!;
+      await db.query(
+        `INSERT INTO "Review" (id, "productId", rating, title, body, locale, "authorName", status)
+         VALUES ($1, $3, 5, 'Foarte practic', 'screenshots-Încape mult și are buzunare bine gândite.', 'ro', 'Maria Ionescu', 'PENDING'),
+                ($2, $3, 2, NULL, 'screenshots-Fermoarul s-a blocat după două săptămâni.', 'ro', 'Radu Stan', 'PENDING')`,
+        [randomUUID(), randomUUID(), product.id],
+      );
+    },
+    after: s27Cleanup,
+  },
+];
+
+SCREENSHOT_TARGETS['S2.8'] = [{ path: '/admin/feeds', name: 'admin-feeds', auth: 'admin' }];
+
+// ───────────── S2.9: customers and returns ─────────────
+
+const S29_EMAIL = 'screenshots-s29@example.test';
+const s29Ids = { customer: '', order: '', ret: '' };
+
+const s29Cleanup = async () => {
+  const db = await s27Db();
+  await db.query(`DELETE FROM "Order" WHERE email = $1`, [S29_EMAIL]);
+  await db.query(`DELETE FROM "Customer" WHERE email = $1`, [S29_EMAIL]);
+};
+
+/** A customer with a delivered order of two trolleys, one of them claimed back and received. */
+const s29Seed = async () => {
+  await s29Cleanup();
+  const { randomUUID } = await import('node:crypto');
+  const db = await s27Db();
+  const customer = randomUUID();
+  const order = randomUUID();
+  const item = randomUUID();
+  const ret = randomUUID();
+  Object.assign(s29Ids, { customer, order, ret });
+  await db.query(
+    `INSERT INTO "Customer" (id, email, "firstName", "lastName", locale, tags, "newsletterOptIn", "updatedAt")
+     VALUES ($1, $2, 'Ioana', 'Popescu', 'ro', '{vip,cadou}', true, now())`,
+    [customer, S29_EMAIL],
+  );
+  await db.query(
+    `INSERT INTO "Order" (id, "publicId", status, "customerId", locale, email, phone, "shipFirstName", "shipLastName", "shipCounty",
+       "shipCity", "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+       "shippingMethodCode", "shippingMethodName", "termsAcceptedAt", "deliveredAt", "updatedAt")
+     VALUES ($1, $2, 'RETURN_IN_PROGRESS', $3, 'ro', $4, '+40721000111', 'Ioana', 'Popescu', 'Cluj', 'Cluj-Napoca',
+       'Strada Memorandumului 10', '400114', 'HU_SUBJECT_EXEMPT', 35000, 37000, 'COD', 'COD', 'courier', 'Curier', now(), now(), now())`,
+    [order, `screenshots-s29-${order}`, customer, S29_EMAIL],
+  );
+  await db.query(
+    `INSERT INTO "OrderItem" (id, "orderId", sku, name, "variantLabel", quantity, "unitPriceBani", "lineTotalBani")
+     VALUES ($1, $2, 'PPB088-ALB-S', 'Troler polipropilenă', 'Albastru · S', 2, 17500, 35000)`,
+    [item, order],
+  );
+  await db.query(
+    `INSERT INTO "ReturnRequest" (id, "orderId", status, reason, note) VALUES ($1, $2, 'RECEIVED', 'Prea mare pentru bagajul de cabină', 'Colet primit în depozit.')`,
+    [ret, order],
+  );
+  await db.query(
+    `INSERT INTO "ReturnItem" (id, "returnId", "orderItemId", quantity) VALUES ($1, $2, $3, 1)`,
+    [randomUUID(), ret, item],
+  );
+};
+
+const s29Go =
+  (path: () => string): ScreenshotTarget['steps'] =>
+  async (page) => {
+    await page.goto(`${new URL(page.url()).origin}${path()}`);
+    await page.waitForLoadState('networkidle');
+  };
+
+SCREENSHOT_TARGETS['S2.9'] = [
+  {
+    path: '/admin/returns?q=screenshots-s29',
+    name: 'admin-returns',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+  },
+  {
+    path: '/admin/returns',
+    name: 'admin-return-detail',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+    steps: s29Go(() => `/admin/returns/${s29Ids.ret}`),
+  },
+  {
+    path: '/admin/orders',
+    name: 'admin-order-returns',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+    steps: s29Go(() => `/admin/orders/${s29Ids.order}`),
+  },
+  {
+    path: '/admin/customers?q=screenshots-s29',
+    name: 'admin-customers',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+  },
+  {
+    path: '/admin/customers',
+    name: 'admin-customer-detail',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+    steps: s29Go(() => `/admin/customers/${s29Ids.customer}`),
+  },
+];
+
+// ───────────── S3.1: supplier feed ─────────────
+
+const s31: {
+  server?: import('node:http').Server;
+  sku: string;
+  product?: { id: string; supplierSku: string | null; supplierStock: number };
+  before?: { adapterId: string; config: unknown; encryptedCredentials: string | null } | null;
+} = { sku: 'FEED-SCREENSHOT' };
+
+/** A tiny local feed (one known SKU, one unknown) and a product mapped to it; restored afterwards. */
+const s31Seed = async () => {
+  const db = await s27Db();
+  const { createServer } = await import('node:http');
+  s31.before =
+    (
+      await db.query(
+        `SELECT "adapterId", config, "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`,
+      )
+    ).rows[0] ?? null;
+  s31.product = (
+    await db.query(`SELECT id, "supplierSku", "supplierStock" FROM "Product" ORDER BY sku LIMIT 1`)
+  ).rows[0];
+  await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = 3 WHERE id = $1`, [
+    s31.product!.id,
+    s31.sku,
+  ]);
+  s31.server = createServer((_req, res) => {
+    res.setHeader('content-type', 'text/csv');
+    res.end(`sku;quantity;price\n${s31.sku};18;54900\nSKU-NECUNOSCUT-7;4;9900\n`);
+  });
+  await new Promise<void>((r) => s31.server!.listen(0, '127.0.0.1', r));
+};
+
+const s31Cleanup = async () => {
+  const db = await s27Db();
+  if (s31.server) await new Promise((r) => s31.server!.close(r));
+  s31.server = undefined;
+  if (s31.product)
+    await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = $3 WHERE id = $1`, [
+      s31.product.id,
+      s31.product.supplierSku,
+      s31.product.supplierStock,
+    ]);
+  if (s31.before)
+    await db.query(
+      `UPDATE "IntegrationConnection" SET "adapterId" = $1, config = $2, "encryptedCredentials" = $3 WHERE type = 'SUPPLIER'`,
+      [s31.before.adapterId, JSON.stringify(s31.before.config), s31.before.encryptedCredentials],
+    );
+  else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+};
+
+SCREENSHOT_TARGETS['S3.1'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-supplier-feed',
+    auth: 'admin',
+    before: s31Seed,
+    after: s31Cleanup,
+    steps: async (page) => {
+      await page.waitForLoadState('networkidle');
+      const form = page.getByRole('form', { name: 'Beszállító (Zellia)' });
+      await form.getByLabel('Mód').selectOption('feed');
+      const port = (s31.server!.address() as import('node:net').AddressInfo).port;
+      await form.getByLabel('Feed címe (URL)').fill(`http://127.0.0.1:${port}/feed.csv`);
+      await form.getByLabel('Elválasztó').selectOption(';');
+      await form.getByLabel('Ár mezője (nem kötelező)').fill('price');
+      await form.getByRole('button', { name: 'Mentés' }).click();
+      await form.getByText('A beállítások mentve.').waitFor();
+      await page.getByRole('button', { name: 'Szinkron most' }).click();
+      await page.getByTestId('feed-result').waitFor();
+      await page.getByTestId('feed-unmatched').locator('summary').click();
+    },
+  },
+];
+
+// ───────────── S3.2: Shoprenter API ─────────────
+
+const s32: {
+  mock?: Awaited<
+    ReturnType<(typeof import('../tests/mocks/shoprenter/server'))['startShoprenterMock']>
+  >;
+  product?: {
+    id: string;
+    supplierSku: string | null;
+    supplierStock: number;
+    supplierPriceNetHuf: number | null;
+  };
+  before?: { adapterId: string; config: unknown; encryptedCredentials: string | null } | null;
+} = {};
+
+const s32Seed = async () => {
+  const db = await s27Db();
+  const { startShoprenterMock } = await import('../tests/mocks/shoprenter/server');
+  s32.before =
+    (
+      await db.query(
+        `SELECT "adapterId", config, "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`,
+      )
+    ).rows[0] ?? null;
+  s32.product = (
+    await db.query(
+      `SELECT id, "supplierSku", "supplierStock", "supplierPriceNetHuf" FROM "Product" ORDER BY sku LIMIT 1`,
+    )
+  ).rows[0];
+  await db.query(
+    `UPDATE "Product" SET "supplierSku" = 'SHOP-DEMO-1', "supplierStock" = 2 WHERE id = $1`,
+    [s32.product!.id],
+  );
+  s32.mock = await startShoprenterMock({ rateLimitPerSec: 10_000 });
+  s32.mock.setProducts([
+    { sku: 'SHOP-DEMO-1', stock1: 27, price: '31900.0000' },
+    { sku: 'SHOP-DEMO-2', stock1: 4, price: '9900.0000' },
+  ]);
+};
+
+const s32Cleanup = async () => {
+  const db = await s27Db();
+  await s32.mock?.close();
+  s32.mock = undefined;
+  if (s32.product)
+    await db.query(
+      `UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = $3, "supplierPriceNetHuf" = $4 WHERE id = $1`,
+      [
+        s32.product.id,
+        s32.product.supplierSku,
+        s32.product.supplierStock,
+        s32.product.supplierPriceNetHuf,
+      ],
+    );
+  if (s32.before)
+    await db.query(
+      `UPDATE "IntegrationConnection" SET "adapterId" = $1, config = $2, "encryptedCredentials" = $3 WHERE type = 'SUPPLIER'`,
+      [s32.before.adapterId, JSON.stringify(s32.before.config), s32.before.encryptedCredentials],
+    );
+  else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+};
+
+SCREENSHOT_TARGETS['S3.2'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-supplier-shoprenter',
+    auth: 'admin',
+    before: s32Seed,
+    after: s32Cleanup,
+    steps: async (page) => {
+      await page.waitForLoadState('networkidle');
+      const mock = s32.mock!;
+      const form = page.getByRole('form', { name: 'Beszállító (Zellia)' });
+      await form.getByLabel('Mód').selectOption('shoprenter');
+      await form.getByLabel('Bolt neve').fill('zellia');
+      await form.getByLabel('Client ID').fill(mock.clientId);
+      await form.getByLabel('Client secret').fill(mock.clientSecret);
+      await form.getByLabel('„Feladva” állapotok').fill('shipped');
+      await form.getByRole('button', { name: 'Mentés' }).click();
+      await form.getByText('A beállítások mentve.').waitFor();
+      const db = await s27Db();
+      await db.query(
+        `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{shoprenter,testBaseUrl}', to_jsonb($1::text)) WHERE type = 'SUPPLIER'`,
+        [mock.baseUrl],
+      );
+      await db.query(
+        `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{shoprenter,shopName}', to_jsonb($1::text)) WHERE type = 'SUPPLIER'`,
+        [mock.shopName],
+      );
+      await page.reload({ waitUntil: 'networkidle' });
+      await form.getByRole('button', { name: 'Kapcsolat tesztelése' }).click();
+      await page.getByTestId('test-result').waitFor();
+      await page.getByRole('button', { name: 'Szinkron most' }).click();
+      await page.getByTestId('feed-result').waitFor();
+    },
+  },
+];
+
+// ───────────── S3.3: invoicing ─────────────
+
+const s33: {
+  mock?: Awaited<
+    ReturnType<(typeof import('../tests/mocks/invoicing/server'))['startInvoicingMock']>
+  >;
+  existed?: boolean;
+} = {};
+
+const s33Seed = async () => {
+  const db = await s27Db();
+  const { startInvoicingMock } = await import('../tests/mocks/invoicing/server');
+  s33.existed =
+    (await db.query(`SELECT 1 FROM "IntegrationConnection" WHERE type = 'INVOICING'`)).rowCount ===
+    1;
+  s33.mock = await startInvoicingMock();
+};
+
+const s33Cleanup = async () => {
+  const db = await s27Db();
+  await s33.mock?.close();
+  s33.mock = undefined;
+  // Only the demo order that was invoiced for the shot is put back.
+  await db.query(
+    `DELETE FROM "OrderEvent" WHERE message IN ('invoice_issued','invoice: sent','invoice_failed')`,
+  );
+  await db.query(
+    `UPDATE "Order" SET "invoiceId" = NULL, "invoiceNumber" = NULL, "invoiceUrl" = NULL, "invoiceIssuedAt" = NULL, "invoiceCancelledAt" = NULL, "invoiceCancelNumber" = NULL WHERE "invoiceId" IS NOT NULL`,
+  );
+  if (s33.existed)
+    await db.query(
+      `UPDATE "IntegrationConnection" SET "adapterId" = 'noop', config = '{}', "encryptedCredentials" = NULL WHERE type = 'INVOICING'`,
+    );
+  else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'INVOICING'`);
+};
+
+const s33Configure = async (page: import('playwright').Page) => {
+  await page.waitForLoadState('networkidle');
+  const form = page.getByRole('form', { name: 'Számlázó' });
+  await form.getByLabel('Számlázó szolgáltató').selectOption('szamlazz');
+  await form.getByLabel('API-kulcs').fill(s33.mock!.apiKey);
+  await form.getByLabel('Számlaszám előtag').fill('ZEL');
+  await form.getByRole('button', { name: 'Mentés' }).click();
+  await form.getByText('A beállítások mentve.').waitFor();
+  const db = await s27Db();
+  await db.query(
+    `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{testBaseUrl}', to_jsonb($1::text)) WHERE type = 'INVOICING'`,
+    [s33.mock!.baseUrl],
+  );
+};
+
+SCREENSHOT_TARGETS['S3.3'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-invoicing-card',
+    auth: 'admin',
+    before: s33Seed,
+    steps: async (page) => {
+      await s33Configure(page);
+      await page.reload({ waitUntil: 'networkidle' });
+      const form = page.getByRole('form', { name: 'Számlázó' });
+      await form.getByRole('button', { name: 'Kapcsolat tesztelése' }).click();
+      await page.getByTestId('invoicing-test-result').waitFor();
+    },
+  },
+  {
+    path: '/admin/orders/{{orderId:cod}}',
+    name: 'admin-order-invoice',
+    auth: 'admin',
+    after: s33Cleanup,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Számla kiállítása' }).click();
+      await page.getByTestId('invoice-number').waitFor();
+    },
+  },
+];
+
+// ───────────── S3.4: dashboard ─────────────
+
+SCREENSHOT_TARGETS['S3.4'] = [
+  { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
+  { path: '/admin/settings/vat', name: 'admin-tax-limits', auth: 'admin' },
+];
+
+// ───────────── S3.5: reports ─────────────
+
+const s35: { orderId?: string } = {};
+
+const s35Seed = async () => {
+  const db = await s27Db();
+  const { seedOrder } = await import('../e2e/support/orders');
+  const o = await seedOrder('shot', 'rpt', {
+    method: 'COD',
+    status: 'SHIPPED',
+    paymentStatus: 'COD',
+  });
+  s35.orderId = o.id;
+  await db.query(
+    `UPDATE "Order" SET "createdAt" = '2033-03-09T10:00:00Z', "shippedAt" = '2033-03-10T10:00:00Z' WHERE id = $1`,
+    [o.id],
+  );
+  await db.query(
+    `UPDATE "OrderItem" SET quantity = 3, "unitPriceBani" = 6000, "lineTotalBani" = 18000, "supplierPriceHuf" = 4000,
+       "packagingSnapshot" = '[{"material":"Carton","grams":300},{"material":"plastic","grams":20}]'::jsonb
+     WHERE "orderId" = $1`,
+    [o.id],
+  );
+};
+
+const s35Cleanup = async () => {
+  const db = await s27Db();
+  if (s35.orderId) await db.query(`DELETE FROM "Order" WHERE id = $1`, [s35.orderId]);
+  s35.orderId = undefined;
+};
+
+SCREENSHOT_TARGETS['S3.5'] = [
+  {
+    path: '/admin/reports?tab=epr&month=2033-03',
+    name: 'admin-report-epr',
+    auth: 'admin',
+    before: s35Seed,
+  },
+  { path: '/admin/reports?tab=sales&month=2033-03', name: 'admin-report-sales', auth: 'admin' },
+  { path: '/admin/reports?tab=margin&month=2033-03', name: 'admin-report-margin', auth: 'admin' },
+  { path: '/admin/reports?tab=tax', name: 'admin-report-tax', auth: 'admin' },
+  {
+    path: '/admin/reports?tab=loyalty',
+    name: 'admin-report-loyalty',
+    auth: 'admin',
+    after: s35Cleanup,
+  },
+];
+
+// ───────────── S3.6: translations view and admin in English ─────────────
+
+const s36: { bannerId?: string } = {};
+
+const s36Seed = async () => {
+  const db = await s27Db();
+  s36.bannerId = `shot-trl-${Date.now().toString(36)}`;
+  await db.query(`INSERT INTO "Banner" (id, position, enabled) VALUES ($1, 99, false)`, [
+    s36.bannerId,
+  ]);
+  await db.query(
+    `INSERT INTO "BannerTranslation" ("bannerId", locale, title) VALUES ($1, 'ro', 'Doar în română')`,
+    [s36.bannerId],
+  );
+};
+
+const s36Cleanup = async () => {
+  const db = await s27Db();
+  if (s36.bannerId) await db.query(`DELETE FROM "Banner" WHERE id = $1`, [s36.bannerId]);
+  s36.bannerId = undefined;
+};
+
+const switchToEnglish = async (page: import('playwright').Page) => {
+  // The admin account is shared by both viewport passes, so the second one is English already.
+  const heading = page.getByRole('heading', { level: 1, name: 'Translations' });
+  if (!(await heading.isVisible())) {
+    await page.getByRole('button', { name: 'Felhasználói menü' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
+  }
+  await heading.waitFor();
+  await page.waitForLoadState('networkidle');
+};
+
+SCREENSHOT_TARGETS['S3.6'] = [
+  {
+    path: '/admin/translations?type=banners',
+    name: 'admin-translations-banners',
+    auth: 'admin',
+    before: s36Seed,
+    after: s36Cleanup,
+  },
+  { path: '/admin/translations?type=products', name: 'admin-translations-products', auth: 'admin' },
+  {
+    path: '/admin/translations?type=products&missing=1',
+    name: 'admin-translations-en',
+    auth: 'admin',
+    steps: switchToEnglish,
+  },
+];

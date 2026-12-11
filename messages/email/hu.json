@@ -1,0 +1,91 @@
+{
+  "subject": {
+    "order_confirmation": "A(z) {number}. számú rendelésedet megkaptuk",
+    "order_shipped": "A(z) {number}. számú rendelésedet feladtuk",
+    "order_cancelled": "A(z) {number}. számú rendelésed le lett mondva",
+    "password_reset": "Jelszó visszaállítása",
+    "newsletter_confirm": "Erősítsd meg a hírlevél-feliratkozást",
+    "abandoned_cart": "Termékek maradtak a kosaradban",
+    "review_request": "Milyen volt a rendelésed? Írj értékelést",
+    "invoice": "A(z) {number}. számú rendelésed számlája"
+  },
+  "preheader": {
+    "order_confirmation": "Köszönjük a rendelésedet! Az alábbiakban találod a részleteket.",
+    "order_shipped": "A csomagod úton van.",
+    "order_cancelled": "A rendelést lemondtuk.",
+    "password_reset": "Link az új jelszó megadásához.",
+    "newsletter_confirm": "Egyetlen kattintás, és feliratkoztál.",
+    "abandoned_cart": "A kosarad vár rád.",
+    "review_request": "A véleményed segít a többi vásárlónak.",
+    "invoice": "A számlát mellékeltük ehhez a levélhez."
+  },
+  "greeting": "Szia {name}!",
+  "confirmation": {
+    "intro": "Megkaptuk a rendelésedet, és előkészítjük a szállításra.",
+    "paymentCod": "Fizetés átvételkor: {amount}. A csomag átvételekor fizetsz a futárnak.",
+    "paymentCardPaid": "Bankkártyával kifizetve.",
+    "delivery": "Várható kézbesítés legkésőbb: {date}"
+  },
+  "shipped": {
+    "intro": "A csomagodat átadtuk a futárnak.",
+    "carrier": "Futár: {carrier}",
+    "tracking": "Követési szám: {tracking}",
+    "trackLink": "Csomagkövetés",
+    "deliveryNote": "A kézbesítés általában {min}–{max} munkanapon belül történik."
+  },
+  "cancelled": {
+    "intro": "A rendelésedet lemondtuk.",
+    "refundCard": "Ha bankkártyával fizettél, az összeget ugyanarra a kártyára térítjük vissza.",
+    "contact": "Kérdés esetén válaszolj erre az e-mailre."
+  },
+  "labels": {
+    "order": "Rendelésszám: {number}",
+    "items": "Termékek",
+    "quantity": "Mennyiség: {count}",
+    "subtotal": "Részösszeg",
+    "discount": "Kedvezmény",
+    "shipping": "Szállítás",
+    "free": "Ingyenes",
+    "codFee": "Utánvétdíj",
+    "total": "Összesen",
+    "address": "Szállítási cím",
+    "withdrawalTitle": "Elállás és visszaküldés",
+    "withdrawalText": "Tudnivalók a visszaküldésről és az elállási nyilatkozat:",
+    "withdrawalForm": "Elállási nyilatkozat",
+    "returnsInfo": "Visszaküldés és visszatérítés"
+  },
+  "footer": "Azért kapod ezt az e-mailt, mert rendelést adtál le itt: {brand}.",
+  "greetingAnonymous": "Szia!",
+  "password_reset": {
+    "intro": "Jelszó-visszaállítási kérés érkezett a fiókodhoz. Az alábbi gombbal választhatsz új jelszót.",
+    "button": "Új jelszó megadása",
+    "expiry": "A link 1 óráig érvényes, és csak egyszer használható.",
+    "ignore": "Ha nem te kérted, hagyd figyelmen kívül ezt a levelet; a jelszavad nem változik."
+  },
+  "footerAccount": "Azért kapod ezt a levelet, mert valaki jelszó-visszaállítást kért a(z) {brand} fiókodhoz.",
+  "newsletter_confirm": {
+    "intro": "Köszönjük az érdeklődést! Erősítsd meg az e-mail-címedet, hogy megkapd a hírlevelünket.",
+    "button": "Feliratkozás megerősítése",
+    "expiry": "A link 7 napig érvényes.",
+    "ignore": "Ha nem te kérted a feliratkozást, hagyd figyelmen kívül ezt a levelet; nem küldünk semmit."
+  },
+  "abandoned_cart": {
+    "intro": "Néhány termék a kosaradban maradt. Megőriztük őket neked:",
+    "quantity": "× {count}",
+    "button": "Vissza a kosárhoz",
+    "unsubscribe": "Nem kérsz több ilyen levelet? Leiratkozás"
+  },
+  "footerNewsletter": "Azért kapod ezt a levelet, mert valaki a {brand} hírlevelére iratkozott fel ezzel a címmel.",
+  "footerMarketing": "Azért kapod ezt a levelet, mert feliratkoztál a {brand} hírlevelére.",
+  "review_request": {
+    "intro": "Reméljük, elégedett vagy a kapott termékekkel. Sokat segítene egy rövid értékelés:",
+    "link": "Értékelés írása"
+  },
+  "footerReview": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban.",
+  "invoice": {
+    "intro": "Köszönjük a rendelésed! A(z) {number}. számú rendelés számláját PDF-ben mellékeltük.",
+    "introNoPdf": "Köszönjük a rendelésed! A(z) {number}. számú rendelés számlája elkészült.",
+    "numberLabel": "Számlaszám"
+  },
+  "footerInvoice": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban."
+}

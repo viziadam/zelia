@@ -8,61 +8,61 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S0.1 | Projektváz | todo |
-| S0.2 | CI/CD | todo |
-| S0.3 | Design rendszer | todo |
-| S0.4 | i18n és keret | todo |
-| S0.5 | Adatmodell és seed | todo |
-| S0.6 | Admin váz | todo |
+| S0.1 | Projektváz | kész |
+| S0.2 | CI/CD | kész |
+| S0.3 | Design rendszer | kész |
+| S0.4 | i18n és keret | kész |
+| S0.5 | Adatmodell és seed | kész |
+| S0.6 | Admin váz | kész |
 
 ## R1 – Eladásra kész (ez a legfontosabb)
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S1.1 | Kategóriaoldal | todo |
-| S1.2 | Termékoldal | todo |
-| S1.3 | Főoldal | todo |
-| S1.4 | Keresés | todo |
-| S1.5 | Kosár | todo |
-| S1.6 | Pénztár utánvéttel | todo |
-| S1.7 | Kártyás fizetés | todo |
-| S1.8 | Tranzakciós e-mailek | todo |
-| S1.9 | Vásárlói fiók | todo |
-| S1.10 | Admin termékek | todo |
-| S1.11 | Admin CSV import/export | todo |
-| S1.12 | Admin kategóriák | todo |
-| S1.13 | Admin rendelések | todo |
-| S1.14 | Admin beállítások | todo |
-| S1.15 | Beszállítói továbbítás (Manual + Email adapter) | todo |
-| S1.16 | Jogi minimum | todo |
-| S1.17 | SEO | todo |
-| S1.18 | Élesítés | todo |
+| S1.1 | Kategóriaoldal | kész |
+| S1.2 | Termékoldal | kész |
+| S1.3 | Főoldal | kész |
+| S1.4 | Keresés | kész |
+| S1.5 | Kosár | kész |
+| S1.6 | Pénztár utánvéttel | kész |
+| S1.7 | Kártyás fizetés | kész |
+| S1.8 | Tranzakciós e-mailek | kész |
+| S1.9 | Vásárlói fiók | kész |
+| S1.10 | Admin termékek | kész |
+| S1.11 | Admin CSV import/export | kész |
+| S1.12 | Admin kategóriák | kész |
+| S1.13 | Admin rendelések | kész |
+| S1.14 | Admin beállítások | kész |
+| S1.15 | Beszállítói továbbítás (Manual + Email adapter) | kész |
+| S1.16 | Jogi minimum | kész |
+| S1.17 | SEO | kész |
+| S1.18 | Élesítés | kész |
 
 ## R2 – Marketing és hűség
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S2.1 | Akciók | todo |
-| S2.2 | Kuponok | todo |
-| S2.3 | Mennyiségi kedvezmény | todo |
-| S2.4 | Főoldal-szerkesztő és bannerek | todo |
-| S2.5 | Hűségprogram | todo |
-| S2.6 | Hírlevél | todo |
-| S2.7 | Értékelések | todo |
-| S2.8 | Termékfeedek | todo |
-| S2.9 | Admin vásárlók és visszaküldések | todo |
+| S2.1 | Akciók | kész |
+| S2.2 | Kuponok | kész |
+| S2.3 | Mennyiségi kedvezmény | kész |
+| S2.4 | Főoldal-szerkesztő és bannerek | kész |
+| S2.5 | Hűségprogram | kész |
+| S2.6 | Hírlevél | kész |
+| S2.7 | Értékelések | kész |
+| S2.8 | Termékfeedek | kész |
+| S2.9 | Admin vásárlók és visszaküldések | kész |
 
 ## R3 – Integráció, riportok, finomhangolás
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S3.1 | FeedAdapter | todo |
-| S3.2 | Shoprenter API adapter | todo |
-| S3.3 | Számlázó adapter | todo |
-| S3.4 | Irányítópult | todo |
-| S3.5 | Riportok | todo |
-| S3.6 | Admin angolul és fordításkezelés | todo |
-| S3.7 | Végső minőségi kör | todo |
+| S3.1 | FeedAdapter | kész |
+| S3.2 | Shoprenter API adapter | kész |
+| S3.3 | Számlázó adapter | kész |
+| S3.4 | Irányítópult | kész |
+| S3.5 | Riportok | kész |
+| S3.6 | Admin angolul és fordításkezelés | kész |
+| S3.7 | Végső minőségi kör | kész |
 
 
 ## Szeletenkénti tervek
@@ -71,9 +71,314 @@ Formátum, amikor egy szeletet elkezdesz:
 
 ```
 ### S0.1 – Projektváz
-Állapot: folyamatban
+Állapot: kész
 Terv:
 - ...
 Érintett fájlok: ...
 Tesztelés: ...
 ```
+
+### S0.1 – Projektváz
+Állapot: kész
+Terv:
+- Next.js 16 (App Router) + TS strict + pnpm váz; `app/` a gyökérben, üzleti kód `src/` alatt (`@/*` alias)
+- ESLint 9 (flat) + Prettier, Vitest (unit, `src/**/*.test.ts`), Playwright (e2e, `e2e/`)
+- `/api/health` (JSON), egyszerű kezdőoldal; a worker belépési pont (`src/worker`) egyelőre csak naplóz
+- Dockerfile (standalone build + esbuild-del csomagolt worker), `docker-compose.yml` (app, worker, postgres, caddy), `Caddyfile`
+- `.env.example`, `README` indítási leírással
+Érintett fájlok: package.json, tsconfig.json, next.config.ts, eslint.config.mjs, vitest.config.ts, playwright.config.ts, Dockerfile, docker-compose.yml, Caddyfile, app/api/health/route.ts, src/worker/index.ts
+Tesztelés: unit (health handler), e2e (health + főoldal), `pnpm build`, `docker compose config` statikus validáció (a Docker démon ebben a környezetben nem fut)
+
+### S0.2 – CI/CD
+Állapot: kész
+Terv:
+- `.github/workflows/ci.yml`: quality (format, lint, typecheck, unit; postgres service), e2e-build (build + Playwright), staging-secrets (ellenőrzi a `STAGING_*` titkokat), deploy-staging (csak `main` push + titkok megléte esetén)
+- `scripts/deploy.sh`: szerveroldali build + migráció + újraindítás
+Érintett fájlok: .github/workflows/ci.yml, scripts/deploy.sh
+Tesztelés: YAML-szintaxis ellenőrzés és shell `-n`; a workflow GitHubon nem futtatható ebből a környezetből (push 403)
+
+### S0.3 – Design rendszer
+Állapot: kész
+Terv:
+- `src/design/tokens.ts` generálja a `src/styles/tokens.css`-t a `design-tokens.json`-ból (Tailwind v4 `@theme`, az alap paletta/sugár/árnyék kikapcsolva, tipográfiai `@utility`-k mobil/asztali mérettel); `pnpm tokens` + teszt, hogy a fájl naprakész
+- Betűk: Fraunces + Inter `next/font/local` (fontsource fájlok, latin + latin-ext), saját hosztolás
+- Komponensek `src/components/ui` (Button, Input, Select, Checkbox, Badge, Chip, Card, Price, Accordion, Sheet, Toast, Skeleton) és `src/components/shop` (ProductCard, Swatch, StockStatus, CountdownChips, FreeShippingBar, CabinCheck, QuantityStepper, PlaceholderImage)
+- `src/domain/money.ts`: bani → szöveg (ro/hu/en), kedvezmény %; unit tesztelt
+- `/dev/ui` katalógus (production-ban 404), `scripts/screenshots.ts` Playwrighttal
+Érintett fájlok: src/design, src/styles, src/components, src/domain/money*, app/dev/ui, scripts/screenshots.ts
+Tesztelés: unit (pénzformázás, tokenek frissessége, nyers szín tiltása), e2e (katalógus, accordion, sheet), képernyőképek 390/1440
+
+### S0.4 – i18n és keret
+Állapot: kész
+Terv:
+- next-intl 4: `routing.ts` (ro alap, előtag nélkül; hu/en előtaggal; lefordított útvonalak a `pathnames`-ben), `proxy.ts` (Next 16), `request.ts`, `messages/shop/{ro,hu,en}.json`
+- `app/[locale]/layout.tsx` (html lang, NextIntlClientProvider csak a kliens-névterekkel), főoldal váz, `[...path]` catch-all (kategóriák S1.1-től), lefordított 404
+- Keret: felső sáv (forgó üzenetek), ragadós fejléc (72 → 56 px), megamenü (hover/fókusz/Esc), mobil teljes képernyős fiók harmonikával, nyelvváltó (ugyanarra az oldalra visz), lábléc, cookie-banner váz, nyelvajánló sáv
+- Kategóriafa és statikus oldal slugok adatfájlban (`src/data`), az S0.5 seed ezt használja
+- Kulcsteljességi teszt (kulcsok, placeholderek, ș/ț vesszővel)
+Érintett fájlok: proxy.ts, src/i18n/*, app/[locale]/*, src/components/layout/*, messages/shop/*, src/data/*
+Tesztelés: unit (üzenetkulcsok, consent süti), e2e (3 nyelv, nyelvváltás, megamenü, cookie, mobilmenü)
+
+### S0.5 – Adatmodell és seed
+Állapot: kész
+Terv:
+- Prisma 7 séma a SPEC 7. fejezete szerint (68 tábla): katalógus, `*Translation` táblák, vásárlók, kosár, rendelés (VAT-snapshot, B2B mező nélkül), marketing, tartalom, beállítások, integrációk, admin; pénz mindenhol `Int` (bani / HUF)
+- Init migráció + `unaccent`/`pg_trgm` kiterjesztések, rendelésszám 1001-től
+- Seed: kategóriafa 3 nyelven, 11 variánscsoport / 24 termék (tulajdonságok, csomagolás, GPSR, ártörténet, SVG helyőrző képek), szállítás/fizetés/kabinméret, oldalak helyőrzővel, 6 rendelés különböző állapotban, 1 admin
+- `src/server/db.ts` (lusta Prisma kliens + pg adapter), `/api/health` DB-ellenőrzéssel, `migrate` compose szolgáltatás
+Érintett fájlok: prisma/schema.prisma, prisma/migrations, prisma/seed/*, src/server/db.ts, docker-compose.yml, Dockerfile, .github/workflows/ci.yml
+Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblák), DB integrációs teszt (migráció + seed + újrafuttathatóság + unaccent/trgm)
+
+### S0.6 – Admin váz
+Állapot: kész
+- Auth.js (külön admin példány, `/api/admin/auth`, saját cookie), e-mail + jelszó + kötelező TOTP 2FA (első belépéskor kötelező beállítás, 8 helyreállító kód), 5 hibás kísérlet után 15 perc zárolás, replay-védelem
+- Szerepkörök: Owner / Operator; az Operator nem éri el a Beállítások, Integrációk, Riportok, Napló területet (menü + közvetlen URL → 403)
+- Admin keret: oldalsáv a SPEC 5. fejezete szerinti menüvel, felső sáv, magyar/angol admin nyelv, irányítópult és szekció-helyőrzők; AuditLog írás titokmaszkolással
+- Tesztek: unit (TOTP RFC-vektorok, titkosítás, rate limit, audit, jogosultságok), e2e (belépés, 2FA kényszer, Operator tiltás, nyelvváltás)
+
+### S1.1 – Kategóriaoldal
+Állapot: kész
+- Domain (tesztek előbb): `src/domain/{stock,cabin,catalog-query,catalog-listing}.ts` – készletállapot, kabinméret-egyeztetés (rendezett méretekkel), az URL-paraméterek ki/beolvasása (`culoare`, `material`, `marca`, `pret-min/max`, `stoc`, `cabina`, `sortare`, `pagina`), variánsok összevonása egy kártyára, rendezés, lapozás
+- Szerver: `src/server/catalog/{categories,listing}.ts` – kategóriafa és útvonal-feloldás az adatbázisból (nyelvenként, román tartalék), szűrés/rendezés/lapozás Prismával, facet-ek (szín, anyag, márka, ár-tartomány, kabin)
+- UI: `[...path]` oldal (morzsamenü + JSON-LD, H1, „mai mult”, alkategória-chipek, szűrő oldalsáv / mobil alsó lap, aktív szűrő-chipek, rendezés, rács, lapozás + „Încarcă mai multe” szerver-akcióval), üres állapot
+- Fordítások: `catalog` névtér ro/hu/en; a fejléc menüje is az adatbázisból jön
+- Tesztek: unit a domainre, e2e: szűrés URL-be, rendezés, lapozás, load more, mobil lap
+
+### S1.2 – Termékoldal
+Állapot: kész
+- Domain (tesztek előbb): `delivery` (várható kézbesítés: feladási idő + szállítási napok munkanapokkal, zárási idő, időzóna, ünnepnapok), `omnibus` (legalacsonyabb korábbi ár 30 napra), `variants` (szín/méret váltás megtartott mérettel), `vat` (áfa-megjegyzés módonként, tizedes-string a JSON-LD-hez)
+- Szerver: `src/server/settings.ts`, `src/server/catalog/product.ts` (termék slug szerint nyelvi tartalékkal, variánsok, képek, tulajdonságok, kapcsolódó termékek, kabinméretek, szállítási mód)
+- UI: `/p/[slug]` – galéria (bélyegképek, hover-nagyítás, teljes képernyős nézet, mobilon görgethető), fejléc, ár + Omnibus + áfa-megjegyzés, variánsválasztó (külön URL), készlet + kézbesítés, mennyiség + „Adaugă în coș” (a kosár S1.5-ben köt be), mobil ragadós sáv, kabin-ellenőrző, lenyílók (Descriere, Specificații, Livrare și retur, Siguranța produsului/GPSR, Recenzii), kapcsolódó és utoljára megnézett termékek, JSON-LD Product + BreadcrumbList, OG, hreflang
+- Fordítások: `product` névtér ro/hu/en; nyelvváltó a másik nyelv slugjára visz
+- Tesztek: unit a domainre + DB-teszt a betöltőre; e2e: variánsváltás URL-t vált, JSON-LD, kabin-ellenőrző, mobil
+
+### S1.3 – Főoldal
+Állapot: kész
+- Domain (tesztek előbb): `countdown` (hátralévő idő napra/órára/percre), `home-blocks` (ütemezett, engedélyezett blokkok sorrendben, ismeretlen típus kihagyása)
+- Adat: `HomepageBlock` + `Banner` + fordítások a seedből (`prisma/seed/homepage.ts`): hero (2 dia), kategória-csempék, Noutăți, Promoții (visszaszámlálóval), utazási blokk (kabinméretek az adatbázisból), USP-sáv; a hírlevél-blokk típusa megvan, a megjelenítése S2.6-ban
+- Szerver: `src/server/home.ts` (blokkok betöltése, termékforrások: új / akciós, csoportonként egy kártya, link-feloldó `category:<key>`)
+- UI: `src/components/home/*`, az oldal a blokkokat a megadott sorrendben rendereli; hero dia-váltó (automatikus, szüneteltethető, reduced-motion tiszteletben)
+- Tesztek: unit + DB-teszt a betöltőre; e2e: blokkok, hero-váltás, linkek, 3 nyelv; képernyőképek a PDF 7. oldalához
+
+### S1.4 – Keresés
+Állapot: kész
+- Domain: `src/domain/search.ts` – keresőkifejezés normalizálása (ékezetmentes, kisbetű, max 6 szó), relevancia-sorrend (variáns-csoportonként a legjobb találat); unit teszt előbb.
+- Szerver: `src/server/catalog/search.ts` – nyers SQL: `unaccent(lower(...))` + szavankénti `ILIKE` + `pg_trgm` hasonlóság az elgépelésekre; az aktuális nyelv mezői, román tartalék; javaslatok (termék + kategória).
+- UI: fejlécben azonnali javaslatok (combobox, billentyűzet, debounce), `/search?q=` találati oldal (rendezés, kategória-szűrő, lapozás, noindex).
+- Teszt: unit (normalizálás, rangsor), DB teszt („geanta” → „geantă”), e2e (javaslat, találati oldal, ékezetmentes, üres találat).
+
+### S1.5 – Kosár
+Állapot: kész
+- Domain: `src/domain/cart.ts` – mennyiség-korlátozás, szállítási díj, ingyenes szállítás sáv, összesítés egész baniban, készlethiány jelzése; unit teszt előbb.
+- Szerver: `src/server/cart/` – süti-token (httpOnly) azonosítja a vendégkosarat az adatbázisban (túléli a frissítést); szerver-akciók: hozzáadás, mennyiség, törlés; a darabszámot külön, nem titkos süti viszi a fejlécnek (a layout statikus marad).
+- UI: `/cart` oldal (tételek, stepper, törlés, ingyenes szállítás sáv, összesítő áfa-megjegyzéssel, üres állapot), fejléc-jelvény, a termékoldal „Adaugă în coș” gombja bekötve, visszajelzés hozzáadás után.
+- Teszt: unit (domain), DB teszt (kosár-műveletek), e2e (hozzáadás, frissítés utáni megmaradás, mennyiség, törlés, ingyenes szállítás sáv, 3 nyelv).
+- Későbbre: kupon és hűségpont (S2.x), kívánságlistára mentés (S1.9), gyors hozzáadás a kártyán (TODO), vendég→fiók kosár-összefésülés (S1.9).
+
+### S1.6 – Pénztár utánvéttel
+Állapot: kész
+- Domain: `src/domain/romania.ts` (42 megye, +40 telefon-normalizálás, irányítószám), `src/domain/checkout.ts` (validáció – nincs céges/CUI mező –, szállítás + utánvét-díj + végösszeg), `vatIncludedBani` az áfa-pillanatképhez; unit teszt előbb.
+- Szerver: `src/server/checkout/place-order.ts` – egy tranzakcióban újraellenőrzi a kosarat és a készletet, kiszámolja az összegeket, elmenti a rendelést (tételek, ár- és áfa-pillanatkép, EPR-csomagolás, várható kézbesítés, idővonal-esemény), törli a kosarat; dupla beküldés ellen a kosár törlése zár. Akció: IP+token szerinti rate limit, süti törlése.
+- UI: `/finalizare-comanda` egyoldalas űrlap (kapcsolat, cím megyelistával, szállítás, fizetés – csak utánvét, amíg a Stripe (S1.7) nincs, kötelező ÁSZF-jelölő, opcionális hírlevél, egyértelmű gomb), összesítő oldalsáv; `/comanda/[publicId]/confirmare` visszaigazoló oldal.
+- Teszt: unit, DB (rendelés létrehozása, pillanatkép, dupla beküldés, készlethiány), e2e 3 nyelven (utánvétes rendelés; nincs céges mező).
+- Később: e-mail (S1.8), kártya (S1.7), vásárlói fiók-összekötés (S1.9), beszállítói továbbítás (S1.15), hozzájárulás-napló (S1.16).
+
+### S1.7 – Kártyás fizetés
+Állapot: kész
+- Domain: `src/domain/payment.ts` – a fizetési eredmény (sikeres/sikertelen) hatása a rendelés állapotára, idempotensen; unit teszt előbb.
+- Adapter: `src/server/payments/` – `PaymentProvider` interfész, `StripeProvider` (Payment Element, RON, egész baniban, idempotencia-kulcs, webhook-aláírás ellenőrzés) és `MockProvider` (fejlesztői/e2e mód, ha nincs `STRIPE_SECRET_KEY`; élesben nincs mock). Az aláírás-ellenőrzés offline is tesztelhető (`generateTestHeaderString`).
+- Folyamat: a kártyás rendelés `AWAITING_PAYMENT` állapotban jön létre, a visszaigazoló oldalon fizetési panel (Stripe Payment Element vagy teszt-űrlap) jelenik meg; a webhook (`/api/webhooks/stripe`) és az oldal-betöltéskori egyeztetés is `CONFIRMED`/`PAID`-re állít; sikertelen fizetés után újrapróbálható.
+- Teszt: unit (domain, provider, aláírás), DB (webhook-kezelés idempotens), e2e (teszt-kártya siker és elutasítás, hibás aláírású webhook 400).
+
+### S1.8 – Tranzakciós e-mailek
+Állapot: kész
+- Domain: `src/domain/order-email.ts` – tiszta függvény, ami a rendelés pillanatképéből tárgyat, HTML-t és szöveges változatot épít (ro/hu/en, escape-elt); a szövegek a `messages/email/*.json`-ból jönnek. Unit/snapshot teszt előbb mindhárom nyelven.
+- Adapter: `src/server/email/` – `EmailTransport` interfész, `SmtpTransport` (nodemailer, ha van `SMTP_HOST`), `MockTransport` (nem élesben; csak rögzít). Nincs React Email (a csomag elavult): sima HTML-sablon, a színek a tokenekből.
+- Küldés: `sendOrderEmail(publicId, kind)` – megerősítés (utánvét: leadáskor `after()`-ből; kártya: sikeres fizetéskor), „expediálva” (S1.13-hoz) és „lemondva”; minden küldés `OrderEvent` (EMAIL), a már elküldött levelet nem küldi újra; hiba naplózva, nem dobja el a rendelést.
+- Teszt: unit (sablon), DB (esemény + duplikáció-védelem, kártyás fizetés után levél), e2e (utánvétes rendelés → EMAIL esemény, a megfelelő nyelvű tárggyal).
+
+### S1.9 – Vásárlói fiók
+Állapot: kész
+- Domain: `src/domain/account.ts` – regisztráció, jelszó (min. 10 karakter, nem egyezhet az e-maillel), profil és cím ellenőrzése (a `romania.ts` szabályaival); unit teszt előbb.
+- Belépés: második Auth.js példány a vásárlóknak (`/api/account/auth`, külön süti és JWT-só, így az admin-token nem érvényes vásárlóként); regisztráció bcrypt-tel, hozzájárulás-napló (TERMS/PRIVACY), korlátozott próbálkozás; jelszó-visszaállítás egyszeri, hash-elt, 1 órás tokennel és e-mailben küldött linkkel (mindig ugyanaz a válasz, nem árulja el, hogy létezik-e a cím); belépéskor vendégkosár-összefésülés.
+- Fiók oldalak (`/cont/...`, `/hu/fiok/...`): áttekintés, rendelések (állapot, követési link, részletek), címek (felvétel/szerkesztés/törlés, alapértelmezett), kedvencek, beállítások (név, telefon, nyelv, hírlevél), GDPR-adatletöltés (JSON) és törlési kérelem. A kedvenc-szív a termékoldalon, „Mută la favorite” a kosárban.
+- Pénztár: bejelentkezve előtölti a nevet, telefont, alapértelmezett címet, és a rendelés a fiókhoz kötődik; vendégvásárlás változatlan.
+- Teszt: unit (domain), DB (regisztráció, duplikáció, visszaállítás lejárata/egyszeri használata, kosár-összefésülés, export, törlési kérelem), e2e (regisztráció → rendelés → megjelenik a fiókban; védett oldalak átirányítanak; kedvencek; jelszó-visszaállítás).
+
+### S1.10 – Admin termékek
+Állapot: kész
+- Domain (teszt előbb): `src/domain/margin.ts` – költség HUF-ból bani-ba egész számokkal (árfolyam mikro-RON/HUF), eladási ár az árrésből (,99 kerekítés), tényleges árrés, minimum árrés figyelmeztetés; `src/domain/product-form.ts` – az űrlap ellenőrzése (cikkszám, ár, régi ár > ár, 3 nyelvű név/slug, csomagolás-sorok, GPSR).
+- Szerver: `src/server/admin/products.ts` – lista (keresés, állapot, kategória, készlet, rendezés, lapozás), mentés egy tranzakcióban (termék + 3 fordítás + kategóriák + tulajdonságok + csomagolás + variánscsoport), ártörténet árváltozáskor, naplózás (AuditLog), tömeges műveletek (állapot, ár %, kategória, archiválás); a slug egyedisége nyelvenként.
+- Képek: feltöltés (jpg/png/webp, bájt-ellenőrzés, 5 MB), sorrend, RO alt-szöveg, törlés; a fájlok `UPLOAD_DIR`-ben, a `/files/...` útvonalon szolgálva.
+- UI: `/admin/products` (lista szűrőkkel, tömeges műveletekkel), `/admin/products/new` és `/admin/products/[id]` fülekkel (alap, leírás RO|HU|EN, tulajdonságok, képek, árazás + árrés-kalkulátor, készlet, SEO, beszállító, jogi/GPSR + EPR); HU/EN admin szövegek.
+- Teszt: unit (margin, űrlap), DB (mentés, slug-ütközés, ártörténet, tömeges műveletek, lista), e2e (termék felvitele adminból → megjelenik a boltban ro/hu/en nyelven; operátor is eléri).
+
+### S1.11 – Admin CSV import/export
+Állapot: kész
+- Domain (teszt előbb): `src/domain/csv.ts` – RFC 4180 értelmező (idézőjel, sortörés cellában, BOM, `,` / `;` felismerése) és író (`;`, BOM az Excelnek; képlet-injekció elleni `'` előtag a szöveges cellákban); `src/domain/product-import.ts` – mezőlista (`sku`, `name_ro|hu|en`, `slug_*`, leírások, SEO, ár, kategóriakulcsok `|`-val, csomagolás `anyag:gramm|…`, beszállítói és GPSR mezők …), fejléc → mező automatikus leképezés, sor → `ProductFormInput`.
+- Szerver: `src/server/admin/product-import.ts` – `runImport` (próbafuttatás vagy éles): SKU szerint létrehoz/frissít (üres cella a meglévő értéket nem törli), ugyanazt a `validateProductForm` + `saveProduct` útvonalat használja, sorszámos hibalistát ad; `exportProductsCsv` a lista szűrőivel. Limit: 2000 sor, 4 MB.
+- UI: `/admin/products/import` (fájl → oszlop-leképezés legördülőkkel → próbafuttatás → import; hibás sorok táblázata), „Import” és „CSV export” gomb a listán, sablon letöltése; route `/api/admin/products/export`.
+- Teszt: unit (csv, import-leképezés), DB (20 termékes tesztfájl hibátlan importja, frissítés, hibás sorok listája, próbafuttatás nem ír, export–import körút), e2e (feltöltés → próbafutás → import → a termék a boltban).
+
+### S1.12 – Admin kategóriák és tulajdonságok
+Állapot: kész
+- Domain (teszt előbb): `src/domain/category-form.ts` – kategória-űrlap ellenőrzése (kulcs, román név kötelező, slug, max. 3 szint), áthelyezés szabályai (nincs ciklus, mélységkorlát), testvérek sorrendjének újraszámolása; `src/domain/attribute-form.ts` – tulajdonság-űrlap (típus, mértékegység csak számhoz, nyelvenkénti név, választólista-értékek egyedi kulccsal, szín hex).
+- Szerver: `src/server/admin/categories.ts` (fa termékszámmal, mentés tranzakcióban: fordítások + attribútumkészlet + látszik a menüben/engedélyezett, slug egyedi a testvérek között nyelvenként, áthelyezés/sorrend, törlés csak üresen, kép feltöltés/törlés) és `src/server/admin/attributes.ts` (lista, mentés értékekkel és fordításokkal, sorrend, törlés védelem a seedelt `productField` tulajdonságokra); minden írás `AuditLog`.
+- UI: `/admin/categories` (fa: húzd-és-ejtsd + billentyűzettel elérhető fel/le/beljebb/kijjebb gombok), `/admin/categories/new|[id]` (alap, RO|HU|EN név/slug/leírás/SEO, kép, szűrő-attribútumkészlet), `/admin/attributes` + `new|[id]` (típus, értékek nyelvenként, szűrhető, sorrend); HU/EN admin üzenetek.
+- Teszt: unit (két domain modul), DB (mentés, slug-ütközés testvérek közt, áthelyezés/ciklus, törlés védelem, attribútumkészlet → a bolt szűrői követik), e2e (kategória felvétele, áthelyezés gombbal, attribútum hozzárendelése → a szűrő megjelenik a boltban; operátor eléri).
+
+### S1.13 – Admin rendelések
+Állapot: kész
+- Domain (teszt előbb): `src/domain/order-state.ts` – állapotgép (SPEC 5.5): megengedett átmenetek táblázata + őrfeltételek (kártyás rendelés csak kifizetve igazolható vissza, `SHIPPED` követőszám nélkül nem lehetséges, kézbesített/lezárt/lemondott rendelés nem mondható le), `allowedTransitions(order)`, `canTransition`; `decideRefund` (visszatéríthető összeg, `PARTIALLY_REFUNDED`/`REFUNDED`, teljes visszatérítés `RETURN_IN_PROGRESS`-ből → `REFUNDED`); `order-list.ts` – lista-szűrők ellenőrzése (állapot, fizetés, dátum, szöveg), URL-paraméterek.
+- Fizetési adapter: `PaymentProvider.refund()` (Stripe `refunds.create`, idempotencia-kulccsal; mock ugyanígy), unit tesztek a hamis klienssel.
+- Szerver: `src/server/admin/orders.ts` – lista (szűrés/rendezés/lapozás, a rendelés számára, e-mailre, névre, telefonra keres), részletek időréteggel, `changeOrderStatus` (versenyhelyzet ellen `updateMany where status = régi`, `OrderEvent` + `AuditLog`, időbélyegek), követőszám rögzítése (→ `SHIPPED` + `order_shipped` e-mail, későbbi módosításnál újraküldés), lemondás (`order_cancelled` e-mail), belső megjegyzés, visszatérítés (Stripe adapteren át, részleges is), e-mail újraküldése, CSV export; `src/server/admin/search.ts` – globális keresés (rendelések, termékek, vásárlók).
+- UI: `/admin/orders` (szűrősáv, táblázat, lapozás, CSV), `/admin/orders/[id]` (tételek, összegek, címek, fizetés, műveleti panel az engedélyezett átmenetekkel, követőszám űrlap, visszatérítés, megjegyzés, idővonal), felső sáv keresője → `/admin/search`; HU/EN üzenetek. A beszállítónak továbbítás az S1.15, a számla az R3, a visszaküldések/vásárlók az S2.9 része.
+- Teszt: unit (állapotgép minden átmenetre, tiltottak; visszatérítés; szűrők; Stripe refund), DB (átmenet + esemény + e-mail, versenyhelyzet, tiltott átmenet nem ír, követőszám, lemondás, visszatérítés mockkal, keresés), e2e (operátor: rendelés megnyitása, igazolás → követőszám → kézbesítve; lemondás; kártyás visszatérítés; keresés).
+
+### S1.14 – Admin beállítások
+Állapot: kész
+- Domain (teszt előbb): `src/domain/settings-form.ts` – szakaszonkénti ellenőrzés és átalakítás: bolt + eladó adatai (márka, domain, kapcsolat, adószám, EU adószám/EX, EPR), áfa (mód, kulcs %→bps, nyelvenkénti megjegyzés), árazás + árfolyam (árrés, minimum, kerekítés, költségalap, BNR/kézi), szállítási mód (ár, ingyenes küszöb, utánvétdíj, napok, zárási idő, nyelvenkénti név), fizetési mód (be/ki, díj), kabinméret-sor, e-mail (SMTP, feladó, másolat), Stripe-kulcsok, ünnepnapok és „korlátozott készlet” küszöb; `src/domain/bnr.ts` – a BNR napi XML értelmezése (fixture-rel tesztelve).
+- Szerver: `src/server/admin/settings.ts` (olvasás/írás, minden írás `AuditLog`, a titkok AES-GCM-mel titkosítva és soha nem mennek vissza a kliensre), `src/server/fx.ts` (BNR-lekérés adapteren át + kézi árfolyam, `getPricingSettings` ezt használja), `src/server/store-settings.ts` (márka/domain/kapcsolat az adminból, env tartalék); az e-mail- és fizetési adapter a beállításokból (adminban megadott SMTP/Stripe) építkezik, env tartalékkal; ünnepnapok és küszöb a szállítási becslésben / készletjelzésben.
+- UI: `/admin/settings` (csak Tulajdonos) fülekkel: Bolt és eladó, Áfa, Szállítás és fizetés, Árazás és árfolyam, Kabinméretek, E-mail; HU/EN üzenetek; a titkos mezők „beállítva / csere” jelzéssel.
+- Teszt: unit (minden validátor, BNR XML), DB (mentés + audit, titkosítás: nyers érték nincs az adatbázisban és a kliensnek szánt nézetben, **áfa-mód váltása csak az új rendelésekre hat**, ünnepnap eltolja a kézbesítést, kézi árfolyam hat az árrésre, kabinméret CRUD), e2e (tulajdonos módosítja az eladó adatait és a szállítási díjat → látszik a boltban; az operátor nem éri el).
+
+### S1.15 – Beszállítói továbbítás (Manual + Email adapter)
+Állapot: kész
+- Domain (teszt előbb): `src/domain/supplier.ts` – `ForwardOrderPayload` építése a rendelésből (csak szállítási cím és tételek, számlázási/céges adat nincs), rendelőlap CSV (`;`, BOM, képletvédelem) és szöveges levél, újrapróbálási ütemezés (5 próba, exponenciális: 1 perc → 10 → 1 óra → 6 óra), továbbíthatóság (CONFIRMED, még nincs `supplierForwardedAt`, kártyás csak fizetve), készlet-CSV (SKU;mennyiség) ellenőrzése soronként.
+- Szerver: `src/server/suppliers/` – `SupplierAdapter` interfész (SPEC 6.1), `ManualAdapter` (rendelőlap készül, letölthető), `EmailAdapter` (levél a beszállítónak az e-mail adapteren át), `getSupplierAdapter()` az `IntegrationConnection(SUPPLIER)` sorból; `forward.ts` – idempotens továbbítás (`updateMany` zárolás: egyszerre egy futás, `supplierForwardedAt` után soha többé), siker → `FORWARDED` + `supplierExternalId` + idővonal, hiba → `forwardAttempts`, `forwardError`, `nextForwardAt`; 5 hiba után „sikertelen” jelzés az irányítópulton; `stock-import.ts` – CSV-s készletfrissítés (`supplierStock`, `supplierStockSyncedAt`, ismeretlen SKU a jelentésben); `integrations.ts` – kapcsolat mentése/tesztje, futásnapló (`IntegrationRun`/`Log`).
+- Worker: `pg-boss` helyett (nincs extra függőség, a Postgres a sor) DB-alapú ütemező `src/worker/`: percenként lekéri a továbbítható rendeléseket (ha az automatikus mód be van kapcsolva), napi BNR-frissítés; a döntés a PROGRESS-ben.
+- UI: `/admin/integrations` (csak Tulajdonos): Beszállító kártya (mód: Kézi/E-mail, beszállítói e-mail, automatikus továbbítás be/ki, kapcsolat tesztelése, készlet CSV feltöltés, utolsó futások + hibák); a rendelés oldalán „Továbbítás a beszállítónak” gomb, rendelőlap letöltése, hiba-jelzés; irányítópult jelzés a sikertelen továbbításokról. HU/EN üzenetek.
+- Teszt: unit (payload, CSV, backoff, készlet-CSV), DB (fizetett rendelés → e-mail a beszállítónak → FORWARDED; dupla/párhuzamos továbbítás egyszer fut; hibánál újrapróbálás ütemezése, 5. hiba után leáll; kártyás kifizetetlen nem továbbítható; CSV-import), e2e (tulajdonos beállítja az e-mail módot, operátor továbbít egy rendelést, rendelőlap letölthető; operátor nem éri el az Integrációkat).
+
+### S1.16 – Jogi minimum
+Állapot: kész
+- Domain (teszt előbb): `src/domain/legal.ts` – oldaltörzs-tisztító (csak p/em/strong/br/h2/h3/ul/ol/li/a, biztonságos hivatkozás), hozzájárulás-szabályok (`trackingAllowed`, Consent Mode v2 `consentModeUpdate`, a naplóba kerülő hozzájárulások), elállási űrlap ellenőrzése, letölthető elállási minta; `validateTrackingForm` (GA4 `G-…`, Meta Pixel szám) a `settings-form.ts`-ben.
+- Statikus oldalak: `/pagini/[slug]` (hu: `/oldalak`, en: `/pages`) az adatbázisból (`Page`/`PageTranslation`), nyelvenként lefordított slug, hu/en tetején „A román változat az irányadó.”, törzs csak tisztítva jelenik meg; jogi szöveg csak helyőrző („[JOGÁSZ TÖLTI KI]”); kapcsolat-oldal az eladó/kapcsolati adataival; `formular-de-retragere`: online elállási űrlap + letölthető minta.
+- Cookie-consent: teljes banner (szükséges / statisztika / marketing, „Beállítások”), a lábléc és a cookie-oldal újranyitja; a döntés cookie-ba és a naplóba (`ConsentLog`: mikor, mire, a banner pontos szövege, nyelv) kerül `/api/consent`-en át; Consent Mode v2 (alapból minden `denied`); GA4 és Meta Pixel csak hozzájárulással és csak ha az admin (Beállítások → Bolt) megadta az azonosítót.
+- Hozzájárulás-napló: a pénztár a feltételek elfogadását (és a hírlevelet) is naplózza; lábléc: eladó adatai az adminból (név, cím, adószám, EU/EX azonosító), ANPC-helyőrző.
+- Teszt: unit (tisztító, hozzájárulás-szabályok, elállási űrlap, tracking-ID), DB (consent-napló, elállás: e-mail + rendelés-esemény, pénztár-napló), e2e (banner → döntés → napló; **hozzájárulás nélkül nem töltődik követőkód**, elfogadás után igen; statikus oldal 3 nyelven helyőrzővel; elállási űrlap beküldése).
+
+### S1.17 – SEO
+Állapot: kész
+- Domain (teszt előbb): `src/domain/seo.ts` – hreflang-leképezés (`ro-RO`, `hu-RO`, `en`, `x-default` → román; csak a lefordított nyelvek), „lefordított-e” szabály (név + leírás kell), sitemap- és sitemap-index XML (escape, alternates), `robots.txt` szöveg, átirányítás-ellenőrzés (`validateRedirect`: útvonal, nem admin/api, nem önmagára, nem hurok, 301/302/307/308) és `resolveRedirect` (láncot követ, hurkot jelez).
+- Szerver: `src/server/seo/{sitemap,redirects}.ts` (sitemap nyelvenként: ro = minden aktív termék/kategória/oldal; hu/en = csak lefordított), 30 mp-es gyorsítótár az átirányításokra; `app/sitemap.xml` (index), `app/sitemaps/[file]` (`ro.xml|hu.xml|en.xml`), `app/robots.txt`.
+- Oldalak: hreflang + canonical a főoldalon, kategóriákon, termékeken, statikus oldalakon (nem lefordított hu/en oldal: canonical a románra + noindex); Open Graph (webhely, nyelv, kép) a layoutban és az oldalakon; kosár/pénztár/fiók/rendelés/keresés noindex; Organization/WebSite JSON-LD a főoldalon.
+- Átirányítás-kezelő: `proxy.ts` a `Redirect` táblából (találati szám), admin oldal `/admin/redirects` (lista, új, törlés, hurok/duplikáció elleni védelem, audit; `content` terület), hu/en admin szövegek.
+- Teszt: unit (seo.ts), DB (sitemap csak lefordított hu/en alatt, átirányítás mentés/hurok/hit), e2e (sitemap index + nyelvenkénti sitemap, robots, hreflang a terméken, 301 átirányítás a proxyn át, admin átirányítás létrehozása).
+
+### S1.18 – Élesítés
+Állapot: kész
+- Domain (teszt előbb): `src/domain/backup.ts` (mentésfájl-név és -felismerés, 30 napos megőrzés: melyik törlendő, az utolsó mindig marad) és `src/domain/env-check.ts` (éles `.env` ellenőrzése: kötelező kulcsok, alapértelmezett jelszó/localhost tiltása, kulcs hossza, https APP_URL).
+- Mentés: `src/server/backup.ts` (`pg_dump -Fc` a `BACKUP_DIR`-be, lemezre írás ideiglenes néven + átnevezés, megőrzés, lista), worker napi job (az utolsó mentés >24 óra → új), admin Beállítások → új „Mentés” fül (utolsó mentés ideje, fájllista, kézi mentés gomb; csak Tulajdonos); `scripts/restore.sh` + README visszaállítási útmutató; DB-teszt: mentés → visszaállítás üres adatbázisba → sorok egyeznek.
+- Docker/Caddy: `backups` kötet az app/worker alatt, a Dockerfile `postgresql-client-16`-ot telepít (PGDG), az app portja csak `127.0.0.1`-re kötve (különben megkerülné a Caddyt), Caddy: `X-Forwarded-For` felülírása a valódi kliens-IP-vel, biztonsági fejlécek; `pnpm check:env` + `scripts/deploy.sh` futtatja; README: új VPS-re telepítés lépésről lépésre, frissítés, mentés/visszaállítás.
+- Minőség: `@axe-core/playwright` e2e (főoldal, kategória, termék, kosár, pénztár, belépés – nincs kritikus/súlyos hiba), Lighthouse mobil kör az éles buildre (≥ 85), eredmény a PROGRESS-ben.
+- Teszt: unit (backup, env-check), DB (mentés–visszaállítás), e2e (admin mentés fül: kézi mentés; a11y).
+
+### S2.1 – Akciók
+Állapot: kész
+- Domain (teszt előbb): `src/domain/promotion.ts` – aktív-e (kezdés bezárólag, vége kizárólag), akciós ár (% bázisponttal vagy fix ár, egész számok, csak ha tényleg olcsóbb), a legjobb akció kiválasztása, `saleState` (ár + áthúzott ár + jelvény + visszaszámláló vége), célzás (termék / kategória és alkategóriái / variánscsoport), `effectivePriceHistory` (alapár-előzmény + akcióablakok → a ténylegesen érvényes ár története, egymás utáni azonos árak összevonva) az Omnibus „legalacsonyabb ár az elmúlt 30 napban” számításhoz (a meglévő `lowestPriorPrice`-szal).
+- Szerver: `src/server/promotions.ts` (`resolveSalePrices`: az aktív akciók egy lekérdezéssel, kategória-szülők, variánscsoport-kód); bekötés: kártyák (`loadCards`: ár, áthúzott ár, % és akciós jelvény), főoldali „Promoții” blokk (az akciós termékek kerülnek be), termékoldal (ár, jelvény, visszaszámláló, Omnibus), kosár és rendelés (az érvényes akciós ár kerül a pillanatképbe). Az ár szerinti szűrés/rendezés a törzsárat használja (TODO, ld. Nyitott).
+- Admin: `/admin/promotions` – lista (állapot: ütemezett / aktív / lejárt), új/szerkesztés/törlés (név és jelvényszöveg nyelvenként, % vagy fix ár, kezdés/vége, visszaszámláló be/ki, célzás: SKU-k, kategóriák, variánscsoport-kódok), validátor `src/domain/promotion-form.ts`, audit.
+- Seed: egy ütemezett és egy aktív demó akció. Teszt: unit (promotion, promotion-form), DB (feloldás, kosár/rendelés ára, akció magától indul és lejár az idővel, Omnibus), e2e (admin létrehoz → bolt kártyán/termékoldalon megjelenik jelvénnyel, visszaszámlálóval, áthúzott árral).
+
+- Mit: kuponok (%, fix RON, ingyenes szállítás; minimum kosárérték, érvényesség, összes/vásárlónkénti limit, termék/kategória szűkítés, kombinálhatóság). Sorrend: akciós ár → mennyiségi → kupon → hűségpont → szállítás/utánvét.
+- Domain (teszt előbb): `src/domain/coupon.ts` (kód normalizálás, `evaluateCoupon`), `src/domain/pricing.ts` (`discountedTotals`, a sorrend és a plafonok), `src/domain/coupon-form.ts` (admin űrlap-validáció); `checkoutTotals` a `discountedTotals`-ra épül.
+- Szerver: `src/server/coupons.ts` (betöltés, használat-számlálás, kosár-kiértékelés), kosár `couponCode` + alkalmazás/eltávolítás action (rate limit), `getCartView` kuponnal, `placeOrder`: újraellenőrzés zárolt kuponsorral, `CouponRedemption`, rendelés pillanatkép; lemondáskor a beváltás visszavonva.
+- Felület: kosár kuponmező + összegző sor, pénztár összegző; admin Marketing → Kuponok (lista, szerkesztő, használat); hu/en/ro szövegek.
+- Teszt: unit (coupon, pricing, coupon-form), DB (limitek, vásárlónkénti limit, rendelés pillanatkép, kombinálhatóság), e2e (kosár → pénztár kuponnal, admin létrehozás); képernyőképek.
+
+- Mit: kosárérték-alapú (mennyiségi) kedvezmény: sávok lejben + %, a legmagasabb elért sáv az egész kosárra; a termékoldalon táblázat, a kosárban „még X lej a következő sávig" jelzés és sor az összegzőben; admin Marketing → Mennyiségi kedvezmény (sávok szerkesztése, be/ki).
+- Domain (teszt előbb): `src/domain/volume-discount.ts` (aktív sávok, `volumeDiscount`, `nextTier`, `validateTierForm`); `applyCouponToTotals` → a mennyiségi kedvezményt is kezeli (`pricing.ts`).
+- Szerver: `src/server/volume-discount.ts` (sávok betöltése), `getCartView` + `placeOrder` + `checkoutTotals` bekötés (a kupon a mennyiségi kedvezmény utáni értéken számol, a nem kombinálható kupon tiltva); admin mentés auditálva.
+- Felület: termékoldali sávtáblázat, kosár/pénztár sor és jelzés, admin szerkesztő (sorok hozzáadása/törlése); hu/en/ro szövegek.
+- Teszt: unit (sávválasztás, határérték, következő sáv, űrlap), DB (kosár, rendelés pillanatkép, kupon-kombináció), e2e (termékoldali táblázat, kosár küszöb átlépése, admin szerkesztés); képernyőképek.
+
+- Mit: főoldal-szerkesztő adminból: blokkok sorrendezése (fel/le), be/ki, ütemezés (kezdés/vége), új blokk/törlés, blokkonként nyelvenkénti (ro/hu/en) szövegek és beállítások; hero-bannerek (kép, link, ütemezés, szövegek nyelvenként); felső sáv üzenetei ütemezéssel (új `TopbarMessage` tábla, migrációval); ha nincs aktív üzenet, marad az alapértelmezett.
+- Domain (teszt előbb): `src/domain/home-block-form.ts` (blokktípusonkénti mezőséma, validáció, config/tartalom összeállítás), `src/domain/topbar.ts` (aktív üzenetek ütemezéssel, nyelvi fallback), `moveInOrder` a sorrendezéshez.
+- Szerver: `src/server/admin/homepage.ts` (lista, mentés, mozgatás, törlés, banner CRUD, felső sáv CRUD; audit), `src/server/topbar.ts`; `app/[locale]/layout.tsx` az aktív üzeneteket használja; a főoldal-betöltő (`loadHome`) már adatvezérelt.
+- Felület: `/admin/homepage` (blokklista), `/admin/homepage/[id]` (séma-vezérelt szerkesztő + bannerek), `/admin/homepage/banners/[id]`, `/admin/homepage/topbar`; hu/en admin szövegek.
+- Teszt: unit (séma-validáció, sorrend, ütemezés), DB (mentés → főoldal betöltés, ütemezés, mozgatás, topbar), e2e (blokk áthelyezése látszik a főoldalon, román szöveg szerkesztése, felső sáv üzenet); képernyőképek.
+
+- Domain `src/domain/loyalty.ts` (+tests): config from settings (earn 2%, 1 pt = 0.10 RON, min redeem, max % of cart, 14-day hold, expiry months, registration bonus), earn/redeem maths, FIFO ledger state (pending / available / expired-to-record), order revert rules.
+- Server `src/server/loyalty.ts`: idempotent accrue (pending) on order placement/payment, release on delivery + 14 days, expiry, redeem inside the place-order transaction (account row lock), revert on cancel, manual adjustment with reason; worker job releases + expires daily.
+- Cart: points box for signed-in customers (`pointsToRedeem` on the cart, discount step 4 in `discountedTotals`), checkout line, order snapshot (`pointsDiscountBani`, `pointsRedeemed`, `pointsEarned`); product page "Câștigi {X} puncte".
+- Account: balance + history page (shop i18n); admin `/admin/loyalty`: program settings, accounts list, ledger with manual adjustment, open liability in RON.
+- Tests: unit (loyalty domain, pricing), DB (lifecycle incl. cancel/return revert, expiry, race on redeem), e2e (earn -> pending, redeem in cart + checkout, admin adjustment); screenshots S2.5.
+
+- Domain: `src/domain/newsletter.ts` – e-mail normalisation reuse, `nextSubscriptionStep(status)` (new / pending → send confirmation, active → silent no-op, unsubscribed → restart), HMAC-free unsubscribe token helpers live on the server; `isAbandonedCartDue` (delay hours, max age, once per cart, 3-day gap); `newsletterCsv` rows; `NewsletterProvider` adapter interface + storage-only default. Unit tests first.
+- Domain: `src/domain/newsletter-email.ts` renders the confirmation and the abandoned-cart e-mail (same frame as the account e-mails, unsubscribe link in the marketing one); messages in `messages/email/{ro,hu,en}.json`.
+- Server: `src/server/newsletter.ts` – `requestSubscription` (PENDING + hashed token + confirmation mail, never reveals whether the address exists), `confirmSubscription`, `unsubscribe` (HMAC token per subscriber, no schema change), `syncCustomerOptIn`, `runAbandonedCartPass` (opted-in customers only: active subscriber + signed-in cart); worker job every 15 min.
+- Storefront: footer form + homepage `newsletter` block (client form, rate-limited server action, always the same "check your inbox" answer); public pages `/newsletter/confirm` and `/newsletter/unsubscribe` (noindex); registration, checkout and account opt-ins start the same double opt-in flow.
+- Admin: `/admin/newsletter` – counts, status filter + search, abandoned-cart delay setting (0 = off), CSV export (`/api/admin/newsletter/export`, audited, formula-safe).
+- Tests: unit; DB tests for subscribe/confirm/unsubscribe/abandoned pass; e2e: subscribe in footer → mail → confirm → active → admin list + export; screenshots S2.6.
+
+- Schema (migration): `Order.reviewRequestedAt`, `Review.rewardedAt`, unique `Review.orderItemId` (one review per purchased line). No other change; `Review.reply` and the statuses already exist.
+- Domain: `src/domain/review.ts` – form validation, rating summary (average to 1 decimal, count, distribution), request timing (`isReviewRequestDue`: delivered N days ago, once, not older than 60 days), config (`requestDelayDays` 7, `bonusPoints` 0). `review-email.ts` renders the request mail. Unit tests first.
+- Server: `signed-token.ts` (HMAC link tokens, newsletter unsubscribe reuses it); `src/server/reviews.ts` – verified-purchase submit (delivered order line + signed token, one per line, guests included), approved lists/summaries/card ratings, moderation (approve/reject/reply, audited, bonus points granted once on approval), `runReviewRequestPass` (worker job every 30 min, claims with `updateMany`).
+- Storefront: stars on cards (`loadCards`) and product page (summary + list + shop reply, `aggregateRating` JSON-LD), `/review?token=` write page (ro `/recenzie`, hu `/ertekeles`), "write a review" links on delivered orders in the account.
+- Admin: `/admin/reviews` – status filter (pending first), approve / reject / reply, settings (request delay, bonus points); demo reviews in the seed.
+- Tests: unit; DB tests (verified purchase only, one per line, moderation, bonus once, request pass once, ratings); e2e: request link → write → moderate → stars on card and product page; screenshots S2.7.
+
+- Domain: `src/domain/feeds.ts` – `FeedProduct`, Google Merchant XML (RSS 2.0, `g:` fields, regular price + `sale_price`), Meta catalog CSV, compari.ro XML, XML/CSV escaping (control characters stripped, descriptions as plain text within the limits), `feedIssues` (missing image/description/brand/identifier, SVG image, long title) – unit tests first, outputs re-parsed with an XML parser and a CSV parser in the tests.
+- Server: `src/server/feeds.ts` – loads active products per language (only those translated into that language, like the sitemap), sale prices from the promotions, availability from stock, absolute image URLs, category path; feed token (random, shown in admin, regenerable and audited), per-feed on/off, last-fetch time.
+- Route: `app/api/feeds/[file]/route.ts` – `google.xml`, `meta.csv`, `compari.xml`, `?lang=ro|hu|en`, token compared in constant time; wrong token or disabled feed = plain 404; `noindex`, short cache; `/api/feeds` stays out of robots.
+- Admin: `/admin/feeds` – per feed: URL per language (with token), on/off, product counts and the list of products with problems; regenerate token.
+- Tests: unit; DB tests (inclusion rules, sale price, stock, token, per-language); e2e: token/404 rules, valid XML/CSV, admin page; screenshots S2.8.
+
+### S2.9 – Admin vásárlók és visszaküldések (RMA)
+Állapot: kész
+- Domain (teszt előbb): `src/domain/rma.ts` – visszaküldés állapotgépe (igényelve → jóváhagyva → megérkezett → visszatérítve; elutasítás), visszaküldhető mennyiség tételenként (a nem elutasított igények levonásával), űrlap-ellenőrzés, javasolt visszatérítés, a pontvisszavonás aránya részleges visszatérítésnél; `src/domain/customer-admin.ts` – összes költés (csak teljesített, nem lemondott rendelések, a visszatérítés levonásával), címkék, lista-szűrők.
+- Szerver: `src/server/admin/returns.ts` (igény rögzítése kézbesített rendelésre → rendelés „Visszaküldés folyamatban”; állapotváltás versenyhelyzet ellen feltételes frissítéssel; visszatérítés: kártyánál a fizetési adapteren át, utánvétnél kézi rögzítéssel; a pontok visszavonása teljes visszatérítésnél `reverseOrderPoints`, részlegesnél arányosan; ha nincs nyitott igény, a rendelés visszalép „Kézbesítve”-re; minden írás `OrderEvent` + `AuditLog`), `src/server/admin/customers.ts` (lista szűréssel/lapozással, adatlap, címkék, GDPR export JSON + anonimizálás a hírlevél-sor törlésével).
+- UI: `/admin/returns` + `/admin/returns/[id]`, visszaküldés felvétele a rendelés oldalán, `/admin/customers` + `/admin/customers/[id]`, `/api/admin/customers/[id]/export`; HU/EN üzenetek.
+- Teszt: unit (két domain modul), DB (teljes lánc: igény → jóváhagyás → megérkezett → visszatérítés mockkal → pontok visszavonva; részleges; COD; túl sok mennyiség; versenyhelyzet; vásárlói lista/költés; anonimizálás), e2e (operátor felvesz egy visszaküldést és végigviszi; vásárlói adatlap, címke, export), képernyőképek.
+
+### S3.1 – FeedAdapter (készlet és ár URL-ről)
+Állapot: kész
+- Domain (teszt előbb): `src/domain/supplier-feed.ts` – feed-beállítás űrlap-ellenőrzése (formátum CSV/XML, elválasztó, XML elemút, SKU/készlet/ár mezők, nettó/bruttó, időköz, „hiányzó = 0”), URL-ellenőrzés (https/http, éles módban nem lehet belső cím), a feed értelmezése (CSV oszlopnévvel, XML pontozott úttal és `@attribútummal`; sorhibák jelentve, nem végzetesek), esedékesség.
+- Szerver: `src/server/suppliers/feed.ts` (FeedAdapter: időkorlátos, méretkorlátos, kézi átirányításkezelésű letöltés; `testConnection`, `fetchStock`, `fetchPrices`; a rendelés-továbbítás a kézi lapra esik vissza), `feed-sync.ts` (letöltés → párosítás beszállítói vagy saját SKU szerint → készlet és beszállítói HUF ár frissítése → futásnapló, párosítatlan és hiányzó SKU-lista); az URL és az opcionális fejléc titkosítva tárolódik, sehol nem jelenik meg (csak a gazdagép).
+- UI: Integrációk → Beszállító: új „CSV/XML feed” mód, mezőleképezés, időköz, „Szinkron most” gomb, párosítatlan/hiányzó SKU-k listája; a worker időközönként szinkronizál; HU/EN üzenetek.
+- Teszt: unit (értelmezés, ellenőrzés), DB (helyi tesztszerverről: készlet frissül és az elérhetőség változik, ár frissül, párosítatlan lista, hiányzó = 0, hibás feed nem ront, titkosított URL), e2e (feed beállítása, szinkron, lista), képernyőképek.
+
+### S3.2 – Shoprenter API adapter
+Állapot: kész
+- Terv: domain (`src/domain/shoprenter.ts`, teszt előbb: shopName/konfig ellenőrzés, token-bucket 3/mp, 429 visszalépés, termék/rendelés/állapot/webhook leképezés, mezőleképezés konfigurálható; bizonytalan mezők `TODO(verify-shoprenter-field)`).
+- Szerver: `shoprenter.ts` (kliens: token lekérés + lejárat előtti megújítás, kliensoldali token-bucket, 429/401 kezelés; adapter: testConnection, fetchStock, fetchPrices, forwardOrder idempotensen, fetchOrderStatus, handleWebhook), `shoprenter-sync.ts` (készlet/ár szinkron a feed-szinkron párosításával, állapot-visszacsatolás lekérdezéssel + SHIPPED áttérés követőszámmal és e-maillel), `/api/webhooks/shoprenter` (titok ellenőrzése, idempotencia `ProcessedWebhookEvent`).
+- Titkok: `encryptedCredentials` egységes `{feed?, shoprenter?}` tároló (régi feed formátum olvasható marad).
+- Mock szerver: `test/mocks/shoprenter/server.ts` (token, termékek, rendelés, 429 és 401 injektálás, kérésnapló) – DB teszt, e2e és képernyőkép is ezt használja.
+- Admin: „Shoprenter API” mód (bolt neve, client id/secret írható-csak, webhook titok + URL, gyakoriság, mezőleképezés), Kapcsolat tesztelése, Szinkron most; worker: készletszinkron + állapotlekérdezés.
+- Tesztek: unit (domain, kliens token/429), DB (mock szerverrel: továbbítás, készlet, állapot→SHIPPED, webhook), e2e (mód mentése, teszt, szinkron); képernyőkép S3.2.
+
+### S3.3 – Számlázó adapter
+Állapot: kész
+- Terv: domain (`src/domain/invoicing.ts`, teszt előbb: számlatervezet a rendelés pillanatképéből – tételek, kedvezmény-, szállítás-, utánvétdíj-sorok, a sorok összege = a rendelés végösszege; áfa-bontás áfa-módonként, magyar–román megjegyzés az áfa-módhoz; konfig-ellenőrzés).
+- Szerver: `InvoicingAdapter` (testConnection, createInvoice, cancelInvoice, getPdf); `NoopAdapter` (kézi számlázás: csak jelöli a rendelést), `SzamlazzHuAdapter` (Agent XML) és `BillingoAdapter` (v3 JSON) vázként, közös mock szerverrel (`tests/mocks/invoicing`); hitelesítő adat titkosítva (`INVOICING` kapcsolat); kiállítás/sztornó idempotensen (foglalás feltételes frissítéssel), idővonal-esemény, napló, PDF-letöltés, a számla e-mailben a vásárlónak (PDF melléklettel, ha van).
+- Admin: Integrációk → „Számlázó” kártya (szolgáltató, API kulcs írható-csak, számlablokk/előtag, Kapcsolat tesztelése), rendelés oldalon számla panel (Kiállítás / Sztornó / PDF).
+- Adatmodell: `Order.invoiceIssuedAt`, `Order.invoiceCancelledAt` (migráció).
+- Tesztek: unit (domain), adapter unit mockkal, DB (kiállítás, kétszeri kiállítás, sztornó, hibás szolgáltató), e2e (beállítás + kiállítás + PDF); képernyőkép S3.3.
+
+### S3.4 – Irányítópult
+Állapot: kész
+- Terv: domain (`src/domain/dashboard.ts`, teszt előbb): időszakok a bolt időzónájában (ma, 7 nap, 30 nap, idén), KPI-k (bevétel a visszatérítések nélkül, rendelésszám, átlagos kosárérték – egész bani), napi grafikon-sorozat (30 nap, hiányzó napok nullával), **adózási határfigyelő** (EUR/RON/HUF összeg az árfolyammal, százalék tizedre, 80% sárga / 95% piros) és a teendő-számlálók szabályai.
+- Szerver: `src/server/admin/dashboard.ts` (rendelések az időszakra, árfolyam a beállított forrásból – BNR vagy kézi –, teendők: megerősített/új, továbbításra váró, sikertelen továbbítás és szinkron-futás, alacsony készlet, moderálásra váró értékelés); határértékek beállításként (`tax.*` kulcsok, alapértékekkel) – nincs beégetve.
+- Admin: Irányítópult (KPI-kártyák időszakonként, SVG oszlopdiagram, teendők hivatkozásokkal, határfigyelő sávokkal), Beállítások → Áfa fül: „Adózási határértékek” kártya.
+- Tesztek: unit (időszakok DST-nél, KPI, grafikon, határfigyelő százalék és színek), DB (összesítés ismert tesztadatokkal), e2e (irányítópult + határérték mentése); képernyőkép S3.4.
+
+### S3.5 – Riportok
+Állapot: kész
+- Terv: domain (`src/domain/reports.ts`, teszt előbb): hónap/időszak a bolt időzónájában, **EPR csomagolási riport** (anyagonként gramm → kg, egész számokkal, termékenkénti részletezéssel, a hiányzó csomagolási adat jelzésével), értékesítés termékenként és kategóriánként, árrés (eladás nettó RON vs. beszállítói költség HUF átváltva), hűségpont-kötelezettség, kuponhasználat, havi forgalom halmozva a határokhoz.
+- Szerver: `src/server/admin/reports.ts` (betöltők a rendelések pillanatképeiből – az EPR a rendelési tétel csomagolási pillanatképéből, így visszamenőleg is helyes), CSV útvonal `/api/admin/reports/[report]` (owner, auditnapló).
+- Admin: Riportok oldal (`/admin/reports`, owner): fülek (Értékesítés, Árrés, EPR, Hűségpontok, Kuponok, Adóhatár havonta), hónap- vagy dátum-szűrő, táblázatok, CSV letöltés.
+- Tesztek: unit (EPR kg ismert adathalmazon, kerekítés, hónaphatárok óraátállításnál, értékesítés, árrés, kötelezettség, kuponok), DB (ismert tesztadat → EPR CSV kg-ok), e2e (riportok megnyitása, EPR CSV letöltés, operátor tiltva); képernyőkép S3.5.
+
+- Domain `src/domain/translations.ts` (+ tests): per-type required fields, `missingLocales`, summary per type (HU/EN gaps; RO is the fallback base).
+- Server `src/server/admin/translations.ts`: loaders for products, categories, attributes, options, pages, e-mail templates, homepage blocks, banners, announcement/topbar lines, shipping, payment, coupons, promotions; edit links where an admin editor exists.
+- `TranslationProvider` interface + `NoopTranslationProvider` in `src/server/translation/` (+ test); no machine-translate button yet.
+- UI: `/admin/translations` (type tabs with counts, list of items with missing locales, link to editor), nav item (area `content`), hu/en messages.
+- Admin English: unit guard that every literal `t('…')` key in admin code exists in hu+en; e2e walks every admin page in English and finds no raw keys.
+- Tests: unit + DB test of loader, e2e (owner sees missing HU/EN of a seeded product; English UI), screenshots S3.6.
+
+- Dependencies: `pnpm audit` (the `effect` ReDoS via Prisma's config → pin a patched version with a `pnpm.overrides` entry), update patch/minor versions, no high/critical advisory left (prod and dev).
+- Security review (OWASP top 10): written checklist `docs/security-review.md`; automated guards: every `app/api/admin/**` handler is behind the admin guard, every server action in `src/server/**-actions.ts` calls a guard, raw SQL only with parameters, no `dangerouslySetInnerHTML` outside the sanitiser, security headers e2e; fix what the review finds.
+- Accessibility: extend `e2e/a11y.spec.ts` with axe (WCAG 2.1 A/AA, zero violations of any impact) on storefront pages in ro/hu/en and the main admin pages (hu and en).
+- Performance: Lighthouse mobile on a production build (home, category, product, cart); fix what keeps Performance below 90 (target ≥ 90 for Performance, SEO, Best Practices); record the numbers.
+- R3 closing summary in PROGRESS.md and chat (what the app does, how to run and deploy, Döntésre vár).
