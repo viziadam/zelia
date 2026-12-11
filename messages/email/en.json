@@ -6,7 +6,8 @@
     "password_reset": "Reset your password",
     "newsletter_confirm": "Confirm your newsletter subscription",
     "abandoned_cart": "You left items in your cart",
-    "review_request": "How was your order? Write a review"
+    "review_request": "How was your order? Write a review",
+    "invoice": "The invoice for your order no. {number}"
   },
   "preheader": {
     "order_confirmation": "Thank you for your order! Here are the details.",
@@ -15,7 +16,8 @@
     "password_reset": "A link to set a new password.",
     "newsletter_confirm": "One click and you are subscribed.",
     "abandoned_cart": "Your cart is waiting.",
-    "review_request": "Your opinion helps other customers."
+    "review_request": "Your opinion helps other customers.",
+    "invoice": "The invoice is attached to this message."
   },
   "greeting": "Hello {name},",
   "confirmation": {
@@ -79,5 +81,11 @@
     "intro": "We hope you are happy with your products. A short review would help a lot:",
     "link": "Write a review"
   },
-  "footerReview": "You receive this e-mail because you placed an order at {brand}."
+  "footerReview": "You receive this e-mail because you placed an order at {brand}.",
+  "invoice": {
+    "intro": "Thank you for your order! The invoice for order no. {number} is attached to this message as a PDF.",
+    "introNoPdf": "Thank you for your order! The invoice for order no. {number} has been issued.",
+    "numberLabel": "Invoice number"
+  },
+  "footerInvoice": "You are receiving this message because you ordered from {brand}."
 }

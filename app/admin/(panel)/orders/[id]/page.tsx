@@ -5,14 +5,17 @@ import { OrderActions } from '@/components/admin/orders/order-actions';
 import { OrderStatusBadge } from '@/components/admin/orders/status-badge';
 import { NewReturnForm } from '@/components/admin/returns/new-return-form';
 import { ReturnStatusBadge } from '@/components/admin/returns/status-badge';
+import { InvoicePanel } from '@/components/admin/orders/invoice-panel';
 import { SupplierPanel } from '@/components/admin/orders/supplier-panel';
 import { Badge } from '@/components/ui';
 import { formatBaniInput } from '@/domain/product-form';
 import { formatMoney } from '@/domain/money';
 import type { OrderStatus } from '@/domain/order-state';
+import { canInvoice, invoiceState } from '@/domain/invoicing';
 import { FORWARD_MAX_ATTEMPTS, canForward } from '@/domain/supplier';
 import { getOrderDetail } from '@/server/admin/orders';
 import { returnFormData, returnsForOrder } from '@/server/admin/returns';
+import { getInvoicingSetup } from '@/server/invoicing';
 import { getSupplierConfig } from '@/server/suppliers';
 import { requireAdmin } from '@/server/admin-guard';
 
@@ -42,6 +45,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const cardPaid = o.paymentMethod === 'CARD' && refundable > 0;
   const supplier = await getSupplierConfig();
   const forwardable = canForward(o).ok;
+  const invoicing = (await getInvoicingSetup()).config;
+  const invoiceCan = canInvoice(o);
 
   const resend: ('order_confirmation' | 'order_shipped' | 'order_cancelled')[] = [];
   if (status !== 'NEW' && status !== 'AWAITING_PAYMENT') resend.push('order_confirmation');
@@ -77,6 +82,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             max: FORWARD_MAX_ATTEMPTS,
           });
         if (e.message === 'supplier_cancelled') return t('orders.event.supplierCancelled');
+        if (e.message === 'invoice_issued')
+          return t('orders.event.invoiceIssued', { number: String(data.invoiceNumber ?? '–') });
+        if (e.message === 'invoice_cancelled')
+          return t('orders.event.invoiceCancelled', { number: String(data.cancelNumber ?? '–') });
+        if (e.message === 'invoice_failed' || e.message === 'invoice_cancel_failed')
+          return t(
+            `orders.event.${e.message === 'invoice_failed' ? 'invoiceFailed' : 'invoiceCancelFailed'}`,
+            {
+              code: String(data.code ?? ''),
+            },
+          );
         return e.message === 'refund_failed' ? t('orders.event.refundFailed') : e.message;
       case 'NOTE':
         if (e.message === 'return_refunded')
@@ -326,6 +342,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 ? null
                 : `/api/admin/orders/${o.id}/supplier-sheet`
             }
+          />
+          <InvoicePanel
+            id={o.id}
+            state={invoiceState(o)}
+            canIssue={invoiceCan.ok}
+            reason={invoiceCan.ok ? null : invoiceCan.reason}
+            invoiceNumber={o.invoiceNumber}
+            cancelNumber={o.invoiceCancelNumber}
+            issuedAt={o.invoiceIssuedAt ? dateTime(o.invoiceIssuedAt) : null}
+            cancelledAt={o.invoiceCancelledAt ? dateTime(o.invoiceCancelledAt) : null}
+            provider={invoicing.adapterId !== 'noop'}
           />
           <OrderActions
             id={o.id}

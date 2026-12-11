@@ -13,10 +13,10 @@ export async function seedOrder(run: string, tag: string, opts: SeedOrderOptions
   const id = randomUUID();
   const res = await db.query<{ number: number }>(
     `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty", "shipCity",
-       "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+       "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "shippingBani", "totalBani", "paymentMethod", "paymentStatus",
        "stripePaymentIntentId", "shippingMethodCode", "shippingMethodName", "trackingNumber", carrier, "termsAcceptedAt", "updatedAt")
      VALUES ($1, $2, $3, 'ro', $4, '+40721000111', 'Ana', $5, 'Cluj', 'Cluj-Napoca', 'Strada Test 1', '400114',
-       'HU_SUBJECT_EXEMPT', 18000, 20000, $6, $7, $8, 'courier', 'Curier', $9, $10, now(), now())
+       'HU_SUBJECT_EXEMPT', 18000, 2000, 20000, $6, $7, $8, 'courier', 'Curier', $9, $10, now(), now())
      RETURNING number`,
     [
       id,

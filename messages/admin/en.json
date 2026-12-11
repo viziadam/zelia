@@ -683,12 +683,17 @@
       "return_received": "Returned parcel received",
       "return_rejected": "Return rejected",
       "return_refunded": "Return refunded: {amount}; points taken back: {points}",
-      "supplierCancelled": "The supplier cancelled the order in their shop – manual follow-up needed."
+      "supplierCancelled": "The supplier cancelled the order in their shop – manual follow-up needed.",
+      "invoiceIssued": "Invoice issued: {number}",
+      "invoiceCancelled": "Invoice cancelled: {number}",
+      "invoiceFailed": "Issuing the invoice failed ({code})",
+      "invoiceCancelFailed": "Cancelling the invoice failed ({code})"
     },
     "emailKind": {
       "order_confirmation": "confirmation",
       "order_shipped": "shipping notice",
-      "order_cancelled": "cancellation notice"
+      "order_cancelled": "cancellation notice",
+      "invoice": "invoice"
     },
     "emailResult": {
       "sent": "E-mail sent.",
@@ -745,6 +750,52 @@
         "conflict": "The order changed meanwhile; check its status.",
         "adapter_failed": "Forwarding failed; a retry is scheduled.",
         "exhausted": "All attempts are used; use the Retry button."
+      }
+    },
+    "invoice": {
+      "title": "Invoice",
+      "state": {
+        "none": "No invoice yet.",
+        "pending": "The invoice is being created…",
+        "manual": "Manual invoicing: marked, you issue the invoice yourself.",
+        "issued": "Invoice issued.",
+        "cancelled": "Invoice cancelled (storno)."
+      },
+      "number": "Invoice number: {number}",
+      "cancelNumber": "Storno number: {number}",
+      "issue": "Issue invoice",
+      "pdf": "Download PDF",
+      "resend": "Send by e-mail again",
+      "cancel": "Storno",
+      "confirmCancel": "Cancel this invoice with a storno? This cannot be undone.",
+      "manualHint": "With manual invoicing there is no PDF and no e-mail; set the provider on the Integrations page.",
+      "reason": {
+        "already_invoiced": "This order already has an invoice.",
+        "not_payable": "An invoice can only be made for a confirmed order that is paid (card) or placed (cash on delivery).",
+        "cancelled": "A cancelled order gets no invoice."
+      },
+      "done": {
+        "emailed": "The invoice was e-mailed."
+      },
+      "error": {
+        "not_found": "Order not found.",
+        "already_invoiced": "This order already has an invoice.",
+        "cancelled": "A cancelled order gets no invoice.",
+        "not_payable": "The order cannot be invoiced yet.",
+        "in_progress": "The invoice is already being created.",
+        "no_items": "The order has no items.",
+        "totals_mismatch": "The item total does not match the order total.",
+        "not_invoiced": "There is no issued invoice.",
+        "already_cancelled": "The invoice is already cancelled.",
+        "no_pdf": "This invoice has no PDF.",
+        "email_failed": "Sending the e-mail failed.",
+        "email_skipped": "The e-mail cannot be sent (no PDF).",
+        "auth_failed": "The provider rejected the API key.",
+        "not_configured": "Invoicing is not set up (Integrations).",
+        "no_block": "The document block ID is missing.",
+        "timeout": "The provider did not answer in time.",
+        "network": "The provider cannot be reached.",
+        "provider": "The provider reported an error ({code})."
       }
     }
   },
@@ -1139,6 +1190,37 @@
         "RUNNING": "Running",
         "SUCCESS": "Success",
         "ERROR": "Error"
+      }
+    },
+    "invoicing": {
+      "title": "Invoicing",
+      "hint": "Invoices for customers are made here. In manual mode the order is only marked and you issue the invoice yourself.",
+      "provider": "Invoicing provider",
+      "providers": {
+        "noop": "Manual invoicing",
+        "szamlazz": "Számlázz.hu",
+        "billingo": "Billingo"
+      },
+      "providerHelp": {
+        "noop": "The order is only marked; you make the invoice in your own system.",
+        "szamlazz": "Invoices are issued through the Számlázz.hu Agent API.",
+        "billingo": "Invoices are issued through the Billingo API v3."
+      },
+      "apiKey": "API key",
+      "apiKeyHint": "Write-only: it is not shown again after saving. Leave empty to keep the stored key.",
+      "keyStored": "A key is stored",
+      "clearKey": "Delete the stored key",
+      "blockId": "Document block ID",
+      "blockIdHint": "The number of the document block created in Billingo.",
+      "prefix": "Invoice number prefix",
+      "prefixHint": "Optional, up to 12 characters (letters, digits, hyphen).",
+      "note": "The invoice is made from the order's saved data (RON). The Hungarian VAT remarks and any EUR/HUF conversion must be agreed with the accountant.",
+      "testDetail": {
+        "auth_failed": "invalid key",
+        "not_configured": "no key set",
+        "no_block": "document block ID missing",
+        "timeout": "timeout",
+        "network": "network error"
       }
     }
   },

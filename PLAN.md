@@ -58,7 +58,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S3.1 | FeedAdapter | kész |
 | S3.2 | Shoprenter API adapter | kész |
-| S3.3 | Számlázó adapter | todo |
+| S3.3 | Számlázó adapter | kész |
 | S3.4 | Irányítópult | todo |
 | S3.5 | Riportok | todo |
 | S3.6 | Admin angolul és fordításkezelés | todo |
@@ -347,3 +347,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Mock szerver: `test/mocks/shoprenter/server.ts` (token, termékek, rendelés, 429 és 401 injektálás, kérésnapló) – DB teszt, e2e és képernyőkép is ezt használja.
 - Admin: „Shoprenter API” mód (bolt neve, client id/secret írható-csak, webhook titok + URL, gyakoriság, mezőleképezés), Kapcsolat tesztelése, Szinkron most; worker: készletszinkron + állapotlekérdezés.
 - Tesztek: unit (domain, kliens token/429), DB (mock szerverrel: továbbítás, készlet, állapot→SHIPPED, webhook), e2e (mód mentése, teszt, szinkron); képernyőkép S3.2.
+
+### S3.3 – Számlázó adapter
+Állapot: kész
+- Terv: domain (`src/domain/invoicing.ts`, teszt előbb: számlatervezet a rendelés pillanatképéből – tételek, kedvezmény-, szállítás-, utánvétdíj-sorok, a sorok összege = a rendelés végösszege; áfa-bontás áfa-módonként, magyar–román megjegyzés az áfa-módhoz; konfig-ellenőrzés).
+- Szerver: `InvoicingAdapter` (testConnection, createInvoice, cancelInvoice, getPdf); `NoopAdapter` (kézi számlázás: csak jelöli a rendelést), `SzamlazzHuAdapter` (Agent XML) és `BillingoAdapter` (v3 JSON) vázként, közös mock szerverrel (`tests/mocks/invoicing`); hitelesítő adat titkosítva (`INVOICING` kapcsolat); kiállítás/sztornó idempotensen (foglalás feltételes frissítéssel), idővonal-esemény, napló, PDF-letöltés, a számla e-mailben a vásárlónak (PDF melléklettel, ha van).
+- Admin: Integrációk → „Számlázó” kártya (szolgáltató, API kulcs írható-csak, számlablokk/előtag, Kapcsolat tesztelése), rendelés oldalon számla panel (Kiállítás / Sztornó / PDF).
+- Adatmodell: `Order.invoiceIssuedAt`, `Order.invoiceCancelledAt` (migráció).
+- Tesztek: unit (domain), adapter unit mockkal, DB (kiállítás, kétszeri kiállítás, sztornó, hibás szolgáltató), e2e (beállítás + kiállítás + PDF); képernyőkép S3.3.

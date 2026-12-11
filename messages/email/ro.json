@@ -6,7 +6,8 @@
     "password_reset": "Resetează-ți parola",
     "newsletter_confirm": "Confirmă abonarea la newsletter",
     "abandoned_cart": "Ai lăsat produse în coș",
-    "review_request": "Cum ți s-a părut comanda? Scrie o recenzie"
+    "review_request": "Cum ți s-a părut comanda? Scrie o recenzie",
+    "invoice": "Factura pentru comanda ta nr. {number}"
   },
   "preheader": {
     "order_confirmation": "Îți mulțumim pentru comandă! Mai jos găsești detaliile.",
@@ -15,7 +16,8 @@
     "password_reset": "Link pentru setarea unei parole noi.",
     "newsletter_confirm": "Un singur clic și ești abonat.",
     "abandoned_cart": "Coșul tău te așteaptă.",
-    "review_request": "Părerea ta îi ajută pe ceilalți clienți."
+    "review_request": "Părerea ta îi ajută pe ceilalți clienți.",
+    "invoice": "Factura este atașată acestui mesaj."
   },
   "greeting": "Bună, {name}!",
   "confirmation": {
@@ -79,5 +81,11 @@
     "intro": "Sperăm că ești mulțumit(ă) de produsele primite. Ne-ar ajuta mult o recenzie scurtă:",
     "link": "Scrie o recenzie"
   },
-  "footerReview": "Primești acest e-mail pentru că ai plasat o comandă la {brand}."
+  "footerReview": "Primești acest e-mail pentru că ai plasat o comandă la {brand}.",
+  "invoice": {
+    "intro": "Îți mulțumim pentru comandă! Factura pentru comanda nr. {number} este atașată acestui mesaj în format PDF.",
+    "introNoPdf": "Îți mulțumim pentru comandă! Factura pentru comanda nr. {number} a fost emisă.",
+    "numberLabel": "Număr factură"
+  },
+  "footerInvoice": "Primești acest mesaj pentru că ai comandat de la {brand}."
 }

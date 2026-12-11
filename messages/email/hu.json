@@ -6,7 +6,8 @@
     "password_reset": "Jelszó visszaállítása",
     "newsletter_confirm": "Erősítsd meg a hírlevél-feliratkozást",
     "abandoned_cart": "Termékek maradtak a kosaradban",
-    "review_request": "Milyen volt a rendelésed? Írj értékelést"
+    "review_request": "Milyen volt a rendelésed? Írj értékelést",
+    "invoice": "A(z) {number}. számú rendelésed számlája"
   },
   "preheader": {
     "order_confirmation": "Köszönjük a rendelésedet! Az alábbiakban találod a részleteket.",
@@ -15,7 +16,8 @@
     "password_reset": "Link az új jelszó megadásához.",
     "newsletter_confirm": "Egyetlen kattintás, és feliratkoztál.",
     "abandoned_cart": "A kosarad vár rád.",
-    "review_request": "A véleményed segít a többi vásárlónak."
+    "review_request": "A véleményed segít a többi vásárlónak.",
+    "invoice": "A számlát mellékeltük ehhez a levélhez."
   },
   "greeting": "Szia {name}!",
   "confirmation": {
@@ -79,5 +81,11 @@
     "intro": "Reméljük, elégedett vagy a kapott termékekkel. Sokat segítene egy rövid értékelés:",
     "link": "Értékelés írása"
   },
-  "footerReview": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban."
+  "footerReview": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban.",
+  "invoice": {
+    "intro": "Köszönjük a rendelésed! A(z) {number}. számú rendelés számláját PDF-ben mellékeltük.",
+    "introNoPdf": "Köszönjük a rendelésed! A(z) {number}. számú rendelés számlája elkészült.",
+    "numberLabel": "Számlaszám"
+  },
+  "footerInvoice": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban."
 }

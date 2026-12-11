@@ -62,7 +62,7 @@ test('owner sets the supplier mode and tests it; an operator forwards an order a
       await expect(form.getByText('A beállítások mentve.')).toBeVisible({ timeout: 2500 });
     }).toPass();
     await clickUntil(
-      ownerPage.getByRole('button', { name: 'Kapcsolat tesztelése' }),
+      form.getByRole('button', { name: 'Kapcsolat tesztelése' }),
       ownerPage.getByTestId('test-result'),
     );
     await expect(ownerPage.getByTestId('test-result')).toHaveText('A kapcsolat rendben van.');
@@ -285,7 +285,7 @@ test('owner sets the Shoprenter mode, tests it, syncs stock; the webhook ships a
     expect(await page.content()).not.toContain(mock.clientSecret);
 
     await clickUntil(
-      page.getByRole('button', { name: 'Kapcsolat tesztelése' }),
+      form.getByRole('button', { name: 'Kapcsolat tesztelése' }),
       page.getByTestId('test-result'),
     );
     await expect(page.getByTestId('test-result')).toHaveText('A kapcsolat rendben van.');

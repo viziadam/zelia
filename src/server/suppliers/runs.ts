@@ -10,8 +10,19 @@ export async function ensureSupplierConnection() {
   });
 }
 
+/** The invoicing connection row, created on first use (manual invoicing until configured). */
+export async function ensureInvoicingConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'INVOICING' },
+    update: {},
+    create: { type: 'INVOICING', adapterId: 'noop', config: {}, enabled: true },
+  });
+}
+
 /** One integration run with its outcome (shown on the Integrations page). Never throws. */
 export async function recordRun(a: {
+  /** Which connection the run belongs to (the supplier by default). */
+  connection?: 'SUPPLIER' | 'INVOICING';
   job: string;
   ok: boolean;
   stats?: Record<string, unknown>;
@@ -19,7 +30,10 @@ export async function recordRun(a: {
   logs?: { level?: 'info' | 'warn' | 'error'; message: string; data?: Record<string, unknown> }[];
 }): Promise<void> {
   try {
-    const conn = await ensureSupplierConnection();
+    const conn =
+      a.connection === 'INVOICING'
+        ? await ensureInvoicingConnection()
+        : await ensureSupplierConnection();
     const now = new Date();
     const run = await prisma.integrationRun.create({
       data: {

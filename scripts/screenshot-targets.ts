@@ -755,10 +755,87 @@ SCREENSHOT_TARGETS['S3.2'] = [
         [mock.shopName],
       );
       await page.reload({ waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: 'Kapcsolat tesztelése' }).click();
+      await form.getByRole('button', { name: 'Kapcsolat tesztelése' }).click();
       await page.getByTestId('test-result').waitFor();
       await page.getByRole('button', { name: 'Szinkron most' }).click();
       await page.getByTestId('feed-result').waitFor();
+    },
+  },
+];
+
+// ───────────── S3.3: invoicing ─────────────
+
+const s33: {
+  mock?: Awaited<
+    ReturnType<(typeof import('../tests/mocks/invoicing/server'))['startInvoicingMock']>
+  >;
+  existed?: boolean;
+} = {};
+
+const s33Seed = async () => {
+  const db = await s27Db();
+  const { startInvoicingMock } = await import('../tests/mocks/invoicing/server');
+  s33.existed =
+    (await db.query(`SELECT 1 FROM "IntegrationConnection" WHERE type = 'INVOICING'`)).rowCount ===
+    1;
+  s33.mock = await startInvoicingMock();
+};
+
+const s33Cleanup = async () => {
+  const db = await s27Db();
+  await s33.mock?.close();
+  s33.mock = undefined;
+  // Only the demo order that was invoiced for the shot is put back.
+  await db.query(
+    `DELETE FROM "OrderEvent" WHERE message IN ('invoice_issued','invoice: sent','invoice_failed')`,
+  );
+  await db.query(
+    `UPDATE "Order" SET "invoiceId" = NULL, "invoiceNumber" = NULL, "invoiceUrl" = NULL, "invoiceIssuedAt" = NULL, "invoiceCancelledAt" = NULL, "invoiceCancelNumber" = NULL WHERE "invoiceId" IS NOT NULL`,
+  );
+  if (s33.existed)
+    await db.query(
+      `UPDATE "IntegrationConnection" SET "adapterId" = 'noop', config = '{}', "encryptedCredentials" = NULL WHERE type = 'INVOICING'`,
+    );
+  else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'INVOICING'`);
+};
+
+const s33Configure = async (page: import('playwright').Page) => {
+  await page.waitForLoadState('networkidle');
+  const form = page.getByRole('form', { name: 'Számlázó' });
+  await form.getByLabel('Számlázó szolgáltató').selectOption('szamlazz');
+  await form.getByLabel('API-kulcs').fill(s33.mock!.apiKey);
+  await form.getByLabel('Számlaszám előtag').fill('ZEL');
+  await form.getByRole('button', { name: 'Mentés' }).click();
+  await form.getByText('A beállítások mentve.').waitFor();
+  const db = await s27Db();
+  await db.query(
+    `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{testBaseUrl}', to_jsonb($1::text)) WHERE type = 'INVOICING'`,
+    [s33.mock!.baseUrl],
+  );
+};
+
+SCREENSHOT_TARGETS['S3.3'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-invoicing-card',
+    auth: 'admin',
+    before: s33Seed,
+    steps: async (page) => {
+      await s33Configure(page);
+      await page.reload({ waitUntil: 'networkidle' });
+      const form = page.getByRole('form', { name: 'Számlázó' });
+      await form.getByRole('button', { name: 'Kapcsolat tesztelése' }).click();
+      await page.getByTestId('invoicing-test-result').waitFor();
+    },
+  },
+  {
+    path: '/admin/orders/{{orderId:cod}}',
+    name: 'admin-order-invoice',
+    auth: 'admin',
+    after: s33Cleanup,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Számla kiállítása' }).click();
+      await page.getByTestId('invoice-number').waitFor();
     },
   },
 ];

@@ -6118,4 +6118,360 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       ).toMatchObject({ ok: true });
     });
   });
+
+  describe('invoicing adapters (S3.3)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      const [adm, idx, issue, cart, place, tr, mockMod] = await Promise.all([
+        import('../../src/server/admin/invoicing'),
+        import('../../src/server/invoicing'),
+        import('../../src/server/invoicing/issue'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/email/transport'),
+        import('../mocks/invoicing/server'),
+      ]);
+      return { ...adm, ...idx, ...issue, ...cart, ...place, ...tr, ...mockMod };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    let mock: Awaited<ReturnType<Awaited<ReturnType<typeof load>>['startInvoicingMock']>>;
+    let outbox: { to: string; attachments?: { filename: string; contentType: string }[] }[] = [];
+    const created: string[] = [];
+    let original: {
+      adapterId: string;
+      config: unknown;
+      encryptedCredentials: string | null;
+    } | null = null;
+    let product: { id: string; supplierStock: number };
+
+    /** Saves the form, then (as the harness only) points the adapter at the mock server. */
+    const configure = async (
+      adapterId: 'noop' | 'szamlazz' | 'billingo',
+      over: { apiKey?: string; blockId?: string; prefix?: string } = {},
+    ) => {
+      const m = await load();
+      const r = await m.saveInvoicingConnection(await adminId(), {
+        adapterId,
+        blockId: over.blockId ?? (adapterId === 'billingo' ? '5' : ''),
+        prefix: over.prefix ?? (adapterId === 'szamlazz' ? 'ZEL' : ''),
+        apiKey: over.apiKey ?? (adapterId === 'noop' ? '' : mock.apiKey),
+        clearKey: false,
+      });
+      expect(r).toEqual({ ok: true });
+      const row = await prisma.integrationConnection.findUniqueOrThrow({
+        where: { type: 'INVOICING' },
+      });
+      await prisma.integrationConnection.update({
+        where: { type: 'INVOICING' },
+        data: { config: { ...(row.config as object), testBaseUrl: mock.baseUrl } },
+      });
+    };
+
+    async function placeOrderNow(tag: string, paymentMethod: 'COD' = 'COD') {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(token, 'ro', product.id, 1);
+      const r = await m.placeOrder({
+        token,
+        locale: 'hu',
+        vatNote: '',
+        data: {
+          firstName: 'Ioana',
+          lastName: `Inv${RUN}${tag}`,
+          phone: '+40723000111',
+          email: `inv-${RUN}-${tag}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Test 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod,
+          termsAccepted: true,
+          newsletter: false,
+        },
+        cardEnabled: true,
+      });
+      if (!r.ok) throw new Error(r.code);
+      const order = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      created.push(order.id);
+      return order;
+    }
+
+    beforeAll(async () => {
+      const m = await load();
+      mock = await m.startInvoicingMock();
+      const row = await prisma.integrationConnection.findUnique({ where: { type: 'INVOICING' } });
+      original = row
+        ? {
+            adapterId: row.adapterId,
+            config: row.config,
+            encryptedCredentials: row.encryptedCredentials,
+          }
+        : null;
+      const p = await prisma.product.findFirstOrThrow({
+        orderBy: { sku: 'desc' },
+        select: { id: true, supplierStock: true },
+      });
+      product = p;
+      await prisma.product.update({ where: { id: p.id }, data: { supplierStock: 500 } });
+      const t = m.createMockTransport();
+      outbox = t.outbox as typeof outbox;
+      m.setEmailTransportForTests(t);
+    });
+    afterAll(async () => {
+      const m = await load();
+      m.setEmailTransportForTests(undefined);
+      await mock.close();
+      await prisma.order.deleteMany({ where: { id: { in: created } } });
+      await prisma.product.update({
+        where: { id: product.id },
+        data: { supplierStock: product.supplierStock },
+      });
+      if (original)
+        await prisma.integrationConnection.update({
+          where: { type: 'INVOICING' },
+          data: {
+            adapterId: original.adapterId,
+            config: original.config as object,
+            encryptedCredentials: original.encryptedCredentials,
+          },
+        });
+      else await prisma.integrationConnection.deleteMany({ where: { type: 'INVOICING' } });
+    });
+    beforeEach(() => {
+      mock.state.documents.length = 0;
+      mock.state.szamlak.length = 0;
+      mock.state.failNext = 0;
+      outbox.length = 0;
+    });
+
+    it('validates the form and keeps the key sealed and write-only', async () => {
+      const m = await load();
+      const admin = await adminId();
+      const form = { adapterId: 'billingo', blockId: '', prefix: '', apiKey: 'k', clearKey: false };
+      expect(await m.saveInvoicingConnection(admin, form)).toEqual({
+        ok: false,
+        errors: { blockId: 'required' },
+      });
+      expect(await m.saveInvoicingConnection(admin, { ...form, adapterId: 'x' })).toMatchObject({
+        ok: false,
+        errors: { adapterId: 'invalid' },
+      });
+      await configure('noop');
+      expect(await m.saveInvoicingConnection(admin, { ...form, blockId: '5', apiKey: '' })).toEqual(
+        { ok: false, errors: { apiKey: 'required' } },
+      );
+
+      const secret = `sec-${RUN}-key`;
+      await configure('szamlazz', { apiKey: secret });
+      const row = await prisma.integrationConnection.findUniqueOrThrow({
+        where: { type: 'INVOICING' },
+      });
+      expect(JSON.stringify(row)).not.toContain(secret);
+      expect(row.encryptedCredentials).toBeTruthy();
+      const view = await m.getInvoicingView();
+      expect(view.hasKey).toBe(true);
+      expect(JSON.stringify(view)).not.toContain(secret);
+      // Saving again without a key keeps the stored one; the audit never holds it.
+      expect(
+        await m.saveInvoicingConnection(admin, {
+          adapterId: 'szamlazz',
+          blockId: '',
+          prefix: 'ZEL',
+          apiKey: '',
+          clearKey: false,
+        }),
+      ).toEqual({ ok: true });
+      expect((await m.getInvoicingSetup()).apiKey).toBe(secret);
+      const audits = await prisma.auditLog.findMany({
+        where: { action: 'integration.invoicing.save' },
+      });
+      expect(JSON.stringify(audits)).not.toContain(secret);
+    });
+
+    it('tests the connection and records the outcome', async () => {
+      const m = await load();
+      await configure('szamlazz');
+      expect(await m.testInvoicingConnection(await adminId())).toMatchObject({ ok: true });
+      expect((await m.getInvoicingView()).lastTestOk).toBe(true);
+      await configure('szamlazz', { apiKey: 'wrong' });
+      expect(await m.testInvoicingConnection(await adminId())).toEqual({
+        ok: false,
+        detail: 'auth_failed',
+      });
+      expect((await m.getInvoicingView()).lastTestOk).toBe(false);
+    });
+
+    it('issues the invoice once, mails it with the PDF and logs it on the order', async () => {
+      const m = await load();
+      await configure('szamlazz');
+      const order = await placeOrderNow('issue');
+      const r = await m.issueInvoice(order.id, { adminId: await adminId() });
+      expect(r).toMatchObject({
+        ok: true,
+        status: 'issued',
+        invoiceNumber: 'ZEL-2026-1',
+        emailed: true,
+      });
+      const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(after).toMatchObject({ invoiceId: 'ZEL-2026-1', invoiceNumber: 'ZEL-2026-1' });
+      expect(after.invoiceIssuedAt).toBeTruthy();
+      // The XML carries the order total and the order number.
+      expect(mock.state.szamlak[0]!.xml).toContain(`ZELIA-${order.number}`);
+      expect(mock.state.szamlak[0]!.xml).toContain('<penznem>RON</penznem>');
+      expect(outbox).toHaveLength(1);
+      expect(outbox[0]!.to).toBe(order.email);
+      expect(outbox[0]!.attachments?.[0]).toMatchObject({
+        filename: 'ZEL-2026-1.pdf',
+        contentType: 'application/pdf',
+      });
+      const events = await prisma.orderEvent.findMany({ where: { orderId: order.id } });
+      expect(events.some((e) => e.message === 'invoice_issued')).toBe(true);
+      expect(events.some((e) => e.type === 'EMAIL' && e.message === 'invoice: sent')).toBe(true);
+      expect(await m.issueInvoice(order.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'already_invoiced',
+      });
+      expect(mock.state.szamlak).toHaveLength(1);
+      const pdf = await m.getInvoicePdf(order.id);
+      expect(pdf.ok && Buffer.from(pdf.pdf.content).toString()).toContain('%PDF');
+    });
+
+    it('two parallel requests create one invoice at the provider', async () => {
+      const m = await load();
+      await configure('billingo');
+      const order = await placeOrderNow('parallel');
+      const results = await Promise.all([
+        m.issueInvoice(order.id, { adminId: null }, { sendEmail: false }),
+        m.issueInvoice(order.id, { adminId: null }, { sendEmail: false }),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      expect(results.find((r) => !r.ok)).toMatchObject({
+        code: expect.stringMatching(/in_progress|already_invoiced/),
+      });
+      expect(mock.state.documents).toHaveLength(1);
+      expect(mock.state.documents[0]!.body).toMatchObject({ currency: 'RON', block_id: 5 });
+    });
+
+    it('cancels with a storno once', async () => {
+      const m = await load();
+      await configure('szamlazz');
+      const order = await placeOrderNow('storno');
+      await m.issueInvoice(order.id, { adminId: null }, { sendEmail: false });
+      expect(await m.cancelInvoice(order.id, { adminId: await adminId() })).toEqual({
+        ok: true,
+        cancelNumber: expect.stringMatching(/-ST$/),
+      });
+      const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(after.invoiceCancelledAt).toBeTruthy();
+      expect(after.invoiceCancelNumber).toMatch(/-ST$/);
+      expect(await m.cancelInvoice(order.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'already_cancelled',
+      });
+      expect(await m.issueInvoice(order.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'already_invoiced',
+      });
+    });
+
+    it('a failing provider leaves the order invoice-free for a retry, and never leaks the key', async () => {
+      const m = await load();
+      await configure('szamlazz');
+      const order = await placeOrderNow('fail');
+      mock.failNext(1);
+      expect(await m.issueInvoice(order.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'http_500',
+      });
+      const failed = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(failed.invoiceId).toBeNull();
+      expect(
+        await prisma.orderEvent.count({ where: { orderId: order.id, message: 'invoice_failed' } }),
+      ).toBe(1);
+      expect(await m.issueInvoice(order.id, { adminId: null }, { sendEmail: false })).toMatchObject(
+        {
+          ok: true,
+        },
+      );
+
+      // A rejected key is reported by code; the key itself appears nowhere.
+      await configure('szamlazz', { apiKey: `bad-${RUN}-secret` });
+      const second = await placeOrderNow('badkey');
+      expect(await m.issueInvoice(second.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'auth_failed',
+      });
+      const logs = await prisma.integrationLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      });
+      const runs = await prisma.integrationRun.findMany({
+        orderBy: { startedAt: 'desc' },
+        take: 20,
+      });
+      expect(JSON.stringify([logs, runs])).not.toContain(`bad-${RUN}-secret`);
+    });
+
+    it('manual invoicing only marks the order (no provider call, no PDF, no e-mail)', async () => {
+      const m = await load();
+      await configure('noop');
+      const order = await placeOrderNow('manual');
+      expect(await m.issueInvoice(order.id, { adminId: null })).toEqual({
+        ok: true,
+        status: 'manual',
+        invoiceNumber: null,
+        emailed: false,
+      });
+      const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(after.invoiceId).toBe(`manual-${order.number}`);
+      expect(await m.getInvoicePdf(order.id)).toEqual({ ok: false, code: 'no_pdf' });
+      expect(outbox).toHaveLength(0);
+      expect(mock.state.requests.some((r) => r.path.includes(`${order.number}`))).toBe(false);
+      expect(await m.cancelInvoice(order.id, { adminId: null })).toEqual({
+        ok: true,
+        cancelNumber: null,
+      });
+    });
+
+    it('refuses orders that cannot be invoiced and handles stale claims', async () => {
+      const m = await load();
+      await configure('szamlazz');
+      expect(await m.issueInvoice('does-not-exist', { adminId: null })).toEqual({
+        ok: false,
+        code: 'not_found',
+      });
+      const order = await placeOrderNow('claims');
+      // A fresh claim means another request is working on it.
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { invoiceId: `pending:${Date.now()}:abc` },
+      });
+      expect(await m.issueInvoice(order.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'in_progress',
+      });
+      // A claim from a crashed request is taken over.
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { invoiceId: `pending:${Date.now() - 3_600_000}:abc` },
+      });
+      expect(await m.issueInvoice(order.id, { adminId: null }, { sendEmail: false })).toMatchObject(
+        {
+          ok: true,
+        },
+      );
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { status: 'CANCELLED', invoiceId: null },
+      });
+      expect(await m.issueInvoice(order.id, { adminId: null })).toEqual({
+        ok: false,
+        code: 'cancelled',
+      });
+    });
+  });
 });

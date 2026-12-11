@@ -602,6 +602,10 @@ model Order {
   invoiceId     String?
   invoiceNumber String?
   invoiceUrl    String?
+  invoiceIssuedAt    DateTime?
+  invoiceCancelledAt DateTime?
+  /// Number of the cancelling (storno) document, when the provider gives one.
+  invoiceCancelNumber String?
 
   internalNote  String?
   termsAcceptedAt DateTime

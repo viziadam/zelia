@@ -683,12 +683,17 @@
       "return_received": "A visszaküldött csomag megérkezett",
       "return_rejected": "Visszaküldés elutasítva",
       "return_refunded": "Visszaküldés visszatérítve: {amount}; visszavont pontok: {points}",
-      "supplierCancelled": "A beszállító a rendelést a saját boltjában törölte – kézi egyeztetés kell."
+      "supplierCancelled": "A beszállító a rendelést a saját boltjában törölte – kézi egyeztetés kell.",
+      "invoiceIssued": "Számla kiállítva: {number}",
+      "invoiceCancelled": "Számla sztornózva: {number}",
+      "invoiceFailed": "A számla kiállítása nem sikerült ({code})",
+      "invoiceCancelFailed": "A számla sztornózása nem sikerült ({code})"
     },
     "emailKind": {
       "order_confirmation": "visszaigazolás",
       "order_shipped": "feladás értesítő",
-      "order_cancelled": "lemondás értesítő"
+      "order_cancelled": "lemondás értesítő",
+      "invoice": "számla"
     },
     "emailResult": {
       "sent": "E-mail elküldve.",
@@ -745,6 +750,52 @@
         "conflict": "A rendelés közben megváltozott; nézd át az állapotát.",
         "adapter_failed": "A továbbítás nem sikerült; az újrapróbálás ütemezve van.",
         "exhausted": "Az összes próbálkozás elfogyott; használd az Újrapróbálás gombot."
+      }
+    },
+    "invoice": {
+      "title": "Számla",
+      "state": {
+        "none": "Még nincs számla.",
+        "pending": "A számla készül…",
+        "manual": "Kézi számlázás: megjelölve, a számlát te állítod ki.",
+        "issued": "A számla kiállítva.",
+        "cancelled": "A számla sztornózva."
+      },
+      "number": "Számlaszám: {number}",
+      "cancelNumber": "Sztornószám: {number}",
+      "issue": "Számla kiállítása",
+      "pdf": "PDF letöltése",
+      "resend": "Küldés újra e-mailben",
+      "cancel": "Sztornó",
+      "confirmCancel": "Biztosan sztornózod a számlát? A sztornó nem vonható vissza.",
+      "manualHint": "Kézi számlázásnál nincs PDF és nem megy e-mail; a szolgáltatót az Integrációk oldalon állíthatod be.",
+      "reason": {
+        "already_invoiced": "Ehhez a rendeléshez már van számla.",
+        "not_payable": "Számla csak megerősített, kifizetett (kártya) vagy leadott (utánvét) rendeléshez készíthető.",
+        "cancelled": "Lemondott rendeléshez nem készül számla."
+      },
+      "done": {
+        "emailed": "A számlát elküldtük e-mailben."
+      },
+      "error": {
+        "not_found": "A rendelés nem található.",
+        "already_invoiced": "Ehhez a rendeléshez már van számla.",
+        "cancelled": "Lemondott rendeléshez nem készül számla.",
+        "not_payable": "A rendelés még nem számlázható.",
+        "in_progress": "A számla készítése már folyamatban van.",
+        "no_items": "A rendelésnek nincsenek tételei.",
+        "totals_mismatch": "A tételek összege nem egyezik a rendelés végösszegével.",
+        "not_invoiced": "Nincs kiállított számla.",
+        "already_cancelled": "A számla már sztornózva van.",
+        "no_pdf": "Ehhez a számlához nincs PDF.",
+        "email_failed": "Az e-mail küldése nem sikerült.",
+        "email_skipped": "Az e-mail nem küldhető (nincs PDF).",
+        "auth_failed": "A szolgáltató elutasította az API-kulcsot.",
+        "not_configured": "A számlázó nincs beállítva (Integrációk).",
+        "no_block": "Hiányzik a számlatömb azonosítója.",
+        "timeout": "A szolgáltató nem válaszolt időben.",
+        "network": "A szolgáltató nem érhető el.",
+        "provider": "A szolgáltató hibát jelzett ({code})."
       }
     }
   },
@@ -1139,6 +1190,37 @@
         "RUNNING": "Fut",
         "SUCCESS": "Sikeres",
         "ERROR": "Hiba"
+      }
+    },
+    "invoicing": {
+      "title": "Számlázó",
+      "hint": "Innen készül a vevőnek a számla. Kézi módban csak megjelöljük a rendelést, a számlát te állítod ki.",
+      "provider": "Számlázó szolgáltató",
+      "providers": {
+        "noop": "Kézi számlázás",
+        "szamlazz": "Számlázz.hu",
+        "billingo": "Billingo"
+      },
+      "providerHelp": {
+        "noop": "A rendelésen csak jelölést teszünk; a számlát a saját rendszeredben készíted el.",
+        "szamlazz": "A számlát a Számlázz.hu Agent API-n keresztül állítjuk ki.",
+        "billingo": "A számlát a Billingo API v3-on keresztül állítjuk ki."
+      },
+      "apiKey": "API-kulcs",
+      "apiKeyHint": "Csak írható: mentés után nem jelenik meg újra. Üresen hagyva a mentett kulcs marad.",
+      "keyStored": "Mentett kulcs van",
+      "clearKey": "A mentett kulcs törlése",
+      "blockId": "Számlatömb azonosítója",
+      "blockIdHint": "A Billingo-ban létrehozott számlatömb (document block) száma.",
+      "prefix": "Számlaszám előtag",
+      "prefixHint": "Opcionális, legfeljebb 12 karakter (betű, szám, kötőjel).",
+      "note": "A számla a rendelés mentett adataiból készül (RON). A magyar áfa-megjegyzések és az EUR/HUF átváltás a könyvelővel egyeztetendők.",
+      "testDetail": {
+        "auth_failed": "érvénytelen kulcs",
+        "not_configured": "nincs kulcs megadva",
+        "no_block": "hiányzik a számlatömb azonosítója",
+        "timeout": "időtúllépés",
+        "network": "hálózati hiba"
       }
     }
   },
