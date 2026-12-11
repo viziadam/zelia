@@ -1379,5 +1379,34 @@
       "abandonedCartHours": "Várakozás az emlékeztető előtt (óra)",
       "abandonedCartHoursHint": "0 = kikapcsolva. Legfeljebb 168 óra (7 nap)."
     }
+  },
+  "reviews": {
+    "title": "Értékelések",
+    "intro": "Csak igazolt vásárló írhat értékelést (a kézbesített rendelésről kapott linkkel). Az értékelés jóváhagyás után jelenik meg a webshopban; a jóváhagyás visszavonható.",
+    "filter": "Szűrés állapot szerint",
+    "all": "Mind",
+    "empty": "Nincs értékelés ebben az állapotban.",
+    "status": {
+      "PENDING": "Jóváhagyásra vár",
+      "APPROVED": "Jóváhagyva",
+      "REJECTED": "Elutasítva"
+    },
+    "ratingLabel": "{rating} csillag az 5-ből",
+    "verified": "Igazolt vásárló",
+    "approve": "Jóváhagyás",
+    "reject": "Elutasítás",
+    "moderateFailed": "A művelet nem hajtható végre.",
+    "bonusGranted": "{points} bónuszpont jóváírva a vásárlónak.",
+    "reply": "A webshop válasza (nyilvános)",
+    "replyForm": "Válasz az értékelésre",
+    "saveReply": "Válasz mentése",
+    "settings": {
+      "title": "Értékelés-kérés és bónusz",
+      "intro": "A kérő e-mail a kézbesítés után megy ki, rendelésenként egyszer. A bónuszpont csak bejelentkezett vásárlónak jár, az első jóváhagyáskor (és ha a hűségprogram be van kapcsolva).",
+      "requestDelayDays": "Kérés a kézbesítés után (nap)",
+      "requestDelayDaysHint": "0 = nincs kérő e-mail. Legfeljebb 60 nap.",
+      "bonusPoints": "Bónuszpont egy jóváhagyott értékelésért",
+      "bonusPointsHint": "0 = nincs bónusz."
+    }
   }
 }

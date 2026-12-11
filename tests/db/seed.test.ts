@@ -4684,4 +4684,306 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+  describe('reviews (S2.7)', () => {
+    const RUN = Date.now().toString(36);
+    type Mail = { to: string; subject: string; text: string; html: string };
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [rv, acc, cart, order, mail, loyalty, dom] = await Promise.all([
+        import('../../src/server/reviews'),
+        import('../../src/server/account/customer'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/email/transport'),
+        import('../../src/server/loyalty'),
+        import('../../src/domain/review'),
+      ]);
+      return { ...rv, ...acc, ...cart, ...order, ...mail, ...loyalty, ...dom };
+    };
+    const inbox = async () => {
+      const m = await load();
+      const sent: Mail[] = [];
+      m.setEmailTransportForTests({
+        kind: 'mock',
+        send: async (mail) => {
+          sent.push(mail as unknown as Mail);
+          return { messageId: 'x' };
+        },
+      });
+      return sent;
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const customers: string[] = [];
+    const orders: string[] = [];
+    const newCustomer = async (tag: string) => {
+      const m = await load();
+      const r = await m.registerCustomer({
+        data: {
+          email: `rev-${RUN}-${tag}@example.ro`,
+          password: 'correct horse battery',
+          firstName: 'Lia',
+          lastName: 'Pop',
+        },
+        locale: 'ro',
+        consentText: 'x',
+      });
+      if (!r.ok) throw new Error(r.code);
+      customers.push(r.id);
+      return r.id;
+    };
+    /** An order of one trolley, optionally of a customer, left in the given state. */
+    const orderWith = async (
+      tag: string,
+      customerId: string | null,
+      status: 'COD_PENDING' | 'DELIVERED',
+      deliveredDaysAgo = 8,
+    ) => {
+      const m = await load();
+      const token = m.newCartToken();
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: 'PPB088-ALB-S' } });
+      await m.addToCart(token, 'ro', p.id, 1);
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        data: {
+          firstName: 'Lia',
+          lastName: 'Pop',
+          phone: '+40721234567',
+          email: `rev-${RUN}-${tag}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Memorandumului 10',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+        vatNote: '',
+        customerId,
+      });
+      if (!r.ok) throw new Error(r.code);
+      const order = await prisma.order.findUniqueOrThrow({
+        where: { publicId: r.publicId },
+        include: { items: true },
+      });
+      orders.push(order.id);
+      if (status === 'DELIVERED')
+        await prisma.order.update({
+          where: { id: order.id },
+          data: {
+            status: 'DELIVERED',
+            deliveredAt: new Date(Date.now() - deliveredDaysAgo * 86_400_000),
+          },
+        });
+      return { order, item: order.items[0]! };
+    };
+    const input = (over: Partial<{ rating: number; body: string }> = {}) => ({
+      rating: 5,
+      title: 'Great',
+      body: 'Sturdy, light and lovely colour.',
+      authorName: 'Lia Pop',
+      ...over,
+    });
+    afterAll(async () => {
+      await prisma.review.deleteMany({ where: { orderItem: { orderId: { in: orders } } } });
+      await prisma.order.deleteMany({ where: { id: { in: orders } } });
+      await prisma.customer.deleteMany({ where: { id: { in: customers } } });
+      await prisma.setting.deleteMany({
+        where: { key: { in: ['reviews.bonusPoints', 'reviews.requestDelayDays'] } },
+      });
+    });
+
+    it('only a delivered purchase can be reviewed, with a genuine link, once per line', async () => {
+      const m = await load();
+      const { item } = await orderWith('once', null, 'DELIVERED');
+      const token = m.reviewToken(item.id);
+      expect(
+        await m.submitReview({ token: `${item.id}.forged`, input: input(), locale: 'ro' }),
+      ).toEqual({
+        ok: false,
+        code: 'invalid_token',
+      });
+      expect(await m.submitReview({ token: 'nope', input: input(), locale: 'ro' })).toMatchObject({
+        code: 'invalid_token',
+      });
+      const bad = await m.submitReview({ token, input: input({ rating: 9 }), locale: 'ro' });
+      expect(bad).toMatchObject({ ok: false, code: 'validation', errors: { rating: 'invalid' } });
+      expect(await m.submitReview({ token, input: input(), locale: 'ro' })).toEqual({ ok: true });
+      expect(await m.submitReview({ token, input: input(), locale: 'ro' })).toEqual({
+        ok: false,
+        code: 'already_reviewed',
+      });
+      const row = await prisma.review.findFirstOrThrow({ where: { orderItemId: item.id } });
+      // pending until a moderator decides, and bound to the purchase and product
+      expect(row).toMatchObject({ status: 'PENDING', rating: 5, customerId: null });
+      expect(row.productId).toBe(item.productId);
+      expect(await m.loadReviewTarget(token)).toMatchObject({
+        ok: false,
+        code: 'already_reviewed',
+      });
+    });
+
+    it('an order that has not arrived cannot be reviewed', async () => {
+      const m = await load();
+      const { item } = await orderWith('early', null, 'COD_PENDING');
+      expect(await m.loadReviewTarget(m.reviewToken(item.id))).toEqual({
+        ok: false,
+        code: 'not_delivered',
+      });
+      expect(
+        await m.submitReview({ token: m.reviewToken(item.id), input: input(), locale: 'ro' }),
+      ).toMatchObject({
+        code: 'not_delivered',
+      });
+    });
+
+    it('moderation decides what the shop shows; the summary counts approved reviews only', async () => {
+      const m = await load();
+      const { item } = await orderWith('mod', null, 'DELIVERED');
+      await m.submitReview({
+        token: m.reviewToken(item.id),
+        input: input({ rating: 4 }),
+        locale: 'ro',
+      });
+      const review = await prisma.review.findFirstOrThrow({ where: { orderItemId: item.id } });
+      const before = await m.loadProductReviews(item.productId!);
+      expect(before.reviews.find((r) => r.id === review.id)).toBeUndefined();
+      expect(await m.moderateReview(await adminId(), review.id, 'PENDING')).toEqual({
+        ok: false,
+        code: 'no_change',
+      });
+      expect(await m.moderateReview(await adminId(), review.id, 'APPROVED')).toEqual({
+        ok: true,
+        bonus: 0,
+      });
+      const after = await m.loadProductReviews(item.productId!);
+      const shown = after.reviews.find((r) => r.id === review.id)!;
+      expect(shown.author).toBe('Lia P.');
+      expect(after.summary.count).toBe(before.summary.count + 1);
+      expect((await m.loadCardRatings([item.productId!])).get(item.productId!)!.count).toBe(
+        after.summary.count,
+      );
+      expect(await m.replyToReview(await adminId(), review.id, 'Thank you!')).toEqual({ ok: true });
+      expect(
+        (await m.loadProductReviews(item.productId!)).reviews.find((r) => r.id === review.id)!
+          .reply,
+      ).toBe('Thank you!');
+      expect(await m.moderateReview(await adminId(), review.id, 'REJECTED')).toMatchObject({
+        ok: true,
+      });
+      expect(
+        (await m.loadProductReviews(item.productId!)).reviews.find((r) => r.id === review.id),
+      ).toBeUndefined();
+      const actions = (
+        await prisma.auditLog.findMany({ where: { entityId: review.id }, select: { action: true } })
+      ).map((a) => a.action);
+      expect(actions).toEqual(
+        expect.arrayContaining(['review.approve', 'review.reject', 'review.reply']),
+      );
+      expect(await m.replyToReview(await adminId(), review.id, 'x'.repeat(1001))).toEqual({
+        ok: false,
+        code: 'too_long',
+      });
+    });
+
+    it('the loyalty bonus is granted once, on the first approval, to a signed-in customer only', async () => {
+      const m = await load();
+      await prisma.setting.upsert({
+        where: { key: 'reviews.bonusPoints' },
+        update: { value: 30 },
+        create: { key: 'reviews.bonusPoints', value: 30 },
+      });
+      const customerId = await newCustomer('bonus');
+      const { item } = await orderWith('bonus', customerId, 'DELIVERED');
+      await m.submitReview({ token: m.reviewToken(item.id), input: input(), locale: 'ro' });
+      const review = await prisma.review.findFirstOrThrow({ where: { orderItemId: item.id } });
+      expect(review.customerId).toBe(customerId);
+      const admin = await adminId();
+      expect(await m.moderateReview(admin, review.id, 'APPROVED')).toEqual({ ok: true, bonus: 30 });
+      await m.moderateReview(admin, review.id, 'REJECTED');
+      expect(await m.moderateReview(admin, review.id, 'APPROVED')).toEqual({ ok: true, bonus: 0 });
+      const entries = await prisma.loyaltyLedgerEntry.findMany({
+        where: { account: { customerId }, reason: 'review_bonus' },
+      });
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({ type: 'ADJUST', points: 30 });
+      // a guest's review earns nothing
+      const guest = await orderWith('bonus-guest', null, 'DELIVERED');
+      await m.submitReview({ token: m.reviewToken(guest.item.id), input: input(), locale: 'ro' });
+      const g = await prisma.review.findFirstOrThrow({ where: { orderItemId: guest.item.id } });
+      expect(await m.moderateReview(admin, g.id, 'APPROVED')).toEqual({ ok: true, bonus: 0 });
+    });
+
+    it('the request mail goes out once, 7 days after delivery, with a link per unreviewed product', async () => {
+      const sent = await inbox();
+      const m = await load();
+      await orderWith('req-fresh', null, 'DELIVERED', 3);
+      const due = await orderWith('req-due', null, 'DELIVERED', 8);
+      await orderWith('req-old', null, 'DELIVERED', 70);
+      const r = await m.runReviewRequestPass();
+      expect(r.sent).toBeGreaterThanOrEqual(1);
+      const mails = (e: string) => sent.filter((x) => x.to === `rev-${RUN}-${e}@example.ro`);
+      expect(mails('req-due')).toHaveLength(1);
+      expect(mails('req-fresh')).toHaveLength(0);
+      expect(mails('req-old')).toHaveLength(0);
+      const mail = mails('req-due')[0]!;
+      expect(mail.subject).toContain('recenzie');
+      const link = /(https?:\/\/\S+\/recenzie\?token=\S+)/.exec(mail.text)![1]!;
+      const token = decodeURIComponent(link.split('token=')[1]!);
+      expect(token.startsWith(due.item.id)).toBe(true);
+      expect(await m.loadReviewTarget(token)).toMatchObject({ ok: true, name: due.item.name });
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: due.order.id } })).reviewRequestSentAt,
+      ).not.toBeNull();
+      await Promise.all([m.runReviewRequestPass(), m.runReviewRequestPass()]);
+      expect(mails('req-due')).toHaveLength(1);
+      // the fresh order becomes due later
+      expect(
+        (await m.runReviewRequestPass(new Date(Date.now() + 5 * 86_400_000))).sent,
+      ).toBeGreaterThanOrEqual(1);
+      expect(mails('req-fresh')).toHaveLength(1);
+    });
+
+    it('a request is not sent when switched off or when everything is reviewed already', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const reviewed = await orderWith('req-done', null, 'DELIVERED', 9);
+      await m.submitReview({
+        token: m.reviewToken(reviewed.item.id),
+        input: input(),
+        locale: 'ro',
+      });
+      await m.runReviewRequestPass();
+      expect(sent.filter((x) => x.to === `rev-${RUN}-req-done@example.ro`)).toHaveLength(0);
+      await prisma.setting.upsert({
+        where: { key: 'reviews.requestDelayDays' },
+        update: { value: 0 },
+        create: { key: 'reviews.requestDelayDays', value: 0 },
+      });
+      try {
+        const off = await orderWith('req-off', null, 'DELIVERED', 9);
+        expect(await m.runReviewRequestPass()).toEqual({ sent: 0 });
+        expect(
+          (await prisma.order.findUniqueOrThrow({ where: { id: off.order.id } }))
+            .reviewRequestSentAt,
+        ).toBeNull();
+      } finally {
+        await prisma.setting.delete({ where: { key: 'reviews.requestDelayDays' } });
+      }
+    });
+
+    it('the settings are saved, audited and read back', async () => {
+      const m = await load();
+      await m.saveReviewSettings(await adminId(), { requestDelayDays: 3, bonusPoints: 15 });
+      expect(await m.loadReviewConfig()).toEqual({ requestDelayDays: 3, bonusPoints: 15 });
+      expect(await prisma.auditLog.count({ where: { action: 'review.settings' } })).toBeGreaterThan(
+        0,
+      );
+      await prisma.setting.deleteMany({
+        where: { key: { in: ['reviews.bonusPoints', 'reviews.requestDelayDays'] } },
+      });
+    });
+  });
 });

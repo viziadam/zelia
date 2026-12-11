@@ -410,3 +410,83 @@ SCREENSHOT_TARGETS['S2.6'] = [
     },
   },
 ];
+
+const S27_ITEM_PREFIX = 'screenshots-review-';
+const s27Db = async () => (await import('../e2e/support/admin-users')).db;
+
+/** A delivered order with one reviewable line, so the write page has something to show. */
+async function s27SeedOrder(): Promise<string> {
+  const { createHmac, randomUUID } = await import('node:crypto');
+  const db = await s27Db();
+  const orderId = randomUUID();
+  const itemId = `${S27_ITEM_PREFIX}${randomUUID().slice(0, 8)}`;
+  const product = (
+    await db.query<{ id: string }>(`SELECT id FROM "Product" WHERE sku = 'AERO40-NEG'`)
+  ).rows[0]!;
+  await db.query(
+    `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty", "shipCity",
+       "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+       "shippingMethodCode", "shippingMethodName", "deliveredAt", "termsAcceptedAt", "updatedAt")
+     VALUES ($1, $2, 'DELIVERED', 'ro', 'screenshots-review@example.test', '+40721000111', 'Maria', 'Ionescu', 'Cluj', 'Cluj-Napoca',
+       'Strada Test 1', '400114', 'HU_SUBJECT_EXEMPT', 18000, 20000, 'COD', 'COD', 'courier', 'Curier', now() - interval '8 days', now(), now())`,
+    [orderId, `screenshots-review-${orderId.slice(0, 8)}`],
+  );
+  await db.query(
+    `INSERT INTO "OrderItem" (id, "orderId", "productId", sku, name, "variantLabel", quantity, "unitPriceBani", "lineTotalBani")
+     VALUES ($1, $2, $3, 'AERO40-NEG', 'Rucsac Aero 40 L impermeabil', 'Negru', 1, 18000, 18000)`,
+    [itemId, orderId, product.id],
+  );
+  const mac = createHmac('sha256', process.env.AUTH_SECRET!)
+    .update(`review:${itemId}`)
+    .digest('base64url');
+  return `${itemId}.${mac}`;
+}
+
+const s27Cleanup = async () => {
+  const db = await s27Db();
+  await db.query(
+    `DELETE FROM "Review" WHERE "orderItemId" LIKE '${S27_ITEM_PREFIX}%' OR body LIKE 'screenshots-%'`,
+  );
+  await db.query(`DELETE FROM "Order" WHERE email = 'screenshots-review@example.test'`);
+};
+
+SCREENSHOT_TARGETS['S2.7'] = [
+  { path: '/p/rucsac-aero-40-l-impermeabil-negru-aero40-neg', name: 'product-reviews' },
+  { path: '/cautare?q=rucsac+aero', name: 'search-stars' },
+  {
+    path: '/recenzie',
+    name: 'write-review',
+    before: s27Cleanup,
+    after: s27Cleanup,
+    steps: async (page) => {
+      const token = await s27SeedOrder();
+      await page.goto(`${new URL(page.url()).origin}/recenzie?token=${encodeURIComponent(token)}`);
+      await page.getByLabel('4 din 5', { exact: true }).check({ force: true });
+      await page.getByLabel('Titlu (opțional)').fill('Foarte practic');
+      await page
+        .getByLabel('Recenzia ta')
+        .fill('Încape mult și are buzunare bine gândite. Îl recomand.');
+      await page.getByText('4 din 5', { exact: true }).last().waitFor();
+    },
+  },
+  {
+    path: '/admin/reviews',
+    name: 'admin-reviews',
+    auth: 'admin',
+    before: async () => {
+      await s27Cleanup();
+      const { randomUUID } = await import('node:crypto');
+      const db = await s27Db();
+      const product = (
+        await db.query<{ id: string }>(`SELECT id FROM "Product" WHERE sku = 'AERO40-NEG'`)
+      ).rows[0]!;
+      await db.query(
+        `INSERT INTO "Review" (id, "productId", rating, title, body, locale, "authorName", status)
+         VALUES ($1, $3, 5, 'Foarte practic', 'screenshots-Încape mult și are buzunare bine gândite.', 'ro', 'Maria Ionescu', 'PENDING'),
+                ($2, $3, 2, NULL, 'screenshots-Fermoarul s-a blocat după două săptămâni.', 'ro', 'Radu Stan', 'PENDING')`,
+        [randomUUID(), randomUUID(), product.id],
+      );
+    },
+    after: s27Cleanup,
+  },
+];

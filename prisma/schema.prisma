@@ -830,7 +830,7 @@ model Review {
   customerId  String?
   customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
   /// A review is only allowed with a verified purchase.
-  orderItemId String?
+  orderItemId String?      @unique
   orderItem   OrderItem?   @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
   rating      Int
   title       String?
@@ -839,6 +839,8 @@ model Review {
   authorName  String
   status      ReviewStatus @default(PENDING)
   reply       String?
+  /// Set when the loyalty bonus for this review was granted (once).
+  rewardedAt  DateTime?
   createdAt   DateTime     @default(now())
 
   @@index([productId, status])

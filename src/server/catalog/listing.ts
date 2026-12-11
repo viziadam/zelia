@@ -1,3 +1,4 @@
+import { loadCardRatings } from '@/server/reviews';
 import { resolveSalePrices } from '@/server/promotions';
 import { getLimitedStockThreshold } from '@/server/store-settings';
 import { cache, type ComponentProps } from 'react';
@@ -296,6 +297,7 @@ export async function loadCards(
   const limitedThreshold = await getLimitedStockThreshold();
   const byId = new Map(products.map((p) => [p.id, p]));
   const sales = await resolveSalePrices(ids, locale, new Date(now));
+  const ratings = await loadCardRatings(ids);
   return ids.flatMap((id) => {
     const p = byId.get(id);
     if (!p) return [];
@@ -338,6 +340,7 @@ export async function loadCards(
           : undefined,
         badges,
         swatches: swatches.length > 1 ? swatches.map(({ color, name }) => ({ color, name })) : [],
+        rating: ratings.get(id) ?? null,
       } satisfies ProductCardData,
     ];
   });

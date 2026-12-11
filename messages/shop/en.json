@@ -267,7 +267,6 @@
       "warnings": "Warnings",
       "missing": "[Manufacturer details – to be completed]"
     },
-    "reviewsNone": "There are no reviews for this product yet.",
     "related": "Similar products",
     "recent": "Recently viewed",
     "stickyLabel": "Quick order",
@@ -283,7 +282,8 @@
       "note": "Applied automatically in the cart, after sale prices.",
       "from": "Cart from {amount}"
     },
-    "earnPoints": "You earn {points} loyalty points"
+    "earnPoints": "You earn {points} loyalty points",
+    "reviewsLink": "{count, plural, one {# review} other {# reviews}}"
   },
   "search": {
     "metaTitle": "Search: {query}",
@@ -790,6 +790,45 @@
       "ok": "You are unsubscribed. We will not send you any more e-mails.",
       "invalid": "The link is not valid.",
       "home": "Back to the shop"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "ratingLabel": "{average} out of 5, {count, plural, one {# review} other {# reviews}}",
+    "summary": "{count, plural, one {# review} other {# reviews}}",
+    "none": "There are no reviews for this product yet.",
+    "verifiedNote": "Only customers who received the product can write a review.",
+    "shopReply": "Reply from the shop",
+    "starsLabel": "{count, plural, one {# star} other {# stars}}",
+    "distribution": "{count} reviews with {stars} stars",
+    "orderLink": "Write a review",
+    "orderDone": "Review sent",
+    "write": {
+      "metaTitle": "Write a review",
+      "title": "Write a review",
+      "intro": "Tell us how the product worked out for you.",
+      "rating": "Your rating",
+      "ratingOption": "{count} out of 5",
+      "titleLabel": "Title (optional)",
+      "body": "Your review",
+      "bodyHint": "At least 10 characters.",
+      "name": "Your name",
+      "nameHint": "Only your first name and the initial of your last name are shown.",
+      "submit": "Send review",
+      "success": "Thank you! Your review will appear once it has been checked.",
+      "back": "Back to the shop",
+      "errors": {
+        "rating": "Pick a rating from 1 to 5.",
+        "required": "Required field.",
+        "too_short": "Too short.",
+        "too_long": "Too long.",
+        "invalid": "Invalid value.",
+        "invalid_token": "The link is not valid.",
+        "not_delivered": "You can write a review once your order has arrived.",
+        "already_reviewed": "You have already sent a review for this product.",
+        "no_product": "This product can no longer be reviewed.",
+        "rate_limited": "Too many attempts. Please try again later."
+      }
     }
   }
 }

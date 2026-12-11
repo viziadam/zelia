@@ -12,3 +12,4 @@ export * from './sheet';
 export * from './skeleton';
 export * from './toast';
 export * from './radio-card';
+export * from './stars';

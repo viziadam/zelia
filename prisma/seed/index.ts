@@ -16,6 +16,7 @@ import {
 import { seedHomepage } from './homepage';
 import { seedCoupons, seedPromotions } from './promotions';
 import { seedOrders } from './orders';
+import { seedReviews } from './reviews';
 
 const LOCALES = ['ro', 'hu', 'en'] as const;
 type Loc = (typeof LOCALES)[number];
@@ -46,6 +47,7 @@ export async function runSeed(
   await seedPromotions(prisma, now);
   await seedCoupons(prisma, now);
   await seedOrders(prisma, now);
+  await seedReviews(prisma, now);
   await seedAdmin(prisma, opts.adminPassword ?? process.env.SEED_ADMIN_PASSWORD ?? 'ChangeMe!2026');
 }
 

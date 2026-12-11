@@ -59,7 +59,8 @@ export function NewsletterForm({
           className={cn(
             controlClasses,
             controlBorder(state === 'invalid' ? 'x' : undefined),
-            'min-w-0 flex-1',
+            'min-w-0',
+            !dark && 'flex-1',
           )}
         />
         <Button type="submit" variant={dark ? 'secondary' : 'primary'} disabled={pending}>

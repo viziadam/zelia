@@ -3,6 +3,7 @@ import { listBackups, runBackup } from '@/server/backup';
 import { latestRates, refreshBnrRates } from '@/server/fx';
 import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
+import { runReviewRequestPass } from '@/server/reviews';
 import { runForwardingPass } from '@/server/suppliers/forward';
 
 export type JobLog = (msg: string, extra?: Record<string, unknown>) => void;
@@ -76,4 +77,15 @@ export async function abandonedCartJob(log: JobLog, now = new Date()): Promise<v
   lastAbandonedRun = now.getTime();
   const r = await runAbandonedCartPass(now);
   if (r.sent) log('abandoned cart reminders', r);
+}
+
+/** Review requests after delivery, checked every 30 minutes (the delay itself is a setting). */
+let lastReviewRun = 0;
+const REVIEW_EVERY_MS = 30 * 60_000;
+
+export async function reviewRequestJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastReviewRun < REVIEW_EVERY_MS) return;
+  lastReviewRun = now.getTime();
+  const r = await runReviewRequestPass(now);
+  if (r.sent) log('review requests', r);
 }

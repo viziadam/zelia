@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import {
   confirmationExpiresAt,
   isAbandonedCartDue,
@@ -15,7 +15,8 @@ import type { AppLocale } from '@/i18n/routing';
 import { prisma } from '@/server/db';
 import { absoluteUrl } from '@/server/email/send-account-email';
 import { sendNewsletterEmail } from '@/server/email/send-newsletter-email';
-import { safeEqual, sha256Hex } from '@/server/crypto';
+import { sha256Hex } from '@/server/crypto';
+import { signToken, verifyToken } from '@/server/signed-token';
 
 type Db = Pick<typeof prisma, 'setting'>;
 
@@ -40,25 +41,8 @@ export async function loadNewsletterConfig(db: Db = prisma): Promise<NewsletterC
 
 // ───────────── Tokens ─────────────
 
-const hmacKey = (): string => {
-  const k = process.env.AUTH_SECRET;
-  if (k) return k;
-  if (process.env.NODE_ENV === 'production') throw new Error('AUTH_SECRET is not set');
-  return 'development-only-newsletter-key';
-};
-
 /** One-click unsubscribe token: the subscriber id plus an HMAC of it. Needs no storage and never expires. */
-export function unsubscribeToken(subscriberId: string): string {
-  const mac = createHmac('sha256', hmacKey()).update(`unsub:${subscriberId}`).digest('base64url');
-  return `${subscriberId}.${mac}`;
-}
-
-function subscriberIdFromToken(token: unknown): string | null {
-  if (typeof token !== 'string' || token.length > 200) return null;
-  const [id, mac] = token.split('.');
-  if (!id || !mac) return null;
-  return safeEqual(unsubscribeToken(id), token) ? id : null;
-}
+export const unsubscribeToken = (subscriberId: string): string => signToken('unsub', subscriberId);
 
 const pathFor = async (
   locale: AppLocale,
@@ -191,7 +175,7 @@ export async function unsubscribeByToken(
   token: unknown,
   now = new Date(),
 ): Promise<'ok' | 'invalid'> {
-  const id = subscriberIdFromToken(token);
+  const id = verifyToken('unsub', token);
   if (!id) return 'invalid';
   const sub = await prisma.newsletterSubscriber.findUnique({ where: { id } });
   if (!sub) return 'invalid';

@@ -11,6 +11,7 @@ import { isLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
 import { getCustomerOrder } from '@/server/account/customer';
 import { requireCustomer } from '@/server/account/guard';
+import { reviewLinksForOrder } from '@/server/reviews';
 
 type Props = { params: Promise<{ locale: string; publicId: string }> };
 
@@ -29,6 +30,8 @@ export default async function OrderDetailPage({ params }: Props) {
   // Scoped to the signed-in customer: somebody else's order id is simply "not found".
   const order = await getCustomerOrder(customer.id, publicId);
   if (!order) notFound();
+  const reviewLinks = await reviewLinksForOrder(order.id);
+  const tr = await getTranslations('reviews');
   const t = await getTranslations('account.order');
   const to = await getTranslations('account.orders');
   const tc = await getTranslations('confirmation');
@@ -109,6 +112,21 @@ export default async function OrderDetailPage({ params }: Props) {
               <p className="text-body-sm text-text-muted">
                 {tc('quantity', { count: item.quantity })}
               </p>
+              {(() => {
+                const r = reviewLinks.get(item.id);
+                if (!r) return null;
+                return r === 'done' ? (
+                  <p className="text-body-sm text-text-muted">{tr('orderDone')}</p>
+                ) : (
+                  <Link
+                    href={{ pathname: '/review', query: { token: r.token } }}
+                    className="text-body-sm underline"
+                    data-testid="write-review-link"
+                  >
+                    {tr('orderLink')}
+                  </Link>
+                );
+              })()}
             </div>
             <p className="font-medium whitespace-nowrap">{money(item.lineTotalBani)}</p>
           </li>

@@ -48,7 +48,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S2.4 | Főoldal-szerkesztő és bannerek | kész |
 | S2.5 | Hűségprogram | kész |
 | S2.6 | Hírlevél | kész |
-| S2.7 | Értékelések | todo |
+| S2.7 | Értékelések | kész |
 | S2.8 | Termékfeedek | todo |
 | S2.9 | Admin vásárlók és visszaküldések | todo |
 
@@ -311,3 +311,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Storefront: footer form + homepage `newsletter` block (client form, rate-limited server action, always the same "check your inbox" answer); public pages `/newsletter/confirm` and `/newsletter/unsubscribe` (noindex); registration, checkout and account opt-ins start the same double opt-in flow.
 - Admin: `/admin/newsletter` – counts, status filter + search, abandoned-cart delay setting (0 = off), CSV export (`/api/admin/newsletter/export`, audited, formula-safe).
 - Tests: unit; DB tests for subscribe/confirm/unsubscribe/abandoned pass; e2e: subscribe in footer → mail → confirm → active → admin list + export; screenshots S2.6.
+
+- Schema (migration): `Order.reviewRequestedAt`, `Review.rewardedAt`, unique `Review.orderItemId` (one review per purchased line). No other change; `Review.reply` and the statuses already exist.
+- Domain: `src/domain/review.ts` – form validation, rating summary (average to 1 decimal, count, distribution), request timing (`isReviewRequestDue`: delivered N days ago, once, not older than 60 days), config (`requestDelayDays` 7, `bonusPoints` 0). `review-email.ts` renders the request mail. Unit tests first.
+- Server: `signed-token.ts` (HMAC link tokens, newsletter unsubscribe reuses it); `src/server/reviews.ts` – verified-purchase submit (delivered order line + signed token, one per line, guests included), approved lists/summaries/card ratings, moderation (approve/reject/reply, audited, bonus points granted once on approval), `runReviewRequestPass` (worker job every 30 min, claims with `updateMany`).
+- Storefront: stars on cards (`loadCards`) and product page (summary + list + shop reply, `aggregateRating` JSON-LD), `/review?token=` write page (ro `/recenzie`, hu `/ertekeles`), "write a review" links on delivered orders in the account.
+- Admin: `/admin/reviews` – status filter (pending first), approve / reject / reply, settings (request delay, bonus points); demo reviews in the seed.
+- Tests: unit; DB tests (verified purchase only, one per line, moderation, bonus once, request pass once, ratings); e2e: request link → write → moderate → stars on card and product page; screenshots S2.7.

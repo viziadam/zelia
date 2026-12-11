@@ -5,7 +5,8 @@
     "order_cancelled": "A(z) {number}. számú rendelésed le lett mondva",
     "password_reset": "Jelszó visszaállítása",
     "newsletter_confirm": "Erősítsd meg a hírlevél-feliratkozást",
-    "abandoned_cart": "Termékek maradtak a kosaradban"
+    "abandoned_cart": "Termékek maradtak a kosaradban",
+    "review_request": "Milyen volt a rendelésed? Írj értékelést"
   },
   "preheader": {
     "order_confirmation": "Köszönjük a rendelésedet! Az alábbiakban találod a részleteket.",
@@ -13,7 +14,8 @@
     "order_cancelled": "A rendelést lemondtuk.",
     "password_reset": "Link az új jelszó megadásához.",
     "newsletter_confirm": "Egyetlen kattintás, és feliratkoztál.",
-    "abandoned_cart": "A kosarad vár rád."
+    "abandoned_cart": "A kosarad vár rád.",
+    "review_request": "A véleményed segít a többi vásárlónak."
   },
   "greeting": "Szia {name}!",
   "confirmation": {
@@ -72,5 +74,10 @@
     "unsubscribe": "Nem kérsz több ilyen levelet? Leiratkozás"
   },
   "footerNewsletter": "Azért kapod ezt a levelet, mert valaki a {brand} hírlevelére iratkozott fel ezzel a címmel.",
-  "footerMarketing": "Azért kapod ezt a levelet, mert feliratkoztál a {brand} hírlevelére."
+  "footerMarketing": "Azért kapod ezt a levelet, mert feliratkoztál a {brand} hírlevelére.",
+  "review_request": {
+    "intro": "Reméljük, elégedett vagy a kapott termékekkel. Sokat segítene egy rövid értékelés:",
+    "link": "Értékelés írása"
+  },
+  "footerReview": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban."
 }

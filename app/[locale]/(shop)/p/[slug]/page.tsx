@@ -24,6 +24,9 @@ import { seoLinks } from '@/domain/seo';
 import { ogBase } from '@/server/seo/meta';
 import { getStoreInfo } from '@/server/store-settings';
 import { loadVolumeTiers } from '@/server/volume-discount';
+import { loadProductReviews } from '@/server/reviews';
+import { ProductReviews } from '@/components/reviews/product-reviews';
+import { Rating } from '@/components/shop/rating';
 import { getCardLabels } from '@/server/catalog/actions';
 import { findProductBySlug, getProductView, getRelatedCards } from '@/server/catalog/product';
 
@@ -90,6 +93,7 @@ export default async function ProductPage({ params }: Props) {
   const base = (await getStoreInfo()).siteUrl;
   const url = `${base}${productPath(locale, p.slug)}`;
   const related = await getRelatedCards(p.id, p.trail, locale, await getCardLabels(locale));
+  const { summary: reviewSummary, reviews } = await loadProductReviews(p.id);
   const pct = p.compareAtBani ? discountPercent(p.compareAtBani, p.priceBani) : 0;
 
   const price = baniToDecimalString(p.priceBani);
@@ -103,6 +107,25 @@ export default async function ProductPage({ params }: Props) {
     brand: { '@type': 'Brand', name: p.brand },
     image: p.images.map((i) => (i.url.startsWith('http') ? i.url : `${base}${i.url}`)),
     url,
+    ...(reviewSummary.count
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: reviewSummary.average,
+            reviewCount: reviewSummary.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: reviews.slice(0, 5).map((r) => ({
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
+            author: { '@type': 'Person', name: r.author },
+            datePublished: r.createdAt.toISOString().slice(0, 10),
+            ...(r.title ? { name: r.title } : {}),
+            reviewBody: r.body,
+          })),
+        }
+      : {}),
     offers: {
       '@type': 'Offer',
       url,
@@ -210,11 +233,6 @@ export default async function ProductPage({ params }: Props) {
         </dl>
       ),
     },
-    {
-      id: 'reviews',
-      title: t('sections.reviews'),
-      content: <p className="text-text-muted">{t('reviewsNone')}</p>,
-    },
   ];
 
   return (
@@ -238,6 +256,19 @@ export default async function ProductPage({ params }: Props) {
               <p className="text-eyebrow text-text-muted">{p.brand}</p>
               <h1 className="text-h2">{p.name}</h1>
               <p className="text-caption text-text-muted">{t('code', { sku: p.sku })}</p>
+              {reviewSummary.count ? (
+                <a
+                  href="#reviews"
+                  className="inline-flex w-fit items-center gap-2 text-body-sm underline-offset-2 hover:underline"
+                >
+                  <Rating
+                    rating={{ average: reviewSummary.average, count: reviewSummary.count }}
+                    size="md"
+                    showCount={false}
+                  />
+                  <span>{t('reviewsLink', { count: reviewSummary.count })}</span>
+                </a>
+              ) : null}
             </header>
 
             <div className="flex flex-col gap-1.5">
@@ -317,6 +348,8 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      <ProductReviews summary={reviewSummary} reviews={reviews} />
 
       {related.length ? (
         <section aria-labelledby="related-heading" className="container-shop pb-10">

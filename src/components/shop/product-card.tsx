@@ -6,6 +6,7 @@ import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Price } from '@/components/ui/price';
 import type { Bani, Locale } from '@/domain/money';
 import { cn } from '@/lib/cn';
+import { Rating } from './rating';
 import { PlaceholderImage, type PlaceholderKind } from './placeholder-image';
 import { Swatch } from './swatch';
 
@@ -22,6 +23,8 @@ export type ProductCardData = {
   placeholder?: PlaceholderKind;
   badges?: { variant: BadgeVariant; label: string }[];
   swatches?: { color: string; name: string }[];
+  /** Approved reviews; absent when the product has none. */
+  rating?: { average: number; count: number } | null;
 };
 
 type Props = {
@@ -92,6 +95,7 @@ export function ProductCard({
           </Link>
         </h3>
         <Price amount={p.priceBani} compareAt={p.compareAtBani} locale={locale} />
+        <Rating rating={p.rating} />
         {p.swatches?.length ? (
           <div className="relative z-10 mt-1 flex items-center gap-1.5">
             {p.swatches.map((s) => (

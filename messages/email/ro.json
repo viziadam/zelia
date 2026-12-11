@@ -5,7 +5,8 @@
     "order_cancelled": "Comanda ta nr. {number} a fost anulată",
     "password_reset": "Resetează-ți parola",
     "newsletter_confirm": "Confirmă abonarea la newsletter",
-    "abandoned_cart": "Ai lăsat produse în coș"
+    "abandoned_cart": "Ai lăsat produse în coș",
+    "review_request": "Cum ți s-a părut comanda? Scrie o recenzie"
   },
   "preheader": {
     "order_confirmation": "Îți mulțumim pentru comandă! Mai jos găsești detaliile.",
@@ -13,7 +14,8 @@
     "order_cancelled": "Comanda a fost anulată.",
     "password_reset": "Link pentru setarea unei parole noi.",
     "newsletter_confirm": "Un singur clic și ești abonat.",
-    "abandoned_cart": "Coșul tău te așteaptă."
+    "abandoned_cart": "Coșul tău te așteaptă.",
+    "review_request": "Părerea ta îi ajută pe ceilalți clienți."
   },
   "greeting": "Bună, {name}!",
   "confirmation": {
@@ -72,5 +74,10 @@
     "unsubscribe": "Nu mai vrei astfel de e-mailuri? Dezabonează-te"
   },
   "footerNewsletter": "Primești acest e-mail pentru că cineva a cerut abonarea adresei tale la newsletterul {brand}.",
-  "footerMarketing": "Primești acest e-mail pentru că ești abonat la newsletterul {brand}."
+  "footerMarketing": "Primești acest e-mail pentru că ești abonat la newsletterul {brand}.",
+  "review_request": {
+    "intro": "Sperăm că ești mulțumit(ă) de produsele primite. Ne-ar ajuta mult o recenzie scurtă:",
+    "link": "Scrie o recenzie"
+  },
+  "footerReview": "Primești acest e-mail pentru că ai plasat o comandă la {brand}."
 }

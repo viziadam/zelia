@@ -21,6 +21,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Átirányítás-kezelő – csak kézi felvitel (nincs CSV-import, nincs automatikus 301 slug-változáskor)
 - Hűségprogram értékei – ideiglenesen 2% gyűjtés, 1 pont = 0,10 lej, min. 100 pont, a kosár max. 50%-a, 14 nap várakozás a kézbesítés után, 12 hónap lejárat, regisztrációs bónusz 0; mind adminból állítható (Hűségprogram). Születésnapi bónusz nincs (nincs születésnap-mező)
 - Hírlevél – az elhagyott kosár emlékeztető 24 óra tétlenség után megy ki, csak aktív (megerősített) feliratkozó, bejelentkezett vásárlónak, kosaranként egyszer; adminból állítható (0 = ki). A küldő cím/domain (SPF/DKIM) és a külső hírlevél-szolgáltató (pl. Brevo) még nyitott
+- Értékelések – a kérő e-mail 7 nappal a kézbesítés után megy ki (rendelésenként egyszer), az értékelés jóváhagyásért 0 bónuszpont jár; mindkettő adminból állítható (Értékelések). Az értékelések a termék összes változatán közösek
 
 ## Napló
 
@@ -242,3 +243,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 14 új unit, 10 DB, 4 e2e – zöld
 - Megnézhető: docs/progress/S2.6/
 - Nyitott: TODO(owner-decision) emlékeztető késleltetése (24 óra) → Döntésre vár; a küldő cím/domain (SPF/DKIM) még nyitott; a konkrét hírlevél-szolgáltató (pl. Brevo) bekötése későbbi
+
+## S2.7 – Értékelések (2026-12-11)
+- Kész: igazolt vásárlói értékelés (aláírt link a kézbesített rendelés soráról, soronként egy; vendég is írhat), moderálás adminból (jóváhagyás/elutasítás/visszavonás, nyilvános válasz, naplózva), értékelés-kérő e-mail 7 nappal a kézbesítés után (worker, rendelésenként egyszer), bónuszpont az első jóváhagyáskor bejelentkezett vásárlónak, csillagok a kártyákon és a termékoldalon (a variánsok közös értékelése), `aggregateRating` JSON-LD, „Scrie o recenzie” link a fiók rendelésén, demó értékelések a seedben
+- Tesztek: 12 új unit, 7 DB, 3 e2e – zöld
+- Megnézhető: docs/progress/S2.7/
+- Nyitott: TODO(owner-decision) kérés késleltetése (7 nap) és bónusz (0 pont) → Döntésre vár; a „legjobb értékelés” rendezés még termékenként számol (a csoportos átlag később)

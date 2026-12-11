@@ -280,6 +280,29 @@ export async function grantRegistrationBonus(
   return cfg.registrationBonus;
 }
 
+/** The loyalty bonus for an approved review; granted by the caller exactly once per review. */
+export async function grantReviewBonus(
+  tx: Prisma.TransactionClient,
+  customerId: string,
+  points: number,
+  now = new Date(),
+): Promise<number> {
+  const cfg = await loadLoyaltyConfig(tx);
+  if (!cfg.enabled || points <= 0) return 0;
+  const accountId = await ensureAccount(tx, customerId);
+  await tx.loyaltyLedgerEntry.create({
+    data: {
+      accountId,
+      type: 'ADJUST',
+      points,
+      reason: 'review_bonus',
+      createdAt: now,
+      expiresAt: expiresAtFor(now, cfg),
+    },
+  });
+  return points;
+}
+
 export type AdjustResult =
   | { ok: true }
   | {

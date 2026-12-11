@@ -267,7 +267,6 @@
       "warnings": "Figyelmeztetések",
       "missing": "[A gyártó adatai – kitöltendő]"
     },
-    "reviewsNone": "Ehhez a termékhez még nincs értékelés.",
     "related": "Hasonló termékek",
     "recent": "Utoljára megtekintett",
     "stickyLabel": "Gyors rendelés",
@@ -283,7 +282,8 @@
       "note": "A kosárban automatikusan érvényesül, az akciós árak után.",
       "from": "{amount} feletti kosárnál"
     },
-    "earnPoints": "{points} hűségpontot szerzel"
+    "earnPoints": "{points} hűségpontot szerzel",
+    "reviewsLink": "{count} értékelés"
   },
   "search": {
     "metaTitle": "Keresés: {query}",
@@ -790,6 +790,45 @@
       "ok": "Leiratkoztál. Nem küldünk több levelet.",
       "invalid": "A link nem érvényes.",
       "home": "Vissza a webshopba"
+    }
+  },
+  "reviews": {
+    "title": "Értékelések",
+    "ratingLabel": "{average} az 5-ből, {count} értékelés",
+    "summary": "{count, plural, one {# értékelés} other {# értékelés}}",
+    "none": "Ehhez a termékhez még nincs értékelés.",
+    "verifiedNote": "Értékelést csak az írhat, aki megkapta a terméket.",
+    "shopReply": "A webshop válasza",
+    "starsLabel": "{count, plural, one {# csillag} other {# csillag}}",
+    "distribution": "{count} értékelés {stars} csillaggal",
+    "orderLink": "Értékelés írása",
+    "orderDone": "Értékelés elküldve",
+    "write": {
+      "metaTitle": "Értékelés írása",
+      "title": "Értékelés írása",
+      "intro": "Írd meg, hogyan vált be a termék.",
+      "rating": "Az értékelésed",
+      "ratingOption": "{count} az 5-ből",
+      "titleLabel": "Cím (nem kötelező)",
+      "body": "Az értékelésed",
+      "bodyHint": "Legalább 10 karakter.",
+      "name": "A neved",
+      "nameHint": "Csak a keresztneved és a vezetékneved kezdőbetűje jelenik meg.",
+      "submit": "Értékelés elküldése",
+      "success": "Köszönjük! Az értékelésed ellenőrzés után jelenik meg.",
+      "back": "Vissza a webshopba",
+      "errors": {
+        "rating": "Válassz 1 és 5 közötti értékelést.",
+        "required": "Kötelező mező.",
+        "too_short": "Túl rövid.",
+        "too_long": "Túl hosszú.",
+        "invalid": "Érvénytelen érték.",
+        "invalid_token": "A link nem érvényes.",
+        "not_delivered": "Értékelést a rendelés megérkezése után írhatsz.",
+        "already_reviewed": "Ehhez a termékhez már elküldtél értékelést.",
+        "no_product": "Ez a termék már nem értékelhető.",
+        "rate_limited": "Túl sok próbálkozás. Próbáld újra később."
+      }
     }
   }
 }

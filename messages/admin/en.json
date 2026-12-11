@@ -1379,5 +1379,34 @@
       "abandonedCartHours": "Wait before the reminder (hours)",
       "abandonedCartHoursHint": "0 = off. At most 168 hours (7 days)."
     }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "intro": "Only verified buyers can write a review (through the link for a delivered order). A review appears in the shop once approved; an approval can be withdrawn.",
+    "filter": "Filter by status",
+    "all": "All",
+    "empty": "No reviews in this state.",
+    "status": {
+      "PENDING": "Awaiting approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "ratingLabel": "{rating} out of 5 stars",
+    "verified": "Verified buyer",
+    "approve": "Approve",
+    "reject": "Reject",
+    "moderateFailed": "The action could not be carried out.",
+    "bonusGranted": "{points} bonus points credited to the customer.",
+    "reply": "Reply from the shop (public)",
+    "replyForm": "Reply to the review",
+    "saveReply": "Save reply",
+    "settings": {
+      "title": "Review request and bonus",
+      "intro": "The request e-mail goes out after delivery, once per order. The bonus goes to signed-in customers only, on the first approval (and only while the loyalty program is on).",
+      "requestDelayDays": "Request after delivery (days)",
+      "requestDelayDaysHint": "0 = no request e-mail. At most 60 days.",
+      "bonusPoints": "Bonus points for an approved review",
+      "bonusPointsHint": "0 = no bonus."
+    }
   }
 }

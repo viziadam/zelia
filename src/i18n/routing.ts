@@ -62,6 +62,7 @@ export const routing = defineRouting({
       hu: '/hirlevel/leiratkozas',
       en: '/newsletter/unsubscribe',
     },
+    '/review': { ro: '/recenzie', hu: '/ertekeles', en: '/review' },
     '/wishlist': { ro: '/favorite', hu: '/kivansaglista', en: '/wishlist' },
     '/pages/[slug]': { ro: '/pagini/[slug]', hu: '/oldalak/[slug]', en: '/pages/[slug]' },
     '/p/[slug]': '/p/[slug]',

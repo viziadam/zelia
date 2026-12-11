@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE, routing, type AppLocale } from './routing';
 
-type StaticHref = '/cart' | '/newsletter/confirm' | '/newsletter/unsubscribe';
+type StaticHref = '/cart' | '/review' | '/newsletter/confirm' | '/newsletter/unsubscribe';
 
 /**
  * The localised path of a parameterless page, for links in e-mails and other server-only code.

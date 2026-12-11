@@ -267,7 +267,6 @@
       "warnings": "Avertismente",
       "missing": "[Datele producătorului – de completat]"
     },
-    "reviewsNone": "Încă nu există recenzii pentru acest produs.",
     "related": "Produse similare",
     "recent": "Văzute recent",
     "stickyLabel": "Comandă rapidă",
@@ -283,7 +282,8 @@
       "note": "Se aplică automat în coș, după prețurile la ofertă.",
       "from": "Coș de la {amount}"
     },
-    "earnPoints": "Câștigi {points} puncte de fidelitate"
+    "earnPoints": "Câștigi {points} puncte de fidelitate",
+    "reviewsLink": "{count, plural, one {# recenzie} other {# recenzii}}"
   },
   "search": {
     "metaTitle": "Căutare: {query}",
@@ -790,6 +790,45 @@
       "ok": "Te-ai dezabonat. Nu vei mai primi e-mailuri de la noi.",
       "invalid": "Linkul nu este valabil.",
       "home": "Înapoi la magazin"
+    }
+  },
+  "reviews": {
+    "title": "Recenzii",
+    "ratingLabel": "{average} din 5, {count, plural, one {# recenzie} other {# recenzii}}",
+    "summary": "{count, plural, one {# recenzie} other {# recenzii}}",
+    "none": "Încă nu există recenzii pentru acest produs.",
+    "verifiedNote": "Recenziile sunt scrise doar de clienți care au primit produsul.",
+    "shopReply": "Răspunsul magazinului",
+    "starsLabel": "{count, plural, one {# stea} other {# stele}}",
+    "distribution": "{count} recenzii de {stars} stele",
+    "orderLink": "Scrie o recenzie",
+    "orderDone": "Recenzie trimisă",
+    "write": {
+      "metaTitle": "Scrie o recenzie",
+      "title": "Scrie o recenzie",
+      "intro": "Spune-ne cum ți s-a părut produsul.",
+      "rating": "Nota ta",
+      "ratingOption": "{count} din 5",
+      "titleLabel": "Titlu (opțional)",
+      "body": "Recenzia ta",
+      "bodyHint": "Cel puțin 10 caractere.",
+      "name": "Numele tău",
+      "nameHint": "Se afișează doar prenumele și inițiala numelui de familie.",
+      "submit": "Trimite recenzia",
+      "success": "Mulțumim! Recenzia ta va apărea după verificare.",
+      "back": "Înapoi la magazin",
+      "errors": {
+        "rating": "Alege o notă de la 1 la 5.",
+        "required": "Câmp obligatoriu.",
+        "too_short": "Prea scurt.",
+        "too_long": "Prea lung.",
+        "invalid": "Valoare invalidă.",
+        "invalid_token": "Linkul nu este valabil.",
+        "not_delivered": "Poți scrie o recenzie după ce primești comanda.",
+        "already_reviewed": "Ai trimis deja o recenzie pentru acest produs.",
+        "no_product": "Produsul nu mai este disponibil pentru recenzii.",
+        "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
+      }
     }
   }
 }

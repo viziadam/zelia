@@ -5,7 +5,8 @@
     "order_cancelled": "Your order no. {number} was cancelled",
     "password_reset": "Reset your password",
     "newsletter_confirm": "Confirm your newsletter subscription",
-    "abandoned_cart": "You left items in your cart"
+    "abandoned_cart": "You left items in your cart",
+    "review_request": "How was your order? Write a review"
   },
   "preheader": {
     "order_confirmation": "Thank you for your order! Here are the details.",
@@ -13,7 +14,8 @@
     "order_cancelled": "Your order was cancelled.",
     "password_reset": "A link to set a new password.",
     "newsletter_confirm": "One click and you are subscribed.",
-    "abandoned_cart": "Your cart is waiting."
+    "abandoned_cart": "Your cart is waiting.",
+    "review_request": "Your opinion helps other customers."
   },
   "greeting": "Hello {name},",
   "confirmation": {
@@ -72,5 +74,10 @@
     "unsubscribe": "Do not want these e-mails? Unsubscribe"
   },
   "footerNewsletter": "You receive this e-mail because someone asked to subscribe this address to the {brand} newsletter.",
-  "footerMarketing": "You receive this e-mail because you subscribed to the {brand} newsletter."
+  "footerMarketing": "You receive this e-mail because you subscribed to the {brand} newsletter.",
+  "review_request": {
+    "intro": "We hope you are happy with your products. A short review would help a lot:",
+    "link": "Write a review"
+  },
+  "footerReview": "You receive this e-mail because you placed an order at {brand}."
 }
