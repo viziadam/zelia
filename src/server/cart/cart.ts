@@ -9,6 +9,8 @@ import { isVatMode, vatDisplay, type VatDisplay } from '@/domain/vat';
 import type { AppLocale } from '@/i18n/routing';
 import { evaluateCartCoupon, type AppliedCoupon } from '@/server/coupons';
 import { loadVolumeTiers } from '@/server/volume-discount';
+import { effectiveRedeem, pointsEarned, redeemLimits } from '@/domain/loyalty';
+import { getBalance, loadLoyaltyConfig } from '@/server/loyalty';
 import { prisma } from '@/server/db';
 import { asInt, getSettings } from '@/server/settings';
 
@@ -144,6 +146,20 @@ export type CartView = {
   coupon: AppliedCoupon | null;
   /** Why the stored coupon code no longer applies (shown next to the coupon box). */
   couponProblem: { code: string; reason: CouponRejection; minCartBani?: number } | null;
+  /** The loyalty program as it applies to this cart (null when the program is off). */
+  loyalty: {
+    signedIn: boolean;
+    availablePoints: number;
+    pendingPoints: number;
+    /** Points paid with in this cart (their value is already inside `totals`). */
+    appliedPoints: number;
+    minPoints: number;
+    /** Most points that can be redeemed in this cart now (0: not possible). */
+    maxPoints: number;
+    pointValueBani: number;
+    /** Points this cart would earn when paid. */
+    earnPoints: number;
+  } | null;
 };
 
 const pick = <T extends { locale: string }>(rows: T[], locale: AppLocale): T | undefined =>
@@ -175,6 +191,7 @@ export async function getCartView(
         where: { token },
         select: {
           couponCode: true,
+          pointsToRedeem: true,
           customerId: true,
           items: {
             orderBy: { id: 'asc' },
@@ -272,10 +289,33 @@ export async function getCartView(
     if (r.ok) coupon = r.coupon;
     else couponProblem = { code: cart.couponCode, reason: r.reason, minCartBani: r.minCartBani };
   }
+  // Loyalty points (step 4) come off what is left after the volume discount and the coupon.
+  const cfg = await loadLoyaltyConfig();
+  const goodsAfterCoupon = Math.max(
+    0,
+    priced.subtotalBani - vol.discountBani - (coupon?.discountBani ?? 0),
+  );
+  const balance = cfg.enabled && cart.customerId ? await getBalance(cart.customerId, now) : null;
+  const availablePoints = balance?.state.available ?? 0;
+  const applied = effectiveRedeem(cart.pointsToRedeem, goodsAfterCoupon, availablePoints, cfg);
   const totals = applyDiscountsToTotals(priced, shipping?.rule ?? null, {
     volumeDiscountBani: vol.discountBani,
     coupon,
+    pointsDiscountBani: applied.discountBani,
   });
+  const limits = redeemLimits(goodsAfterCoupon, availablePoints, cfg);
+  const loyalty: CartView['loyalty'] = cfg.enabled
+    ? {
+        signedIn: !!cart.customerId,
+        availablePoints,
+        pendingPoints: balance?.state.pending ?? 0,
+        appliedPoints: applied.points,
+        minPoints: limits.minPoints,
+        maxPoints: limits.maxPoints,
+        pointValueBani: cfg.pointValueBani,
+        earnPoints: pointsEarned(totals.totalBani, cfg),
+      }
+    : null;
   const lines: CartViewLine[] = items.map((it, i) => {
     const l = totals.lines[i]!;
     return {
@@ -307,5 +347,6 @@ export async function getCartView(
     },
     coupon,
     couponProblem,
+    loyalty,
   };
 }

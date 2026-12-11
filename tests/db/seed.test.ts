@@ -4079,4 +4079,343 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(await m.loadTopbarTexts('ro')).toEqual([]);
     });
   });
+
+  describe('loyalty program (S2.5)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [acc, cart, order, loyalty, orders, admin, sched] = await Promise.all([
+        import('../../src/server/account/customer'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/loyalty'),
+        import('../../src/server/admin/orders'),
+        import('../../src/server/admin/loyalty'),
+        import('../../src/domain/loyalty'),
+      ]);
+      return { ...acc, ...cart, ...order, ...loyalty, ...orders, ...admin, ...sched };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const customers: string[] = [];
+    const newCustomer = async (tag: string) => {
+      const m = await load();
+      const r = await m.registerCustomer({
+        data: {
+          email: `loy-${RUN}-${tag}@example.ro`,
+          password: 'correct horse battery',
+          firstName: 'Lia',
+          lastName: 'Pop',
+        },
+        locale: 'ro',
+        consentText: 'x',
+      });
+      if (!r.ok) throw new Error(r.code);
+      customers.push(r.id);
+      return r.id;
+    };
+    const ledger = (customerId: string) =>
+      prisma.loyaltyLedgerEntry.findMany({
+        where: { account: { customerId } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      });
+    const cartFor = async (customerId: string | null, skuCode: string, qty: number, points = 0) => {
+      const m = await load();
+      const token = m.newCartToken();
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: skuCode } });
+      await m.addToCart(token, 'ro', p.id, qty);
+      await prisma.cart.update({ where: { token }, data: { customerId, pointsToRedeem: points } });
+      return token;
+    };
+    const place = async (customerId: string | null, token: string) => {
+      const m = await load();
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        data: {
+          firstName: 'Lia',
+          lastName: 'Pop',
+          phone: '+40721234567',
+          email: `loy-${RUN}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Memorandumului 10',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+        vatNote: '',
+        customerId,
+      });
+      if (!r.ok) throw new Error(r.code);
+      return prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+    };
+    /** Gives a customer spendable points the way a delivered order would (released long ago). */
+    const grant = async (customerId: string, points: number, daysAgo = 30) => {
+      const account = await prisma.loyaltyAccount.upsert({
+        where: { customerId },
+        update: {},
+        create: { customerId },
+      });
+      await prisma.loyaltyLedgerEntry.create({
+        data: {
+          accountId: account.id,
+          type: 'EARN_AVAILABLE',
+          points,
+          availableAt: new Date(Date.now() - daysAgo * 86_400_000),
+          createdAt: new Date(Date.now() - (daysAgo + 14) * 86_400_000),
+        },
+      });
+    };
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { customerId: { in: customers } } });
+      await prisma.customer.deleteMany({ where: { id: { in: customers } } });
+      await prisma.setting.upsert({
+        where: { key: 'loyalty.registrationBonus' },
+        update: { value: 0 },
+        create: { key: 'loyalty.registrationBonus', value: 0 },
+      });
+    });
+
+    it('an order of a signed-in customer earns pending points; a guest order earns none', async () => {
+      const m = await load();
+      const id = await newCustomer('earn');
+      const order = await place(id, await cartFor(id, 'PPB088-ALB-S', 1));
+      expect(order.pointsEarned).toBe(Math.floor((order.totalBani * 200) / 100_000));
+      const rows = await ledger(id);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        type: 'EARN_PENDING',
+        points: order.pointsEarned,
+        orderId: order.id,
+      });
+      expect((await m.getBalance(id)).state).toMatchObject({
+        pending: order.pointsEarned,
+        available: 0,
+      });
+      const guest = await place(null, await cartFor(null, 'PPB088-ALB-S', 1));
+      expect(guest.pointsEarned).toBe(0);
+    });
+
+    it('points become available only 14 days after delivery', async () => {
+      const m = await load();
+      const id = await newCustomer('release');
+      const order = await place(id, await cartFor(id, 'PPB088-ALB-S', 1));
+      const now = new Date();
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { status: 'DELIVERED', deliveredAt: now },
+      });
+      await prisma.$transaction((tx) => m.onOrderDelivered(tx, order.id, now));
+      const [entry] = await ledger(id);
+      expect(entry!.availableAt!.getTime() - now.getTime()).toBe(14 * 86_400_000);
+      expect((await m.getBalance(id, now)).state).toMatchObject({
+        available: 0,
+        pending: order.pointsEarned,
+      });
+      const later = new Date(now.getTime() + 15 * 86_400_000);
+      expect((await m.getBalance(id, later)).state).toMatchObject({
+        available: order.pointsEarned,
+        pending: 0,
+      });
+      expect(await m.releaseDueEarnings(later)).toBeGreaterThanOrEqual(1);
+      expect((await ledger(id))[0]!.type).toBe('EARN_AVAILABLE');
+      expect((await m.getBalance(id, later)).state.available).toBe(order.pointsEarned);
+    });
+
+    it('redeeming points lowers the total, snapshots the order and spends the points', async () => {
+      const m = await load();
+      const id = await newCustomer('redeem');
+      await grant(id, 500);
+      const view = await m.getCartView(await cartFor(id, 'PPB088-ALB-S', 1, 300), 'ro');
+      expect(view?.loyalty).toMatchObject({
+        availablePoints: 500,
+        appliedPoints: 300,
+        signedIn: true,
+      });
+      expect(view?.totals.pointsDiscountBani).toBe(3000);
+      const order = await place(id, await cartFor(id, 'PPB088-ALB-S', 1, 300));
+      expect(order).toMatchObject({ pointsRedeemed: 300, pointsDiscountBani: 3000 });
+      expect(order.totalBani).toBe(
+        order.subtotalBani - 3000 + order.shippingBani + order.codFeeBani,
+      );
+      const rows = await ledger(id);
+      expect(rows.find((r) => r.type === 'REDEEM')).toMatchObject({
+        points: -300,
+        orderId: order.id,
+      });
+      expect((await m.getBalance(id)).state.available).toBe(200);
+    });
+
+    it('a request above the balance or the cart share is limited, never over-spent', async () => {
+      const m = await load();
+      const id = await newCustomer('limit');
+      await grant(id, 40); // below the 100-point minimum
+      const view = await m.getCartView(await cartFor(id, 'PPB088-ALB-S', 1, 40), 'ro');
+      expect(view?.loyalty).toMatchObject({ appliedPoints: 0, maxPoints: 0 });
+      const order = await place(id, await cartFor(id, 'PPB088-ALB-S', 1, 40));
+      expect(order.pointsRedeemed).toBe(0);
+      const rich = await newCustomer('limit2');
+      await grant(rich, 100_000);
+      const big = await place(rich, await cartFor(rich, 'PPB088-ALB-S', 1, 100_000));
+      // at most half of the goods: 349,99 lei -> 174,99 lei -> 1749 points
+      expect(big.pointsRedeemed).toBe(Math.floor((big.subtotalBani * 0.5) / 10));
+      expect(big.pointsDiscountBani).toBe(big.pointsRedeemed * 10);
+    });
+
+    it('two orders racing for the same points cannot both spend them', async () => {
+      const m = await load();
+      const id = await newCustomer('race');
+      await grant(id, 1000);
+      const tokens = await Promise.all([
+        cartFor(id, 'PPB088-ALB-S', 1, 1000),
+        cartFor(id, 'PPB088-ALB-S', 1, 1000),
+      ]);
+      const orders = await Promise.all(tokens.map((t) => place(id, t)));
+      const spent = orders.reduce((s, o) => s + o.pointsRedeemed, 0);
+      expect(spent).toBeLessThanOrEqual(1000);
+      expect((await m.getBalance(id)).state.available).toBe(1000 - spent);
+    });
+
+    it('cancelling an order revokes what it earned and gives back what it spent', async () => {
+      const m = await load();
+      const id = await newCustomer('cancel');
+      await grant(id, 500);
+      const order = await place(id, await cartFor(id, 'PPB088-ALB-S', 1, 400));
+      expect((await m.getBalance(id)).state).toMatchObject({
+        available: 100,
+        pending: order.pointsEarned,
+      });
+      expect(await m.changeOrderStatus(await adminId(), order.id, 'CANCELLED')).toMatchObject({
+        ok: true,
+      });
+      expect((await m.getBalance(id)).state).toMatchObject({ available: 500, pending: 0 });
+      const types = (await ledger(id)).map((r) => r.type);
+      expect(types).toEqual(expect.arrayContaining(['REVERT', 'ADJUST', 'REDEEM']));
+      // a second reversal changes nothing
+      await prisma.$transaction((tx) => m.reverseOrderPoints(tx, order.id, 'again'));
+      expect((await m.getBalance(id)).state.available).toBe(500);
+    });
+
+    it('points expire after their validity, once', async () => {
+      const m = await load();
+      const id = await newCustomer('expire');
+      const account = await prisma.loyaltyAccount.create({ data: { customerId: id } });
+      const now = new Date();
+      await prisma.loyaltyLedgerEntry.createMany({
+        data: [
+          {
+            accountId: account.id,
+            type: 'EARN_AVAILABLE',
+            points: 120,
+            availableAt: new Date(now.getTime() - 400 * 86_400_000),
+            expiresAt: new Date(now.getTime() - 35 * 86_400_000),
+            createdAt: new Date(now.getTime() - 410 * 86_400_000),
+          },
+          {
+            accountId: account.id,
+            type: 'EARN_AVAILABLE',
+            points: 80,
+            availableAt: new Date(now.getTime() - 10 * 86_400_000),
+            expiresAt: new Date(now.getTime() + 355 * 86_400_000),
+            createdAt: new Date(now.getTime() - 20 * 86_400_000),
+          },
+        ],
+      });
+      expect((await m.getBalance(id, now)).state).toMatchObject({
+        available: 80,
+        expiredUnrecorded: 120,
+      });
+      const r = await m.expireDuePoints(now);
+      expect(r.points).toBeGreaterThanOrEqual(120);
+      const exp = (await ledger(id)).filter((e) => e.type === 'EXPIRE');
+      expect(exp).toHaveLength(1);
+      expect(exp[0]!.points).toBe(-120);
+      expect((await m.getBalance(id, now)).state).toMatchObject({
+        available: 80,
+        expiredUnrecorded: 0,
+      });
+      await m.expireDuePoints(now);
+      expect((await ledger(id)).filter((e) => e.type === 'EXPIRE')).toHaveLength(1);
+    });
+
+    it('manual adjustments need a reason, cannot overdraw and are audited', async () => {
+      const m = await load();
+      const id = await newCustomer('adjust');
+      const admin = await adminId();
+      expect(await m.adjustPoints(admin, id, 50, '')).toMatchObject({
+        ok: false,
+        code: 'reason_required',
+      });
+      expect(await m.adjustPoints(admin, id, 0, 'nothing')).toMatchObject({
+        ok: false,
+        code: 'invalid_points',
+      });
+      expect(await m.adjustPoints(admin, id, -10, 'too much')).toMatchObject({
+        ok: false,
+        code: 'exceeds_balance',
+      });
+      expect(await m.adjustPoints(admin, 'missing', 10, 'goodwill')).toMatchObject({
+        ok: false,
+        code: 'not_found',
+      });
+      expect(await m.adjustPoints(admin, id, 120, 'Goodwill gesture')).toEqual({ ok: true });
+      expect(await m.adjustPoints(admin, id, -20, 'Correction')).toEqual({ ok: true });
+      const rows = await ledger(id);
+      expect(rows.map((r) => [r.type, r.points, r.reason, r.adminUserId])).toEqual([
+        ['ADJUST', 120, 'Goodwill gesture', admin],
+        ['ADJUST', -20, 'Correction', admin],
+      ]);
+      expect((await m.getBalance(id)).state.available).toBe(100);
+      expect(
+        await prisma.auditLog.count({ where: { action: 'loyalty.adjust', entityId: id } }),
+      ).toBe(2);
+    });
+
+    it('the overview reports the open liability in RON and filters by name', async () => {
+      const m = await load();
+      const id = await newCustomer('overview');
+      await grant(id, 250);
+      const o = await m.loadOverview(`loy-${RUN}-overview`);
+      expect(o.accounts).toHaveLength(1);
+      expect(o.accounts[0]).toMatchObject({ customerId: id, available: 250 });
+      const all = await m.loadOverview();
+      expect(all.liability.valueBani).toBe(
+        (all.liability.availablePoints + all.liability.pendingPoints) * 10,
+      );
+      expect(all.liability.availablePoints).toBeGreaterThanOrEqual(250);
+    });
+
+    it('a configured welcome bonus is granted once at registration', async () => {
+      await prisma.setting.upsert({
+        where: { key: 'loyalty.registrationBonus' },
+        update: { value: 50 },
+        create: { key: 'loyalty.registrationBonus', value: 50 },
+      });
+      const id = await newCustomer('bonus');
+      const rows = await ledger(id);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ type: 'ADJUST', points: 50, reason: 'registration_bonus' });
+      const m = await load();
+      expect((await m.getBalance(id)).state.available).toBe(50);
+    });
+
+    it('the program switched off earns and offers nothing', async () => {
+      const m = await load();
+      await prisma.setting.update({ where: { key: 'loyalty.enabled' }, data: { value: false } });
+      try {
+        const id = await newCustomer('off');
+        await grant(id, 500);
+        const order = await place(id, await cartFor(id, 'PPB088-ALB-S', 1, 300));
+        expect(order).toMatchObject({ pointsEarned: 0, pointsRedeemed: 0, pointsDiscountBani: 0 });
+        expect(
+          (await m.getCartView(await cartFor(id, 'PPB088-ALB-S', 1), 'ro'))?.loyalty,
+        ).toBeNull();
+      } finally {
+        await prisma.setting.update({ where: { key: 'loyalty.enabled' }, data: { value: true } });
+      }
+    });
+  });
 });

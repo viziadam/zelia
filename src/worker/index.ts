@@ -1,7 +1,7 @@
 // Background worker (S1.15): a small database-backed scheduler. Jobs read their own queue from
 // Postgres (e.g. confirmed orders not yet forwarded), claim work with conditional updates and are
 // therefore safe to run twice or on two workers at once; there is no separate job broker to run.
-import { backupJob, forwardingJob, ratesJob, type JobLog } from './jobs';
+import { backupJob, forwardingJob, loyaltyJob, ratesJob, type JobLog } from './jobs';
 
 const log: JobLog = (msg, extra) =>
   console.log(JSON.stringify({ level: 'info', service: 'worker', msg, ...extra }));
@@ -25,6 +25,7 @@ async function tick() {
     await forwardingJob(log).catch((e) => fail('forwarding', e));
     await ratesJob(log).catch((e) => fail('rates', e));
     await backupJob(log).catch((e) => fail('backup', e));
+    await loyaltyJob(log).catch((e) => fail('loyalty', e));
   } finally {
     running = false;
   }

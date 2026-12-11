@@ -72,6 +72,16 @@ async function seedScreenshotCustomer(linkedOrders: string[]) {
   );
   for (const row of orders.rows) linkedOrders.push(row.id);
   await db.query(`UPDATE "Order" SET "customerId" = $1 WHERE id = ANY($2)`, [id, linkedOrders]);
+  // loyalty: points earned long ago (usable), a welcome bonus and an order still pending
+  const account = randomUUID();
+  await db.query(`INSERT INTO "LoyaltyAccount" (id, "customerId") VALUES ($1, $2)`, [account, id]);
+  await db.query(
+    `INSERT INTO "LoyaltyLedgerEntry" (id, "accountId", type, points, reason, "availableAt", "expiresAt", "createdAt") VALUES
+       ($1, $4, 'ADJUST', 50, 'registration_bonus', NULL, now() + interval '10 months', now() - interval '60 days'),
+       ($2, $4, 'EARN_AVAILABLE', 600, NULL, now() - interval '30 days', now() + interval '11 months', now() - interval '45 days'),
+       ($3, $4, 'EARN_PENDING', 85, NULL, now() + interval '9 days', now() + interval '12 months', now() - interval '5 days')`,
+    [randomUUID(), randomUUID(), randomUUID(), account],
+  );
   const wishlistId = randomUUID();
   await db.query(`INSERT INTO "Wishlist" (id, "customerId") VALUES ($1, $2)`, [wishlistId, id]);
   await db.query(

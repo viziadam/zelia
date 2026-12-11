@@ -47,6 +47,8 @@ export type CartTotals = {
   volumeDiscountBani: Bani;
   /** Coupon discount (step 3 of the discount order); 0 until a coupon is applied. */
   couponDiscountBani: Bani;
+  /** Loyalty points paid with (step 4 of the discount order); 0 until points are redeemed. */
+  pointsDiscountBani: Bani;
   /** Total saved against compare-at prices. */
   savingsBani: Bani;
   shippingBani: Bani;
@@ -114,6 +116,7 @@ export function priceCart(lines: CartLineInput[], shipping: ShippingRule | null)
     subtotalBani,
     volumeDiscountBani: 0,
     couponDiscountBani: 0,
+    pointsDiscountBani: 0,
     savingsBani: priced.reduce((s, l) => s + l.lineSavingsBani, 0),
     shippingBani,
     freeShipping,

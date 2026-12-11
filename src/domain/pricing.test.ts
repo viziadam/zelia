@@ -104,6 +104,20 @@ describe('applyDiscountsToTotals', () => {
       totalBani: 5000,
     });
   });
+  it('points are paid last and do not change the free-shipping judgement', () => {
+    const t = applyDiscountsToTotals(base, ship, { pointsDiscountBani: 5000 });
+    expect(t).toMatchObject({
+      pointsDiscountBani: 5000,
+      shippingBani: 0,
+      totalBani: 31_000 - 5000,
+    });
+    expect(t.freeShipping?.remainingBani).toBe(0);
+    const capped = applyDiscountsToTotals(base, ship, {
+      coupon: { discountBani: 30_000, freeShipping: false },
+      pointsDiscountBani: 5000,
+    });
+    expect(capped.pointsDiscountBani).toBe(1000);
+  });
   it('takes the volume discount off first and the shipping threshold follows what is left', () => {
     // 31 000 − 500 still reaches the 30 000 threshold: free shipping stays
     expect(applyDiscountsToTotals(base, ship, { volumeDiscountBani: 500 })).toMatchObject({

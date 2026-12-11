@@ -1,5 +1,6 @@
 import { decidePaymentUpdate, type PaymentResult } from '@/domain/payment';
 import { prisma } from '@/server/db';
+import { accrueOrderPoints } from '@/server/loyalty';
 import { sendOrderEmail } from '@/server/email/send-order-email';
 import { getPaymentProvider } from './index';
 import { MOCK_CARD_DECLINED, MOCK_CARD_OK, signMockWebhook } from './mock-provider';
@@ -50,6 +51,8 @@ export async function applyPaymentResult(
         actorType: 'system',
       },
     });
+    // The money has arrived: the order's loyalty points are earned (pending until delivery).
+    if (decision.note === 'payment_succeeded') await accrueOrderPoints(tx, order.id);
     return { orderId: order.id, changed: true, confirm: decision.note === 'payment_succeeded' };
   });
   if (!applied) return null;

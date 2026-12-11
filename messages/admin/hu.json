@@ -925,7 +925,10 @@
       "unknown_group": "Ismeretlen variánscsoport-kód.",
       "code_taken": "Ez a kód már létezik.",
       "not_image": "Ez a fájl nem JPG, PNG vagy WebP kép.",
-      "too_large": "A kép nagyobb 5 MB-nál."
+      "too_large": "A kép nagyobb 5 MB-nál.",
+      "invalid_points": "Adj meg nem nulla egész számot.",
+      "exceeds_balance": "Nagyobb, mint a felhasználható egyenleg.",
+      "reason_required": "Az indoklás kötelező."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1278,6 +1281,69 @@
       "newLine": "Új üzenet",
       "text": "Szöveg",
       "add": "Üzenet hozzáadása"
+    }
+  },
+  "loyalty": {
+    "title": "Hűségprogram",
+    "intro": "A pontok a kifizetett összeg után járnak, a kézbesítés után a várakozási idő letelte után válnak felhasználhatóvá, a beállított idő után lejárnak. Minden mozgás a főkönyvben látszik; a kézi korrekcióhoz indoklás kell.",
+    "liability": {
+      "available": "Felhasználható pontok",
+      "pending": "Függő pontok",
+      "value": "Nyitott kötelezettség (lej)"
+    },
+    "settings": {
+      "title": "Program beállításai",
+      "intro": "A pontok értéke és a gyűjtés aránya csak az új rendelésekre vonatkozik; a már megszerzett pontok megmaradnak.",
+      "enabled": "A hűségprogram be van kapcsolva",
+      "earnPercent": "Gyűjtés (% a kifizetett összegből)",
+      "earnPercentHint": "Pl. 2 vagy 2,5.",
+      "pointValue": "Egy pont értéke (lej)",
+      "pointValueHint": "Pl. 0,10.",
+      "minRedeemPoints": "Legkisebb beváltható pont",
+      "minRedeemPointsHint": "Ennél kevesebb pontot nem lehet felhasználni egy rendelésben.",
+      "maxRedeemPercent": "A kosár legfeljebb ennyi %-a fizethető pontból",
+      "maxRedeemPercentHint": "A mennyiségi kedvezmény és a kupon után maradó áruértékre.",
+      "holdDays": "Várakozási idő a kézbesítés után (nap)",
+      "holdDaysHint": "Az elállási idő; addig a pont függőben marad.",
+      "expiryMonths": "Lejárat (hónap)",
+      "expiryMonthsHint": "0 = nem jár le.",
+      "registrationBonus": "Regisztrációs bónusz (pont)",
+      "registrationBonusHint": "0 = nincs bónusz."
+    },
+    "accounts": "Pontszámlák",
+    "search": "Keresés: név vagy e-mail",
+    "empty": "Még nincs pontszámla.",
+    "customer": "Vásárló",
+    "available": "Felhasználható",
+    "pending": "Függő",
+    "lifetime": "Eddig szerzett",
+    "truncated": "{shown} a(z) {total} találatból.",
+    "back": "Vissza a hűségprogramhoz",
+    "adjust": {
+      "title": "Kézi korrekció",
+      "hint": "Pozitív szám jóváír, negatív levon (az egyenleg alá nem mehet). Az indoklás a főkönyvbe és a naplóba kerül.",
+      "points": "Pont (±)",
+      "reason": "Indoklás",
+      "submit": "Korrekció rögzítése"
+    },
+    "ledger": "Főkönyv",
+    "ledgerEmpty": "Még nincs mozgás.",
+    "date": "Időpont",
+    "type": "Típus",
+    "note": "Megjegyzés",
+    "points": "Pont",
+    "entryType": {
+      "EARN_PENDING": "Szerzett (függő)",
+      "EARN_AVAILABLE": "Szerzett (felhasználható)",
+      "REDEEM": "Felhasznált",
+      "EXPIRE": "Lejárt",
+      "REVERT": "Visszavont",
+      "ADJUST": "Korrekció"
+    },
+    "reason": {
+      "registration_bonus": "Regisztrációs bónusz",
+      "order_cancelled": "Lemondott rendelés",
+      "expired": "Lejárat"
     }
   }
 }

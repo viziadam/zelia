@@ -11,6 +11,7 @@ import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { evaluateCartCoupon, type AppliedCoupon } from '@/server/coupons';
 import { prisma } from '@/server/db';
+import { accrueOrderPoints, quoteRedeem, recordRedeem, type RedeemQuote } from '@/server/loyalty';
 import { consentTexts } from '@/server/legal/consent';
 import { asInt, getSettings } from '@/server/settings';
 import { loadVolumeTiers } from '@/server/volume-discount';
@@ -22,6 +23,7 @@ export type PlaceOrderFailure =
   | 'invalid_shipping'
   | 'invalid_payment'
   | 'coupon_invalid'
+  | 'points_invalid'
   | 'conflict';
 
 export type PlaceOrderResult =
@@ -140,11 +142,28 @@ export async function placeOrder(args: {
         if (!r.ok) throw new Failure('coupon_invalid');
         coupon = r.coupon;
       }
+      // Step 4: loyalty points, for a signed-in customer, against the goods left after volume and coupon.
+      let redeem: RedeemQuote | null = null;
+      if (args.customerId && cart.pointsToRedeem > 0) {
+        redeem = await quoteRedeem(tx, {
+          customerId: args.customerId,
+          requested: cart.pointsToRedeem,
+          goodsBani: Math.max(
+            0,
+            priced.subtotalBani - volume.discountBani - (coupon?.discountBani ?? 0),
+          ),
+          now,
+        });
+      }
       const totals = checkoutTotals(priced.subtotalBani, method, data.paymentMethod, {
         volumeDiscountBani: volume.discountBani,
         couponDiscountBani: coupon?.discountBani ?? 0,
         freeShippingCoupon: coupon?.freeShipping ?? false,
+        pointsDiscountBani: redeem?.discountBani ?? 0,
       });
+      // The quote and the totals use the same cap; a mismatch would mean the points were not honoured.
+      if (redeem && totals.pointsDiscountBani !== redeem.discountBani)
+        throw new Failure('points_invalid');
 
       const settings = await getSettings(['vat.mode', 'vat.rateBps']);
       const vatMode = isVatMode(settings['vat.mode']) ? settings['vat.mode'] : 'HU_SUBJECT_EXEMPT';
@@ -191,6 +210,7 @@ export async function placeOrder(args: {
           volumeDiscountBani: totals.volumeDiscountBani,
           couponCode: coupon?.code ?? null,
           couponDiscountBani: totals.couponDiscountBani,
+          pointsDiscountBani: totals.pointsDiscountBani,
           codFeeBani: totals.codFeeBani,
           totalBani: totals.totalBani,
           paymentMethod: data.paymentMethod,
@@ -245,6 +265,10 @@ export async function placeOrder(args: {
         },
         select: { id: true, publicId: true, number: true },
       });
+      if (redeem) await recordRedeem(tx, redeem, order.id, now);
+      // Cash on delivery is confirmed at once, so its points are recorded now; card orders earn
+      // them when the payment arrives.
+      if (isCod && args.customerId) await accrueOrderPoints(tx, order.id, now);
       if (coupon) {
         await tx.couponRedemption.create({
           data: {

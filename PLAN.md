@@ -46,7 +46,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S2.2 | Kuponok | kész |
 | S2.3 | Mennyiségi kedvezmény | kész |
 | S2.4 | Főoldal-szerkesztő és bannerek | kész |
-| S2.5 | Hűségprogram | todo |
+| S2.5 | Hűségprogram | kész |
 | S2.6 | Hírlevél | todo |
 | S2.7 | Értékelések | todo |
 | S2.8 | Termékfeedek | todo |
@@ -298,3 +298,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/homepage.ts` (lista, mentés, mozgatás, törlés, banner CRUD, felső sáv CRUD; audit), `src/server/topbar.ts`; `app/[locale]/layout.tsx` az aktív üzeneteket használja; a főoldal-betöltő (`loadHome`) már adatvezérelt.
 - Felület: `/admin/homepage` (blokklista), `/admin/homepage/[id]` (séma-vezérelt szerkesztő + bannerek), `/admin/homepage/banners/[id]`, `/admin/homepage/topbar`; hu/en admin szövegek.
 - Teszt: unit (séma-validáció, sorrend, ütemezés), DB (mentés → főoldal betöltés, ütemezés, mozgatás, topbar), e2e (blokk áthelyezése látszik a főoldalon, román szöveg szerkesztése, felső sáv üzenet); képernyőképek.
+
+- Domain `src/domain/loyalty.ts` (+tests): config from settings (earn 2%, 1 pt = 0.10 RON, min redeem, max % of cart, 14-day hold, expiry months, registration bonus), earn/redeem maths, FIFO ledger state (pending / available / expired-to-record), order revert rules.
+- Server `src/server/loyalty.ts`: idempotent accrue (pending) on order placement/payment, release on delivery + 14 days, expiry, redeem inside the place-order transaction (account row lock), revert on cancel, manual adjustment with reason; worker job releases + expires daily.
+- Cart: points box for signed-in customers (`pointsToRedeem` on the cart, discount step 4 in `discountedTotals`), checkout line, order snapshot (`pointsDiscountBani`, `pointsRedeemed`, `pointsEarned`); product page "Câștigi {X} puncte".
+- Account: balance + history page (shop i18n); admin `/admin/loyalty`: program settings, accounts list, ledger with manual adjustment, open liability in RON.
+- Tests: unit (loyalty domain, pricing), DB (lifecycle incl. cancel/return revert, expiry, race on redeem), e2e (earn -> pending, redeem in cart + checkout, admin adjustment); screenshots S2.5.

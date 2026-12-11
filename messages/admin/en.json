@@ -925,7 +925,10 @@
       "unknown_group": "Unknown variant group code.",
       "code_taken": "This code already exists.",
       "not_image": "This file is not a JPG, PNG or WebP image.",
-      "too_large": "The image is larger than 5 MB."
+      "too_large": "The image is larger than 5 MB.",
+      "invalid_points": "Enter a whole number other than zero.",
+      "exceeds_balance": "More than the usable balance.",
+      "reason_required": "A reason is required."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1278,6 +1281,69 @@
       "newLine": "New message",
       "text": "Text",
       "add": "Add message"
+    }
+  },
+  "loyalty": {
+    "title": "Loyalty program",
+    "intro": "Points are earned on what the customer pays, become usable after the waiting period that follows delivery, and expire after the configured time. Every movement shows in the ledger; a manual correction needs a reason.",
+    "liability": {
+      "available": "Usable points",
+      "pending": "Pending points",
+      "value": "Open liability (RON)"
+    },
+    "settings": {
+      "title": "Program settings",
+      "intro": "The point value and earn rate only apply to new orders; points already earned are kept.",
+      "enabled": "The loyalty program is on",
+      "earnPercent": "Earn rate (% of the paid total)",
+      "earnPercentHint": "E.g. 2 or 2.5.",
+      "pointValue": "Value of one point (RON)",
+      "pointValueHint": "E.g. 0.10.",
+      "minRedeemPoints": "Smallest redeemable amount (points)",
+      "minRedeemPointsHint": "Fewer points cannot be used in one order.",
+      "maxRedeemPercent": "At most this % of the cart can be paid with points",
+      "maxRedeemPercentHint": "Of the goods left after the volume discount and the coupon.",
+      "holdDays": "Waiting period after delivery (days)",
+      "holdDaysHint": "The withdrawal period; points stay pending until then.",
+      "expiryMonths": "Expiry (months)",
+      "expiryMonthsHint": "0 = never expires.",
+      "registrationBonus": "Registration bonus (points)",
+      "registrationBonusHint": "0 = no bonus."
+    },
+    "accounts": "Point accounts",
+    "search": "Search: name or e-mail",
+    "empty": "No point accounts yet.",
+    "customer": "Customer",
+    "available": "Usable",
+    "pending": "Pending",
+    "lifetime": "Earned so far",
+    "truncated": "{shown} of {total} matches.",
+    "back": "Back to the loyalty program",
+    "adjust": {
+      "title": "Manual correction",
+      "hint": "A positive number credits, a negative one deducts (never below the balance). The reason is kept in the ledger and the audit log.",
+      "points": "Points (±)",
+      "reason": "Reason",
+      "submit": "Record correction"
+    },
+    "ledger": "Ledger",
+    "ledgerEmpty": "No movements yet.",
+    "date": "Time",
+    "type": "Type",
+    "note": "Note",
+    "points": "Points",
+    "entryType": {
+      "EARN_PENDING": "Earned (pending)",
+      "EARN_AVAILABLE": "Earned (usable)",
+      "REDEEM": "Redeemed",
+      "EXPIRE": "Expired",
+      "REVERT": "Revoked",
+      "ADJUST": "Adjustment"
+    },
+    "reason": {
+      "registration_bonus": "Registration bonus",
+      "order_cancelled": "Order cancelled",
+      "expired": "Expiry"
     }
   }
 }

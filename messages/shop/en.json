@@ -282,7 +282,8 @@
       "title": "Discount by cart value",
       "note": "Applied automatically in the cart, after sale prices.",
       "from": "Cart from {amount}"
-    }
+    },
+    "earnPoints": "You earn {points} loyalty points"
   },
   "search": {
     "metaTitle": "Search: {query}",
@@ -376,6 +377,28 @@
     "volume": {
       "summary": "Volume discount ({percent}%)",
       "next": "Add {amount} more to your cart and get {percent}% off."
+    },
+    "points": {
+      "title": "Loyalty points",
+      "label": "Points to use",
+      "apply": "Use points",
+      "remove": "Do not use points",
+      "applied": "Using {points} points (−{amount})",
+      "balance": "You have {points} loyalty points ({amount})",
+      "pending": "{points} points pending (usable 14 days after delivery)",
+      "earn": "You earn {points} points with this order.",
+      "range": "Between {min} and {max} points",
+      "notEnough": "You can use points from {min} points, up to the value of the cart.",
+      "summary": "Loyalty points",
+      "guestEarn": "You earn {points} loyalty points with this order.",
+      "guestLogin": "Sign in to collect and use them.",
+      "reason": {
+        "below_minimum": "You can use at least {min} points.",
+        "above_maximum": "You can use at most {max} points on this cart.",
+        "invalid": "Enter a whole number of points.",
+        "not_signed_in": "Sign in to use your points.",
+        "empty": "Add products to the cart first."
+      }
     }
   },
   "checkout": {
@@ -429,7 +452,8 @@
       "totalLabel": "Total",
       "couponLabel": "Coupon {code}",
       "couponFreeShipping": "Free shipping",
-      "volumeLabel": "Volume discount"
+      "volumeLabel": "Volume discount",
+      "pointsLabel": "Loyalty points"
     },
     "failures": {
       "empty_cart": "Your cart is empty or has expired.",
@@ -439,7 +463,8 @@
       "conflict": "The order was already placed or your cart changed. Please check your cart.",
       "rate_limited": "Too many attempts. Please try again in a few minutes.",
       "generic": "We could not place your order. Please try again.",
-      "coupon_invalid": "The discount code is no longer valid for this cart. Check your cart."
+      "coupon_invalid": "The discount code is no longer valid for this cart. Check your cart.",
+      "points_invalid": "The loyalty points can no longer be used for this amount. Check your cart."
     },
     "errorSummary": "Please check the highlighted fields."
   },
@@ -490,7 +515,8 @@
       "addresses": "Addresses",
       "favorites": "Favorites",
       "settings": "Settings",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "loyalty": "Loyalty points"
     },
     "login": {
       "metaTitle": "Sign in",
@@ -677,7 +703,33 @@
       "invalid": "Please check the value.",
       "too_long": "The text is too long."
     },
-    "logoutDone": "You have signed out."
+    "logoutDone": "You have signed out.",
+    "loyalty": {
+      "metaTitle": "Loyalty points",
+      "title": "Loyalty points",
+      "disabled": "The loyalty program is not active at the moment.",
+      "intro": "You get {percent}% of what you pay back in points; one point is worth {value}. Points become usable {days} days after delivery.",
+      "available": "Usable points",
+      "pending": "Pending points",
+      "pendingHint": "Usable {days} days after delivery",
+      "history": "History",
+      "empty": "You have no points yet. You get them with every order.",
+      "availableOn": "usable from {date}",
+      "expiresOn": "valid until {date}",
+      "type": {
+        "EARN_PENDING": "Points earned",
+        "EARN_AVAILABLE": "Points earned",
+        "REDEEM": "Points used",
+        "EXPIRE": "Points expired",
+        "REVERT": "Points revoked",
+        "ADJUST": "Adjustment"
+      },
+      "reason": {
+        "registration_bonus": "Welcome bonus",
+        "order_cancelled": "Order cancelled",
+        "expired": "Points expired"
+      }
+    }
   },
   "pages": {
     "romanianPrevails": "The Romanian version prevails.",

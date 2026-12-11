@@ -89,6 +89,7 @@ export default async function CheckoutPage({ params }: Props) {
                 }
               : null
           }
+          pointsDiscountBani={cart!.totals.pointsDiscountBani}
           vatNote={vatNote}
           termsHref={page('terms')}
           privacyHref={page('privacy')}

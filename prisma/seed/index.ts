@@ -60,6 +60,12 @@ async function seedSettings(prisma: PrismaClient, now: Date) {
       { key: 'pricing.rounding', value: '99' },
       { key: 'loyalty.enabled', value: true },
       { key: 'loyalty.earnBps', value: 200 },
+      { key: 'loyalty.pointValueBani', value: 10 }, // 1 point = 0.10 RON
+      { key: 'loyalty.minRedeemPoints', value: 100 },
+      { key: 'loyalty.maxRedeemBps', value: 5000 }, // at most half of the cart in points
+      { key: 'loyalty.holdDays', value: 14 },
+      { key: 'loyalty.expiryMonths', value: 12 },
+      { key: 'loyalty.registrationBonus', value: 0 },
       { key: 'seller.name', value: '[Numele vânzătorului]' }, // TODO(owner-decision): seller data, filled in the admin (S1.14)
       { key: 'seller.address', value: '[Adresa]' },
       { key: 'seller.taxId', value: '[Cod fiscal]' },

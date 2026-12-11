@@ -15,6 +15,7 @@ import {
 import { validateTracking, type TrackingErrors, type TrackingInput } from '@/domain/order-tracking';
 import type { OrderEmailKind } from '@/domain/order-email';
 import { writeAudit } from '@/server/audit';
+import { onOrderDelivered, reverseOrderPoints } from '@/server/loyalty';
 import { prisma } from '@/server/db';
 import { sendOrderEmail, type SendResult } from '@/server/email/send-order-email';
 import { getPaymentProvider } from '@/server/payments';
@@ -278,7 +279,13 @@ export async function changeOrderStatus(
     });
     if (res.count === 0) return false;
     // A cancelled order gives its coupon use back (it no longer counts against the limits).
-    if (to === 'CANCELLED') await tx.couponRedemption.deleteMany({ where: { orderId: id } });
+    if (to === 'CANCELLED') {
+      await tx.couponRedemption.deleteMany({ where: { orderId: id } });
+      // ... and its loyalty points: what it earned is revoked, what it spent comes back.
+      await reverseOrderPoints(tx, id, 'order_cancelled', now);
+    }
+    // A delivered order's points are released after the withdrawal period.
+    if (to === 'DELIVERED') await onOrderDelivered(tx, id, now);
     await tx.orderEvent.create({
       data: {
         orderId: id,

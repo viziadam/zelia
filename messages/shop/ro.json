@@ -282,7 +282,8 @@
       "title": "Reducere în funcție de valoarea coșului",
       "note": "Se aplică automat în coș, după prețurile la ofertă.",
       "from": "Coș de la {amount}"
-    }
+    },
+    "earnPoints": "Câștigi {points} puncte de fidelitate"
   },
   "search": {
     "metaTitle": "Căutare: {query}",
@@ -376,6 +377,28 @@
     "volume": {
       "summary": "Reducere de volum ({percent}%)",
       "next": "Mai adaugă {amount} în coș și primești {percent}% reducere."
+    },
+    "points": {
+      "title": "Puncte de fidelitate",
+      "label": "Puncte de folosit",
+      "apply": "Folosește",
+      "remove": "Nu folosi punctele",
+      "applied": "Folosești {points} puncte (−{amount})",
+      "balance": "Ai {points} puncte de fidelitate ({amount})",
+      "pending": "{points} puncte în așteptare (devin utilizabile la 14 zile după livrare)",
+      "earn": "Cu această comandă câștigi {points} puncte.",
+      "range": "Între {min} și {max} puncte",
+      "notEnough": "Poți folosi puncte începând de la {min} puncte, în limita valorii coșului.",
+      "summary": "Puncte de fidelitate",
+      "guestEarn": "Cu această comandă câștigi {points} puncte de fidelitate.",
+      "guestLogin": "Intră în cont pentru a le folosi și a le colecta.",
+      "reason": {
+        "below_minimum": "Poți folosi cel puțin {min} puncte.",
+        "above_maximum": "Poți folosi cel mult {max} puncte pentru acest coș.",
+        "invalid": "Introdu un număr întreg de puncte.",
+        "not_signed_in": "Intră în cont pentru a folosi punctele.",
+        "empty": "Adaugă mai întâi produse în coș."
+      }
     }
   },
   "checkout": {
@@ -429,7 +452,8 @@
       "totalLabel": "Total",
       "couponLabel": "Cupon {code}",
       "couponFreeShipping": "Livrare gratuită",
-      "volumeLabel": "Reducere de volum"
+      "volumeLabel": "Reducere de volum",
+      "pointsLabel": "Puncte de fidelitate"
     },
     "failures": {
       "empty_cart": "Coșul tău este gol sau a expirat.",
@@ -439,7 +463,8 @@
       "conflict": "Comanda a fost deja trimisă sau coșul s-a schimbat. Verifică coșul.",
       "rate_limited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
       "generic": "Nu am putut plasa comanda. Încearcă din nou.",
-      "coupon_invalid": "Codul de reducere nu mai este valabil pentru acest coș. Verifică coșul."
+      "coupon_invalid": "Codul de reducere nu mai este valabil pentru acest coș. Verifică coșul.",
+      "points_invalid": "Punctele de fidelitate nu mai pot fi folosite în această sumă. Verifică coșul."
     },
     "errorSummary": "Verifică câmpurile marcate."
   },
@@ -490,7 +515,8 @@
       "addresses": "Adrese",
       "favorites": "Favorite",
       "settings": "Setări",
-      "logout": "Ieși din cont"
+      "logout": "Ieși din cont",
+      "loyalty": "Puncte de fidelitate"
     },
     "login": {
       "metaTitle": "Autentificare",
@@ -677,7 +703,33 @@
       "invalid": "Verifică valoarea introdusă.",
       "too_long": "Textul este prea lung."
     },
-    "logoutDone": "Ai ieșit din cont."
+    "logoutDone": "Ai ieșit din cont.",
+    "loyalty": {
+      "metaTitle": "Puncte de fidelitate",
+      "title": "Puncte de fidelitate",
+      "disabled": "Programul de fidelitate nu este activ momentan.",
+      "intro": "Primești {percent}% din valoarea plătită înapoi în puncte; un punct valorează {value}. Punctele devin utilizabile la {days} zile după livrare.",
+      "available": "Puncte utilizabile",
+      "pending": "Puncte în așteptare",
+      "pendingHint": "Devin utilizabile la {days} zile după livrare",
+      "history": "Istoric",
+      "empty": "Încă nu ai puncte. Le primești la fiecare comandă.",
+      "availableOn": "utilizabile din {date}",
+      "expiresOn": "valabile până la {date}",
+      "type": {
+        "EARN_PENDING": "Puncte câștigate",
+        "EARN_AVAILABLE": "Puncte câștigate",
+        "REDEEM": "Puncte folosite",
+        "EXPIRE": "Puncte expirate",
+        "REVERT": "Puncte anulate",
+        "ADJUST": "Corecție"
+      },
+      "reason": {
+        "registration_bonus": "Bonus de înregistrare",
+        "order_cancelled": "Comandă anulată",
+        "expired": "Puncte expirate"
+      }
+    }
   },
   "pages": {
     "romanianPrevails": "Versiunea în limba română prevalează.",

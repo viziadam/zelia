@@ -52,6 +52,8 @@ type Props = {
   volumeDiscountBani: number;
   /** The coupon already applied in the cart (its discount is judged again when the order is placed). */
   coupon: { code: string; discountBani: number; freeShipping: boolean } | null;
+  /** Loyalty points already paid with in the cart (the order re-checks them against the balance). */
+  pointsDiscountBani: number;
   vatNote: string;
   termsHref: React.ComponentProps<typeof Link>['href'];
   privacyHref: React.ComponentProps<typeof Link>['href'];
@@ -81,6 +83,7 @@ export function CheckoutForm({
   subtotalBani,
   volumeDiscountBani,
   coupon,
+  pointsDiscountBani,
   vatNote,
   termsHref,
   privacyHref,
@@ -116,15 +119,21 @@ export function CheckoutForm({
     volumeDiscountBani,
     couponDiscountBani: coupon?.discountBani ?? 0,
     freeShippingCoupon: coupon?.freeShipping ?? false,
+    pointsDiscountBani,
   };
   const totals = shipping
     ? checkoutTotals(subtotalBani, shipping, values.paymentMethod, discounts)
     : {
         volumeDiscountBani: discounts.volumeDiscountBani,
         couponDiscountBani: discounts.couponDiscountBani,
+        pointsDiscountBani: discounts.pointsDiscountBani,
         shippingBani: 0,
         codFeeBani: 0,
-        totalBani: subtotalBani - discounts.volumeDiscountBani - discounts.couponDiscountBani,
+        totalBani:
+          subtotalBani -
+          discounts.volumeDiscountBani -
+          discounts.couponDiscountBani -
+          discounts.pointsDiscountBani,
       };
 
   const submit = (e: FormEvent) => {
@@ -385,6 +394,15 @@ export function CheckoutForm({
                   ? t('summary.couponFreeShipping')
                   : `−${money(totals.couponDiscountBani)}`}
               </dd>
+            </div>
+          ) : null}
+          {totals.pointsDiscountBani > 0 ? (
+            <div
+              className="flex justify-between gap-4 text-accent-clay"
+              data-testid="checkout-points"
+            >
+              <dt>{t('summary.pointsLabel')}</dt>
+              <dd className="tabular-nums">−{money(totals.pointsDiscountBani)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between gap-4">

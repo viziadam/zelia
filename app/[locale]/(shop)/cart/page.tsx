@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CartLines } from '@/components/cart/cart-lines';
 import { CouponBox } from '@/components/cart/coupon-box';
+import { PointsBox } from '@/components/cart/points-box';
 import { AlternateLocales } from '@/components/layout/alternate-locales';
 import { FreeShippingBar } from '@/components/shop/commerce-bits';
 import { buttonClasses } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export default async function CartPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('cart');
   const tc = await getTranslations('cart.coupon');
+  const tp = await getTranslations('cart.points');
   const tv2 = await getTranslations('cart.volume');
   const tv = await getTranslations('product.vat');
   const token = (await cookies()).get(CART_COOKIE)?.value;
@@ -120,6 +122,7 @@ export default async function CartPage({ params }: Props) {
               }
               problem={cart.couponProblem}
             />
+            {cart.loyalty ? <PointsBox data={cart.loyalty} /> : null}
             <dl className="flex flex-col gap-2 text-body-sm">
               <div className="flex justify-between gap-4">
                 <dt>{t('summary.subtotal')}</dt>
@@ -145,6 +148,15 @@ export default async function CartPage({ params }: Props) {
                       ? tc('freeShipping')
                       : `−${money(totals.couponDiscountBani)}`}
                   </dd>
+                </div>
+              ) : null}
+              {totals.pointsDiscountBani > 0 ? (
+                <div
+                  className="flex justify-between gap-4 text-accent-clay"
+                  data-testid="cart-points-line"
+                >
+                  <dt>{tp('summary')}</dt>
+                  <dd className="tabular-nums">−{money(totals.pointsDiscountBani)}</dd>
                 </div>
               ) : null}
               <div className="flex justify-between gap-4">

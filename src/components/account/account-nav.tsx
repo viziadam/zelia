@@ -10,18 +10,19 @@ const ITEMS = [
   { href: '/account', key: 'overview', exact: true },
   { href: '/account/orders', key: 'orders' },
   { href: '/account/addresses', key: 'addresses' },
+  { href: '/account/points', key: 'loyalty' },
   { href: '/account/favorites', key: 'favorites' },
   { href: '/account/settings', key: 'settings' },
 ] as const;
 
-export function AccountNav() {
+export function AccountNav({ loyalty = true }: { loyalty?: boolean }) {
   const t = useTranslations('account.nav');
   const pathname = usePathname();
   const router = useRouter();
   return (
     <nav aria-label={t('label')} className="flex flex-col gap-2">
       <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
-        {ITEMS.map((item) => {
+        {ITEMS.filter((item) => loyalty || item.key !== 'loyalty').map((item) => {
           const active = 'exact' in item ? pathname === item.href : pathname.startsWith(item.href);
           return (
             <li key={item.href} className="shrink-0">

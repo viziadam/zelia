@@ -69,16 +69,19 @@ export function applyDiscountsToTotals(
   discounts: {
     volumeDiscountBani?: Bani;
     coupon?: { discountBani: Bani; freeShipping: boolean } | null;
+    pointsDiscountBani?: Bani;
   },
 ): CartTotals {
   const coupon = discounts.coupon ?? null;
-  if (!(discounts.volumeDiscountBani ?? 0) && !coupon) return totals;
+  if (!(discounts.volumeDiscountBani ?? 0) && !coupon && !(discounts.pointsDiscountBani ?? 0))
+    return totals;
   const d = discountedTotals(
     {
       subtotalBani: totals.subtotalBani,
       volumeDiscountBani: discounts.volumeDiscountBani,
       couponDiscountBani: coupon?.discountBani,
       freeShippingCoupon: coupon?.freeShipping,
+      pointsDiscountBani: discounts.pointsDiscountBani,
     },
     shipping,
   );
@@ -86,10 +89,11 @@ export function applyDiscountsToTotals(
     ...totals,
     volumeDiscountBani: d.volumeDiscountBani,
     couponDiscountBani: d.couponDiscountBani,
+    pointsDiscountBani: d.pointsDiscountBani,
     shippingBani: d.shippingBani,
     freeShipping: coupon?.freeShipping
       ? null
-      : freeShippingProgress(d.goodsBani, shipping?.freeOverBani ?? null),
+      : freeShippingProgress(d.goodsBani + d.pointsDiscountBani, shipping?.freeOverBani ?? null),
     totalBani: d.totalBani,
   };
 }

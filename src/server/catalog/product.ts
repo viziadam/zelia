@@ -11,6 +11,8 @@ import { estimateDelivery } from '@/domain/delivery';
 import { isTranslated } from '@/domain/seo';
 import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
+import { pointsEarned } from '@/domain/loyalty';
+import { loadLoyaltyConfig } from '@/server/loyalty';
 import { prisma } from '@/server/db';
 import { asInt, getSettings } from '@/server/settings';
 import { getHolidays, getLimitedStockThreshold } from '@/server/store-settings';
@@ -76,6 +78,8 @@ export type ProductView = {
   vat: VatDisplay;
   vatNoteOverride: string | null;
   loyaltyEnabled: boolean;
+  /** Points the customer earns on this price (0 when the program is off). */
+  earnPoints: number;
 };
 
 const fmt = (n: number, locale: AppLocale) =>
@@ -346,6 +350,7 @@ export const getProductView = cache(
       vat: vatDisplay(mode, asInt(settings['vat.rateBps'], 2100)),
       vatNoteOverride: typeof noteOverride === 'string' && noteOverride ? noteOverride : null,
       loyaltyEnabled: settings['loyalty.enabled'] === true,
+      earnPoints: pointsEarned(priceBani, await loadLoyaltyConfig()),
     };
   },
 );

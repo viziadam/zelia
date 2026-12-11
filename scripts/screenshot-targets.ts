@@ -313,3 +313,35 @@ SCREENSHOT_TARGETS['S2.4'] = [
   { path: '/admin/homepage/topbar', name: 'admin-topbar', auth: 'admin' },
   { path: '/', name: 'home-custom-topbar', before: addTopbarLine, after: removeTopbarLine },
 ];
+
+SCREENSHOT_TARGETS['S2.5'] = [
+  { path: '/cont/puncte', name: 'account-points', auth: 'customer' },
+  {
+    path: '/cos',
+    name: 'cart-points-applied',
+    auth: 'customer',
+    // the cart belongs to the account and would carry over to the next viewport
+    after: async () => {
+      const { db } = await import('../e2e/support/admin-users');
+      await db.query(
+        `DELETE FROM "Cart" WHERE "customerId" IN (SELECT id FROM "Customer" WHERE email LIKE 'screenshots-%')`,
+      );
+    },
+    addProducts: [CART_ITEMS[0]!],
+    steps: async (page) => {
+      await page.getByRole('spinbutton', { name: 'Puncte de folosit' }).fill('300');
+      await page.getByRole('button', { name: 'Folosește' }).click();
+      await page.getByTestId('points-applied').waitFor();
+    },
+  },
+  { path: '/admin/loyalty', name: 'admin-loyalty', auth: 'admin' },
+  {
+    path: '/admin/loyalty',
+    name: 'admin-loyalty-account',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByRole('link', { name: 'Ana Popescu' }).first().click();
+      await page.getByTestId('ledger').waitFor();
+    },
+  },
+];

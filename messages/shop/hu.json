@@ -282,7 +282,8 @@
       "title": "Kosárérték szerinti kedvezmény",
       "note": "A kosárban automatikusan érvényesül, az akciós árak után.",
       "from": "{amount} feletti kosárnál"
-    }
+    },
+    "earnPoints": "{points} hűségpontot szerzel"
   },
   "search": {
     "metaTitle": "Keresés: {query}",
@@ -376,6 +377,28 @@
     "volume": {
       "summary": "Mennyiségi kedvezmény ({percent}%)",
       "next": "Tegyél még {amount} értékben a kosárba, és {percent}% kedvezményt kapsz."
+    },
+    "points": {
+      "title": "Hűségpontok",
+      "label": "Felhasznált pontok",
+      "apply": "Felhasználom",
+      "remove": "Pontok nélkül",
+      "applied": "{points} pontot használsz fel (−{amount})",
+      "balance": "{points} hűségpontod van ({amount})",
+      "pending": "{points} pont függőben (a kézbesítés után 14 nappal használható)",
+      "earn": "Ezzel a rendeléssel {points} pontot szerzel.",
+      "range": "{min} és {max} pont között",
+      "notEnough": "Pontot {min} ponttól használhatsz fel, a kosár értékének korlátján belül.",
+      "summary": "Hűségpontok",
+      "guestEarn": "Ezzel a rendeléssel {points} hűségpontot szerzel.",
+      "guestLogin": "Jelentkezz be, hogy gyűjtsd és felhasználd őket.",
+      "reason": {
+        "below_minimum": "Legalább {min} pontot használhatsz fel.",
+        "above_maximum": "Ebben a kosárban legfeljebb {max} pontot használhatsz fel.",
+        "invalid": "Egész számú pontot adj meg.",
+        "not_signed_in": "Jelentkezz be a pontok felhasználásához.",
+        "empty": "Előbb tegyél termékeket a kosárba."
+      }
     }
   },
   "checkout": {
@@ -429,7 +452,8 @@
       "totalLabel": "Összesen",
       "couponLabel": "Kupon {code}",
       "couponFreeShipping": "Ingyenes szállítás",
-      "volumeLabel": "Mennyiségi kedvezmény"
+      "volumeLabel": "Mennyiségi kedvezmény",
+      "pointsLabel": "Hűségpontok"
     },
     "failures": {
       "empty_cart": "A kosarad üres vagy lejárt.",
@@ -439,7 +463,8 @@
       "conflict": "A rendelést már elküldtük, vagy a kosár megváltozott. Ellenőrizd a kosarat.",
       "rate_limited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
       "generic": "Nem sikerült leadni a rendelést. Próbáld újra.",
-      "coupon_invalid": "A kuponkód már nem érvényes erre a kosárra. Ellenőrizd a kosarat."
+      "coupon_invalid": "A kuponkód már nem érvényes erre a kosárra. Ellenőrizd a kosarat.",
+      "points_invalid": "A hűségpontok ebben az összegben már nem használhatók fel. Ellenőrizd a kosarat."
     },
     "errorSummary": "Ellenőrizd a megjelölt mezőket."
   },
@@ -490,7 +515,8 @@
       "addresses": "Címek",
       "favorites": "Kedvencek",
       "settings": "Beállítások",
-      "logout": "Kijelentkezés"
+      "logout": "Kijelentkezés",
+      "loyalty": "Hűségpontok"
     },
     "login": {
       "metaTitle": "Belépés",
@@ -677,7 +703,33 @@
       "invalid": "Ellenőrizd a megadott értéket.",
       "too_long": "A szöveg túl hosszú."
     },
-    "logoutDone": "Kijelentkeztél."
+    "logoutDone": "Kijelentkeztél.",
+    "loyalty": {
+      "metaTitle": "Hűségpontok",
+      "title": "Hűségpontok",
+      "disabled": "A hűségprogram jelenleg nem aktív.",
+      "intro": "A kifizetett összeg {percent}%-át pontban kapod vissza; egy pont értéke {value}. A pontok a kézbesítés után {days} nappal használhatók fel.",
+      "available": "Felhasználható pontok",
+      "pending": "Függő pontok",
+      "pendingHint": "A kézbesítés után {days} nappal válnak felhasználhatóvá",
+      "history": "Előzmények",
+      "empty": "Még nincs pontod. Minden rendelés után kapsz.",
+      "availableOn": "felhasználható: {date}",
+      "expiresOn": "érvényes: {date}",
+      "type": {
+        "EARN_PENDING": "Szerzett pontok",
+        "EARN_AVAILABLE": "Szerzett pontok",
+        "REDEEM": "Felhasznált pontok",
+        "EXPIRE": "Lejárt pontok",
+        "REVERT": "Visszavont pontok",
+        "ADJUST": "Korrekció"
+      },
+      "reason": {
+        "registration_bonus": "Regisztrációs bónusz",
+        "order_cancelled": "Lemondott rendelés",
+        "expired": "Lejárt pontok"
+      }
+    }
   },
   "pages": {
     "romanianPrevails": "A román nyelvű változat az irányadó.",

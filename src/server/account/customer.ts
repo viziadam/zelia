@@ -11,6 +11,7 @@ import { availableQuantity } from '@/domain/stock';
 import type { Prisma } from '@/generated/prisma/client';
 import type { AppLocale } from '@/i18n/routing';
 import { prisma } from '@/server/db';
+import { grantRegistrationBonus } from '@/server/loyalty';
 
 const BCRYPT_ROUNDS = 12;
 // Keeps the response time of an unknown address close to a real one.
@@ -52,6 +53,7 @@ export async function registerCustomer(args: {
           locale,
         })),
       });
+      await grantRegistrationBonus(tx, created.id);
       return created;
     });
     return { ok: true, id: customer.id };

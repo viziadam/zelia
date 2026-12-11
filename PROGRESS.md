@@ -19,6 +19,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Jogi minimum – a jogi szövegek helyőrzők („[JOGÁSZ TÖLTI KI]”), a jogász tölti ki; az elállási értesítések a bolt kapcsolati e-mail címére mennek (Beállítások → Bolt; tartalék: `CONTACT_EMAIL` env); GA4/Meta Pixel azonosító ugyanott (Követőkódok kártya), üresen nincs követő; ANPC-hivatkozás helyőrző
 - Éles indítás adatai – ideiglenesen a bemutató seed (`SEED_FORCE=1`, törli az adatbázist, demo termékekkel és rendelésekkel) hozza létre az alapbeállításokat és az első admint; külön „üres, csak alapadatos” éles bootstrap nincs (TODO(owner-decision))
 - Átirányítás-kezelő – csak kézi felvitel (nincs CSV-import, nincs automatikus 301 slug-változáskor)
+- Hűségprogram értékei – ideiglenesen 2% gyűjtés, 1 pont = 0,10 lej, min. 100 pont, a kosár max. 50%-a, 14 nap várakozás a kézbesítés után, 12 hónap lejárat, regisztrációs bónusz 0; mind adminból állítható (Hűségprogram). Születésnapi bónusz nincs (nincs születésnap-mező)
 
 ## Napló
 
@@ -228,3 +229,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 16 új unit (űrlap-validáció, felső sáv), 8 DB teszt, 3 e2e – zöld (összesen 728 unit/DB)
 - Megnézhető: docs/progress/S2.4/ (admin lista, hero/USP szerkesztő, felső sáv, főoldal egyedi sávval)
 - Nyitott: a `newsletter` blokk megjelenítése az S2.6-ban (hírlevél); banner kép átméretezés nincs (feltöltött méret marad)
+
+## S2.5 – Hűségprogram (2026-12-11)
+- Kész: hűségprogram teljes életciklusa: gyűjtés (kifizetett összeg 2%-a, 1 pont = 0,10 lej, mind beállítható), függő → beváltható 14 nappal a kézbesítés után, beváltás a kosárban (max. a kosár 50%-a, minimum 100 pont; a rendelés zárolt számlán újra ellenőrzi), lejárat (12 hónap, FIFO), főkönyv, kézi korrekció indoklással, visszavonás lemondáskor, regisztrációs bónusz; termékoldali „Câștigi X puncte", fiókoldali egyenleg + történet, admin `/admin/loyalty` (beállítások, számlák, főkönyv, nyitott kötelezettség lejben); worker-feladat a felszabadításhoz és lejárathoz
+- Tesztek: 21 új unit (hűség-domain, űrlap, árazás), 11 DB (életciklus, verseny, lejárat, visszavonás, korrekció), 3 e2e – zöld
+- Megnézhető: docs/progress/S2.5/ (fiók pontok, kosár pontokkal, admin lista és számla)
+- Nyitott: a visszaküldés (RMA) általi pontvisszavonás az S2.9-ben kapcsolódik be (`reverseOrderPoints` kész); értékelési bónusz az S2.7-ben; születésnapi bónusz nincs (nincs születésnap-mező) → TODO(owner-decision); pontok pontos értékei (arány, érték, lejárat) → Döntésre vár

@@ -1,6 +1,7 @@
 import { isDue } from '@/domain/backup';
 import { listBackups, runBackup } from '@/server/backup';
 import { latestRates, refreshBnrRates } from '@/server/fx';
+import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runForwardingPass } from '@/server/suppliers/forward';
 
 export type JobLog = (msg: string, extra?: Record<string, unknown>) => void;
@@ -47,4 +48,20 @@ export async function backupJob(log: JobLog, now = new Date()): Promise<void> {
     r.ok ? 'backup written' : 'backup failed',
     r.ok ? { file: r.file.name, bytes: r.file.bytes } : { error: r.error },
   );
+}
+
+/**
+ * Loyalty housekeeping, at most every 30 minutes: pending points whose withdrawal period is over
+ * become available, and points past their validity are written off with an EXPIRE entry. Both are
+ * idempotent (balances are derived from the ledger either way), so running on two workers is harmless.
+ */
+let lastLoyaltyRun = 0;
+const LOYALTY_EVERY_MS = 30 * 60_000;
+
+export async function loyaltyJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastLoyaltyRun < LOYALTY_EVERY_MS) return;
+  lastLoyaltyRun = now.getTime();
+  const released = await releaseDueEarnings(now);
+  const expired = await expireDuePoints(now);
+  if (released || expired.points) log('loyalty pass', { released, ...expired });
 }

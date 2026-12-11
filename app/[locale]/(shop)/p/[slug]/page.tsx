@@ -267,6 +267,11 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               ) : null}
               <p className="text-caption text-text-muted">{vatNote}</p>
+              {p.loyaltyEnabled && p.earnPoints > 0 ? (
+                <p className="text-body-sm font-medium text-accent-pine" data-testid="earn-points">
+                  {t('earnPoints', { points: p.earnPoints })}
+                </p>
+              ) : null}
             </div>
 
             <VolumeBands tiers={await loadVolumeTiers()} locale={locale as Locale} />
