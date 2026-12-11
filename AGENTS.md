@@ -78,6 +78,7 @@ docker compose up   # teljes stack
 - Hidratálás előtti kattintás elvész: minden űrlap-/gombkattintást, amely után hatást vársz, a `e2e/support/hydration.ts` `clickUntil`-jával (vagy `toPass()`-szal) ismételj, de csak ismételhető (idempotens) műveletnél; a `toPass()` blokkba soha ne tegyél olyan kattintást, ami minden ismétléskor újabb állapotváltozást okoz (pl. sorrendben feljebb mozgatás).
 - `toPass()` blokkban a `click()`-nek legyen rövid `{ timeout: 2000 }`-ja: ha a gomb közben eltűnt (a művelet megtörtént), a timeout nélküli kattintás a teljes teszt-időkorlátig vár, és a retry soha nem fut le.
 - Naplózó műveletnél (pl. hozzájárulás-napló) a `clickUntil` újrakattintása duplikált sort hagyhat: a tesztben egyedi értékekre (`new Set`) hasonlíts, ne pontos sorszámra; lassú külső betöltésre (`expect.poll`) adj 15 mp-es időkorlátot.
+- Ha egy e2e spec globális állapotot (Setting kulcsok, token) módosít, vagy `afterAll`-ban takarít, tedd `test.describe.configure({ mode: 'serial' })` alá: a `fullyParallel` miatt egy másik worker takarítása beleszólna a futó teszt állapotába (`feeds.spec.ts`).
 - A projekt gyökerében lévő Bash-parancsot ne szerkeszd úgy, hogy `rm -rf` jellegű szöveget tartalmazó fájlt heredoc-ból írsz; fájlt az Írás eszközzel hozz létre.
 
 <!-- BEGIN:nextjs-agent-rules -->

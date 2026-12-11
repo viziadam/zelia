@@ -11,6 +11,9 @@ import {
 const octet = () => Math.floor(Math.random() * 200) + 20;
 test.use({ extraHTTPHeaders: { 'x-forwarded-for': `10.${octet()}.${octet()}.${octet()}` } });
 test.setTimeout(180_000);
+// The tests share global settings (feed switches, token) and `afterAll` resets them, so they must not run in
+// parallel workers (`fullyParallel` would let one worker's reset hit another's toggle).
+test.describe.configure({ mode: 'serial' });
 
 const storedToken = async () =>
   (await db.query<{ value: string }>(`SELECT value FROM "Setting" WHERE key = 'feeds.token'`))
@@ -86,10 +89,24 @@ test('the owner sees the addresses, switches a feed off and regenerates the key'
     // switch compari.ro off: the address stops answering
     await page.getByTestId('feed-toggle-compari').click();
     await expect(page.getByTestId('feed-compari')).toContainText('Kikapcsolva');
-    expect((await request.get(`/api/feeds/compari.xml?lang=ro&token=${token}`)).status()).toBe(404);
+    await expect
+      .poll(
+        async () => (await request.get(`/api/feeds/compari.xml?lang=ro&token=${token}`)).status(),
+        {
+          timeout: 15_000,
+        },
+      )
+      .toBe(404);
     await page.getByTestId('feed-toggle-compari').click();
     await expect(page.getByTestId('feed-compari')).toContainText('Bekapcsolva');
-    expect((await request.get(`/api/feeds/compari.xml?lang=ro&token=${token}`)).status()).toBe(200);
+    await expect
+      .poll(
+        async () => (await request.get(`/api/feeds/compari.xml?lang=ro&token=${token}`)).status(),
+        {
+          timeout: 15_000,
+        },
+      )
+      .toBe(200);
 
     // a fetch shows up as the last-fetched time
     await page.reload();
