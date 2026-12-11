@@ -1408,5 +1408,43 @@
       "bonusPoints": "Bónuszpont egy jóváhagyott értékelésért",
       "bonusPointsHint": "0 = nincs bónusz."
     }
+  },
+  "feeds": {
+    "title": "Termékfeedek",
+    "intro": "A feedek hirdetési és árösszehasonlító csatornáknak (Google Merchant, Meta, compari.ro) adják át a termékeket. A címek titkos kulcsot tartalmaznak; csak azokkal a csatornákkal oszd meg, amelyeknek szántad. A hiányos termékek (kép, leírás vagy márka nélkül) kimaradnak.",
+    "language": {
+      "ro": "Román",
+      "hu": "Magyar",
+      "en": "Angol"
+    },
+    "published": "{published} / {total} termék a feedben",
+    "on": "Bekapcsolva",
+    "off": "Kikapcsolva",
+    "switchOn": "Bekapcsolás",
+    "switchOff": "Kikapcsolás",
+    "lastFetch": "Utoljára lekérve: {when}",
+    "neverFetched": "Még nem kérték le",
+    "kindHint": {
+      "google": "XML feed a Google Merchant Centerhez (Shopping, ingyenes listázás).",
+      "meta": "CSV katalógus a Meta (Facebook és Instagram) katalógushoz.",
+      "compari": "XML feed a compari.ro-hoz; csak a raktáron lévő termékek kerülnek bele."
+    },
+    "token": {
+      "title": "Feed kulcs",
+      "hint": "A kulcs minden feedcímben szerepel. Új kulcs készítése után a régi címek azonnal érvénytelenek lesznek, és a csatornákban újra be kell írni őket.",
+      "regenerate": "Új kulcs készítése",
+      "confirm": "Az eddigi feedcímek megszűnnek működni. Biztosan új kulcsot készítesz?"
+    },
+    "problems": {
+      "title": "Javítandó termékek",
+      "none": "Minden termék rendben van."
+    },
+    "issue": {
+      "no_image": "nincs kép (kimarad)",
+      "no_description": "nincs leírás (kimarad)",
+      "no_brand": "nincs márka (kimarad)",
+      "no_identifier": "nincs gyártói cikkszám vagy vonalkód",
+      "image_format": "SVG kép (a csatornák nem fogadják el)"
+    }
   }
 }

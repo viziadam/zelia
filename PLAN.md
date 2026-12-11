@@ -49,7 +49,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S2.5 | Hűségprogram | kész |
 | S2.6 | Hírlevél | kész |
 | S2.7 | Értékelések | kész |
-| S2.8 | Termékfeedek | todo |
+| S2.8 | Termékfeedek | kész |
 | S2.9 | Admin vásárlók és visszaküldések | todo |
 
 ## R3 – Integráció, riportok, finomhangolás
@@ -318,3 +318,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Storefront: stars on cards (`loadCards`) and product page (summary + list + shop reply, `aggregateRating` JSON-LD), `/review?token=` write page (ro `/recenzie`, hu `/ertekeles`), "write a review" links on delivered orders in the account.
 - Admin: `/admin/reviews` – status filter (pending first), approve / reject / reply, settings (request delay, bonus points); demo reviews in the seed.
 - Tests: unit; DB tests (verified purchase only, one per line, moderation, bonus once, request pass once, ratings); e2e: request link → write → moderate → stars on card and product page; screenshots S2.7.
+
+- Domain: `src/domain/feeds.ts` – `FeedProduct`, Google Merchant XML (RSS 2.0, `g:` fields, regular price + `sale_price`), Meta catalog CSV, compari.ro XML, XML/CSV escaping (control characters stripped, descriptions as plain text within the limits), `feedIssues` (missing image/description/brand/identifier, SVG image, long title) – unit tests first, outputs re-parsed with an XML parser and a CSV parser in the tests.
+- Server: `src/server/feeds.ts` – loads active products per language (only those translated into that language, like the sitemap), sale prices from the promotions, availability from stock, absolute image URLs, category path; feed token (random, shown in admin, regenerable and audited), per-feed on/off, last-fetch time.
+- Route: `app/api/feeds/[file]/route.ts` – `google.xml`, `meta.csv`, `compari.xml`, `?lang=ro|hu|en`, token compared in constant time; wrong token or disabled feed = plain 404; `noindex`, short cache; `/api/feeds` stays out of robots.
+- Admin: `/admin/feeds` – per feed: URL per language (with token), on/off, product counts and the list of products with problems; regenerate token.
+- Tests: unit; DB tests (inclusion rules, sale price, stock, token, per-language); e2e: token/404 rules, valid XML/CSV, admin page; screenshots S2.8.

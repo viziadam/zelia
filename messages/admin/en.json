@@ -1408,5 +1408,43 @@
       "bonusPoints": "Bonus points for an approved review",
       "bonusPointsHint": "0 = no bonus."
     }
+  },
+  "feeds": {
+    "title": "Product feeds",
+    "intro": "Feeds hand your products to ad and price-comparison channels (Google Merchant, Meta, compari.ro). The addresses contain a secret key, so share them only with the channels they are meant for. Incomplete products (no image, description or brand) are left out.",
+    "language": {
+      "ro": "Romanian",
+      "hu": "Hungarian",
+      "en": "English"
+    },
+    "published": "{published} of {total} products in the feed",
+    "on": "On",
+    "off": "Off",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "lastFetch": "Last fetched: {when}",
+    "neverFetched": "Not fetched yet",
+    "kindHint": {
+      "google": "XML feed for Google Merchant Center (Shopping and free listings).",
+      "meta": "CSV catalogue for the Meta (Facebook and Instagram) catalogue.",
+      "compari": "XML feed for compari.ro; only products in stock are included."
+    },
+    "token": {
+      "title": "Feed key",
+      "hint": "The key is part of every feed address. After a new key is made the old addresses stop working at once and must be entered again in the channels.",
+      "regenerate": "Generate a new key",
+      "confirm": "The current feed addresses will stop working. Generate a new key?"
+    },
+    "problems": {
+      "title": "Products to fix",
+      "none": "All products are fine."
+    },
+    "issue": {
+      "no_image": "no image (left out)",
+      "no_description": "no description (left out)",
+      "no_brand": "no brand (left out)",
+      "no_identifier": "no manufacturer code or barcode",
+      "image_format": "SVG image (channels reject it)"
+    }
   }
 }

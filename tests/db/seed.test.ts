@@ -4986,4 +4986,144 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       });
     });
   });
+
+  describe('product feeds (S2.8)', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [feeds, dom, xml] = await Promise.all([
+        import('../../src/server/feeds'),
+        import('../../src/domain/feeds'),
+        import('fast-xml-parser'),
+      ]);
+      return { ...feeds, ...dom, ...xml };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+
+    it('the key is created once, checked in constant time and regenerated with an audit entry', async () => {
+      const m = await load();
+      const token = await m.getFeedToken();
+      expect(token.length).toBeGreaterThanOrEqual(32);
+      expect(await m.getFeedToken()).toBe(token);
+      expect(await m.isValidFeedToken(token)).toBe(true);
+      expect(await m.isValidFeedToken(token.slice(0, -1))).toBe(false);
+      expect(await m.isValidFeedToken('')).toBe(false);
+      expect(await m.isValidFeedToken(null)).toBe(false);
+      await m.regenerateFeedToken(await adminId());
+      const next = await m.getFeedToken();
+      expect(next).not.toBe(token);
+      expect(await m.isValidFeedToken(token)).toBe(false);
+      const audit = await prisma.auditLog.findFirstOrThrow({
+        where: { action: 'feeds.token.regenerate' },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(JSON.stringify(audit)).not.toContain(next);
+    });
+
+    it('lists active products with absolute links and images', async () => {
+      const m = await load();
+      const ro = await m.loadFeedProducts('ro');
+      expect(ro.length).toBeGreaterThan(5);
+      const active = await prisma.product.count({ where: { status: 'ACTIVE' } });
+      expect(ro.length).toBeLessThanOrEqual(active);
+      for (const p of ro) {
+        expect(p.url).toMatch(/^https?:\/\//);
+        expect(p.imageUrls.every((u) => /^https?:\/\//.test(u))).toBe(true);
+        expect(Number.isInteger(p.priceBani)).toBe(true);
+        expect(p.categories.length).toBeGreaterThan(0);
+      }
+      // another language lists only products with their own text
+      const hu = await m.loadFeedProducts('hu');
+      expect(hu.length).toBeLessThanOrEqual(ro.length);
+      const translated = new Set(
+        (
+          await prisma.productTranslation.findMany({
+            where: { locale: 'hu', name: { not: '' } },
+            select: { productId: true },
+          })
+        ).map((t) => t.productId),
+      );
+      expect(hu.every((p) => translated.has(p.id))).toBe(true);
+    });
+
+    it('shows the promotion price next to the regular one, and stock decides the availability', async () => {
+      const m = await load();
+      const product = (await prisma.product.findMany({ where: { status: 'ACTIVE' } })).find(
+        (p) => p.supplierStock - p.stockBuffer > 0,
+      )!;
+      expect(product).toBeDefined();
+      const promo = await prisma.promotion.create({
+        data: {
+          type: 'PERCENT',
+          value: 2000,
+          startsAt: new Date(Date.now() - 3_600_000),
+          targets: { create: { productId: product.id } },
+          translations: { create: { locale: 'ro', name: 'Feed test' } },
+        },
+      });
+      try {
+        const found = (await m.loadFeedProducts('ro')).find((p) => p.id === product.id)!;
+        expect(found.priceBani).toBe(product.priceBani);
+        expect(found.salePriceBani).toBe(Math.round(product.priceBani * 0.8));
+        expect(found.availability).toBe('in_stock');
+      } finally {
+        await prisma.promotion.delete({ where: { id: promo.id } });
+      }
+      await prisma.product.update({ where: { id: product.id }, data: { supplierStock: 0 } });
+      try {
+        const found = (await m.loadFeedProducts('ro')).find((p) => p.id === product.id);
+        // sold-out products stay listed as out of stock unless the product is set to hide
+        if (product.outOfStockBehavior === 'HIDE') expect(found).toBeUndefined();
+        else expect(found?.availability).toBe('out_of_stock');
+      } finally {
+        await prisma.product.update({
+          where: { id: product.id },
+          data: { supplierStock: product.supplierStock },
+        });
+      }
+    });
+
+    it('renders well-formed feeds, skips incomplete products and records the fetch', async () => {
+      const m = await load();
+      const product = await prisma.product.findFirstOrThrow({ where: { status: 'ACTIVE' } });
+      const images = await prisma.productImage.findMany({ where: { productId: product.id } });
+      const published = async () => {
+        const xml = await m.renderFeedFor('google', 'ro');
+        expect(m.XMLValidator.validate(xml)).toBe(true);
+        return xml;
+      };
+      expect(await published()).toContain(`<g:id>${product.sku}</g:id>`);
+      await prisma.productImage.deleteMany({ where: { productId: product.id } });
+      try {
+        expect(await published()).not.toContain(`<g:id>${product.sku}</g:id>`);
+        const overview = await m.loadFeedOverview();
+        const entry = overview.languages.ro.problems.find((p) => p.sku === product.sku);
+        expect(entry?.issues).toContain('no_image');
+      } finally {
+        await prisma.productImage.createMany({
+          data: images.map(({ id, productId, url: u, position, isOgImage }) => ({
+            id,
+            productId,
+            url: u,
+            position,
+            isOgImage,
+          })),
+        });
+      }
+      const csv = await m.renderFeedFor('meta', 'ro');
+      expect(csv.split(/\r?\n/)[0]).toBe([...m.META_COLUMNS].join(','));
+      expect((await m.loadLastFetches()).google.ro).toBeInstanceOf(Date);
+    });
+
+    it('a feed can be switched off and on again, with an audit entry', async () => {
+      const m = await load();
+      expect((await m.loadFeedSwitches()).compari).toBe(true);
+      await m.setFeedEnabled(await adminId(), 'compari', false);
+      expect((await m.loadFeedSwitches()).compari).toBe(false);
+      await m.setFeedEnabled(await adminId(), 'compari', true);
+      expect((await m.loadFeedSwitches()).compari).toBe(true);
+      expect(
+        await prisma.auditLog.count({ where: { action: 'feeds.toggle' } }),
+      ).toBeGreaterThanOrEqual(2);
+    });
+  });
 });

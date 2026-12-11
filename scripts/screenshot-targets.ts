@@ -490,3 +490,5 @@ SCREENSHOT_TARGETS['S2.7'] = [
     after: s27Cleanup,
   },
 ];
+
+SCREENSHOT_TARGETS['S2.8'] = [{ path: '/admin/feeds', name: 'admin-feeds', auth: 'admin' }];

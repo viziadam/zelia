@@ -22,6 +22,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Hűségprogram értékei – ideiglenesen 2% gyűjtés, 1 pont = 0,10 lej, min. 100 pont, a kosár max. 50%-a, 14 nap várakozás a kézbesítés után, 12 hónap lejárat, regisztrációs bónusz 0; mind adminból állítható (Hűségprogram). Születésnapi bónusz nincs (nincs születésnap-mező)
 - Hírlevél – az elhagyott kosár emlékeztető 24 óra tétlenség után megy ki, csak aktív (megerősített) feliratkozó, bejelentkezett vásárlónak, kosaranként egyszer; adminból állítható (0 = ki). A küldő cím/domain (SPF/DKIM) és a külső hírlevél-szolgáltató (pl. Brevo) még nyitott
 - Értékelések – a kérő e-mail 7 nappal a kézbesítés után megy ki (rendelésenként egyszer), az értékelés jóváhagyásért 0 bónuszpont jár; mindkettő adminból állítható (Értékelések). Az értékelések a termék összes változatán közösek
+- Termékfeedek – a compari.ro XML elemnevei saját feltevésen alapulnak, a partneri specifikációval ellenőrizni kell; a terméken még nincs vonalkód (GTIN), ezért a Google feedben `identifier_exists=no` szerepel, ha nincs gyártói cikkszám; a feedcímek kulcsa az adminban újragenerálható
 
 ## Napló
 
@@ -249,3 +250,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 12 új unit, 7 DB, 3 e2e – zöld
 - Megnézhető: docs/progress/S2.7/
 - Nyitott: TODO(owner-decision) kérés késleltetése (7 nap) és bónusz (0 pont) → Döntésre vár; a „legjobb értékelés” rendezés még termékenként számol (a csoportos átlag később)
+
+## S2.8 – Termékfeedek (2026-12-11)
+- Kész: Google Merchant (XML), Meta (CSV) és compari.ro (XML) feed nyelvenként (`/api/feeds/<fájl>?lang=&token=`); akciós ár a normál mellett, készlet → elérhetőség, abszolút kép- és termékcímek, kategóriaút; hiányos termék (kép/leírás/márka nélkül) kimarad; hu/en csak a saját fordítással rendelkező terméket listázza; titkos, újragenerálható kulcs (állandó idejű összevetés, hibás kulcs/kikapcsolt feed = sima 404, noindex); `/admin/feeds`: címek, feedenkénti ki/be, utolsó lekérés, javítandó termékek, kulcs újragenerálása (naplózva, a kulcs nem kerül a naplóba)
+- Tesztek: 13 unit (kimenetek újraparszolva fast-xml-parserrel és parseCsv-vel), 5 DB, 3 e2e – zöld; teljes csomag 816 unit + teljes e2e zöld
+- Megnézhető: docs/progress/S2.8/
+- Nyitott: TODO(owner-decision) compari.ro elemnevek ellenőrzése a partneri specifikációval; GTIN a terméken még nincs (identifier_exists=no) → Döntésre vár
