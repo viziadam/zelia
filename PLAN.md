@@ -31,7 +31,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.10 | Admin termékek | kész |
 | S1.11 | Admin CSV import/export | kész |
 | S1.12 | Admin kategóriák | kész |
-| S1.13 | Admin rendelések | todo |
+| S1.13 | Admin rendelések | kész |
 | S1.14 | Admin beállítások | todo |
 | S1.15 | Beszállítói továbbítás (Manual + Email adapter) | todo |
 | S1.16 | Jogi minimum | todo |
@@ -226,3 +226,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/categories.ts` (fa termékszámmal, mentés tranzakcióban: fordítások + attribútumkészlet + látszik a menüben/engedélyezett, slug egyedi a testvérek között nyelvenként, áthelyezés/sorrend, törlés csak üresen, kép feltöltés/törlés) és `src/server/admin/attributes.ts` (lista, mentés értékekkel és fordításokkal, sorrend, törlés védelem a seedelt `productField` tulajdonságokra); minden írás `AuditLog`.
 - UI: `/admin/categories` (fa: húzd-és-ejtsd + billentyűzettel elérhető fel/le/beljebb/kijjebb gombok), `/admin/categories/new|[id]` (alap, RO|HU|EN név/slug/leírás/SEO, kép, szűrő-attribútumkészlet), `/admin/attributes` + `new|[id]` (típus, értékek nyelvenként, szűrhető, sorrend); HU/EN admin üzenetek.
 - Teszt: unit (két domain modul), DB (mentés, slug-ütközés testvérek közt, áthelyezés/ciklus, törlés védelem, attribútumkészlet → a bolt szűrői követik), e2e (kategória felvétele, áthelyezés gombbal, attribútum hozzárendelése → a szűrő megjelenik a boltban; operátor eléri).
+
+### S1.13 – Admin rendelések
+Állapot: kész
+- Domain (teszt előbb): `src/domain/order-state.ts` – állapotgép (SPEC 5.5): megengedett átmenetek táblázata + őrfeltételek (kártyás rendelés csak kifizetve igazolható vissza, `SHIPPED` követőszám nélkül nem lehetséges, kézbesített/lezárt/lemondott rendelés nem mondható le), `allowedTransitions(order)`, `canTransition`; `decideRefund` (visszatéríthető összeg, `PARTIALLY_REFUNDED`/`REFUNDED`, teljes visszatérítés `RETURN_IN_PROGRESS`-ből → `REFUNDED`); `order-list.ts` – lista-szűrők ellenőrzése (állapot, fizetés, dátum, szöveg), URL-paraméterek.
+- Fizetési adapter: `PaymentProvider.refund()` (Stripe `refunds.create`, idempotencia-kulccsal; mock ugyanígy), unit tesztek a hamis klienssel.
+- Szerver: `src/server/admin/orders.ts` – lista (szűrés/rendezés/lapozás, a rendelés számára, e-mailre, névre, telefonra keres), részletek időréteggel, `changeOrderStatus` (versenyhelyzet ellen `updateMany where status = régi`, `OrderEvent` + `AuditLog`, időbélyegek), követőszám rögzítése (→ `SHIPPED` + `order_shipped` e-mail, későbbi módosításnál újraküldés), lemondás (`order_cancelled` e-mail), belső megjegyzés, visszatérítés (Stripe adapteren át, részleges is), e-mail újraküldése, CSV export; `src/server/admin/search.ts` – globális keresés (rendelések, termékek, vásárlók).
+- UI: `/admin/orders` (szűrősáv, táblázat, lapozás, CSV), `/admin/orders/[id]` (tételek, összegek, címek, fizetés, műveleti panel az engedélyezett átmenetekkel, követőszám űrlap, visszatérítés, megjegyzés, idővonal), felső sáv keresője → `/admin/search`; HU/EN üzenetek. A beszállítónak továbbítás az S1.15, a számla az R3, a visszaküldések/vásárlók az S2.9 része.
+- Teszt: unit (állapotgép minden átmenetre, tiltottak; visszatérítés; szűrők; Stripe refund), DB (átmenet + esemény + e-mail, versenyhelyzet, tiltott átmenet nem ír, követőszám, lemondás, visszatérítés mockkal, keresés), e2e (operátor: rendelés megnyitása, igazolás → követőszám → kézbesítve; lemondás; kártyás visszatérítés; keresés).

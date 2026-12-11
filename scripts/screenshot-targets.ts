@@ -153,3 +153,12 @@ SCREENSHOT_TARGETS['S1.12'] = [
   { path: '/admin/attributes', name: 'admin-attributes', auth: 'admin' },
   { path: '/admin/attributes/{{attributeId:color}}', name: 'admin-attribute-edit', auth: 'admin' },
 ];
+
+// "{{orderId:<tag>}}" creates (and afterwards removes) a demo order, see DEMO_ORDERS in screenshots.ts.
+SCREENSHOT_TARGETS['S1.13'] = [
+  // detail pages first: they create the demo orders that the list and the search then show
+  { path: '/admin/orders/{{orderId:cod}}', name: 'admin-order-cod', auth: 'admin' },
+  { path: '/admin/orders/{{orderId:shipped}}', name: 'admin-order-shipped', auth: 'admin' },
+  { path: '/admin/orders?q=shot', name: 'admin-orders', auth: 'admin' },
+  { path: '/admin/search?q=Popa', name: 'admin-search', auth: 'admin' },
+];

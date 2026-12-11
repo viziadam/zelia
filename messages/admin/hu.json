@@ -40,7 +40,6 @@
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
-    "searchSoon": "A globális keresés a listák elkészültével érhető el",
     "notifications": "Értesítések",
     "noNotifications": "Nincs új értesítés",
     "userMenu": "Felhasználói menü",
@@ -517,5 +516,204 @@
       "generic": "A művelet nem sikerült.",
       "errorsSummary": "Néhány mező hibás."
     }
+  },
+  "orders": {
+    "title": "Rendelések",
+    "countLabel": "{count, plural, one {# rendelés} other {# rendelés}}",
+    "search": "Keresés",
+    "searchPlaceholder": "Rendelésszám, név, e-mail, telefon vagy követőszám",
+    "apply": "Szűrés",
+    "reset": "Törlés",
+    "exportCsv": "CSV export",
+    "pagination": "Lapozás",
+    "prev": "Előző",
+    "next": "Következő",
+    "pageOf": "{page}. oldal / {pages}",
+    "empty": "Nincs a szűrésnek megfelelő rendelés.",
+    "filter": {
+      "statusTabs": "Állapot szerint",
+      "statusAll": "Összes",
+      "statusOpen": "Teendős",
+      "method": "Fizetési mód",
+      "methodAll": "Mind",
+      "from": "Ettől",
+      "to": "Eddig",
+      "sort": "Rendezés"
+    },
+    "sort": {
+      "newest": "Legújabb elöl",
+      "oldest": "Legrégebbi elöl",
+      "total_desc": "Összeg szerint csökkenő",
+      "total_asc": "Összeg szerint növekvő"
+    },
+    "status": {
+      "NEW": "Új",
+      "AWAITING_PAYMENT": "Fizetésre vár",
+      "CONFIRMED": "Visszaigazolva",
+      "FORWARDED": "Beszállítónak továbbítva",
+      "SUPPLIER_CONFIRMED": "Beszállító visszaigazolta",
+      "SHIPPED": "Feladva",
+      "DELIVERED": "Kézbesítve",
+      "CLOSED": "Lezárva",
+      "CANCELLED": "Lemondva",
+      "RETURN_IN_PROGRESS": "Visszaküldés folyamatban",
+      "REFUNDED": "Visszatérítve"
+    },
+    "method": {
+      "CARD": "Bankkártya",
+      "COD": "Utánvét"
+    },
+    "paymentStatus": {
+      "PENDING": "Fizetésre vár",
+      "PAID": "Fizetve",
+      "FAILED": "Sikertelen",
+      "PARTIALLY_REFUNDED": "Részben visszatérítve",
+      "REFUNDED": "Visszatérítve",
+      "COD": "Utánvét"
+    },
+    "col": {
+      "number": "Szám",
+      "date": "Dátum",
+      "customer": "Vásárló",
+      "status": "Állapot",
+      "payment": "Fizetés",
+      "items": "Db",
+      "total": "Összeg"
+    },
+    "detail": {
+      "back": "Vissza a rendelésekhez",
+      "title": "Rendelés #{number}",
+      "items": "Tételek",
+      "product": "Termék",
+      "qty": "Db",
+      "unit": "Egységár",
+      "line": "Összesen",
+      "subtotal": "Részösszeg",
+      "discounts": "Kedvezmények",
+      "shipping": "Szállítás",
+      "codFee": "Utánvétdíj",
+      "total": "Végösszeg",
+      "vatIncluded": "Ebből áfa ({rate}%)",
+      "refunded": "Visszatérítve",
+      "customer": "Vásárló és szállítási cím",
+      "language": "Nyelv",
+      "registered": "regisztrált vásárló",
+      "guest": "vendég",
+      "payment": "Fizetés és szállítás",
+      "method": "Fizetési mód",
+      "paymentStatus": "Fizetési állapot",
+      "paidAt": "Fizetve",
+      "expected": "Várható kézbesítés"
+    },
+    "actions": {
+      "title": "Műveletek",
+      "none": "Ebből az állapotból nincs további lépés."
+    },
+    "action": {
+      "NEW": "Új állapotra állít",
+      "AWAITING_PAYMENT": "Fizetésre vár állapotra állít",
+      "CONFIRMED": "Visszaigazolás",
+      "FORWARDED": "Továbbítottnak jelöl",
+      "SUPPLIER_CONFIRMED": "Beszállító visszaigazolta",
+      "SHIPPED": "Feladás követőszámmal",
+      "DELIVERED": "Kézbesítve",
+      "CLOSED": "Lezárás",
+      "CANCELLED": "Lemondás",
+      "RETURN_IN_PROGRESS": "Visszaküldés indítása",
+      "REFUNDED": "Visszatérítve jelölés"
+    },
+    "moved": "Az új állapot: {status}.",
+    "confirmCancel": "Biztosan lemondod a rendelést? A vásárló e-mailt kap.",
+    "confirmCancelPaid": "Biztosan lemondod a rendelést? A vásárló e-mailt kap, a kártyás befizetést külön kell visszatéríteni.",
+    "refundTodo": "A rendelés le van mondva, de a kártyás befizetés még nincs visszatérítve.",
+    "tracking": {
+      "title": "Követőszám",
+      "number": "Követőszám",
+      "carrier": "Futár",
+      "url": "Követő link",
+      "shipAndMail": "Feladás és e-mail a vásárlónak",
+      "mailHint": "A vásárló e-mailt kap a követőszámmal.",
+      "update": "Mentés és új e-mail",
+      "updated": "A követőszám módosítva."
+    },
+    "refund": {
+      "title": "Visszatérítés",
+      "hint": "Legfeljebb {amount} téríthető vissza a vásárló kártyájára.",
+      "amount": "Összeg (lei)",
+      "submit": "Visszatérítés",
+      "confirm": "Visszatérítesz {amount} lei-t a vásárló kártyájára?",
+      "done": "A visszatérítés megtörtént."
+    },
+    "resend": {
+      "title": "E-mail újraküldése",
+      "order_confirmation": "Visszaigazolás",
+      "order_shipped": "Feladás értesítő",
+      "order_cancelled": "Lemondás értesítő",
+      "done": "Az e-mail újraküldve."
+    },
+    "note": {
+      "title": "Belső megjegyzés",
+      "label": "Csak az adminban látszik",
+      "save": "Megjegyzés mentése",
+      "saved": "A megjegyzés mentve."
+    },
+    "timeline": {
+      "title": "Idővonal",
+      "empty": "Még nincs esemény."
+    },
+    "event": {
+      "statusChange": "Állapotváltás: {from} → {to}",
+      "email": "E-mail: {kind} – {result}",
+      "refunded": "Teljes visszatérítés: {amount}",
+      "partially_refunded": "Részleges visszatérítés: {amount}",
+      "refundFailed": "A visszatérítés nem sikerült a fizetési szolgáltatónál",
+      "trackingUpdated": "Követőszám módosítva: {number}",
+      "admin": "Admin",
+      "system": "Rendszer",
+      "customer": "Vásárló"
+    },
+    "emailKind": {
+      "order_confirmation": "visszaigazolás",
+      "order_shipped": "feladás értesítő",
+      "order_cancelled": "lemondás értesítő"
+    },
+    "emailResult": {
+      "sent": "E-mail elküldve.",
+      "skipped": "E-mail már el volt küldve.",
+      "failed": "Az e-mail küldése nem sikerült."
+    },
+    "fieldError": {
+      "required": "Kötelező.",
+      "too_long": "Túl hosszú.",
+      "invalid": "Érvénytelen érték.",
+      "exceeds": "Nagyobb, mint a visszatéríthető összeg."
+    },
+    "error": {
+      "not_found": "A rendelés nem található.",
+      "conflict": "Közben más módosította a rendelést – töltsd újra az oldalt.",
+      "not_allowed": "Ez a lépés ebből az állapotból nem lehetséges.",
+      "payment_required": "A kártyás rendelés kifizetéséig ez a lépés nem lehetséges.",
+      "tracking_required": "Add meg a követőszámot.",
+      "refund_required": "Előbb téríts vissza a kártyára.",
+      "tracking_invalid": "A követési adatok hibásak.",
+      "not_shipped": "A követőszám csak feladott rendelésen módosítható.",
+      "note_too_long": "A megjegyzés legfeljebb 2000 karakter lehet.",
+      "refund_invalid": "A visszatérítés összege érvénytelen vagy nem téríthető vissza.",
+      "provider_unavailable": "A fizetési szolgáltató nem érhető el.",
+      "provider_error": "A fizetési szolgáltató elutasította a visszatérítést.",
+      "email_not_applicable": "Ez az e-mail ebben az állapotban nem küldhető.",
+      "invalid_input": "Érvénytelen kérés."
+    }
+  },
+  "search": {
+    "title": "Keresés",
+    "submit": "Keresés",
+    "tooShort": "Írj be legalább 2 karaktert.",
+    "none": "Nincs találat erre: „{q}”.",
+    "orders": "Rendelések",
+    "products": "Termékek",
+    "customers": "Vásárlók",
+    "limited": "Legfeljebb {count} találat jelenik meg; szűkítsd a keresést.",
+    "customerOrders": "{count, plural, one {# rendelés} other {# rendelés}}"
   }
 }

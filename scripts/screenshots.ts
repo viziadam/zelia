@@ -13,6 +13,18 @@ import { SCREENSHOT_TARGETS, type ScreenshotTarget } from './screenshot-targets'
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PASSWORD, createAdmin, currentCode, deleteAdmin, db } from '../e2e/support/admin-users';
+import { seedOrder } from '../e2e/support/orders';
+
+/** Orders created for screenshots of the admin order pages and removed again afterwards. */
+const DEMO_ORDERS: Record<string, Parameters<typeof seedOrder>[2]> = {
+  shipped: {
+    method: 'CARD',
+    status: 'SHIPPED',
+    paymentStatus: 'PAID',
+    trackingNumber: 'AWB123456',
+  },
+  cod: { method: 'COD', status: 'CONFIRMED', paymentStatus: 'COD' },
+};
 
 const [sliceId, ...extraPaths] = process.argv.slice(2);
 if (!sliceId) {
@@ -76,6 +88,7 @@ async function main() {
   let admin: Awaited<ReturnType<typeof createAdmin>> | undefined;
   let customer: { id: string; email: string } | undefined;
   const linkedOrders: string[] = [];
+  const demoOrders = new Map<string, string>();
   if (!process.env.BASE_URL) {
     server = spawn('pnpm', ['exec', 'next', 'dev', '-p', String(port)], {
       stdio: 'ignore',
@@ -138,6 +151,16 @@ async function main() {
           await page.getByRole('status').filter({ hasText: 'adăugat în coș' }).waitFor();
         }
         let path = t.path;
+        const demo = /\{\{orderId:([a-z]+)\}\}/.exec(path);
+        if (demo) {
+          const tag = demo[1]!;
+          if (!demoOrders.has(tag)) {
+            const spec = DEMO_ORDERS[tag];
+            if (!spec) throw new Error(`Unknown demo order "${tag}"`);
+            demoOrders.set(tag, (await seedOrder('shot', tag, spec)).id);
+          }
+          path = path.replace(demo[0], demoOrders.get(tag)!);
+        }
         if (path.includes('{{firstProductId}}')) {
           const first = await db.query<{ id: string }>(
             `SELECT p.id FROM "Product" p JOIN "ProductTranslation" t ON t."productId" = p.id AND t.locale = 'ro'
@@ -187,6 +210,9 @@ async function main() {
     }
     if (customer) {
       await db.query(`DELETE FROM "Customer" WHERE id = $1`, [customer.id]);
+    }
+    if (demoOrders.size) {
+      await db.query(`DELETE FROM "Order" WHERE id = ANY($1)`, [[...demoOrders.values()]]);
     }
     if (adminId) await deleteAdmin(adminId);
     await db.end();

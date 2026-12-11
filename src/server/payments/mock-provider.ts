@@ -22,6 +22,12 @@ export function createMockProvider() {
         return { id, status: 'requires_payment_method', client_secret: `${id}_secret_mock` };
       },
     },
+    refunds: {
+      async create(params, options) {
+        // Deterministic per idempotency key, like Stripe's replay behaviour.
+        return { id: `re_mock_${options?.idempotencyKey ?? params.payment_intent}` };
+      },
+    },
     webhooks: verifier.webhooks,
   };
   return createStripeProvider(client, MOCK_WEBHOOK_SECRET, 'mock');

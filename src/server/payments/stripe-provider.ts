@@ -10,6 +10,12 @@ export type StripeLike = {
     ): Promise<{ id: string; client_secret: string | null }>;
     retrieve(id: string): Promise<{ id: string; status: string; client_secret: string | null }>;
   };
+  refunds: {
+    create(
+      params: { payment_intent: string; amount: number; metadata?: Record<string, string> },
+      options?: { idempotencyKey?: string },
+    ): Promise<{ id: string }>;
+  };
   webhooks: {
     constructEvent(payload: string, header: string, secret: string): Stripe.Event;
   };
@@ -69,6 +75,15 @@ export function createStripeProvider(
     async retrieveIntent(id) {
       const i = await client.paymentIntents.retrieve(id);
       return { id: i.id, status: asStatus(i.status), clientSecret: i.client_secret };
+    },
+    async refund(a) {
+      if (!Number.isInteger(a.amountBani) || a.amountBani <= 0)
+        throw new Error(`Invalid refund amount: ${a.amountBani}`);
+      const refund = await client.refunds.create(
+        { payment_intent: a.intentId, amount: a.amountBani },
+        { idempotencyKey: a.idempotencyKey },
+      );
+      return { id: refund.id };
     },
     verifyWebhook(rawBody, signature) {
       if (!signature) throw new Error('Missing Stripe-Signature header');

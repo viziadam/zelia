@@ -74,22 +74,27 @@ export function AdminShell({ brand, groups, ordersBadge, user, children }: Props
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
-          <div className="relative ml-auto hidden max-w-md flex-1 sm:block">
+          <form
+            action="/admin/search"
+            method="get"
+            role="search"
+            className="relative ml-auto hidden max-w-md flex-1 sm:block"
+          >
             <Search
               aria-hidden
               strokeWidth={1.5}
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
             />
-            {/* TODO: global search (products, orders, customers) once the admin lists exist (S1.10, S1.13) */}
             <input
               type="search"
-              disabled
+              name="q"
+              minLength={2}
+              maxLength={100}
               aria-label={t('topbar.search')}
-              title={t('topbar.searchSoon')}
               placeholder={t('topbar.search')}
-              className="h-9 w-full rounded-md border border-border-control bg-surface pr-3 pl-9 text-body-sm placeholder:text-text-muted disabled:cursor-not-allowed"
+              className="h-9 w-full rounded-md border border-border-control bg-surface pr-3 pl-9 text-body-sm placeholder:text-text-muted"
             />
-          </div>
+          </form>
           <div className="ml-auto flex items-center gap-1 sm:ml-0">
             <button
               type="button"

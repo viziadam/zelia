@@ -1796,4 +1796,360 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       );
     });
   });
+  describe('admin orders', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [orders, search, cart, place, mail] = await Promise.all([
+        import('../../src/server/admin/orders'),
+        import('../../src/server/admin/search'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/email/send-order-email'),
+      ]);
+      return { ...orders, ...search, ...cart, ...place, ...mail };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const createdOrders: string[] = [];
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: createdOrders } } });
+    });
+
+    async function place(tag: string, paymentMethod: 'COD' | 'CARD' = 'COD') {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(
+        token,
+        'ro',
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+        1,
+      );
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        vatNote: '',
+        data: {
+          firstName: 'Ioana',
+          lastName: `Test${RUN}${tag}`,
+          phone: '+40723000111',
+          email: `ord-${RUN}-${tag}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Test 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod,
+          termsAccepted: true,
+          newsletter: false,
+        },
+        cardEnabled: true,
+      });
+      if (!r.ok) throw new Error(r.code);
+      const o = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      createdOrders.push(o.id);
+      return { m, id: o.id, number: o.number, publicId: r.publicId };
+    }
+    /** Operator-made timeline entries only (placement and payment webhooks are system events). */
+    const timeline = async (id: string) =>
+      (
+        await prisma.orderEvent.findMany({
+          where: { orderId: id, actorType: 'admin' },
+          orderBy: { createdAt: 'asc' },
+        })
+      ).map((e) => `${e.type}:${e.message}`);
+    const track = { trackingNumber: 'AWB-1', carrier: 'FAN Courier', trackingUrl: '' };
+
+    it('walks a cash-on-delivery order through the flow, with timeline, audit and e-mails', async () => {
+      const { m, id } = await place('flow');
+      const admin = await adminId();
+      expect(await m.changeOrderStatus(admin, id, 'FORWARDED')).toEqual({ ok: true });
+      expect(await m.changeOrderStatus(admin, id, 'SUPPLIER_CONFIRMED')).toEqual({ ok: true });
+      // shipping needs a tracking number
+      expect(await m.changeOrderStatus(admin, id, 'SHIPPED')).toEqual({
+        ok: false,
+        code: 'tracking_required',
+      });
+      const bad = await m.changeOrderStatus(admin, id, 'SHIPPED', {
+        ...track,
+        trackingNumber: ' ',
+      });
+      expect(bad).toMatchObject({ ok: false, code: 'tracking_invalid' });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).status).toBe(
+        'SUPPLIER_CONFIRMED',
+      );
+      expect(await m.changeOrderStatus(admin, id, 'SHIPPED', track)).toEqual({
+        ok: true,
+        email: 'sent',
+      });
+      let o = await prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(o).toMatchObject({
+        status: 'SHIPPED',
+        trackingNumber: 'AWB-1',
+        carrier: 'FAN Courier',
+      });
+      expect(o.shippedAt).not.toBeNull();
+      const mail = await prisma.orderEvent.findFirstOrThrow({
+        where: { orderId: id, type: 'EMAIL' },
+      });
+      expect(mail.data).toMatchObject({ kind: 'order_shipped', status: 'sent' });
+
+      expect(await m.changeOrderStatus(admin, id, 'DELIVERED')).toMatchObject({ ok: true });
+      o = await prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(o.deliveredAt).not.toBeNull();
+      expect(await m.changeOrderStatus(admin, id, 'CLOSED')).toEqual({ ok: true });
+      const kinds = await timeline(id);
+      expect(kinds.filter((k) => k.startsWith('STATUS_CHANGE'))).toEqual([
+        'STATUS_CHANGE:CONFIRMED → FORWARDED',
+        'STATUS_CHANGE:FORWARDED → SUPPLIER_CONFIRMED',
+        'STATUS_CHANGE:SUPPLIER_CONFIRMED → SHIPPED',
+        'STATUS_CHANGE:SHIPPED → DELIVERED',
+        'STATUS_CHANGE:DELIVERED → CLOSED',
+      ]);
+      const audit = await prisma.auditLog.findMany({
+        where: { entityId: id, action: 'order.status' },
+      });
+      expect(audit).toHaveLength(5);
+    });
+
+    it('refuses forbidden transitions without writing anything', async () => {
+      const { m, id } = await place('forbidden');
+      const admin = await adminId();
+      for (const to of ['DELIVERED', 'CLOSED', 'REFUNDED', 'CONFIRMED', 'NEW'] as const) {
+        expect(await m.changeOrderStatus(admin, id, to)).toEqual({
+          ok: false,
+          code: 'not_allowed',
+        });
+      }
+      expect(await m.changeOrderStatus(admin, 'does-not-exist', 'CANCELLED')).toEqual({
+        ok: false,
+        code: 'not_found',
+      });
+      expect(await timeline(id)).toEqual([]);
+      // after cancelling, nothing moves any more
+      expect(await m.changeOrderStatus(admin, id, 'CANCELLED')).toEqual({
+        ok: true,
+        email: 'sent',
+      });
+      expect(await m.changeOrderStatus(admin, id, 'CONFIRMED')).toEqual({
+        ok: false,
+        code: 'not_allowed',
+      });
+      const o = await prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(o).toMatchObject({ status: 'CANCELLED' });
+      expect(o.cancelledAt).not.toBeNull();
+      const cancelMail = await prisma.orderEvent.findFirstOrThrow({
+        where: { orderId: id, type: 'EMAIL' },
+      });
+      expect(cancelMail.data).toMatchObject({ kind: 'order_cancelled' });
+    });
+
+    it('two operators cannot both move the same order (the second one sees a conflict)', async () => {
+      const { m, id } = await place('race');
+      const admin = await adminId();
+      const results = await Promise.all([
+        m.changeOrderStatus(admin, id, 'FORWARDED'),
+        m.changeOrderStatus(admin, id, 'CANCELLED'),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      const failed = results.find((r) => !r.ok);
+      // either the transition no longer exists or the status moved under it
+      expect(['conflict', 'not_allowed']).toContain((failed as { code: string }).code);
+      const events = (await timeline(id)).filter((e) => e.startsWith('STATUS_CHANGE'));
+      expect(events).toHaveLength(1); // exactly one admin move
+    });
+
+    it('corrects the tracking number of a shipped order and mails the customer again', async () => {
+      const { m, id } = await place('tracking');
+      const admin = await adminId();
+      expect(await m.updateTracking(admin, id, track)).toEqual({ ok: false, code: 'not_shipped' });
+      await m.changeOrderStatus(admin, id, 'SHIPPED', track);
+      const r = await m.updateTracking(admin, id, {
+        trackingNumber: 'AWB-2',
+        carrier: '',
+        trackingUrl: 'https://t.example/AWB-2',
+      });
+      expect(r).toEqual({ ok: true, email: 'sent' });
+      expect(await prisma.order.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        trackingNumber: 'AWB-2',
+        carrier: null,
+        trackingUrl: 'https://t.example/AWB-2',
+      });
+      expect(await prisma.orderEvent.count({ where: { orderId: id, type: 'EMAIL' } })).toBe(2);
+      expect(
+        await m.updateTracking(admin, id, {
+          ...track,
+          trackingUrl: 'javascript:alert(1)',
+        }),
+      ).toMatchObject({ ok: false, code: 'tracking_invalid' });
+    });
+
+    it('keeps an internal note and limits its length', async () => {
+      const { m, id } = await place('note');
+      const admin = await adminId();
+      expect(await m.saveInternalNote(admin, id, '  Sună înainte de livrare  ')).toEqual({
+        ok: true,
+      });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).internalNote).toBe(
+        'Sună înainte de livrare',
+      );
+      expect(await m.saveInternalNote(admin, id, 'x'.repeat(m.MAX_NOTE + 1))).toEqual({
+        ok: false,
+        code: 'note_too_long',
+      });
+      expect(await m.saveInternalNote(admin, id, '   ')).toEqual({ ok: true });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).internalNote).toBeNull();
+    });
+
+    it('does not let a card order that is still unpaid be confirmed or shipped', async () => {
+      const { m, id } = await place('cardunpaid', 'CARD');
+      const admin = await adminId();
+      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).status).toBe(
+        'AWAITING_PAYMENT',
+      );
+      expect(await m.changeOrderStatus(admin, id, 'CONFIRMED')).toEqual({
+        ok: false,
+        code: 'payment_required',
+      });
+      expect(await m.changeOrderStatus(admin, id, 'SHIPPED', track)).toEqual({
+        ok: false,
+        code: 'not_allowed',
+      });
+      // nothing to refund: the money never arrived
+      expect(await m.refundOrder(admin, id, 100)).toEqual({
+        ok: false,
+        code: 'refund_invalid',
+        reason: 'not_refundable',
+      });
+    });
+
+    it('refunds a paid card order partly, then fully, through the payment adapter', async () => {
+      const { m, id } = await place('refund', 'CARD');
+      const admin = await adminId();
+      const o0 = await prisma.order.update({
+        where: { id },
+        data: {
+          status: 'CONFIRMED',
+          paymentStatus: 'PAID',
+          paidAt: new Date(),
+          stripePaymentIntentId: `pi_mock_${id}`,
+        },
+      });
+      expect(await m.refundOrder(admin, id, 0)).toMatchObject({
+        ok: false,
+        code: 'refund_invalid',
+      });
+      expect(await m.refundOrder(admin, id, o0.totalBani + 1)).toEqual({
+        ok: false,
+        code: 'refund_invalid',
+        reason: 'exceeds',
+      });
+      expect(await m.refundOrder(admin, id, 1000)).toEqual({ ok: true });
+      let o = await prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(o).toMatchObject({ refundedBani: 1000, paymentStatus: 'PARTIALLY_REFUNDED' });
+      expect(o.status).toBe('CONFIRMED');
+      expect(await m.refundOrder(admin, id, o0.totalBani - 1000)).toEqual({ ok: true });
+      o = await prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(o).toMatchObject({ refundedBani: o0.totalBani, paymentStatus: 'REFUNDED' });
+      expect(await m.refundOrder(admin, id, 1)).toMatchObject({
+        ok: false,
+        code: 'refund_invalid',
+      });
+      const refunds = await prisma.orderEvent.findMany({
+        where: { orderId: id, type: 'PAYMENT' },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(refunds.map((e) => e.message)).toEqual(['partially_refunded', 'refunded']);
+      expect(refunds[0]?.data).toMatchObject({
+        amountBani: 1000,
+        refundId: expect.stringContaining('re_mock_'),
+      });
+    });
+
+    it('a return in progress becomes REFUNDED once the full amount went back', async () => {
+      const { m, id } = await place('return', 'CARD');
+      const admin = await adminId();
+      await prisma.order.update({
+        where: { id },
+        data: {
+          status: 'RETURN_IN_PROGRESS',
+          paymentStatus: 'PAID',
+          stripePaymentIntentId: `pi_mock_${id}`,
+        },
+      });
+      // cannot be flagged REFUNDED by hand while the card money has not been returned
+      expect(await m.changeOrderStatus(admin, id, 'REFUNDED')).toEqual({
+        ok: false,
+        code: 'refund_required',
+      });
+      const total = (await prisma.order.findUniqueOrThrow({ where: { id } })).totalBani;
+      expect(await m.refundOrder(admin, id, total)).toEqual({ ok: true });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).status).toBe('REFUNDED');
+    });
+
+    it('lists, filters and searches orders, and exports them as CSV', async () => {
+      const m = await load();
+      const a = await place('list-a');
+      const b = await place('list-b', 'CARD');
+      const admin = await adminId();
+      await m.changeOrderStatus(admin, a.id, 'CANCELLED');
+      const { parseOrderListParams } = await import('../../src/domain/order-list');
+      const f = (sp: Record<string, string>) => parseOrderListParams({ q: `${RUN}list`, ...sp });
+
+      const all = await m.listOrders(f({}));
+      expect(all.items.map((o) => o.number).sort()).toEqual([a.number, b.number].sort());
+      expect(all.items[0]?.number).toBe(b.number); // newest first
+      expect((await m.listOrders(f({ status: 'CANCELLED' }))).items.map((o) => o.number)).toEqual([
+        a.number,
+      ]);
+      expect((await m.listOrders(f({ method: 'CARD' }))).items.map((o) => o.number)).toEqual([
+        b.number,
+      ]);
+      expect((await m.listOrders(f({ status: 'open' }))).items.map((o) => o.number)).toEqual([
+        b.number,
+      ]);
+      expect(
+        (await m.listOrders(parseOrderListParams({ q: String(a.number) }))).items,
+      ).toHaveLength(1);
+      expect((await m.listOrders(parseOrderListParams({ q: `#${a.number}` }))).items).toHaveLength(
+        1,
+      );
+      expect((await m.listOrders(f({ from: '2000-01-01', to: '2000-01-02' }))).total).toBe(0);
+      expect((await m.listOrders(f({ sort: 'total_asc' }))).items).toHaveLength(2);
+      const counts = await m.orderStatusCounts();
+      expect(counts.CANCELLED).toBeGreaterThanOrEqual(1);
+
+      const csv = await m.exportOrdersCsv(f({}));
+      const lines = csv.replace(/^﻿/, '').trim().split(/\r?\n/);
+      expect(lines[0]).toContain('number;placed_at;status');
+      expect(lines).toHaveLength(3);
+      expect(csv).toContain(`ord-${RUN}-list-a@example.ro`);
+    });
+
+    it('global search finds orders, products and customers, limited by the role', async () => {
+      const m = await load();
+      const o = await place('srch');
+      const customer = await prisma.customer.create({
+        data: { email: `srch-${RUN}@example.ro`, firstName: 'Zita', lastName: `Search${RUN}` },
+      });
+      try {
+        const owner = await m.searchAdmin('OWNER', `srch`);
+        expect(owner.orders.map((x) => x.number)).toContain(o.number);
+        expect(owner.customers.map((x) => x.email)).toContain(`srch-${RUN}@example.ro`);
+        expect((await m.searchAdmin('OWNER', String(o.number))).orders[0]?.number).toBe(o.number);
+        const sku = await m.searchAdmin('OPERATOR', 'COSM1-NEG');
+        expect(sku.products.some((p) => p.sku === 'COSM1-NEG')).toBe(true);
+        // too short → nothing; an apostrophe or a LIKE wildcard is plain text
+        expect(await m.searchAdmin('OWNER', 'a')).toMatchObject({
+          orders: [],
+          products: [],
+          customers: [],
+        });
+        expect((await m.searchAdmin('OWNER', '\'; DROP TABLE "Order"; --')).orders).toEqual([]);
+        expect(await prisma.order.count()).toBeGreaterThan(0);
+      } finally {
+        await prisma.customer.delete({ where: { id: customer.id } });
+      }
+    });
+  });
 });

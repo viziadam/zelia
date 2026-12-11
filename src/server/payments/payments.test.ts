@@ -8,14 +8,16 @@ const stripe = new Stripe('sk_test_unit');
 
 const fake = () => {
   const create = vi.fn(async () => ({ id: 'pi_1', client_secret: 'pi_1_secret_x' }));
+  const refundCreate = vi.fn(async (_p: unknown, _o?: unknown) => ({ id: 're_1' }));
   const client: StripeLike = {
     paymentIntents: {
       create,
       retrieve: vi.fn(async (id: string) => ({ id, status: 'succeeded', client_secret: 's' })),
     },
+    refunds: { create: refundCreate },
     webhooks: stripe.webhooks,
   };
-  return { client, create };
+  return { client, create, refundCreate };
 };
 
 const event = (type: string, intent: Record<string, unknown>) =>
@@ -118,5 +120,32 @@ describe('mock provider', () => {
       orderId: 'ord_7',
     });
     expect(() => p.verifyWebhook(payload, signed(payload))).toThrow();
+  });
+});
+
+describe('Stripe provider – refunds', () => {
+  it('refunds an amount in integer bani with an idempotency key', async () => {
+    const { client, refundCreate } = fake();
+    const p = createStripeProvider(client, SECRET);
+    await expect(
+      p.refund({ intentId: 'pi_1', amountBani: 2_500, idempotencyKey: 'refund-o1-0-2500' }),
+    ).resolves.toEqual({ id: 're_1' });
+    expect(refundCreate).toHaveBeenCalledWith(
+      { payment_intent: 'pi_1', amount: 2_500 },
+      { idempotencyKey: 'refund-o1-0-2500' },
+    );
+  });
+  it('refuses non-integer or non-positive amounts before calling Stripe', async () => {
+    const { client, refundCreate } = fake();
+    const p = createStripeProvider(client, SECRET);
+    for (const amountBani of [0, -1, 1.5, Number.NaN])
+      await expect(p.refund({ intentId: 'pi', amountBani, idempotencyKey: 'k' })).rejects.toThrow();
+    expect(refundCreate).not.toHaveBeenCalled();
+  });
+  it('the mock refunds without a network call, the same key giving the same refund', async () => {
+    const p = createMockProvider();
+    const a = await p.refund({ intentId: 'pi_mock_o', amountBani: 100, idempotencyKey: 'k1' });
+    const b = await p.refund({ intentId: 'pi_mock_o', amountBani: 100, idempotencyKey: 'k1' });
+    expect(a).toEqual(b);
   });
 });

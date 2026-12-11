@@ -20,12 +20,21 @@ export type PaymentWebhookEvent = {
   orderId: string | null;
 };
 
+export type RefundArgs = {
+  intentId: string;
+  /** Integer bani (RON), at most what is still refundable. */
+  amountBani: number;
+  /** Same key → same refund, so a repeated click or retry never returns the money twice. */
+  idempotencyKey: string;
+};
+
 export interface PaymentProvider {
   readonly kind: 'stripe' | 'mock';
   createIntent(args: CreateIntentArgs): Promise<{ id: string; clientSecret: string }>;
   retrieveIntent(
     id: string,
   ): Promise<{ id: string; status: IntentStatus; clientSecret: string | null }>;
+  refund(args: RefundArgs): Promise<{ id: string }>;
   /** Verifies the signature and parses the event; throws when the signature is invalid. */
   verifyWebhook(rawBody: string, signature: string | null): PaymentWebhookEvent;
 }
