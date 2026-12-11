@@ -919,9 +919,13 @@ const s36Cleanup = async () => {
 };
 
 const switchToEnglish = async (page: import('playwright').Page) => {
-  await page.getByRole('button', { name: 'Felhasználói menü' }).click();
-  await page.getByRole('menuitem', { name: 'English' }).click();
-  await page.getByRole('heading', { level: 1, name: 'Translations' }).waitFor();
+  // The admin account is shared by both viewport passes, so the second one is English already.
+  const heading = page.getByRole('heading', { level: 1, name: 'Translations' });
+  if (!(await heading.isVisible())) {
+    await page.getByRole('button', { name: 'Felhasználói menü' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
+  }
+  await heading.waitFor();
   await page.waitForLoadState('networkidle');
 };
 
