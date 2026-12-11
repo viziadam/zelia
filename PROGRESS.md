@@ -24,6 +24,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Értékelések – a kérő e-mail 7 nappal a kézbesítés után megy ki (rendelésenként egyszer), az értékelés jóváhagyásért 0 bónuszpont jár; mindkettő adminból állítható (Értékelések). Az értékelések a termék összes változatán közösek
 - Termékfeedek – a compari.ro XML elemnevei saját feltevésen alapulnak, a partneri specifikációval ellenőrizni kell; a terméken még nincs vonalkód (GTIN), ezért a Google feedben `identifier_exists=no` szerepel, ha nincs gyártói cikkszám; a feedcímek kulcsa az adminban újragenerálható
 - Visszaküldések (RMA) – ideiglenesen csak az admin rögzíti az igényt (nincs vásárlói űrlap, nincs állapot-e-mail a vásárlónak); a szállítási díj visszatérítése az operátor döntése (a javasolt összeg csak a visszaküldött darabok értéke, szerkeszthető); a hűségpontok a visszatérített rész arányában vonódnak vissza
+- **S3.1 – Feed ár-szinkron:** a feedből érkező beszállítói forint ár csak a termék beszállítói ár mezőjét frissíti, az eladási árat nem számolja újra (az árazási szabályokat az owner hagyja jóvá); a „hiányzó termék készlete 0” alapból ki van kapcsolva. `TODO(owner-decision)`
 
 ## Napló
 
@@ -277,3 +278,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 **Új Döntésre vár tételek ebben a kiadásban** (részletek a lista végén): hűségprogram értékei · hírlevél: emlékeztető késleltetése, küldő domain (SPF/DKIM), szolgáltató (pl. Brevo) · értékelések: kérés késleltetése és bónusz · termékfeedek: compari.ro elemnevek ellenőrzése, vonalkód (GTIN) a terméken · visszaküldések: vásárlói űrlap és állapot-e-mail, szállítási díj visszatérítése.
 **Ismert, szándékosan későbbre hagyott:** kártyás, fizetésre váró rendelés addig foglalja a kupont/pontot, míg le nem mondják · az ár-szűrő/rendezés az alapárat használja akciónál is · a „legjobb értékelés” rendezés termékenként számol · a főoldali „Promoții” visszaszámláló kézi · születésnapi bónusz nincs · logó/favicon feltöltés, MNB árfolyam, CSP fejléc.
 **Nem kipróbált itt:** valódi Stripe-visszatérítés és SMTP/hírlevél-szolgáltató (mock/fake klienssel tesztelt), Docker/Caddy (nincs Docker a környezetben).
+
+## S3.1 – FeedAdapter (2026-12-11)
+- Kész: „CSV/XML feed” beszállítói mód (Integrációk → Beszállító): a feed címe (a címben lehet token) és az opcionális fejléc titkosítva tárolódik, mentés után csak a host látszik; formátum (CSV elválasztóval / XML elemútvonallal), cikkszám-, készlet- és ármező, nettó/bruttó ár, frissítési gyakoriság (min. 15 perc), „hiányzó termék készlete 0” kapcsoló; a worker percenként ellenőrzi, a futásnapló az ütemezés; „Szinkron most” gomb; a feedben szereplő, de nem párosított és a feedből hiányzó cikkszámok listája. A párosítás a beszállítói cikkszám, ennek hiányában a saját cikkszám; üres vagy hibás feed soha nem ír készletet. Védelmek: csak http(s), jelszó a címben tilos, élesben belső hálózati cím tilos (átirányításnál is), a fejléc idegen hostra nem megy át, 20 mp / 15 MB korlát.
+- Tesztek: 16 unit (feed-olvasó, URL-ellenőrzés), 5 unit (letöltő: átirányítás, fejléc, méret), 6 DB (mentés titkosítva, szinkron CSV/XML, listák, hiányzó = 0, hibás feed, intervallum), 1 e2e (helyi http szerverrel); teljes csomag 868 unit + 135 e2e
+- Megnézhető: docs/progress/S3.1/
+- Nyitott: az ár-szinkron csak a beszállítói forint árat frissíti, az eladási árat nem számolja újra → TODO(owner-decision) Döntésre vár; a hiányzó termékek nullázása alapból ki van kapcsolva

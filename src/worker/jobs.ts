@@ -1,3 +1,4 @@
+import { runFeedSyncIfDue } from '@/server/suppliers/feed-sync';
 import { isDue } from '@/domain/backup';
 import { listBackups, runBackup } from '@/server/backup';
 import { latestRates, refreshBnrRates } from '@/server/fx';
@@ -88,4 +89,18 @@ export async function reviewRequestJob(log: JobLog, now = new Date()): Promise<v
   lastReviewRun = now.getTime();
   const r = await runReviewRequestPass(now);
   if (r.sent) log('review requests', r);
+}
+
+/**
+ * Supplier feed import: runs when the feed mode is on and the configured interval has passed since
+ * the last run (the run history is the schedule, so a restart does not skip or double a run).
+ * A failed run is also a run: the next attempt comes after one interval, never every minute.
+ */
+export async function feedSyncJob(log: JobLog, now = new Date()): Promise<void> {
+  const r = await runFeedSyncIfDue(now);
+  if (!r) return;
+  log(
+    r.ok ? 'supplier feed synced' : 'supplier feed failed',
+    r.ok ? { ...r.stats } : { error: r.code },
+  );
 }

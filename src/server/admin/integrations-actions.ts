@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/server/admin-guard';
 import {
   saveSupplierConnection,
+  syncFeedNow,
+  type FeedSyncActionResult,
   testSupplierConnection,
   type TestResult,
 } from '@/server/admin/integrations';
@@ -17,14 +19,39 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export async function saveSupplierAction(fd: FormData): Promise<SettingsState> {
   const admin = await requireAdmin({ area: 'integrations' });
   const str = (k: string) => (typeof fd.get(k) === 'string' ? (fd.get(k) as string) : '');
-  const r = await saveSupplierConnection(admin.id, {
-    adapterId: str('adapterId'),
-    email: str('email'),
-    autoForward: fd.get('autoForward') === 'on',
-  });
+  const r = await saveSupplierConnection(
+    admin.id,
+    {
+      adapterId: str('adapterId'),
+      email: str('email'),
+      autoForward: fd.get('autoForward') === 'on',
+    },
+    {
+      url: str('feedUrl'),
+      headerName: str('feedHeaderName'),
+      headerValue: str('feedHeaderValue'),
+      clearHeader: fd.get('feedClearHeader') === 'on',
+      format: str('feedFormat'),
+      delimiter: str('feedDelimiter'),
+      itemPath: str('feedItemPath'),
+      skuField: str('feedSkuField'),
+      quantityField: str('feedQuantityField'),
+      priceField: str('feedPriceField'),
+      priceKind: str('feedPriceKind'),
+      intervalMinutes: str('feedIntervalMinutes'),
+      missingAsZero: fd.get('feedMissingAsZero') === 'on',
+    },
+  );
   if (!r.ok) return { ok: false, errors: r.errors };
   revalidatePath('/admin/integrations');
   return { ok: true };
+}
+
+export async function syncFeedAction(): Promise<FeedSyncActionResult> {
+  const admin = await requireAdmin({ area: 'integrations' });
+  const r = await syncFeedNow(admin.id);
+  revalidatePath('/admin/integrations');
+  return r;
 }
 
 export async function testSupplierAction(): Promise<TestResult> {

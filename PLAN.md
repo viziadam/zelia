@@ -56,7 +56,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S3.1 | FeedAdapter | todo |
+| S3.1 | FeedAdapter | kész |
 | S3.2 | Shoprenter API adapter | todo |
 | S3.3 | Számlázó adapter | todo |
 | S3.4 | Irányítópult | todo |
@@ -331,3 +331,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/returns.ts` (igény rögzítése kézbesített rendelésre → rendelés „Visszaküldés folyamatban”; állapotváltás versenyhelyzet ellen feltételes frissítéssel; visszatérítés: kártyánál a fizetési adapteren át, utánvétnél kézi rögzítéssel; a pontok visszavonása teljes visszatérítésnél `reverseOrderPoints`, részlegesnél arányosan; ha nincs nyitott igény, a rendelés visszalép „Kézbesítve”-re; minden írás `OrderEvent` + `AuditLog`), `src/server/admin/customers.ts` (lista szűréssel/lapozással, adatlap, címkék, GDPR export JSON + anonimizálás a hírlevél-sor törlésével).
 - UI: `/admin/returns` + `/admin/returns/[id]`, visszaküldés felvétele a rendelés oldalán, `/admin/customers` + `/admin/customers/[id]`, `/api/admin/customers/[id]/export`; HU/EN üzenetek.
 - Teszt: unit (két domain modul), DB (teljes lánc: igény → jóváhagyás → megérkezett → visszatérítés mockkal → pontok visszavonva; részleges; COD; túl sok mennyiség; versenyhelyzet; vásárlói lista/költés; anonimizálás), e2e (operátor felvesz egy visszaküldést és végigviszi; vásárlói adatlap, címke, export), képernyőképek.
+
+### S3.1 – FeedAdapter (készlet és ár URL-ről)
+Állapot: kész
+- Domain (teszt előbb): `src/domain/supplier-feed.ts` – feed-beállítás űrlap-ellenőrzése (formátum CSV/XML, elválasztó, XML elemút, SKU/készlet/ár mezők, nettó/bruttó, időköz, „hiányzó = 0”), URL-ellenőrzés (https/http, éles módban nem lehet belső cím), a feed értelmezése (CSV oszlopnévvel, XML pontozott úttal és `@attribútummal`; sorhibák jelentve, nem végzetesek), esedékesség.
+- Szerver: `src/server/suppliers/feed.ts` (FeedAdapter: időkorlátos, méretkorlátos, kézi átirányításkezelésű letöltés; `testConnection`, `fetchStock`, `fetchPrices`; a rendelés-továbbítás a kézi lapra esik vissza), `feed-sync.ts` (letöltés → párosítás beszállítói vagy saját SKU szerint → készlet és beszállítói HUF ár frissítése → futásnapló, párosítatlan és hiányzó SKU-lista); az URL és az opcionális fejléc titkosítva tárolódik, sehol nem jelenik meg (csak a gazdagép).
+- UI: Integrációk → Beszállító: új „CSV/XML feed” mód, mezőleképezés, időköz, „Szinkron most” gomb, párosítatlan/hiányzó SKU-k listája; a worker időközönként szinkronizál; HU/EN üzenetek.
+- Teszt: unit (értelmezés, ellenőrzés), DB (helyi tesztszerverről: készlet frissül és az elérhetőség változik, ár frissül, párosítatlan lista, hiányzó = 0, hibás feed nem ront, titkosított URL), e2e (feed beállítása, szinkron, lista), képernyőképek.

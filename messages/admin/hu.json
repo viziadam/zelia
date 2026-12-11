@@ -725,7 +725,8 @@
       "forwarded": "Továbbítva ({mode}), hivatkozás: {ref}.",
       "mode": {
         "manual": "kézi",
-        "email": "e-mail"
+        "email": "e-mail",
+        "feed": "feed"
       },
       "failed": "A továbbítás nem sikerült ({attempt}/{max}): {error}",
       "done": {
@@ -935,7 +936,10 @@
       "too_large": "A kép nagyobb 5 MB-nál.",
       "invalid_points": "Adj meg nem nulla egész számot.",
       "exceeds_balance": "Nagyobb, mint a felhasználható egyenleg.",
-      "reason_required": "Az indoklás kötelező."
+      "reason_required": "Az indoklás kötelező.",
+      "protocol": "Csak http:// vagy https:// cím adható meg.",
+      "credentials": "A címben ne legyen felhasználónév vagy jelszó; használd a fejléc mezőt.",
+      "private_host": "Belső hálózati cím nem adható meg."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -975,16 +979,83 @@
       "mode": "Mód",
       "modes": {
         "manual": "Kézi (rendelőlap letöltése)",
-        "email": "E-mail (rendelőlap küldése)"
+        "email": "E-mail (rendelőlap küldése)",
+        "feed": "CSV/XML feed (cím alapján)"
       },
       "modeHelp": {
         "manual": "A rendelőlap a rendelés oldaláról tölthető le, és te adod tovább a beszállítónak.",
-        "email": "A rendelőlapot a rendszer elküldi a beszállító e-mail címére. A visszaigazolás és a követőszám kézzel kerül rögzítésre."
+        "email": "A rendelőlapot a rendszer elküldi a beszállító e-mail címére. A visszaigazolás és a követőszám kézzel kerül rögzítésre.",
+        "feed": "A rendszer a megadott címről rendszeresen letölti a készletet és a beszállítói árat. Rendelést nem küld: a rendelőlapot kézzel adod tovább."
       },
       "email": "A beszállító e-mail címe",
       "emailHint": "E-mail módban kötelező.",
       "autoForward": "Automatikus továbbítás",
-      "autoForwardHint": "Bekapcsolva a megerősített (kártyásnál kifizetett) rendelés percenként ellenőrzött háttérfeladattal automatikusan továbbítódik; hiba esetén 5 újrapróbálás következik növekvő várakozással."
+      "autoForwardHint": "Bekapcsolva a megerősített (kártyásnál kifizetett) rendelés percenként ellenőrzött háttérfeladattal automatikusan továbbítódik; hiba esetén 5 újrapróbálás következik növekvő várakozással.",
+      "feed": {
+        "title": "Feed beállítása",
+        "hint": "A cím és a fejléc értéke titkosítva tárolódik, a mentés után nem jelenik meg újra.",
+        "url": "Feed címe (URL)",
+        "urlStored": "Mentett cím: {host} — hagyd üresen, ha nem változik.",
+        "urlPlaceholder": "https://…",
+        "headerName": "Fejléc neve (ha kell)",
+        "headerValue": "Fejléc értéke",
+        "headerStored": "Mentett fejléc van — üresen hagyva megmarad.",
+        "clearHeader": "Mentett fejléc törlése",
+        "format": "Formátum",
+        "formats": {
+          "csv": "CSV",
+          "xml": "XML"
+        },
+        "delimiter": "Elválasztó",
+        "delimiters": {
+          "auto": "Automatikus",
+          "comma": "Vessző (,)",
+          "semicolon": "Pontosvessző (;)",
+          "tab": "Tabulátor"
+        },
+        "itemPath": "Termék elem útvonala (XML)",
+        "itemPathHint": "Például: products.product",
+        "skuField": "Cikkszám mezője",
+        "quantityField": "Készlet mezője",
+        "priceField": "Ár mezője (nem kötelező)",
+        "fieldHint": "CSV-ben az oszlop neve, XML-ben a mező útvonala.",
+        "priceKind": "Az ár",
+        "priceKinds": {
+          "net": "nettó",
+          "gross": "bruttó"
+        },
+        "interval": "Frissítés gyakorisága (perc)",
+        "intervalHint": "Legalább 15 perc.",
+        "missingAsZero": "A feedből hiányzó termék készlete legyen 0",
+        "missingAsZeroHint": "Csak a beszállítói cikkszámmal rendelkező termékekre vonatkozik. Üres feed esetén semmi sem változik.",
+        "syncNow": "Szinkron most",
+        "syncing": "Szinkron…",
+        "syncDone": "Kész: {updated} készlet frissítve, {unchanged} változatlan, {prices} ár frissítve.",
+        "unmatched": "Nem párosított cikkszámok ({count})",
+        "unmatchedHint": "A feedben szerepelnek, de nincs hozzájuk termék. Add meg a termék „beszállítói cikkszám” mezőjét.",
+        "missing": "Hiányzik a feedből ({count})",
+        "missingHint": "Van beszállítói cikkszámuk, de a feed nem tartalmazza őket.",
+        "lastRun": "Utolsó szinkron: {at}",
+        "noRun": "Még nem volt szinkron.",
+        "error": {
+          "no_feed_url": "Nincs megadva a feed címe.",
+          "empty_feed": "A feed üres, ezért semmi sem változott.",
+          "invalid_url": "A feed címe érvénytelen.",
+          "credentials": "A címben nem lehet jelszó.",
+          "protocol": "Csak http(s) cím engedélyezett.",
+          "private_host": "Belső hálózati cím nem engedélyezett.",
+          "network": "A feed nem érhető el.",
+          "http_error": "A feed hibát adott vissza.",
+          "too_large": "A feed túl nagy.",
+          "empty": "A feed üres.",
+          "invalid_xml": "Az XML nem értelmezhető.",
+          "no_items": "Az útvonalon nem található termék.",
+          "missing_columns": "A megadott oszlopok nem találhatók a fejlécben.",
+          "too_many_rows": "A feed túl sok sort tartalmaz.",
+          "timeout": "A feed letöltése időtúllépés miatt nem sikerült."
+        },
+        "syncTitle": "Szinkron"
+      }
     },
     "test": {
       "button": "Kapcsolat tesztelése",
@@ -1027,7 +1098,8 @@
       "jobs": {
         "forward-order": "Rendelés továbbítása",
         "test-connection": "Kapcsolat tesztelése",
-        "stock-csv": "Készlet CSV"
+        "stock-csv": "Készlet CSV",
+        "feed-sync": "Feed szinkron"
       },
       "statuses": {
         "RUNNING": "Fut",

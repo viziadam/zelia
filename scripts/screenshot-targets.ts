@@ -589,3 +589,78 @@ SCREENSHOT_TARGETS['S2.9'] = [
     steps: s29Go(() => `/admin/customers/${s29Ids.customer}`),
   },
 ];
+
+// ───────────── S3.1: supplier feed ─────────────
+
+const s31: {
+  server?: import('node:http').Server;
+  sku: string;
+  product?: { id: string; supplierSku: string | null; supplierStock: number };
+  before?: { adapterId: string; config: unknown; encryptedCredentials: string | null } | null;
+} = { sku: 'FEED-SCREENSHOT' };
+
+/** A tiny local feed (one known SKU, one unknown) and a product mapped to it; restored afterwards. */
+const s31Seed = async () => {
+  const db = await s27Db();
+  const { createServer } = await import('node:http');
+  s31.before =
+    (
+      await db.query(
+        `SELECT "adapterId", config, "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`,
+      )
+    ).rows[0] ?? null;
+  s31.product = (
+    await db.query(`SELECT id, "supplierSku", "supplierStock" FROM "Product" ORDER BY sku LIMIT 1`)
+  ).rows[0];
+  await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = 3 WHERE id = $1`, [
+    s31.product!.id,
+    s31.sku,
+  ]);
+  s31.server = createServer((_req, res) => {
+    res.setHeader('content-type', 'text/csv');
+    res.end(`sku;quantity;price\n${s31.sku};18;54900\nSKU-NECUNOSCUT-7;4;9900\n`);
+  });
+  await new Promise<void>((r) => s31.server!.listen(0, '127.0.0.1', r));
+};
+
+const s31Cleanup = async () => {
+  const db = await s27Db();
+  if (s31.server) await new Promise((r) => s31.server!.close(r));
+  s31.server = undefined;
+  if (s31.product)
+    await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = $3 WHERE id = $1`, [
+      s31.product.id,
+      s31.product.supplierSku,
+      s31.product.supplierStock,
+    ]);
+  if (s31.before)
+    await db.query(
+      `UPDATE "IntegrationConnection" SET "adapterId" = $1, config = $2, "encryptedCredentials" = $3 WHERE type = 'SUPPLIER'`,
+      [s31.before.adapterId, JSON.stringify(s31.before.config), s31.before.encryptedCredentials],
+    );
+  else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+};
+
+SCREENSHOT_TARGETS['S3.1'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-supplier-feed',
+    auth: 'admin',
+    before: s31Seed,
+    after: s31Cleanup,
+    steps: async (page) => {
+      await page.waitForLoadState('networkidle');
+      const form = page.getByRole('form', { name: 'Beszállító (Zellia)' });
+      await form.getByLabel('Mód').selectOption('feed');
+      const port = (s31.server!.address() as import('node:net').AddressInfo).port;
+      await form.getByLabel('Feed címe (URL)').fill(`http://127.0.0.1:${port}/feed.csv`);
+      await form.getByLabel('Elválasztó').selectOption(';');
+      await form.getByLabel('Ár mezője (nem kötelező)').fill('price');
+      await form.getByRole('button', { name: 'Mentés' }).click();
+      await form.getByText('A beállítások mentve.').waitFor();
+      await page.getByRole('button', { name: 'Szinkron most' }).click();
+      await page.getByTestId('feed-result').waitFor();
+      await page.getByTestId('feed-unmatched').locator('summary').click();
+    },
+  },
+];

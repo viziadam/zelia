@@ -173,6 +173,12 @@ describe('supplier connection config', () => {
       data: { adapterId: 'manual', email: '', autoForward: false },
     });
     expect(validateSupplierConfig({ adapterId: 'feed', email: '', autoForward: false })).toEqual({
+      ok: true,
+      data: { adapterId: 'feed', email: '', autoForward: false },
+    });
+    expect(
+      validateSupplierConfig({ adapterId: 'shoprenter', email: '', autoForward: false }),
+    ).toEqual({
       ok: false,
       errors: { adapterId: 'invalid' },
     });

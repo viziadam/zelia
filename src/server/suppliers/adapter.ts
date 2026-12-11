@@ -8,6 +8,8 @@ export type ForwardResult = {
   status: 'sent' | 'sheet';
 };
 export type SupplierStock = { sku: string; quantity: number; updatedAt: Date };
+/** Supplier price in forints, net or gross as the supplier publishes it. */
+export type SupplierPrice = { sku: string; priceHuf: number; kind: 'net' | 'gross' };
 
 /**
  * The shop talks to the supplier through this interface only (SPEC 6.1). Manual and e-mail forward
@@ -18,6 +20,8 @@ export interface SupplierAdapter {
   testConnection(): Promise<HealthResult>;
   /** Optional: adapters with a feed return the current stock per SKU. */
   fetchStock?(skus: string[]): Promise<SupplierStock[]>;
+  /** Optional: adapters whose feed carries prices return them per SKU. */
+  fetchPrices?(skus: string[]): Promise<SupplierPrice[]>;
   /** Must be safe to call twice for the same `orderNumber` (the supplier de-duplicates on it). */
   forwardOrder(order: ForwardOrderPayload): Promise<ForwardResult>;
 }

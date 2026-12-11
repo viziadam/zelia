@@ -5520,4 +5520,236 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(JSON.stringify(audits)).not.toContain(email);
     });
   });
+
+  describe('supplier feed (S3.1)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      const [adm, sync, idx, http] = await Promise.all([
+        import('../../src/server/admin/integrations'),
+        import('../../src/server/suppliers/feed-sync'),
+        import('../../src/server/suppliers'),
+        import('node:http'),
+      ]);
+      return { ...adm, ...sync, ...idx, http };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    let body = '';
+    let status = 200;
+    let seenHeader: string | undefined;
+    let server: import('node:http').Server;
+    let port = 0;
+    let originals: { id: string; supplierSku: string | null; supplierStock: number }[] = [];
+    const csvForm = {
+      format: 'csv',
+      delimiter: ';',
+      itemPath: '',
+      skuField: 'sku',
+      quantityField: 'qty',
+      priceField: 'price',
+      priceKind: 'net',
+      intervalMinutes: '60',
+      missingAsZero: false,
+      headerName: '',
+      headerValue: '',
+      clearHeader: false,
+    };
+    const save = async (patch: Partial<typeof csvForm & { url: string }> = {}) => {
+      const m = await load();
+      return m.saveSupplierConnection(
+        await adminId(),
+        { adapterId: 'feed', email: '', autoForward: false },
+        { ...csvForm, url: `http://127.0.0.1:${port}/feed.csv?token=secret-${RUN}`, ...patch },
+      );
+    };
+
+    beforeAll(async () => {
+      const m = await load();
+      server = m.http.createServer((req, res) => {
+        seenHeader = req.headers['x-feed-key'] as string | undefined;
+        res.statusCode = status;
+        res.setHeader('content-type', 'text/plain');
+        res.end(body);
+      });
+      await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+      port = (server.address() as import('node:net').AddressInfo).port;
+      const products = await prisma.product.findMany({
+        take: 4,
+        orderBy: { sku: 'asc' },
+        select: { id: true, supplierSku: true, supplierStock: true },
+      });
+      originals = products;
+      // Fresh supplier SKUs so the test does not depend on the seed's mapping.
+      await Promise.all(
+        products.map((p, i) =>
+          prisma.product.update({
+            where: { id: p.id },
+            data: { supplierSku: `FT-${RUN}-${i}`, supplierStock: 1 },
+          }),
+        ),
+      );
+    });
+    afterAll(async () => {
+      await new Promise((r) => server.close(r));
+      for (const p of originals)
+        await prisma.product.update({
+          where: { id: p.id },
+          data: { supplierSku: p.supplierSku, supplierStock: p.supplierStock },
+        });
+      await prisma.integrationConnection.updateMany({
+        where: { type: 'SUPPLIER' },
+        data: { adapterId: 'manual', encryptedCredentials: null },
+      });
+    });
+
+    it('rejects bad input and stores the address and header sealed, never in clear', async () => {
+      expect(await save({ url: 'ftp://example.com/x.csv' })).toMatchObject({
+        ok: false,
+        errors: { feedUrl: 'protocol' },
+      });
+      expect(await save({ url: 'http://user:pw@example.com/x.csv' })).toMatchObject({
+        ok: false,
+        errors: { feedUrl: 'credentials' },
+      });
+      expect(await save({ skuField: '', intervalMinutes: '5' })).toMatchObject({
+        ok: false,
+        errors: { feedSkuField: 'required', feedIntervalMinutes: 'out_of_range' },
+      });
+      expect(await save({ headerName: 'X-Feed-Key' })).toMatchObject({
+        ok: false,
+        errors: { feedHeaderValue: 'required' },
+      });
+      expect(await save({ headerName: 'X-Feed-Key', headerValue: `k-${RUN}` })).toEqual({
+        ok: true,
+      });
+      const row = await prisma.integrationConnection.findUniqueOrThrow({
+        where: { type: 'SUPPLIER' },
+      });
+      expect(row.adapterId).toBe('feed');
+      expect(row.encryptedCredentials).toBeTruthy();
+      const dump = JSON.stringify(row);
+      expect(dump).not.toContain(`secret-${RUN}`);
+      expect(dump).not.toContain(`k-${RUN}`);
+      const m = await load();
+      const view = await m.getIntegrationsView();
+      expect(view.feed.host).toBe(`127.0.0.1:${port}`);
+      expect(view.feed.hasHeader).toBe(true);
+      expect(JSON.stringify(view)).not.toContain(`secret-${RUN}`);
+      expect(
+        JSON.stringify(
+          await prisma.auditLog.findMany({ where: { action: 'integration.supplier.save' } }),
+        ),
+      ).not.toContain(`secret-${RUN}`);
+      // Saving again with empty fields keeps the stored address and header.
+      expect(await save({ url: '' })).toEqual({ ok: true });
+      expect((await m.getFeedSetup()).creds).toMatchObject({
+        headerName: 'X-Feed-Key',
+        headerValue: `k-${RUN}`,
+      });
+    });
+
+    it('syncs stock and prices, lists unmatched and missing SKUs, sends the header', async () => {
+      const m = await load();
+      body = [
+        'sku;qty;price',
+        `FT-${RUN}-0;12;1 000`,
+        `FT-${RUN}-1;0;2500`,
+        `FT-${RUN}-3;7;`,
+        `NOPE-${RUN}-1;4;100`,
+      ].join('\r\n');
+      const r = await m.runFeedSync();
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(seenHeader).toBe(`k-${RUN}`);
+      expect(r.unmatched).toEqual([`NOPE-${RUN}-1`]);
+      expect(r.missing).toContain(`FT-${RUN}-2`);
+      expect(r.stats.stockUpdated).toBe(3);
+      const prod = (i: number) =>
+        prisma.product.findFirstOrThrow({ where: { supplierSku: `FT-${RUN}-${i}` } });
+      const [a, b, c, d] = [await prod(0), await prod(1), await prod(2), await prod(3)];
+      expect([a.supplierStock, b.supplierStock, c.supplierStock, d.supplierStock]).toEqual([
+        12, 0, 1, 7,
+      ]);
+      expect(a.supplierPriceNetHuf).toBe(1000);
+      expect(b.supplierPriceNetHuf).toBe(2500);
+      expect(a.supplierStockSyncedAt).not.toBeNull();
+      const report = await m.latestFeedReport();
+      expect(report?.ok).toBe(true);
+      expect(report?.unmatched).toEqual([`NOPE-${RUN}-1`]);
+      expect(report?.missing).toContain(`FT-${RUN}-2`);
+      // Second identical run: nothing changes.
+      const again = await m.runFeedSync();
+      expect(again.ok && again.stats.stockUpdated).toBe(0);
+      expect(again.ok && again.stats.priceUpdated).toBe(0);
+    });
+
+    it('zeroes products missing from the feed only when asked', async () => {
+      const m = await load();
+      expect(await save({ missingAsZero: true })).toEqual({ ok: true });
+      const r = await m.runFeedSync();
+      expect(r.ok && r.stats.zeroed).toBeGreaterThanOrEqual(1);
+      const c = await prisma.product.findFirstOrThrow({ where: { supplierSku: `FT-${RUN}-2` } });
+      expect(c.supplierStock).toBe(0);
+      expect(await save({ missingAsZero: false })).toEqual({ ok: true });
+    });
+
+    it('a broken, empty or failing feed never changes stock and is recorded as an error run', async () => {
+      const m = await load();
+      const before = await prisma.product.findFirstOrThrow({
+        where: { supplierSku: `FT-${RUN}-0` },
+      });
+      status = 200;
+      body = 'sku;qty;price';
+      expect(await m.runFeedSync()).toEqual({ ok: false, code: 'empty_feed' });
+      body = 'foo;bar\n1;2';
+      expect(await m.runFeedSync()).toEqual({ ok: false, code: 'missing_columns' });
+      status = 500;
+      body = 'oops';
+      expect(await m.runFeedSync()).toEqual({ ok: false, code: 'http_500' });
+      const after = await prisma.product.findFirstOrThrow({
+        where: { supplierSku: `FT-${RUN}-0` },
+      });
+      expect(after.supplierStock).toBe(before.supplierStock);
+      const report = await m.latestFeedReport();
+      expect(report?.ok).toBe(false);
+      expect(report?.error).toBe('http_500');
+      status = 200;
+    });
+
+    it('the worker runs the sync only when the interval has passed', async () => {
+      const m = await load();
+      body = `sku;qty;price\nFT-${RUN}-0;20;`;
+      // The earlier tests just ran the feed, and the interval is 60 minutes.
+      expect(await m.runFeedSyncIfDue()).toBeNull();
+      const later = new Date(Date.now() + 61 * 60_000);
+      expect((await m.runFeedSyncIfDue(later))?.ok).toBe(true);
+      await prisma.integrationConnection.update({
+        where: { type: 'SUPPLIER' },
+        data: { adapterId: 'manual' },
+      });
+      expect(await m.runFeedSyncIfDue(new Date(Date.now() + 5 * 3600_000))).toBeNull();
+    });
+
+    it('reads XML feeds through the item path', async () => {
+      const m = await load();
+      body = `<?xml version="1.0"?><root><products><product><code>FT-${RUN}-1</code><stock>9</stock><gross>1 270</gross></product></products></root>`;
+      expect(
+        await save({
+          format: 'xml',
+          delimiter: '',
+          itemPath: 'root.products.product',
+          skuField: 'code',
+          quantityField: 'stock',
+          priceField: 'gross',
+          priceKind: 'gross',
+        }),
+      ).toEqual({ ok: true });
+      const r = await m.runFeedSync();
+      expect(r.ok).toBe(true);
+      const b = await prisma.product.findFirstOrThrow({ where: { supplierSku: `FT-${RUN}-1` } });
+      expect(b.supplierStock).toBe(9);
+      expect(b.supplierPriceGrossHuf).toBe(1270);
+    });
+  });
 });

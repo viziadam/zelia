@@ -1,3 +1,5 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { PASSWORD, createAdmin, currentCode, db, deleteAdmin } from './support/admin-users';
 import { clickUntil } from './support/hydration';
@@ -125,5 +127,93 @@ test('owner sets the supplier mode and tests it; an operator forwards an order a
     await db.query(`DELETE FROM "Order" WHERE id = $1`, [order.id]);
     await deleteAdmin(owner.id);
     await deleteAdmin(operator.id);
+  }
+});
+
+test('owner sets the feed mode, syncs now and sees stock changes and the unmatched SKU list', async ({
+  browser,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const before = (
+    await db.query(
+      `SELECT "adapterId", config, "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`,
+    )
+  ).rows[0];
+  const product = (
+    await db.query<{ id: string; supplierSku: string | null; supplierStock: number }>(
+      `SELECT id, "supplierSku", "supplierStock" FROM "Product" ORDER BY sku LIMIT 1`,
+    )
+  ).rows[0]!;
+  const supplierSku = `FEED-${RUN}`;
+  await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = 1 WHERE id = $1`, [
+    product.id,
+    supplierSku,
+  ]);
+  const server: Server = createServer((_req, res) => {
+    res.setHeader('content-type', 'text/csv');
+    res.end(`sku;quantity\n${supplierSku};25\nNOPE-${RUN};3\n`);
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  const port = (server.address() as AddressInfo).port;
+  try {
+    const page = await (await browser.newContext()).newPage();
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/integrations');
+    await page.waitForLoadState('networkidle');
+    const form = page.getByRole('form', { name: 'Beszállító (Zellia)' });
+    await form.getByLabel('Mód').selectOption('feed');
+    // an address with a password is refused; fix it and save
+    await form.getByLabel('Feed címe (URL)').fill(`http://u:p@127.0.0.1:${port}/f.csv`);
+    await form.getByLabel('Elválasztó').selectOption(';');
+    await form.getByLabel('Ár mezője (nem kötelező)').fill('');
+    await clickUntil(
+      form.getByRole('button', { name: 'Mentés' }),
+      form.getByText('A címben ne legyen felhasználónév vagy jelszó; használd a fejléc mezőt.'),
+    );
+    await form.getByLabel('Feed címe (URL)').fill(`http://127.0.0.1:${port}/f.csv?token=abc`);
+    await expect(async () => {
+      await form.getByRole('button', { name: 'Mentés' }).click({ timeout: 2000 });
+      await expect(form.getByText('A beállítások mentve.')).toBeVisible({ timeout: 2500 });
+    }).toPass();
+    // the address is write-only: only its host comes back
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByLabel('Feed címe (URL)')).toHaveValue('');
+    await expect(page.getByText(`Mentett cím: 127.0.0.1:${port}`)).toBeVisible();
+    expect(await page.content()).not.toContain('token=abc');
+
+    await clickUntil(
+      page.getByRole('button', { name: 'Szinkron most' }),
+      page.getByTestId('feed-result'),
+    );
+    await expect(page.getByTestId('feed-result')).toContainText('1 készlet frissítve');
+    await expect(page.getByTestId('feed-unmatched')).toContainText('Nem párosított cikkszámok (1)');
+    await page.getByTestId('feed-unmatched').locator('summary').click();
+    await expect(page.getByTestId('feed-unmatched')).toContainText(`NOPE-${RUN}`);
+    await expect(page.getByTestId('runs')).toContainText('Feed szinkron');
+    const stock = await db.query<{ supplierStock: number }>(
+      `SELECT "supplierStock" FROM "Product" WHERE id = $1`,
+      [product.id],
+    );
+    expect(stock.rows[0]!.supplierStock).toBe(25);
+    const audit = await db.query(
+      `SELECT 1 FROM "AuditLog" WHERE action = 'integration.supplier.feed_sync' AND "adminUserId" = $1`,
+      [owner.id],
+    );
+    expect(audit.rowCount).toBeGreaterThanOrEqual(1);
+  } finally {
+    await new Promise((r) => server.close(r));
+    await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = $3 WHERE id = $1`, [
+      product.id,
+      product.supplierSku,
+      product.supplierStock,
+    ]);
+    if (before)
+      await db.query(
+        `UPDATE "IntegrationConnection" SET "adapterId" = $1, config = $2, "encryptedCredentials" = $3 WHERE type = 'SUPPLIER'`,
+        [before.adapterId, JSON.stringify(before.config), before.encryptedCredentials],
+      );
+    else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+    await deleteAdmin(owner.id);
   }
 });

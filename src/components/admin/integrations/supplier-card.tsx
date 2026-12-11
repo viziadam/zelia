@@ -13,10 +13,13 @@ import {
 import type { IntegrationsView } from '@/server/admin/integrations';
 import {
   saveSupplierAction,
+  syncFeedAction,
   testSupplierAction,
   uploadStockAction,
   type StockUploadState,
 } from '@/server/admin/integrations-actions';
+
+import type { FeedSyncActionResult } from '@/server/admin/integrations';
 
 type Message = { tone: 'ok' | 'error'; text: string } | null;
 
@@ -29,6 +32,8 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
   const [mode, setMode] = useState<string>(s.adapterId);
   const [testing, startTest] = useTransition();
   const [testMessage, setTestMessage] = useState<Message>(null);
+  const [syncing, startSync] = useTransition();
+  const [syncResult, setSyncResult] = useState<FeedSyncActionResult | null>(null);
   const [uploading, startUpload] = useTransition();
   const [upload, setUpload] = useState<StockUploadState | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,6 +56,14 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
             ? t(`integrations.test.${r.detail}`)
             : t('integrations.test.failed'),
       });
+      router.refresh();
+    });
+  };
+
+  const syncNow = () => {
+    setSyncResult(null);
+    startSync(async () => {
+      setSyncResult(await syncFeedAction());
       router.refresh();
     });
   };
@@ -94,10 +107,11 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
               value={mode}
               onChange={(e) => setMode(e.target.value)}
               error={err('adapterId')}
-              hint={t(`integrations.supplier.modeHelp.${mode === 'email' ? 'email' : 'manual'}`)}
+              hint={t(`integrations.supplier.modeHelp.${mode}`)}
             >
               <option value="manual">{t('integrations.supplier.modes.manual')}</option>
               <option value="email">{t('integrations.supplier.modes.email')}</option>
+              <option value="feed">{t('integrations.supplier.modes.feed')}</option>
             </Select>
             <Input
               label={t('integrations.supplier.email')}
@@ -117,6 +131,7 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
           <p className="text-caption text-text-muted">
             {t('integrations.supplier.autoForwardHint')}
           </p>
+          {mode === 'feed' ? <FeedFields view={view} err={err} /> : null}
           <div className="flex flex-wrap items-center gap-3">
             <SaveButton pending={pending} />
             <Button type="button" variant="secondary" loading={testing} onClick={test}>
@@ -148,6 +163,16 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
           ) : null}
         </SettingsCard>
       </form>
+
+      {s.adapterId === 'feed' ? (
+        <FeedSyncCard
+          view={view}
+          when={when}
+          syncing={syncing}
+          result={syncResult}
+          onSync={syncNow}
+        />
+      ) : null}
 
       <form onSubmit={send} aria-label={t('integrations.stock.title')}>
         <SettingsCard title={t('integrations.stock.title')} hint={t('integrations.stock.hint')}>
@@ -245,5 +270,240 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
         )}
       </SettingsCard>
     </div>
+  );
+}
+
+/** Run codes are stable identifiers; an HTTP failure carries its status ("http_503"). */
+function feedError(
+  t: (key: string, values?: Record<string, string | number>) => string,
+  code: string,
+) {
+  return code.startsWith('http_')
+    ? `${t('integrations.supplier.feed.error.http_error')} (${code.slice(5)})`
+    : t(`integrations.supplier.feed.error.${code}`);
+}
+
+type FeedFieldsProps = { view: IntegrationsView; err: (field: string) => string | undefined };
+
+function FeedFields({ view, err }: FeedFieldsProps) {
+  const t = useAdminT();
+  const f = view.feed.config;
+  const [format, setFormat] = useState<string>(f.format);
+  return (
+    <fieldset className="flex flex-col gap-4 rounded-md border border-border-subtle p-4">
+      <legend className="px-1 text-body-sm font-semibold">
+        {t('integrations.supplier.feed.title')}
+      </legend>
+      <p className="text-caption text-text-muted">{t('integrations.supplier.feed.hint')}</p>
+      <Input
+        label={t('integrations.supplier.feed.url')}
+        name="feedUrl"
+        type="url"
+        autoComplete="off"
+        placeholder={t('integrations.supplier.feed.urlPlaceholder')}
+        error={err('feedUrl')}
+        hint={
+          view.feed.host
+            ? t('integrations.supplier.feed.urlStored', { host: view.feed.host })
+            : undefined
+        }
+        maxLength={1000}
+      />
+      <div className="grid gap-4 md:grid-cols-2">
+        <Input
+          label={t('integrations.supplier.feed.headerName')}
+          name="feedHeaderName"
+          autoComplete="off"
+          error={err('feedHeaderName')}
+          hint={view.feed.hasHeader ? t('integrations.supplier.feed.headerStored') : undefined}
+          maxLength={40}
+        />
+        <Input
+          label={t('integrations.supplier.feed.headerValue')}
+          name="feedHeaderValue"
+          type="password"
+          autoComplete="off"
+          error={err('feedHeaderValue')}
+          maxLength={500}
+        />
+      </div>
+      {view.feed.hasHeader ? (
+        <Checkbox label={t('integrations.supplier.feed.clearHeader')} name="feedClearHeader" />
+      ) : null}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Select
+          label={t('integrations.supplier.feed.format')}
+          name="feedFormat"
+          value={format}
+          onChange={(e) => setFormat(e.target.value)}
+          error={err('feedFormat')}
+        >
+          <option value="csv">{t('integrations.supplier.feed.formats.csv')}</option>
+          <option value="xml">{t('integrations.supplier.feed.formats.xml')}</option>
+        </Select>
+        {format === 'csv' ? (
+          <Select
+            label={t('integrations.supplier.feed.delimiter')}
+            name="feedDelimiter"
+            defaultValue={f.delimiter}
+            error={err('feedDelimiter')}
+          >
+            <option value="">{t('integrations.supplier.feed.delimiters.auto')}</option>
+            <option value=",">{t('integrations.supplier.feed.delimiters.comma')}</option>
+            <option value=";">{t('integrations.supplier.feed.delimiters.semicolon')}</option>
+            <option value={'\t'}>{t('integrations.supplier.feed.delimiters.tab')}</option>
+          </Select>
+        ) : (
+          <Input
+            label={t('integrations.supplier.feed.itemPath')}
+            name="feedItemPath"
+            defaultValue={f.itemPath}
+            error={err('feedItemPath')}
+            hint={t('integrations.supplier.feed.itemPathHint')}
+            maxLength={80}
+          />
+        )}
+        <Input
+          label={t('integrations.supplier.feed.interval')}
+          name="feedIntervalMinutes"
+          type="number"
+          inputMode="numeric"
+          min={15}
+          defaultValue={f.intervalMinutes}
+          error={err('feedIntervalMinutes')}
+          hint={t('integrations.supplier.feed.intervalHint')}
+        />
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Input
+          label={t('integrations.supplier.feed.skuField')}
+          name="feedSkuField"
+          defaultValue={f.skuField}
+          error={err('feedSkuField')}
+          hint={t('integrations.supplier.feed.fieldHint')}
+          maxLength={80}
+        />
+        <Input
+          label={t('integrations.supplier.feed.quantityField')}
+          name="feedQuantityField"
+          defaultValue={f.quantityField}
+          error={err('feedQuantityField')}
+          maxLength={80}
+        />
+        <Input
+          label={t('integrations.supplier.feed.priceField')}
+          name="feedPriceField"
+          defaultValue={f.priceField}
+          error={err('feedPriceField')}
+          maxLength={80}
+        />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Select
+          label={t('integrations.supplier.feed.priceKind')}
+          name="feedPriceKind"
+          defaultValue={f.priceKind}
+        >
+          <option value="net">{t('integrations.supplier.feed.priceKinds.net')}</option>
+          <option value="gross">{t('integrations.supplier.feed.priceKinds.gross')}</option>
+        </Select>
+        <div className="flex flex-col gap-1">
+          <Checkbox
+            label={t('integrations.supplier.feed.missingAsZero')}
+            name="feedMissingAsZero"
+            defaultChecked={f.missingAsZero}
+          />
+          <p className="text-caption text-text-muted">
+            {t('integrations.supplier.feed.missingAsZeroHint')}
+          </p>
+        </div>
+      </div>
+    </fieldset>
+  );
+}
+
+function SkuList({
+  testId,
+  title,
+  hint,
+  skus,
+}: {
+  testId: string;
+  title: string;
+  hint: string;
+  skus: string[];
+}) {
+  return (
+    <details className="rounded-md border border-border-subtle px-3 py-2" data-testid={testId}>
+      <summary className="cursor-pointer text-body-sm font-semibold">{title}</summary>
+      <p className="mt-2 text-caption text-text-muted">{hint}</p>
+      <p className="mt-2 text-body-sm break-words">{skus.join(', ')}</p>
+    </details>
+  );
+}
+
+function FeedSyncCard({
+  view,
+  when,
+  syncing,
+  result,
+  onSync,
+}: {
+  view: IntegrationsView;
+  when: (iso: string) => string;
+  syncing: boolean;
+  result: FeedSyncActionResult | null;
+  onSync: () => void;
+}) {
+  const t = useAdminT();
+  const report = view.feed.report;
+  return (
+    <SettingsCard title={t('integrations.supplier.feed.syncTitle')}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="secondary" loading={syncing} onClick={onSync}>
+          {t('integrations.supplier.feed.syncNow')}
+        </Button>
+        <span className="text-caption text-text-muted" data-testid="feed-last">
+          {report
+            ? t('integrations.supplier.feed.lastRun', { at: when(report.at.toISOString()) })
+            : t('integrations.supplier.feed.noRun')}
+        </span>
+      </div>
+      {result ? (
+        result.ok ? (
+          <p role="status" className="text-body-sm text-accent-pine" data-testid="feed-result">
+            {t('integrations.supplier.feed.syncDone', {
+              updated: result.stats.stockUpdated ?? 0,
+              unchanged: result.stats.stockUnchanged ?? 0,
+              prices: result.stats.priceUpdated ?? 0,
+            })}
+          </p>
+        ) : (
+          <p role="alert" className="text-body-sm text-accent-clay-text" data-testid="feed-result">
+            {feedError(t, result.code)}
+          </p>
+        )
+      ) : report && !report.ok && report.error ? (
+        <p role="alert" className="text-body-sm text-accent-clay-text" data-testid="feed-error">
+          {feedError(t, report.error)}
+        </p>
+      ) : null}
+      {report && report.unmatched.length ? (
+        <SkuList
+          testId="feed-unmatched"
+          title={t('integrations.supplier.feed.unmatched', { count: report.unmatched.length })}
+          hint={t('integrations.supplier.feed.unmatchedHint')}
+          skus={report.unmatched}
+        />
+      ) : null}
+      {report && report.missing.length ? (
+        <SkuList
+          testId="feed-missing"
+          title={t('integrations.supplier.feed.missing', { count: report.missing.length })}
+          hint={t('integrations.supplier.feed.missingHint')}
+          skus={report.missing}
+        />
+      ) : null}
+    </SettingsCard>
   );
 }

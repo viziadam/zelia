@@ -725,7 +725,8 @@
       "forwarded": "Forwarded ({mode}), reference: {ref}.",
       "mode": {
         "manual": "manual",
-        "email": "e-mail"
+        "email": "e-mail",
+        "feed": "feed"
       },
       "failed": "Forwarding failed ({attempt}/{max}): {error}",
       "done": {
@@ -935,7 +936,10 @@
       "too_large": "The image is larger than 5 MB.",
       "invalid_points": "Enter a whole number other than zero.",
       "exceeds_balance": "More than the usable balance.",
-      "reason_required": "A reason is required."
+      "reason_required": "A reason is required.",
+      "protocol": "Only an http:// or https:// address is allowed.",
+      "credentials": "The address must not hold a user name or password; use the header field.",
+      "private_host": "An internal network address is not allowed."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -975,16 +979,83 @@
       "mode": "Mode",
       "modes": {
         "manual": "Manual (download the order sheet)",
-        "email": "E-mail (send the order sheet)"
+        "email": "E-mail (send the order sheet)",
+        "feed": "CSV/XML feed (by URL)"
       },
       "modeHelp": {
         "manual": "The order sheet can be downloaded from the order page and you pass it on to the supplier.",
-        "email": "The order sheet is sent to the supplier's e-mail address. Confirmation and tracking number are entered by hand."
+        "email": "The order sheet is sent to the supplier's e-mail address. Confirmation and tracking number are entered by hand.",
+        "feed": "The system regularly downloads stock and the supplier price from the address. It does not send orders: you pass the order sheet on by hand."
       },
       "email": "Supplier e-mail address",
       "emailHint": "Required in e-mail mode.",
       "autoForward": "Forward automatically",
-      "autoForwardHint": "When on, a confirmed order (paid, for card orders) is forwarded by a background job that runs every minute; on failure it retries 5 times with growing waits."
+      "autoForwardHint": "When on, a confirmed order (paid, for card orders) is forwarded by a background job that runs every minute; on failure it retries 5 times with growing waits.",
+      "feed": {
+        "title": "Feed settings",
+        "hint": "The address and the header value are stored encrypted and are not shown again after saving.",
+        "url": "Feed address (URL)",
+        "urlStored": "Stored address: {host} — leave empty to keep it.",
+        "urlPlaceholder": "https://…",
+        "headerName": "Header name (if needed)",
+        "headerValue": "Header value",
+        "headerStored": "A header is stored — left empty it is kept.",
+        "clearHeader": "Remove the stored header",
+        "format": "Format",
+        "formats": {
+          "csv": "CSV",
+          "xml": "XML"
+        },
+        "delimiter": "Delimiter",
+        "delimiters": {
+          "auto": "Automatic",
+          "comma": "Comma (,)",
+          "semicolon": "Semicolon (;)",
+          "tab": "Tab"
+        },
+        "itemPath": "Product element path (XML)",
+        "itemPathHint": "For example: products.product",
+        "skuField": "SKU field",
+        "quantityField": "Stock field",
+        "priceField": "Price field (optional)",
+        "fieldHint": "In CSV the column name, in XML the field path.",
+        "priceKind": "The price is",
+        "priceKinds": {
+          "net": "net",
+          "gross": "gross"
+        },
+        "interval": "Refresh every (minutes)",
+        "intervalHint": "At least 15 minutes.",
+        "missingAsZero": "Set stock to 0 for products missing from the feed",
+        "missingAsZeroHint": "Only applies to products with a supplier SKU. An empty feed changes nothing.",
+        "syncNow": "Sync now",
+        "syncing": "Syncing…",
+        "syncDone": "Done: {updated} stock updated, {unchanged} unchanged, {prices} prices updated.",
+        "unmatched": "Unmatched SKUs ({count})",
+        "unmatchedHint": "They are in the feed but no product matches. Fill in the product's \"supplier SKU\" field.",
+        "missing": "Missing from the feed ({count})",
+        "missingHint": "They have a supplier SKU but the feed does not contain them.",
+        "lastRun": "Last sync: {at}",
+        "noRun": "No sync yet.",
+        "error": {
+          "no_feed_url": "No feed address is set.",
+          "empty_feed": "The feed is empty, so nothing was changed.",
+          "invalid_url": "The feed address is invalid.",
+          "credentials": "The address cannot hold a password.",
+          "protocol": "Only an http(s) address is allowed.",
+          "private_host": "An internal network address is not allowed.",
+          "network": "The feed cannot be reached.",
+          "http_error": "The feed returned an error.",
+          "too_large": "The feed is too large.",
+          "empty": "The feed is empty.",
+          "invalid_xml": "The XML cannot be read.",
+          "no_items": "No products found at that path.",
+          "missing_columns": "The given columns are not in the header.",
+          "too_many_rows": "The feed has too many rows.",
+          "timeout": "The feed download timed out."
+        },
+        "syncTitle": "Sync"
+      }
     },
     "test": {
       "button": "Test connection",
@@ -1027,7 +1098,8 @@
       "jobs": {
         "forward-order": "Order forwarding",
         "test-connection": "Connection test",
-        "stock-csv": "Stock CSV"
+        "stock-csv": "Stock CSV",
+        "feed-sync": "Feed sync"
       },
       "statuses": {
         "RUNNING": "Running",

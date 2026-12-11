@@ -4,6 +4,7 @@
 import {
   abandonedCartJob,
   backupJob,
+  feedSyncJob,
   forwardingJob,
   loyaltyJob,
   ratesJob,
@@ -31,6 +32,7 @@ async function tick() {
   running = true;
   try {
     await forwardingJob(log).catch((e) => fail('forwarding', e));
+    await feedSyncJob(log).catch((e) => fail('feed-sync', e));
     await ratesJob(log).catch((e) => fail('rates', e));
     await backupJob(log).catch((e) => fail('backup', e));
     await loyaltyJob(log).catch((e) => fail('loyalty', e));

@@ -8,7 +8,7 @@ import { forwardOrderAction } from '@/server/admin/integrations-actions';
 
 export type SupplierPanelProps = {
   id: string;
-  adapterId: 'manual' | 'email';
+  adapterId: 'manual' | 'email' | 'feed';
   /** ISO time the order went to the supplier, if it did. */
   forwardedAt: string | null;
   externalId: string | null;
