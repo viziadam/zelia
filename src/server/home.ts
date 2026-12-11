@@ -305,7 +305,12 @@ export async function loadHome(
         break;
       }
       case 'newsletter':
-        // TODO(S2.6): the double opt-in form is built in the newsletter slice; the block is data-ready.
+        out.push({
+          id: b.id,
+          type,
+          title: str(content.title) ?? '',
+          text: str(content.text) ?? '',
+        });
         break;
     }
   }

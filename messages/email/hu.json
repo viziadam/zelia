@@ -3,13 +3,17 @@
     "order_confirmation": "A(z) {number}. számú rendelésedet megkaptuk",
     "order_shipped": "A(z) {number}. számú rendelésedet feladtuk",
     "order_cancelled": "A(z) {number}. számú rendelésed le lett mondva",
-    "password_reset": "Jelszó visszaállítása"
+    "password_reset": "Jelszó visszaállítása",
+    "newsletter_confirm": "Erősítsd meg a hírlevél-feliratkozást",
+    "abandoned_cart": "Termékek maradtak a kosaradban"
   },
   "preheader": {
     "order_confirmation": "Köszönjük a rendelésedet! Az alábbiakban találod a részleteket.",
     "order_shipped": "A csomagod úton van.",
     "order_cancelled": "A rendelést lemondtuk.",
-    "password_reset": "Link az új jelszó megadásához."
+    "password_reset": "Link az új jelszó megadásához.",
+    "newsletter_confirm": "Egyetlen kattintás, és feliratkoztál.",
+    "abandoned_cart": "A kosarad vár rád."
   },
   "greeting": "Szia {name}!",
   "confirmation": {
@@ -54,5 +58,19 @@
     "expiry": "A link 1 óráig érvényes, és csak egyszer használható.",
     "ignore": "Ha nem te kérted, hagyd figyelmen kívül ezt a levelet; a jelszavad nem változik."
   },
-  "footerAccount": "Azért kapod ezt a levelet, mert valaki jelszó-visszaállítást kért a(z) {brand} fiókodhoz."
+  "footerAccount": "Azért kapod ezt a levelet, mert valaki jelszó-visszaállítást kért a(z) {brand} fiókodhoz.",
+  "newsletter_confirm": {
+    "intro": "Köszönjük az érdeklődést! Erősítsd meg az e-mail-címedet, hogy megkapd a hírlevelünket.",
+    "button": "Feliratkozás megerősítése",
+    "expiry": "A link 7 napig érvényes.",
+    "ignore": "Ha nem te kérted a feliratkozást, hagyd figyelmen kívül ezt a levelet; nem küldünk semmit."
+  },
+  "abandoned_cart": {
+    "intro": "Néhány termék a kosaradban maradt. Megőriztük őket neked:",
+    "quantity": "× {count}",
+    "button": "Vissza a kosárhoz",
+    "unsubscribe": "Nem kérsz több ilyen levelet? Leiratkozás"
+  },
+  "footerNewsletter": "Azért kapod ezt a levelet, mert valaki a {brand} hírlevelére iratkozott fel ezzel a címmel.",
+  "footerMarketing": "Azért kapod ezt a levelet, mert feliratkoztál a {brand} hírlevelére."
 }

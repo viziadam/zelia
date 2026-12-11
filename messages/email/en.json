@@ -3,13 +3,17 @@
     "order_confirmation": "We received your order no. {number}",
     "order_shipped": "Your order no. {number} has been shipped",
     "order_cancelled": "Your order no. {number} was cancelled",
-    "password_reset": "Reset your password"
+    "password_reset": "Reset your password",
+    "newsletter_confirm": "Confirm your newsletter subscription",
+    "abandoned_cart": "You left items in your cart"
   },
   "preheader": {
     "order_confirmation": "Thank you for your order! Here are the details.",
     "order_shipped": "Your parcel is on its way.",
     "order_cancelled": "Your order was cancelled.",
-    "password_reset": "A link to set a new password."
+    "password_reset": "A link to set a new password.",
+    "newsletter_confirm": "One click and you are subscribed.",
+    "abandoned_cart": "Your cart is waiting."
   },
   "greeting": "Hello {name},",
   "confirmation": {
@@ -54,5 +58,19 @@
     "expiry": "The link is valid for 1 hour and can be used only once.",
     "ignore": "If you did not ask for this, ignore this e-mail; your password stays the same."
   },
-  "footerAccount": "You receive this e-mail because someone asked to reset the password of your {brand} account."
+  "footerAccount": "You receive this e-mail because someone asked to reset the password of your {brand} account.",
+  "newsletter_confirm": {
+    "intro": "Thanks for your interest! Please confirm your e-mail address to receive our newsletter.",
+    "button": "Confirm subscription",
+    "expiry": "The link is valid for 7 days.",
+    "ignore": "If you did not ask for this, just ignore this e-mail; you will not receive anything."
+  },
+  "abandoned_cart": {
+    "intro": "You left a few items in your cart. We are keeping them for you:",
+    "quantity": "× {count}",
+    "button": "Back to your cart",
+    "unsubscribe": "Do not want these e-mails? Unsubscribe"
+  },
+  "footerNewsletter": "You receive this e-mail because someone asked to subscribe this address to the {brand} newsletter.",
+  "footerMarketing": "You receive this e-mail because you subscribed to the {brand} newsletter."
 }

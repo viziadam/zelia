@@ -765,5 +765,31 @@
       "invalid": "Invalid value.",
       "too_long": "Text is too long."
     }
+  },
+  "newsletter": {
+    "footerTitle": "Newsletter",
+    "footerText": "Offers and news straight to your inbox.",
+    "label": "Your e-mail address",
+    "placeholder": "you@example.com",
+    "submit": "Subscribe",
+    "notice": "We send a confirmation e-mail. You can unsubscribe at any time.",
+    "success": "Check your inbox: we sent you a confirmation link.",
+    "errors": {
+      "invalid": "Enter a valid e-mail address.",
+      "rate_limited": "Too many attempts. Please try again later."
+    },
+    "confirm": {
+      "title": "Newsletter subscription",
+      "ok": "Thank you! Your subscription is confirmed.",
+      "invalid": "The link is no longer valid.",
+      "expired": "The link has expired. Please subscribe again.",
+      "home": "Back to the shop"
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe from the newsletter",
+      "ok": "You are unsubscribed. We will not send you any more e-mails.",
+      "invalid": "The link is not valid.",
+      "home": "Back to the shop"
+    }
   }
 }

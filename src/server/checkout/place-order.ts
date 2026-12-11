@@ -1,3 +1,4 @@
+import { syncCustomerPreference } from '@/server/newsletter';
 import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
 import { priceCart } from '@/domain/cart';
@@ -59,7 +60,7 @@ export async function placeOrder(args: {
 }): Promise<PlaceOrderResult> {
   const { token, locale, data, vatNote, now = new Date() } = args;
   try {
-    return await prisma.$transaction(async (tx) => {
+    const placed = await prisma.$transaction(async (tx) => {
       const cart = await tx.cart.findUnique({
         where: { token },
         include: {
@@ -294,6 +295,11 @@ export async function placeOrder(args: {
       });
       return { ok: true as const, publicId: order.publicId, number: order.number };
     });
+    // the double opt-in mail goes out after the order is safe; a failure here never touches the order
+    if (data.newsletter) {
+      await syncCustomerPreference({ email: data.email, locale, wanted: true, source: 'checkout' });
+    }
+    return placed;
   } catch (e) {
     if (e instanceof Failure) return { ok: false, code: e.code };
     throw e;

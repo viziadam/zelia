@@ -1345,5 +1345,39 @@
       "order_cancelled": "Lemondott rendelés",
       "expired": "Lejárat"
     }
+  },
+  "newsletter": {
+    "title": "Hírlevél",
+    "intro": "A feliratkozók dupla opt-in után kerülnek az aktív listára. A lista exportálható CSV-ben; külső hírlevél-szolgáltató később köthető be.",
+    "status": {
+      "ACTIVE": "Aktív",
+      "PENDING": "Megerősítésre vár",
+      "UNSUBSCRIBED": "Leiratkozott"
+    },
+    "subscribers": "Feliratkozók",
+    "filterStatus": "Állapot szerinti szűrés",
+    "allStatuses": "Minden állapot",
+    "search": "Keresés e-mail-cím szerint",
+    "filter": "Szűrés",
+    "export": "CSV export",
+    "empty": "Nincs a szűrésnek megfelelő feliratkozó.",
+    "email": "E-mail-cím",
+    "statusLabel": "Állapot",
+    "locale": "Nyelv",
+    "source": "Forrás",
+    "consentAt": "Hozzájárulás ideje",
+    "sources": {
+      "footer": "Lábléc",
+      "homepage": "Főoldal",
+      "checkout": "Pénztár",
+      "account": "Fiók"
+    },
+    "limited": "{shown} sor látszik a(z) {total} találatból; szűkítsd a keresést vagy exportálj.",
+    "settings": {
+      "title": "Elhagyott kosár emlékeztető",
+      "intro": "Csak aktív (megerősített) feliratkozó, bejelentkezett vásárló kap emlékeztetőt, kosaranként legfeljebb egyet.",
+      "abandonedCartHours": "Várakozás az emlékeztető előtt (óra)",
+      "abandonedCartHoursHint": "0 = kikapcsolva. Legfeljebb 168 óra (7 nap)."
+    }
   }
 }

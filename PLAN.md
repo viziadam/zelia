@@ -47,7 +47,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S2.3 | Mennyiségi kedvezmény | kész |
 | S2.4 | Főoldal-szerkesztő és bannerek | kész |
 | S2.5 | Hűségprogram | kész |
-| S2.6 | Hírlevél | todo |
+| S2.6 | Hírlevél | kész |
 | S2.7 | Értékelések | todo |
 | S2.8 | Termékfeedek | todo |
 | S2.9 | Admin vásárlók és visszaküldések | todo |
@@ -304,3 +304,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Cart: points box for signed-in customers (`pointsToRedeem` on the cart, discount step 4 in `discountedTotals`), checkout line, order snapshot (`pointsDiscountBani`, `pointsRedeemed`, `pointsEarned`); product page "Câștigi {X} puncte".
 - Account: balance + history page (shop i18n); admin `/admin/loyalty`: program settings, accounts list, ledger with manual adjustment, open liability in RON.
 - Tests: unit (loyalty domain, pricing), DB (lifecycle incl. cancel/return revert, expiry, race on redeem), e2e (earn -> pending, redeem in cart + checkout, admin adjustment); screenshots S2.5.
+
+- Domain: `src/domain/newsletter.ts` – e-mail normalisation reuse, `nextSubscriptionStep(status)` (new / pending → send confirmation, active → silent no-op, unsubscribed → restart), HMAC-free unsubscribe token helpers live on the server; `isAbandonedCartDue` (delay hours, max age, once per cart, 3-day gap); `newsletterCsv` rows; `NewsletterProvider` adapter interface + storage-only default. Unit tests first.
+- Domain: `src/domain/newsletter-email.ts` renders the confirmation and the abandoned-cart e-mail (same frame as the account e-mails, unsubscribe link in the marketing one); messages in `messages/email/{ro,hu,en}.json`.
+- Server: `src/server/newsletter.ts` – `requestSubscription` (PENDING + hashed token + confirmation mail, never reveals whether the address exists), `confirmSubscription`, `unsubscribe` (HMAC token per subscriber, no schema change), `syncCustomerOptIn`, `runAbandonedCartPass` (opted-in customers only: active subscriber + signed-in cart); worker job every 15 min.
+- Storefront: footer form + homepage `newsletter` block (client form, rate-limited server action, always the same "check your inbox" answer); public pages `/newsletter/confirm` and `/newsletter/unsubscribe` (noindex); registration, checkout and account opt-ins start the same double opt-in flow.
+- Admin: `/admin/newsletter` – counts, status filter + search, abandoned-cart delay setting (0 = off), CSV export (`/api/admin/newsletter/export`, audited, formula-safe).
+- Tests: unit; DB tests for subscribe/confirm/unsubscribe/abandoned pass; e2e: subscribe in footer → mail → confirm → active → admin list + export; screenshots S2.6.

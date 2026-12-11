@@ -20,6 +20,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Éles indítás adatai – ideiglenesen a bemutató seed (`SEED_FORCE=1`, törli az adatbázist, demo termékekkel és rendelésekkel) hozza létre az alapbeállításokat és az első admint; külön „üres, csak alapadatos” éles bootstrap nincs (TODO(owner-decision))
 - Átirányítás-kezelő – csak kézi felvitel (nincs CSV-import, nincs automatikus 301 slug-változáskor)
 - Hűségprogram értékei – ideiglenesen 2% gyűjtés, 1 pont = 0,10 lej, min. 100 pont, a kosár max. 50%-a, 14 nap várakozás a kézbesítés után, 12 hónap lejárat, regisztrációs bónusz 0; mind adminból állítható (Hűségprogram). Születésnapi bónusz nincs (nincs születésnap-mező)
+- Hírlevél – az elhagyott kosár emlékeztető 24 óra tétlenség után megy ki, csak aktív (megerősített) feliratkozó, bejelentkezett vásárlónak, kosaranként egyszer; adminból állítható (0 = ki). A küldő cím/domain (SPF/DKIM) és a külső hírlevél-szolgáltató (pl. Brevo) még nyitott
 
 ## Napló
 
@@ -235,3 +236,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 21 új unit (hűség-domain, űrlap, árazás), 11 DB (életciklus, verseny, lejárat, visszavonás, korrekció), 3 e2e – zöld
 - Megnézhető: docs/progress/S2.5/ (fiók pontok, kosár pontokkal, admin lista és számla)
 - Nyitott: a visszaküldés (RMA) általi pontvisszavonás az S2.9-ben kapcsolódik be (`reverseOrderPoints` kész); értékelési bónusz az S2.7-ben; születésnapi bónusz nincs (nincs születésnap-mező) → TODO(owner-decision); pontok pontos értékei (arány, érték, lejárat) → Döntésre vár
+
+## S2.6 – Hírlevél (2026-12-11)
+- Kész: dupla opt-in feliratkozás (lábléc + főoldali `newsletter` blokk, nyelvfüggő megerősítő/leiratkozó oldalak, sablonlevél 3 nyelven), HMAC-es egykattintásos leiratkozás, a fiók- és pénztári opt-in ugyanazt a folyamatot indítja; admin: lista, szűrés, CSV export (naplózva), elhagyott kosár késleltetés; worker: elhagyott kosár emlékeztető (csak aktív feliratkozó, kosaranként egyszer); szolgáltató-adapter interfész (jelenleg csak tárolás)
+- Tesztek: 14 új unit, 10 DB, 4 e2e – zöld
+- Megnézhető: docs/progress/S2.6/
+- Nyitott: TODO(owner-decision) emlékeztető késleltetése (24 óra) → Döntésre vár; a küldő cím/domain (SPF/DKIM) még nyitott; a konkrét hírlevél-szolgáltató (pl. Brevo) bekötése későbbi

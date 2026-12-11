@@ -52,6 +52,16 @@ export const routing = defineRouting({
     '/account/points': { ro: '/cont/puncte', hu: '/fiok/pontok', en: '/account/points' },
     '/account/addresses': { ro: '/cont/adrese', hu: '/fiok/cimek', en: '/account/addresses' },
     '/account/favorites': { ro: '/cont/favorite', hu: '/fiok/kedvencek', en: '/account/favorites' },
+    '/newsletter/confirm': {
+      ro: '/newsletter/confirmare',
+      hu: '/hirlevel/megerosites',
+      en: '/newsletter/confirm',
+    },
+    '/newsletter/unsubscribe': {
+      ro: '/newsletter/dezabonare',
+      hu: '/hirlevel/leiratkozas',
+      en: '/newsletter/unsubscribe',
+    },
     '/wishlist': { ro: '/favorite', hu: '/kivansaglista', en: '/wishlist' },
     '/pages/[slug]': { ro: '/pagini/[slug]', hu: '/oldalak/[slug]', en: '/pages/[slug]' },
     '/p/[slug]': '/p/[slug]',

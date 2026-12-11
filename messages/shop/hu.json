@@ -765,5 +765,31 @@
       "invalid": "Érvénytelen érték.",
       "too_long": "Túl hosszú szöveg."
     }
+  },
+  "newsletter": {
+    "footerTitle": "Hírlevél",
+    "footerText": "Ajánlatok és újdonságok közvetlenül e-mailben.",
+    "label": "E-mail-címed",
+    "placeholder": "cimed@pelda.hu",
+    "submit": "Feliratkozom",
+    "notice": "Megerősítő levelet küldünk. Bármikor leiratkozhatsz.",
+    "success": "Nézd meg a postaládádat: elküldtük a megerősítő linket.",
+    "errors": {
+      "invalid": "Adj meg érvényes e-mail-címet.",
+      "rate_limited": "Túl sok próbálkozás. Próbáld újra később."
+    },
+    "confirm": {
+      "title": "Hírlevél-feliratkozás",
+      "ok": "Köszönjük! A feliratkozásodat megerősítettük.",
+      "invalid": "A link már nem érvényes.",
+      "expired": "A link lejárt. Kérjük, iratkozz fel újra.",
+      "home": "Vissza a webshopba"
+    },
+    "unsubscribe": {
+      "title": "Leiratkozás a hírlevélről",
+      "ok": "Leiratkoztál. Nem küldünk több levelet.",
+      "invalid": "A link nem érvényes.",
+      "home": "Vissza a webshopba"
+    }
   }
 }

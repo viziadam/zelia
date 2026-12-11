@@ -1345,5 +1345,39 @@
       "order_cancelled": "Order cancelled",
       "expired": "Expiry"
     }
+  },
+  "newsletter": {
+    "title": "Newsletter",
+    "intro": "Subscribers join the active list after the double opt-in. The list can be exported as CSV; an external newsletter service can be connected later.",
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING": "Awaiting confirmation",
+      "UNSUBSCRIBED": "Unsubscribed"
+    },
+    "subscribers": "Subscribers",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "search": "Search by e-mail address",
+    "filter": "Filter",
+    "export": "Export CSV",
+    "empty": "No subscribers match the filter.",
+    "email": "E-mail address",
+    "statusLabel": "Status",
+    "locale": "Language",
+    "source": "Source",
+    "consentAt": "Consent given",
+    "sources": {
+      "footer": "Footer",
+      "homepage": "Homepage",
+      "checkout": "Checkout",
+      "account": "Account"
+    },
+    "limited": "Showing {shown} of {total} matches; narrow the search or export.",
+    "settings": {
+      "title": "Abandoned-cart reminder",
+      "intro": "Only signed-in customers who are active (confirmed) subscribers get a reminder, at most one per cart.",
+      "abandonedCartHours": "Wait before the reminder (hours)",
+      "abandonedCartHoursHint": "0 = off. At most 168 hours (7 days)."
+    }
   }
 }

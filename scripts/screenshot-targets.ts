@@ -345,3 +345,68 @@ SCREENSHOT_TARGETS['S2.5'] = [
     },
   },
 ];
+
+const S26_TOKEN = 'screenshots-confirm-token-abcdefghijkl';
+const s26Db = async () => (await import('../e2e/support/admin-users')).db;
+
+SCREENSHOT_TARGETS['S2.6'] = [
+  { path: '/', name: 'home-newsletter' },
+  {
+    path: '/',
+    name: 'footer-subscribed',
+    steps: async (page) => {
+      const form = page.getByTestId('newsletter-form-footer');
+      await form.scrollIntoViewIfNeeded();
+      await form.getByLabel('Adresa ta de e-mail').fill('maria.ionescu@exemplu.ro');
+      await form.getByRole('button', { name: 'Abonează-te' }).click();
+      await form.getByText('Verifică-ți e-mailul').waitFor();
+    },
+    // the shot subscribes a made-up address; remove it again
+    after: async () => {
+      const db = await s26Db();
+      await db.query(`DELETE FROM "NewsletterSubscriber" WHERE email = 'maria.ionescu@exemplu.ro'`);
+    },
+  },
+  {
+    path: `/newsletter/confirmare?token=${S26_TOKEN}`,
+    name: 'confirm',
+    before: async () => {
+      const db = await s26Db();
+      const { createHash } = await import('node:crypto');
+      await db.query(
+        `INSERT INTO "NewsletterSubscriber" (id, email, status, locale, "doubleOptInToken", "consentAt", source)
+         VALUES (gen_random_uuid()::text, 'screenshots-confirm@example.test', 'PENDING', 'ro', $1, now(), 'footer')
+         ON CONFLICT (email) DO UPDATE SET status = 'PENDING', "doubleOptInToken" = $1`,
+        [createHash('sha256').update(S26_TOKEN).digest('hex')],
+      );
+    },
+    after: async () => {
+      const db = await s26Db();
+      await db.query(
+        `DELETE FROM "NewsletterSubscriber" WHERE email = 'screenshots-confirm@example.test'`,
+      );
+    },
+  },
+  {
+    path: '/admin/newsletter',
+    name: 'admin-newsletter',
+    auth: 'admin',
+    before: async () => {
+      const db = await s26Db();
+      await db.query(
+        `INSERT INTO "NewsletterSubscriber" (id, email, status, locale, "consentAt", "confirmedAt", source) VALUES
+          (gen_random_uuid()::text, 'screenshots-a@example.test', 'ACTIVE', 'ro', now() - interval '3 days', now() - interval '3 days', 'footer'),
+          (gen_random_uuid()::text, 'screenshots-b@example.test', 'ACTIVE', 'hu', now() - interval '2 days', now() - interval '2 days', 'homepage'),
+          (gen_random_uuid()::text, 'screenshots-c@example.test', 'PENDING', 'ro', now() - interval '1 hour', NULL, 'checkout'),
+          (gen_random_uuid()::text, 'screenshots-d@example.test', 'UNSUBSCRIBED', 'en', now() - interval '9 days', now() - interval '9 days', 'account')
+         ON CONFLICT (email) DO NOTHING`,
+      );
+    },
+    after: async () => {
+      const db = await s26Db();
+      await db.query(
+        `DELETE FROM "NewsletterSubscriber" WHERE email LIKE 'screenshots-%@example.test'`,
+      );
+    },
+  },
+];

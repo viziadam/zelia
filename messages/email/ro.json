@@ -3,13 +3,17 @@
     "order_confirmation": "Comanda ta nr. {number} a fost primită",
     "order_shipped": "Comanda ta nr. {number} a fost expediată",
     "order_cancelled": "Comanda ta nr. {number} a fost anulată",
-    "password_reset": "Resetează-ți parola"
+    "password_reset": "Resetează-ți parola",
+    "newsletter_confirm": "Confirmă abonarea la newsletter",
+    "abandoned_cart": "Ai lăsat produse în coș"
   },
   "preheader": {
     "order_confirmation": "Îți mulțumim pentru comandă! Mai jos găsești detaliile.",
     "order_shipped": "Coletul tău este pe drum.",
     "order_cancelled": "Comanda a fost anulată.",
-    "password_reset": "Link pentru setarea unei parole noi."
+    "password_reset": "Link pentru setarea unei parole noi.",
+    "newsletter_confirm": "Un singur clic și ești abonat.",
+    "abandoned_cart": "Coșul tău te așteaptă."
   },
   "greeting": "Bună, {name}!",
   "confirmation": {
@@ -54,5 +58,19 @@
     "expiry": "Linkul este valabil 1 oră și poate fi folosit o singură dată.",
     "ignore": "Dacă nu tu ai cerut resetarea, ignoră acest e-mail; parola ta rămâne neschimbată."
   },
-  "footerAccount": "Primești acest e-mail pentru că cineva a cerut resetarea parolei contului tău la {brand}."
+  "footerAccount": "Primești acest e-mail pentru că cineva a cerut resetarea parolei contului tău la {brand}.",
+  "newsletter_confirm": {
+    "intro": "Mulțumim pentru interes! Confirmă adresa de e-mail pentru a primi newsletterul nostru.",
+    "button": "Confirmă abonarea",
+    "expiry": "Linkul este valabil 7 zile.",
+    "ignore": "Dacă nu tu ai cerut abonarea, ignoră acest e-mail; nu vei primi nimic."
+  },
+  "abandoned_cart": {
+    "intro": "Ai lăsat câteva produse în coș. Le păstrăm pentru tine:",
+    "quantity": "× {count}",
+    "button": "Înapoi la coș",
+    "unsubscribe": "Nu mai vrei astfel de e-mailuri? Dezabonează-te"
+  },
+  "footerNewsletter": "Primești acest e-mail pentru că cineva a cerut abonarea adresei tale la newsletterul {brand}.",
+  "footerMarketing": "Primești acest e-mail pentru că ești abonat la newsletterul {brand}."
 }

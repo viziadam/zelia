@@ -4418,4 +4418,270 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+  describe('newsletter (S2.6)', () => {
+    const RUN = Date.now().toString(36);
+    type Mail = { to: string; subject: string; text: string; html: string };
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [nl, mail, acc, cart, admin, dom] = await Promise.all([
+        import('../../src/server/newsletter'),
+        import('../../src/server/email/transport'),
+        import('../../src/server/account/customer'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/admin/newsletter'),
+        import('../../src/domain/newsletter'),
+      ]);
+      return { ...nl, ...mail, ...acc, ...cart, ...admin, ...dom };
+    };
+    const inbox = async () => {
+      const m = await load();
+      const sent: Mail[] = [];
+      m.setEmailTransportForTests({
+        kind: 'mock',
+        send: async (mail) => {
+          sent.push(mail as unknown as Mail);
+          return { messageId: 'x' };
+        },
+      });
+      return sent;
+    };
+    const mailFor = (sent: Mail[], to: string) => sent.filter((x) => x.to === to);
+    const tokenOf = (mail: Mail) => /token=([\w%.-]+)/.exec(mail.text)![1]!;
+    const addr = (tag: string) => `nl-${RUN}-${tag}@example.ro`;
+    const subscribe = async (email: string) => {
+      const m = await load();
+      return m.requestSubscription({ email, locale: 'ro', source: 'footer' });
+    };
+
+    it('double opt-in: the request stays pending until the link is opened, then the consent is logged', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const email = addr('doi');
+      expect(await subscribe(email)).toBe('sent');
+      let row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+      expect(row).toMatchObject({ status: 'PENDING', source: 'footer', confirmedAt: null });
+      const [mail] = mailFor(sent, email);
+      expect(mail!.subject).toContain('Confirmă');
+      const token = tokenOf(mail!);
+      // the stored value is a hash, never the token itself
+      expect(row.doubleOptInToken).not.toBe(token);
+      expect(await m.confirmSubscription('definitely-not-a-valid-token-0000')).toBe('invalid');
+      expect(await m.confirmSubscription(token)).toBe('ok');
+      row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+      expect(row.status).toBe('ACTIVE');
+      expect(row.confirmedAt).not.toBeNull();
+      const log = await prisma.consentLog.findMany({
+        where: { subject: email, kind: 'NEWSLETTER' },
+      });
+      expect(log).toHaveLength(1);
+      expect(log[0]).toMatchObject({ granted: true, locale: 'ro' });
+      // opening the link again changes nothing
+      expect(await m.confirmSubscription(token)).toBe('ok');
+      expect(await prisma.consentLog.count({ where: { subject: email, kind: 'NEWSLETTER' } })).toBe(
+        1,
+      );
+    });
+
+    it('repeated requests send one mail; an active subscriber is told nothing new', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const email = addr('repeat');
+      expect(await subscribe(email)).toBe('sent');
+      expect(await subscribe(email)).toBe('skipped'); // throttled while pending
+      expect(mailFor(sent, email)).toHaveLength(1);
+      expect(await m.confirmSubscription(tokenOf(mailFor(sent, email)[0]!))).toBe('ok');
+      expect(await subscribe(email)).toBe('skipped'); // already active
+      expect(mailFor(sent, email)).toHaveLength(1);
+      expect(await subscribe('not an address')).toBe('invalid');
+    });
+
+    it('an unconfirmed request expires after a week', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const email = addr('expired');
+      await subscribe(email);
+      const token = tokenOf(mailFor(sent, email)[0]!);
+      expect(await m.confirmSubscription(token, new Date(Date.now() + 8 * 24 * 3600_000))).toBe(
+        'expired',
+      );
+      expect(
+        (await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } })).status,
+      ).toBe('PENDING');
+    });
+
+    it('the unsubscribe link works once or many times, rejects forgeries, and a new request restarts the flow', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const email = addr('unsub');
+      await subscribe(email);
+      await m.confirmSubscription(tokenOf(mailFor(sent, email)[0]!));
+      const sub = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+      const good = m.unsubscribeToken(sub.id);
+      expect(await m.unsubscribeByToken(`${sub.id}.forged`)).toBe('invalid');
+      expect(await m.unsubscribeByToken('nonsense')).toBe('invalid');
+      expect(await m.unsubscribeByToken(good)).toBe('ok');
+      expect(await m.unsubscribeByToken(good)).toBe('ok');
+      const after = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+      expect(after.status).toBe('UNSUBSCRIBED');
+      expect(after.unsubscribedAt).not.toBeNull();
+      const log = await prisma.consentLog.findMany({
+        where: { subject: email, kind: 'NEWSLETTER' },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(log.map((l) => l.granted)).toEqual([true, false]);
+      expect(await subscribe(email)).toBe('sent');
+      expect(mailFor(sent, email)).toHaveLength(2);
+      expect(
+        (await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } })).status,
+      ).toBe('PENDING');
+    });
+
+    it('the account setting follows the list in both directions', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const email = addr('account');
+      const r = await m.registerCustomer({
+        data: { email, password: 'correct horse battery', firstName: 'Lia', lastName: 'Pop' },
+        locale: 'ro',
+        consentText: 'x',
+      });
+      if (!r.ok) throw new Error(r.code);
+      const profile = {
+        firstName: 'Lia',
+        lastName: 'Pop',
+        phone: null,
+        locale: 'ro' as const,
+      };
+      await m.updateProfile(r.id, { ...profile, newsletter: true });
+      expect(mailFor(sent, email)).toHaveLength(1);
+      await m.confirmSubscription(tokenOf(mailFor(sent, email)[0]!));
+      expect(
+        (await prisma.customer.findUniqueOrThrow({ where: { id: r.id } })).newsletterOptIn,
+      ).toBe(true);
+      await m.updateProfile(r.id, { ...profile, newsletter: false });
+      expect(
+        (await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } })).status,
+      ).toBe('UNSUBSCRIBED');
+    });
+
+    describe('abandoned cart reminder', () => {
+      const cartFor = async (email: string, hoursIdle: number) => {
+        const m = await load();
+        const reg = await m.registerCustomer({
+          data: { email, password: 'correct horse battery', firstName: 'Lia', lastName: 'Pop' },
+          locale: 'ro',
+          consentText: 'x',
+        });
+        if (!reg.ok) throw new Error(reg.code);
+        const token = m.newCartToken();
+        const p = await prisma.product.findFirstOrThrow({ where: { sku: 'PPB088-ALB-S' } });
+        await m.addToCart(token, 'ro', p.id, 2);
+        await prisma.cart.update({
+          where: { token },
+          data: { customerId: reg.id, updatedAt: new Date(Date.now() - hoursIdle * 3600_000) },
+        });
+        return { token, customerId: reg.id };
+      };
+      const activate = async (email: string, sent: Mail[]) => {
+        const m = await load();
+        await subscribe(email);
+        await m.confirmSubscription(tokenOf(mailFor(sent, email)[0]!));
+      };
+
+      it('reminds a confirmed subscriber once, with the products and an unsubscribe link', async () => {
+        const sent = await inbox();
+        const m = await load();
+        const email = addr('cart');
+        const { token } = await cartFor(email, 30);
+        await activate(email, sent);
+        const before = (await prisma.cart.findUniqueOrThrow({ where: { token } })).updatedAt;
+        expect((await m.runAbandonedCartPass()).sent).toBeGreaterThanOrEqual(1);
+        const mails = mailFor(sent, email).filter((x) => x.subject.includes('coș'));
+        expect(mails).toHaveLength(1);
+        const mail = mails[0]!;
+        expect(mail.text).toContain('× 2');
+        expect(mail.text).toContain('/newsletter/dezabonare?token=');
+        expect(mail.html).toContain('/cos');
+        const cart = await prisma.cart.findUniqueOrThrow({ where: { token } });
+        expect(cart.abandonedEmailSentAt).not.toBeNull();
+        // sending the reminder is not a change of the cart
+        expect(cart.updatedAt.getTime()).toBe(before.getTime());
+        await m.runAbandonedCartPass();
+        expect(mailFor(sent, email).filter((x) => x.subject.includes('coș'))).toHaveLength(1);
+      });
+
+      it('never reminds an unconfirmed address, a fresh cart, or when the reminder is off', async () => {
+        const sent = await inbox();
+        const m = await load();
+        const pending = addr('cart-pending');
+        await cartFor(pending, 30);
+        await subscribe(pending); // not confirmed
+        const fresh = addr('cart-fresh');
+        await cartFor(fresh, 2);
+        await activate(fresh, sent);
+        await m.runAbandonedCartPass();
+        expect(mailFor(sent, pending).filter((x) => x.subject.includes('coș'))).toHaveLength(0);
+        expect(mailFor(sent, fresh).filter((x) => x.subject.includes('coș'))).toHaveLength(0);
+
+        const off = addr('cart-off');
+        await cartFor(off, 30);
+        await activate(off, sent);
+        await prisma.setting.upsert({
+          where: { key: 'newsletter.abandonedCartHours' },
+          update: { value: 0 },
+          create: { key: 'newsletter.abandonedCartHours', value: 0 },
+        });
+        try {
+          expect(await m.runAbandonedCartPass()).toEqual({ sent: 0 });
+          expect(mailFor(sent, off).filter((x) => x.subject.includes('coș'))).toHaveLength(0);
+        } finally {
+          await prisma.setting.delete({ where: { key: 'newsletter.abandonedCartHours' } });
+        }
+      });
+
+      it('two passes at once send the reminder once', async () => {
+        const sent = await inbox();
+        const m = await load();
+        const email = addr('cart-race');
+        await cartFor(email, 30);
+        await activate(email, sent);
+        await Promise.all([m.runAbandonedCartPass(), m.runAbandonedCartPass()]);
+        expect(mailFor(sent, email).filter((x) => x.subject.includes('coș'))).toHaveLength(1);
+      });
+    });
+
+    it('the admin list counts by status and exports a CSV (one status or all)', async () => {
+      const sent = await inbox();
+      const m = await load();
+      const active = addr('export-active');
+      await subscribe(active);
+      await m.confirmSubscription(tokenOf(mailFor(sent, active)[0]!));
+      await subscribe(addr('export-pending'));
+      const list = await m.loadSubscribers(null, `nl-${RUN}-export`);
+      expect(list.total).toBe(2);
+      expect(list.counts.ACTIVE).toBeGreaterThanOrEqual(1);
+      expect(
+        (await m.loadSubscribers('ACTIVE', `nl-${RUN}-export`)).rows.map((r) => r.email),
+      ).toEqual([active]);
+      const csv = await m.exportSubscribersCsv('ACTIVE');
+      expect(csv).toContain('email;status;locale;source;consent_at;confirmed_at;unsubscribed_at');
+      expect(csv).toContain(`${active};ACTIVE;ro;footer;`);
+      expect(csv).not.toContain(addr('export-pending'));
+      expect(await m.exportSubscribersCsv(null)).toContain(addr('export-pending'));
+    });
+
+    it('saving the settings is audited and read back', async () => {
+      const m = await load();
+      const admin = await prisma.adminUser.findFirstOrThrow();
+      try {
+        await m.saveNewsletterSettings(admin.id, { abandonedCartHours: 48 });
+        expect((await m.loadNewsletterConfig()).abandonedCartHours).toBe(48);
+        expect(
+          await prisma.auditLog.count({ where: { action: 'newsletter.settings' } }),
+        ).toBeGreaterThan(0);
+      } finally {
+        await prisma.setting.deleteMany({ where: { key: 'newsletter.abandonedCartHours' } });
+      }
+    });
+  });
 });

@@ -2,6 +2,7 @@ import { isDue } from '@/domain/backup';
 import { listBackups, runBackup } from '@/server/backup';
 import { latestRates, refreshBnrRates } from '@/server/fx';
 import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
+import { runAbandonedCartPass } from '@/server/newsletter';
 import { runForwardingPass } from '@/server/suppliers/forward';
 
 export type JobLog = (msg: string, extra?: Record<string, unknown>) => void;
@@ -64,4 +65,15 @@ export async function loyaltyJob(log: JobLog, now = new Date()): Promise<void> {
   const released = await releaseDueEarnings(now);
   const expired = await expireDuePoints(now);
   if (released || expired.points) log('loyalty pass', { released, ...expired });
+}
+
+/** Abandoned-cart reminders, checked every 15 minutes (the delay itself is a setting; see `isAbandonedCartDue`). */
+let lastAbandonedRun = 0;
+const ABANDONED_EVERY_MS = 15 * 60_000;
+
+export async function abandonedCartJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastAbandonedRun < ABANDONED_EVERY_MS) return;
+  lastAbandonedRun = now.getTime();
+  const r = await runAbandonedCartPass(now);
+  if (r.sent) log('abandoned cart reminders', r);
 }

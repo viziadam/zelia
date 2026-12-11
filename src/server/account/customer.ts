@@ -12,6 +12,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import type { AppLocale } from '@/i18n/routing';
 import { prisma } from '@/server/db';
 import { grantRegistrationBonus } from '@/server/loyalty';
+import { syncCustomerPreference } from '@/server/newsletter';
 
 const BCRYPT_ROUNDS = 12;
 // Keeps the response time of an unknown address close to a real one.
@@ -222,7 +223,7 @@ const NEWSLETTER_TEXT: Record<AppLocale, string> = {
 export async function updateProfile(customerId: string, data: ProfileData): Promise<void> {
   const before = await prisma.customer.findUniqueOrThrow({
     where: { id: customerId },
-    select: { newsletterOptIn: true },
+    select: { newsletterOptIn: true, email: true },
   });
   await prisma.$transaction(async (tx) => {
     await tx.customer.update({
@@ -247,6 +248,15 @@ export async function updateProfile(customerId: string, data: ProfileData): Prom
       });
     }
   });
+  if (before.newsletterOptIn !== data.newsletter) {
+    // the list follows the account setting: on starts the double opt-in, off unsubscribes
+    await syncCustomerPreference({
+      email: before.email,
+      locale: data.locale,
+      wanted: data.newsletter,
+      source: 'account',
+    });
+  }
 }
 
 // ───────────── Addresses ─────────────

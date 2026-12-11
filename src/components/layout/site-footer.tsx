@@ -4,6 +4,7 @@ import { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS } from '@/data/static-pages';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { getStoreInfo } from '@/server/store-settings';
+import { NewsletterForm } from '@/components/newsletter/newsletter-form';
 import { CookieSettingsButton } from '@/components/legal/cookie-settings-button';
 import { CategoryLink } from './category-link';
 
@@ -14,6 +15,7 @@ export async function SiteFooter() {
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations('footer');
   const tn = await getTranslations('nav');
+  const tnl = await getTranslations('newsletter');
   const { brandName: brand, seller, contactEmail, contactPhone } = await getStoreInfo();
   const tree = buildCategoryTree(locale);
   const year = new Date().getFullYear();
@@ -27,6 +29,16 @@ export async function SiteFooter() {
             {brand}
           </p>
           <p className="max-w-xs text-body-sm text-surface/80">{t('tagline')}</p>
+          <section
+            aria-labelledby="footer-newsletter"
+            className="mt-3 flex max-w-xs flex-col gap-2"
+          >
+            <h2 id="footer-newsletter" className="text-eyebrow text-surface/70">
+              {tnl('footerTitle')}
+            </h2>
+            <p className="text-body-sm text-surface/80">{tnl('footerText')}</p>
+            <NewsletterForm source="footer" tone="dark" />
+          </section>
         </div>
         <nav aria-labelledby="footer-shop" className="flex flex-col">
           <h2 id="footer-shop" className="mb-2 text-eyebrow text-surface/70">

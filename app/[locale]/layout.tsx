@@ -62,6 +62,7 @@ const CLIENT_NAMESPACES = [
   'payment',
   'account',
   'withdrawal',
+  'newsletter',
 ] as const;
 
 export default async function LocaleLayout({

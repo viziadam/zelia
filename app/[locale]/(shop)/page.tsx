@@ -1,6 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Hero } from '@/components/home/hero';
-import { CategoryTiles, ProductRow, TravelGuide, UspBar } from '@/components/home/sections';
+import {
+  CategoryTiles,
+  NewsletterBlock,
+  ProductRow,
+  TravelGuide,
+  UspBar,
+} from '@/components/home/sections';
 import type { Locale } from '@/domain/money';
 import { JsonLd } from '@/components/seo/json-ld';
 import { seoLinks } from '@/domain/seo';
@@ -82,6 +88,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             return <TravelGuide key={b.id} block={b} />;
           case 'usp':
             return <UspBar key={b.id} block={b} />;
+          case 'newsletter':
+            return <NewsletterBlock key={b.id} block={b} />;
           default:
             return null;
         }

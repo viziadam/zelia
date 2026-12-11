@@ -1,5 +1,6 @@
 import { ArrowRight, RotateCcw, ShieldCheck, Truck, Wallet } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { NewsletterForm } from '@/components/newsletter/newsletter-form';
 import { PlaceholderImage } from '@/components/shop/placeholder-image';
 import { ProductCard } from '@/components/shop/product-card';
 import { buttonClasses } from '@/components/ui/button';
@@ -151,6 +152,23 @@ export async function UspBar({ block }: { block: Block<'usp'> }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/** The sign-up strip (double opt-in); the headline and text come from the block editor. */
+export function NewsletterBlock({ block }: { block: Block<'newsletter'> }) {
+  return (
+    <section aria-labelledby={`home-${block.id}`} className="bg-surface-sand py-10 md:py-14">
+      <div className="container-shop grid items-center gap-6 md:grid-cols-2 md:gap-12">
+        <div className="flex flex-col gap-2">
+          <h2 id={`home-${block.id}`} className="text-h2">
+            {block.title}
+          </h2>
+          {block.text ? <p className="max-w-md text-text-muted">{block.text}</p> : null}
+        </div>
+        <NewsletterForm source="homepage" />
+      </div>
     </section>
   );
 }

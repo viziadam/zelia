@@ -765,5 +765,31 @@
       "invalid": "Valoare invalidă.",
       "too_long": "Text prea lung."
     }
+  },
+  "newsletter": {
+    "footerTitle": "Newsletter",
+    "footerText": "Oferte și noutăți, direct în e-mail.",
+    "label": "Adresa ta de e-mail",
+    "placeholder": "adresa@exemplu.ro",
+    "submit": "Abonează-te",
+    "notice": "Îți trimitem un e-mail de confirmare. Te poți dezabona oricând.",
+    "success": "Verifică-ți e-mailul: ți-am trimis un link de confirmare.",
+    "errors": {
+      "invalid": "Introdu o adresă de e-mail validă.",
+      "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
+    },
+    "confirm": {
+      "title": "Abonare la newsletter",
+      "ok": "Mulțumim! Abonarea ta este confirmată.",
+      "invalid": "Linkul nu mai este valabil.",
+      "expired": "Linkul a expirat. Te rugăm să te abonezi din nou.",
+      "home": "Înapoi la magazin"
+    },
+    "unsubscribe": {
+      "title": "Dezabonare de la newsletter",
+      "ok": "Te-ai dezabonat. Nu vei mai primi e-mailuri de la noi.",
+      "invalid": "Linkul nu este valabil.",
+      "home": "Înapoi la magazin"
+    }
   }
 }
