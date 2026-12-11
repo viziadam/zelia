@@ -17,6 +17,8 @@ import {
   getTrackingIds,
 } from '@/server/store-settings';
 
+const OG_LOCALE = { ro: 'ro_RO', hu: 'hu_HU', en: 'en_US' } as const;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -34,6 +36,8 @@ export async function generateMetadata({
     metadataBase: new URL(siteUrl),
     title: { default: t('title', { brand: brandName }), template: `%s | ${brandName}` },
     description: t('description'),
+    openGraph: { type: 'website', siteName: brandName, locale: OG_LOCALE[locale] },
+    twitter: { card: 'summary_large_image' },
   };
 }
 

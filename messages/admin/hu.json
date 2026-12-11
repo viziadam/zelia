@@ -36,7 +36,8 @@
     "reports": "Riportok",
     "integrations": "Integrációk",
     "settings": "Beállítások",
-    "audit": "Napló"
+    "audit": "Napló",
+    "redirects": "Átirányítások"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -911,7 +912,11 @@
       "invalid": "Érvénytelen érték.",
       "out_of_range": "Az érték a megengedett tartományon kívül van.",
       "min_above_margin": "A minimum nem lehet nagyobb az alap árrésnél.",
-      "min_above_max": "A legkevesebb nem lehet több a legtöbbnél."
+      "min_above_max": "A legkevesebb nem lehet több a legtöbbnél.",
+      "duplicate": "Ehhez a címhez már van átirányítás.",
+      "reserved": "Ez a cím nem irányítható át.",
+      "self": "Az új cím megegyezik a régivel.",
+      "loop": "Ez átirányítási hurkot okozna."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -999,5 +1004,19 @@
         "ERROR": "Hiba"
       }
     }
+  },
+  "redirects": {
+    "title": "Átirányítások",
+    "intro": "Régi vagy megváltozott webcímek átirányítása az újra. A keresők a 301-es átirányítást állandó költözésnek tekintik, így a rangsor nem vész el.",
+    "new": "Új átirányítás",
+    "newHint": "A cím a bolt gyökerétől induljon, nyelvi előtaggal (pl. /hu/regi-oldal). Az /admin és az /api nem irányítható át.",
+    "from": "Régi cím",
+    "to": "Új cím",
+    "status": "Típus",
+    "s301": "301 – állandó",
+    "s302": "302 – ideiglenes",
+    "hits": "Találat",
+    "delete": "Törlés",
+    "empty": "Még nincs átirányítás."
   }
 }

@@ -35,7 +35,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.14 | Admin beállítások | kész |
 | S1.15 | Beszállítói továbbítás (Manual + Email adapter) | kész |
 | S1.16 | Jogi minimum | kész |
-| S1.17 | SEO | todo |
+| S1.17 | SEO | kész |
 | S1.18 | Élesítés | todo |
 
 ## R2 – Marketing és hűség
@@ -257,3 +257,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Cookie-consent: teljes banner (szükséges / statisztika / marketing, „Beállítások”), a lábléc és a cookie-oldal újranyitja; a döntés cookie-ba és a naplóba (`ConsentLog`: mikor, mire, a banner pontos szövege, nyelv) kerül `/api/consent`-en át; Consent Mode v2 (alapból minden `denied`); GA4 és Meta Pixel csak hozzájárulással és csak ha az admin (Beállítások → Bolt) megadta az azonosítót.
 - Hozzájárulás-napló: a pénztár a feltételek elfogadását (és a hírlevelet) is naplózza; lábléc: eladó adatai az adminból (név, cím, adószám, EU/EX azonosító), ANPC-helyőrző.
 - Teszt: unit (tisztító, hozzájárulás-szabályok, elállási űrlap, tracking-ID), DB (consent-napló, elállás: e-mail + rendelés-esemény, pénztár-napló), e2e (banner → döntés → napló; **hozzájárulás nélkül nem töltődik követőkód**, elfogadás után igen; statikus oldal 3 nyelven helyőrzővel; elállási űrlap beküldése).
+
+### S1.17 – SEO
+Állapot: kész
+- Domain (teszt előbb): `src/domain/seo.ts` – hreflang-leképezés (`ro-RO`, `hu-RO`, `en`, `x-default` → román; csak a lefordított nyelvek), „lefordított-e” szabály (név + leírás kell), sitemap- és sitemap-index XML (escape, alternates), `robots.txt` szöveg, átirányítás-ellenőrzés (`validateRedirect`: útvonal, nem admin/api, nem önmagára, nem hurok, 301/302/307/308) és `resolveRedirect` (láncot követ, hurkot jelez).
+- Szerver: `src/server/seo/{sitemap,redirects}.ts` (sitemap nyelvenként: ro = minden aktív termék/kategória/oldal; hu/en = csak lefordított), 30 mp-es gyorsítótár az átirányításokra; `app/sitemap.xml` (index), `app/sitemaps/[file]` (`ro.xml|hu.xml|en.xml`), `app/robots.txt`.
+- Oldalak: hreflang + canonical a főoldalon, kategóriákon, termékeken, statikus oldalakon (nem lefordított hu/en oldal: canonical a románra + noindex); Open Graph (webhely, nyelv, kép) a layoutban és az oldalakon; kosár/pénztár/fiók/rendelés/keresés noindex; Organization/WebSite JSON-LD a főoldalon.
+- Átirányítás-kezelő: `proxy.ts` a `Redirect` táblából (találati szám), admin oldal `/admin/redirects` (lista, új, törlés, hurok/duplikáció elleni védelem, audit; `content` terület), hu/en admin szövegek.
+- Teszt: unit (seo.ts), DB (sitemap csak lefordított hu/en alatt, átirányítás mentés/hurok/hit), e2e (sitemap index + nyelvenkénti sitemap, robots, hreflang a terméken, 301 átirányítás a proxyn át, admin átirányítás létrehozása).

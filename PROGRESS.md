@@ -170,3 +170,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 13 unit (domain/legal), 6 DB, 3 e2e (legal.spec) – zöld; teljes unit/DB 573 zöld
 - Megnézhető: docs/progress/S1.16/
 - Nyitott: TODO(owner-decision) bolt kapcsolati e-mail az elállási értesítésekhez (CONTACT_EMAIL tartalék) → Döntésre vár; jogi szövegeket a jogász tölti ki
+
+## S1.17 – SEO (2026-12-11)
+- Kész: nyelvenkénti sitemap (`/sitemap.xml` index → `/sitemaps/{ro,hu,en}.xml`; ro mindent, hu/en csak a saját fordítással – név + leírás – rendelkező termékeket/kategóriákat/oldalakat sorolja, `xhtml:link` alternatívákkal és `lastmod`-dal), `robots.txt` (admin, api és a privát folyamatok mindhárom nyelven tiltva, sitemap-hivatkozással), hreflang `ro-RO`/`hu-RO`/`en`/`x-default` a főoldalon, kategóriákon, termékeken és statikus oldalakon (csak a létező nyelvek); nem lefordított hu/en oldal: canonical a románra + `noindex`; Open Graph (webhely, nyelv, cím, leírás, kép) mindenhol, Twitter-kártya, Organization + WebSite JSON-LD a főoldalon; a kosár/pénztár/fiók/keresés már `noindex` volt
+- Átirányítás-kezelő: `proxy.ts` a `Redirect` táblából (5 mp-es gyorsítótár, találatszámláló), admin `/admin/redirects` (lista, új, törlés; 301/302/307/308; foglalt útvonal, duplikáció, önmagára mutatás és hurok ellen védett; auditnaplózott; Operátor is használhatja)
+- Tesztek: 20 unit (seo) + 3 (paths), 2 DB, e2e: seo.spec 5 új (robots, sitemap-index + minden listázott oldal 200, hreflang/canonical/noindex a terméken, főoldal JSON-LD + kategória/oldal hreflang, admin átirányítás 301-gyel) – zöld; teljes csomag 99 e2e zöld; a generált XML `xmllint`-tel jól formált
+- Megnézhető: docs/progress/S1.17/ (admin átirányítások – 390 és 1440 px)
+- Nyitott: automatikus 301 slug-változáskor és a külső validátorok (Google Rich Results, hreflang-ellenőrző) élesben futtatandók; TODO(owner-decision) az átirányítás-kezelő csak kézi, nincs CSV-import → Döntésre vár

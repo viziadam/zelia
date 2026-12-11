@@ -20,7 +20,9 @@ import {
 import type { Locale } from '@/domain/money';
 import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
+import { seoLinks } from '@/domain/seo';
 import { getCardLabels } from '@/server/catalog/actions';
+import { ogBase } from '@/server/seo/meta';
 import { getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
 import { getCategoryFacets, getListing } from '@/server/catalog/listing';
 
@@ -53,9 +55,17 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     facets.attributes.map((a) => a.param),
   );
   const hasRefinement = activeFilters(query).length > 0 || query.sort !== 'recommended';
+  const seo = seoLinks(
+    locale,
+    Object.fromEntries(LOCALES.map((l) => [l, pathFor(l, category.paths[l])])) as Record<
+      AppLocale,
+      string
+    >,
+    category.translated,
+  );
   const canonical =
-    pathFor(locale, category.path) +
-    (query.page > 1 && !hasRefinement ? `?pagina=${query.page}` : '');
+    seo.canonical +
+    (seo.indexable && query.page > 1 && !hasRefinement ? `?pagina=${query.page}` : '');
   return {
     title: category.seoTitle ?? category.name,
     description:
@@ -65,12 +75,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         name: category.name,
         brand: process.env.BRAND_NAME || '{{BRAND}}',
       }),
-    alternates: {
-      canonical,
-      languages: Object.fromEntries(LOCALES.map((l) => [l, pathFor(l, category.paths[l])])),
+    alternates: { canonical, languages: seo.languages },
+    openGraph: {
+      ...(await ogBase(locale)),
+      title: category.seoTitle ?? category.name,
+      description: category.seoDescription ?? category.description ?? undefined,
+      url: canonical,
     },
     // Filtered and re-sorted lists are for people, not for the index (the base category is canonical).
-    robots: hasRefinement ? { index: false, follow: true } : undefined,
+    robots: hasRefinement || !seo.indexable ? { index: false, follow: true } : undefined,
   };
 }
 

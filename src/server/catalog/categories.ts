@@ -11,6 +11,8 @@ export type CategoryView = Omit<CategoryNode, 'children'> & {
   showInMenu: boolean;
   /** Slug path per locale, for hreflang alternates. */
   paths: Record<AppLocale, string[]>;
+  /** True per locale when the category has its own (non-empty) translation, not just the Romanian fallback. */
+  translated: Record<AppLocale, boolean>;
   children: CategoryView[];
 };
 
@@ -59,6 +61,12 @@ export function buildCategoryViews(rows: Row[], locale: AppLocale): CategoryView
             slug: own.slug,
             path: paths[locale],
             paths,
+            translated: Object.fromEntries(
+              LOCALES.map((l) => [
+                l,
+                r.translations.some((t) => t.locale === l && t.name.trim() !== ''),
+              ]),
+            ) as Record<AppLocale, boolean>,
             description: own.description,
             seoTitle: own.seoTitle,
             seoDescription: own.seoDescription,

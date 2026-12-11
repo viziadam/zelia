@@ -18,6 +18,8 @@ import { baniToDecimalString, formatRatePercent } from '@/domain/vat';
 import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
+import { seoLinks } from '@/domain/seo';
+import { ogBase } from '@/server/seo/meta';
 import { getStoreInfo } from '@/server/store-settings';
 import { getCardLabels } from '@/server/catalog/actions';
 import { findProductBySlug, getProductView, getRelatedCards } from '@/server/catalog/product';
@@ -42,20 +44,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return {};
   const { locale, product: p } = r;
   const t = await getTranslations({ locale, namespace: 'catalog.meta' });
+  const seo = seoLinks(
+    locale,
+    Object.fromEntries(LOCALES.map((x) => [x, productPath(x, p.slugs[x])])) as Record<
+      AppLocale,
+      string
+    >,
+    p.translated,
+  );
   return {
     title: p.seoTitle ?? p.name,
     description:
       p.seoDescription ??
       p.descriptionShort ??
       t('fallbackDescription', { name: p.name, brand: p.brand }),
-    alternates: {
-      canonical: productPath(locale, p.slug),
-      languages: Object.fromEntries(LOCALES.map((x) => [x, productPath(x, p.slugs[x])])),
-    },
+    alternates: { canonical: seo.canonical, languages: seo.languages },
+    robots: seo.indexable ? undefined : { index: false, follow: true },
     openGraph: {
+      ...(await ogBase(locale)),
       title: p.seoTitle ?? p.name,
       description: p.seoDescription ?? p.descriptionShort ?? undefined,
-      type: 'website',
+      url: seo.canonical,
       images: p.images[0] ? [{ url: p.images[0].url, alt: p.images[0].alt }] : undefined,
     },
   };

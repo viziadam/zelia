@@ -6,6 +6,7 @@ import { availableQuantity, stockStatus, type StockStatus } from '@/domain/stock
 import { variantChoices, type VariantInfo } from '@/domain/variants';
 import { isVatMode, vatDisplay, type VatDisplay } from '@/domain/vat';
 import { estimateDelivery } from '@/domain/delivery';
+import { isTranslated } from '@/domain/seo';
 import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { prisma } from '@/server/db';
@@ -40,6 +41,8 @@ export type ProductView = {
   slug: string;
   /** Slug per locale (falls back to Romanian) for hreflang and the language switcher. */
   slugs: Record<AppLocale, string>;
+  /** True per locale when the product has its own name and description (it is then indexable in that language). */
+  translated: Record<AppLocale, boolean>;
   descriptionShort: string | null;
   descriptionLong: string | null;
   seoTitle: string | null;
@@ -289,6 +292,9 @@ export const getProductView = cache(
       name: t.name,
       slug: t.slug,
       slugs,
+      translated: Object.fromEntries(
+        LOCALES.map((l) => [l, isTranslated(p.translations.find((x) => x.locale === l))]),
+      ) as Record<AppLocale, boolean>,
       descriptionShort: t.descriptionShort,
       descriptionLong: t.descriptionLong,
       seoTitle: t.seoTitle,

@@ -193,3 +193,21 @@ SCREENSHOT_TARGETS['S1.16'] = [
     },
   },
 ];
+
+SCREENSHOT_TARGETS['S1.17'] = [
+  {
+    path: '/admin/redirects',
+    name: 'admin-redirects',
+    auth: 'admin',
+    steps: async (page) => {
+      // One example row (created once, so the second viewport shows the clean table).
+      const row = page.getByRole('cell', { name: '/hu/regi-taska', exact: true });
+      if ((await row.count()) === 0) {
+        await page.getByLabel('Régi cím').fill('/hu/regi-taska');
+        await page.getByLabel('Új cím').fill('/hu/taskak');
+        await page.getByRole('button', { name: 'Mentés' }).click();
+        await row.waitFor();
+      }
+    },
+  },
+];

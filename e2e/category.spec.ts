@@ -118,7 +118,7 @@ test.describe('category page (ro)', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/genti$/);
     await page.goto('/genti');
-    await expect(page.locator('link[rel="alternate"][hreflang="hu"]')).toHaveAttribute(
+    await expect(page.locator('link[rel="alternate"][hreflang="hu-RO"]')).toHaveAttribute(
       'href',
       /\/hu\/taskak$/,
     );

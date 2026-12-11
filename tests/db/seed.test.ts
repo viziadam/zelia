@@ -3170,4 +3170,111 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+  describe('seo', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [sitemap, redirects, adminRedirects, store] = await Promise.all([
+        import('../../src/server/seo/sitemap'),
+        import('../../src/server/seo/redirects'),
+        import('../../src/server/admin/redirects'),
+        import('../../src/server/store-settings'),
+      ]);
+      return { ...sitemap, ...redirects, ...adminRedirects, ...store };
+    };
+    afterAll(async () => {
+      await prisma.redirect.deleteMany({ where: { fromPath: { startsWith: `/seo-${RUN}` } } });
+    });
+
+    it('lists everything in ro and only translated products in hu/en, with hreflang alternates', async () => {
+      const m = await load();
+      const { siteUrl } = await m.getStoreInfo();
+      const product = await prisma.product.findFirstOrThrow({
+        where: { status: 'ACTIVE' },
+        orderBy: { sku: 'asc' },
+        include: { translations: true },
+      });
+      const tr = (l: string) => product.translations.find((t) => t.locale === l)!;
+      const roPath = `${siteUrl}/p/${tr('ro').slug}`;
+      const huPath = `${siteUrl}/hu/p/${tr('hu').slug}`;
+      const enPath = `${siteUrl}/en/p/${tr('en').slug}`;
+
+      const ro = await m.sitemapEntries('ro');
+      const hu = await m.sitemapEntries('hu');
+      const en = await m.sitemapEntries('en');
+      expect(ro.every((e) => !/\/(hu|en)\//.test(e.loc.slice(siteUrl.length)))).toBe(true);
+      expect(hu.every((e) => e.loc.startsWith(`${siteUrl}/hu`))).toBe(true);
+      expect(en.every((e) => e.loc.startsWith(`${siteUrl}/en`))).toBe(true);
+      expect(ro.some((e) => e.loc === siteUrl || e.loc === `${siteUrl}/`)).toBe(true);
+      const roEntry = ro.find((e) => e.loc === roPath)!;
+      expect(roEntry.alternates).toEqual({
+        'ro-RO': roPath,
+        'hu-RO': huPath,
+        en: enPath,
+        'x-default': roPath,
+      });
+      expect(hu.some((e) => e.loc === huPath)).toBe(true);
+      expect(en.some((e) => e.loc === enPath)).toBe(true);
+
+      // an English translation without a description leaves the English sitemap and the alternates
+      const en0 = tr('en');
+      await prisma.productTranslation.update({
+        where: { id: en0.id },
+        data: { descriptionShort: null, descriptionLong: null },
+      });
+      try {
+        const en2 = await m.sitemapEntries('en');
+        expect(en2.some((e) => e.loc === enPath)).toBe(false);
+        const ro2 = await m.sitemapEntries('ro');
+        expect(ro2.find((e) => e.loc === roPath)!.alternates).not.toHaveProperty('en');
+        expect((await m.sitemapEntries('hu')).some((e) => e.loc === huPath)).toBe(true);
+      } finally {
+        await prisma.productTranslation.update({
+          where: { id: en0.id },
+          data: { descriptionShort: en0.descriptionShort, descriptionLong: en0.descriptionLong },
+        });
+      }
+      const index = await m.sitemapIndex();
+      for (const l of ['ro', 'hu', 'en']) expect(index).toContain(`${siteUrl}/sitemaps/${l}.xml`);
+    });
+
+    it('stores redirects, rejects duplicates/loops/reserved paths and follows chains counting hits', async () => {
+      const m = await load();
+      const admin = await prisma.adminUser.findFirstOrThrow();
+      const a = `/seo-${RUN}-a`;
+      const b = `/seo-${RUN}-b`;
+      const c = `/seo-${RUN}-c`;
+      expect(await m.createRedirect(admin.id, { from: a, to: b, status: 301 })).toEqual({
+        ok: true,
+      });
+      expect(await m.createRedirect(admin.id, { from: b, to: c, status: 302 })).toEqual({
+        ok: true,
+      });
+      const dup = await m.createRedirect(admin.id, { from: a, to: c, status: 301 });
+      expect(dup).toEqual({ ok: false, errors: { from: 'duplicate' } });
+      const loop = await m.createRedirect(admin.id, { from: c, to: a, status: 301 });
+      expect(loop).toEqual({ ok: false, errors: { to: 'loop' } });
+      const reserved = await m.createRedirect(admin.id, { from: '/admin/x', to: c, status: 301 });
+      expect(reserved.ok).toBe(false);
+
+      m.clearRedirectCache();
+      expect(await m.findRedirect(a)).toEqual({ toPath: c, statusCode: 301 });
+      expect(await m.findRedirect(`${a}/`)).toEqual({ toPath: c, statusCode: 301 });
+      expect(await m.findRedirect('/seo-none')).toBeNull();
+      await expect
+        .poll(
+          async () => (await prisma.redirect.findUniqueOrThrow({ where: { fromPath: a } })).hits,
+        )
+        .toBe(2);
+
+      const row = await prisma.redirect.findUniqueOrThrow({ where: { fromPath: a } });
+      expect(await m.deleteRedirect(admin.id, row.id)).toBe(true);
+      expect(await m.deleteRedirect(admin.id, row.id)).toBe(false);
+      expect(await m.findRedirect(a)).toBeNull();
+      const audit = await prisma.auditLog.findMany({
+        where: { action: { startsWith: 'redirect.' }, entityId: row.id },
+      });
+      expect(audit.map((x) => x.action).sort()).toEqual(['redirect.create', 'redirect.delete']);
+    });
+  });
 });

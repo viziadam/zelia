@@ -6,7 +6,10 @@ import { CookieSettingsButton } from '@/components/legal/cookie-settings-button'
 import { WithdrawalForm } from '@/components/legal/withdrawal-form';
 import { buttonClasses } from '@/components/ui/button';
 import { LOCALES, isLocale, type AppLocale } from '@/i18n/routing';
+import { seoLinks } from '@/domain/seo';
+import { getPathname } from '@/i18n/navigation';
 import { getStaticPage } from '@/server/legal/pages';
+import { ogBase } from '@/server/seo/meta';
 import { getStoreInfo } from '@/server/store-settings';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -16,7 +19,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale)) return {};
   const page = await getStaticPage(locale, decodeURIComponent(slug));
   if (!page) return {};
-  return { title: page.seoTitle || page.title, description: page.seoDescription ?? undefined };
+  const paths = Object.fromEntries(
+    LOCALES.map((l) => [
+      l,
+      getPathname({
+        locale: l,
+        href: { pathname: '/pages/[slug]', params: { slug: page.slugs[l] } },
+      }),
+    ]),
+  ) as Record<AppLocale, string>;
+  const seo = seoLinks(locale, paths, { ro: true, hu: true, en: true });
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription ?? undefined,
+    alternates: { canonical: seo.canonical, languages: seo.languages },
+    openGraph: {
+      ...(await ogBase(locale)),
+      title: page.seoTitle || page.title,
+      description: page.seoDescription ?? undefined,
+      url: seo.canonical,
+    },
+  };
 }
 
 export default async function StaticPage({ params }: Props) {

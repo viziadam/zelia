@@ -36,7 +36,8 @@
     "reports": "Reports",
     "integrations": "Integrations",
     "settings": "Settings",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "redirects": "Redirects"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -911,7 +912,11 @@
       "invalid": "Invalid value.",
       "out_of_range": "The value is outside the allowed range.",
       "min_above_margin": "The minimum cannot be higher than the default margin.",
-      "min_above_max": "The fewest cannot be more than the most."
+      "min_above_max": "The fewest cannot be more than the most.",
+      "duplicate": "This address already has a redirect.",
+      "reserved": "This address cannot be redirected.",
+      "self": "The new address is the same as the old one.",
+      "loop": "This would create a redirect loop."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -999,5 +1004,19 @@
         "ERROR": "Error"
       }
     }
+  },
+  "redirects": {
+    "title": "Redirects",
+    "intro": "Send old or changed web addresses to the new one. Search engines treat a 301 as a permanent move, so rankings are kept.",
+    "new": "New redirect",
+    "newHint": "Start the address at the shop root, with the language prefix (e.g. /hu/old-page). /admin and /api cannot be redirected.",
+    "from": "Old address",
+    "to": "New address",
+    "status": "Type",
+    "s301": "301 – permanent",
+    "s302": "302 – temporary",
+    "hits": "Hits",
+    "delete": "Delete",
+    "empty": "No redirects yet."
   }
 }

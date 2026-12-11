@@ -1,5 +1,6 @@
 import {
   ChartColumn,
+  CornerDownRight,
   FileText,
   FolderTree,
   Gift,
@@ -37,6 +38,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   gift: Gift,
   star: Star,
   'file-text': FileText,
+  'corner-down-right': CornerDownRight,
   'bar-chart': ChartColumn,
   plug: Plug,
   settings: Settings,
