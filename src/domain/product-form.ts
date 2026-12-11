@@ -105,6 +105,52 @@ export type ProductData = {
   attributes: Record<string, { optionIds: string[]; text: string | null; number: number | null }>;
 };
 
+/** A blank form: every text field empty, status DRAFT. */
+export function emptyFormInput(): ProductFormInput {
+  const t = () => ({
+    name: '',
+    slug: '',
+    descriptionShort: '',
+    descriptionLong: '',
+    seoTitle: '',
+    seoDescription: '',
+    gpsrWarnings: '',
+  });
+  return {
+    sku: '',
+    manufacturerSku: '',
+    brand: '',
+    status: 'DRAFT',
+    variantGroupCode: '',
+    categoryIds: [],
+    primaryCategoryId: '',
+    translations: { ro: t(), hu: t(), en: t() },
+    price: '',
+    compareAtPrice: '',
+    marginPercentOverride: '',
+    minMarginPercentOverride: '',
+    supplierId: '',
+    supplierSku: '',
+    supplierProductId: '',
+    supplierUrl: '',
+    supplierPriceNetHuf: '',
+    supplierPriceGrossHuf: '',
+    stockBuffer: '0',
+    outOfStockBehavior: 'SHOW_SOLD_OUT',
+    heightCm: '',
+    widthCm: '',
+    depthCm: '',
+    weightKg: '',
+    volumeL: '',
+    gpsrManufacturerName: '',
+    gpsrManufacturerAddress: '',
+    gpsrManufacturerEmail: '',
+    seoCanonical: '',
+    packaging: [],
+    attributes: {},
+  };
+}
+
 const MAX_BANI = 100_000_000; // 1 000 000 lei
 
 /** "129,99", "129.99", "1.299,50" → integer bani; null when it is not a valid non-negative amount. */

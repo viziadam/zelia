@@ -71,6 +71,13 @@ export default async function ProductsPage({
     return `/admin/products${s ? `?${s}` : ''}`;
   };
 
+  const exportQuery = new URLSearchParams();
+  if (filters.q) exportQuery.set('q', filters.q);
+  if (filters.status !== 'all') exportQuery.set('status', filters.status!);
+  if (filters.categoryId) exportQuery.set('category', filters.categoryId);
+  if (filters.stock !== 'all') exportQuery.set('stock', filters.stock!);
+  const exportHref = `/api/admin/products/export${exportQuery.size ? `?${exportQuery}` : ''}`;
+
   const controls = 'h-11 rounded-md border border-border-control bg-surface px-3 text-body-sm';
   return (
     <div className="flex flex-col gap-4">
@@ -81,9 +88,17 @@ export default async function ProductsPage({
             {t('products.countLabel', { count: list.total })}
           </p>
         </div>
-        <Link href="/admin/products/new" className={buttonClasses({})}>
-          {t('products.new')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/products/import" className={buttonClasses({ variant: 'secondary' })}>
+            {t('products.import.importButton')}
+          </Link>
+          <a href={exportHref} className={buttonClasses({ variant: 'secondary' })}>
+            {t('products.import.exportButton')}
+          </a>
+          <Link href="/admin/products/new" className={buttonClasses({})}>
+            {t('products.new')}
+          </Link>
+        </div>
       </header>
 
       <form method="get" role="search" className="flex flex-wrap items-end gap-3">

@@ -29,7 +29,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.8 | Tranzakciós e-mailek | kész |
 | S1.9 | Vásárlói fiók | kész |
 | S1.10 | Admin termékek | kész |
-| S1.11 | Admin CSV import/export | todo |
+| S1.11 | Admin CSV import/export | kész |
 | S1.12 | Admin kategóriák | todo |
 | S1.13 | Admin rendelések | todo |
 | S1.14 | Admin beállítások | todo |
@@ -212,3 +212,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Képek: feltöltés (jpg/png/webp, bájt-ellenőrzés, 5 MB), sorrend, RO alt-szöveg, törlés; a fájlok `UPLOAD_DIR`-ben, a `/files/...` útvonalon szolgálva.
 - UI: `/admin/products` (lista szűrőkkel, tömeges műveletekkel), `/admin/products/new` és `/admin/products/[id]` fülekkel (alap, leírás RO|HU|EN, tulajdonságok, képek, árazás + árrés-kalkulátor, készlet, SEO, beszállító, jogi/GPSR + EPR); HU/EN admin szövegek.
 - Teszt: unit (margin, űrlap), DB (mentés, slug-ütközés, ártörténet, tömeges műveletek, lista), e2e (termék felvitele adminból → megjelenik a boltban ro/hu/en nyelven; operátor is eléri).
+
+### S1.11 – Admin CSV import/export
+Állapot: kész
+- Domain (teszt előbb): `src/domain/csv.ts` – RFC 4180 értelmező (idézőjel, sortörés cellában, BOM, `,` / `;` felismerése) és író (`;`, BOM az Excelnek; képlet-injekció elleni `'` előtag a szöveges cellákban); `src/domain/product-import.ts` – mezőlista (`sku`, `name_ro|hu|en`, `slug_*`, leírások, SEO, ár, kategóriakulcsok `|`-val, csomagolás `anyag:gramm|…`, beszállítói és GPSR mezők …), fejléc → mező automatikus leképezés, sor → `ProductFormInput`.
+- Szerver: `src/server/admin/product-import.ts` – `runImport` (próbafuttatás vagy éles): SKU szerint létrehoz/frissít (üres cella a meglévő értéket nem törli), ugyanazt a `validateProductForm` + `saveProduct` útvonalat használja, sorszámos hibalistát ad; `exportProductsCsv` a lista szűrőivel. Limit: 2000 sor, 4 MB.
+- UI: `/admin/products/import` (fájl → oszlop-leképezés legördülőkkel → próbafuttatás → import; hibás sorok táblázata), „Import” és „CSV export” gomb a listán, sablon letöltése; route `/api/admin/products/export`.
+- Teszt: unit (csv, import-leképezés), DB (20 termékes tesztfájl hibátlan importja, frissítés, hibás sorok listája, próbafuttatás nem ír, export–import körút), e2e (feltöltés → próbafutás → import → a termék a boltban).

@@ -149,6 +149,7 @@ async function main() {
         if (t.click) {
           await page.getByRole('tab', { name: t.click }).click();
         }
+        if (t.steps) await t.steps(page);
         if (t.typeSearch) {
           // Mobile keeps the search inside the menu drawer; desktop shows it in the header.
           const box = page.getByRole('combobox', { name: 'Caută' }).locator('visible=true').first();

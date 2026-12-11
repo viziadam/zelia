@@ -10,6 +10,12 @@ import {
   saveProduct,
   setImageAlt,
 } from '@/server/admin/products';
+import {
+  MAX_IMPORT_BYTES,
+  previewCsv,
+  runImport,
+  type ImportReport,
+} from '@/server/admin/product-import';
 import { parseProductFormData } from '@/server/admin/product-form-data';
 import { requireAdmin } from '@/server/admin-guard';
 
@@ -84,4 +90,50 @@ export async function bulkAction(_prev: BulkState, formData: FormData): Promise<
     });
   } else return { ok: false };
   return result.ok ? { ok: true, changed: result.changed } : { ok: false };
+}
+
+// ───────────── CSV import ─────────────
+
+export type PreviewState =
+  | {
+      ok: true;
+      headers: string[];
+      mapping: (string | null)[];
+      sample: string[][];
+      rowCount: number;
+    }
+  | { ok: false; code: string };
+
+async function fileText(formData: FormData): Promise<string | null> {
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > MAX_IMPORT_BYTES) return null;
+  return file.text();
+}
+
+export async function previewImportAction(formData: FormData): Promise<PreviewState> {
+  await requireAdmin({ area: 'products' });
+  const text = await fileText(formData);
+  if (text == null) {
+    const file = formData.get('file');
+    return {
+      ok: false,
+      code: file instanceof File && file.size > MAX_IMPORT_BYTES ? 'too_large' : 'empty',
+    };
+  }
+  return previewCsv(text);
+}
+
+export async function runImportAction(formData: FormData): Promise<ImportReport> {
+  const admin = await requireAdmin({ area: 'products' });
+  const text = await fileText(formData);
+  if (text == null) return { ok: false, code: 'empty' };
+  let mapping: (string | null)[] = [];
+  try {
+    const parsed: unknown = JSON.parse(String(formData.get('mapping') ?? '[]'));
+    if (Array.isArray(parsed)) mapping = parsed.map((v) => (typeof v === 'string' && v ? v : null));
+  } catch {
+    /* an unreadable mapping is treated as "nothing mapped" and fails with no_sku_column */
+  }
+  return runImport(admin.id, text, mapping, formData.get('dryRun') === '1');
 }

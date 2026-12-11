@@ -302,6 +302,63 @@
       "yes": "Igen",
       "unit": "Mértékegység: {unit}"
     },
-    "pagination": "Lapozás"
+    "pagination": "Lapozás",
+    "import": {
+      "title": "Termékek importálása CSV-ből",
+      "back": "Vissza a termékekhez",
+      "intro": "Az első sor az oszlopfejléc. A termékeket a cikkszám (sku) alapján azonosítjuk: ismeretlen cikkszámból új termék lesz, a meglévő pedig frissül. Az üres cella nem módosítja a meglévő értéket. A hibás sorokat kihagyjuk és listázzuk.",
+      "template": "Sablon letöltése",
+      "exportAll": "Összes termék exportja",
+      "file": "CSV-fájl (legfeljebb 4 MB, 2000 sor)",
+      "read": "Fájl beolvasása",
+      "reading": "Beolvasás…",
+      "mappingTitle": "Oszlopok leképezése",
+      "mappingHint": "Minden oszlophoz válaszd ki, melyik termékmezőbe kerüljön. Az ismert fejlécek automatikusan párosítva vannak.",
+      "column": "Oszlop a fájlban",
+      "field": "Termékmező",
+      "skip": "— kihagyás —",
+      "sample": "Minta az első sorokból",
+      "rowsInFile": "{count, plural, one {# adatsor} other {# adatsor}} a fájlban",
+      "dryRun": "Próbafuttatás",
+      "run": "Import indítása",
+      "working": "Dolgozom…",
+      "dryDone": "Próbafuttatás kész, nem történt módosítás: {created} új, {updated} frissítés, {failed} hibás sor.",
+      "runDone": "Import kész: {created} új, {updated} frissített termék, {failed} hibás sor.",
+      "resultTitle": "Eredmény sorokra",
+      "line": "Sor",
+      "sku": "Cikkszám",
+      "result": "Eredmény",
+      "details": "Részletek",
+      "action": {
+        "create": "Új termék",
+        "update": "Frissítés",
+        "error": "Hiba"
+      },
+      "onlyErrors": "Csak a hibás sorok",
+      "noErrors": "Minden sor rendben.",
+      "fieldError": "{field}: {reason}",
+      "code": {
+        "required": "kötelező",
+        "invalid": "érvénytelen érték",
+        "too_long": "túl hosszú",
+        "duplicate_in_file": "a cikkszám többször szerepel a fájlban",
+        "unknown_category": "ismeretlen kategóriakulcs: {detail}",
+        "unknown_supplier": "ismeretlen beszállítókód: {detail}",
+        "slug_taken": "az URL-szakasz már foglalt",
+        "sku_taken": "a cikkszám már foglalt",
+        "not_found": "a termék nem található",
+        "bad_reference": "érvénytelen hivatkozás"
+      },
+      "fileError": {
+        "empty": "A fájl üres, vagy csak fejlécet tartalmaz.",
+        "too_large": "A fájl nagyobb 4 MB-nál.",
+        "too_many_rows": "A fájl több mint 2000 sort tartalmaz. Oszd több részre.",
+        "bad_csv": "A fájl nem értelmezhető CSV (lezáratlan idézőjel).",
+        "no_sku_column": "Nincs a „sku” mezőhöz rendelt oszlop.",
+        "generic": "A művelet nem sikerült."
+      },
+      "importButton": "Import",
+      "exportButton": "CSV export"
+    }
   }
 }

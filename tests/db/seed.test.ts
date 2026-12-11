@@ -1311,4 +1311,177 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(await prisma.productImageTranslation.count({ where: { imageId: first.id } })).toBe(0);
     });
   });
+  describe('product CSV import/export', () => {
+    const loadImport = async () => {
+      process.env.DATABASE_URL = url;
+      const [imp, csv, fields] = await Promise.all([
+        import('../../src/server/admin/product-import'),
+        import('../../src/domain/csv'),
+        import('../../src/domain/product-import'),
+      ]);
+      return { ...imp, ...csv, ...fields };
+    };
+    const fixture = async () => {
+      const { readFileSync } = await import('node:fs');
+      return readFileSync(new URL('../fixtures/products-20.csv', import.meta.url), 'utf8');
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const countImp = () => prisma.product.count({ where: { sku: { startsWith: 'IMP' } } });
+
+    afterAll(async () => {
+      await prisma.product.deleteMany({ where: { sku: { startsWith: 'IMP' } } });
+    });
+
+    it('a dry run checks the 20-product file and writes nothing', async () => {
+      const m = await loadImport();
+      const text = await fixture();
+      const preview = m.previewCsv(text);
+      expect(preview.ok).toBe(true);
+      if (!preview.ok) return;
+      expect(preview.rowCount).toBe(20);
+      expect(preview.mapping.every((x) => x !== null)).toBe(true);
+      const report = await m.runImport(await adminId(), text, preview.mapping, true);
+      expect(report).toMatchObject({ ok: true, dryRun: true, created: 20, updated: 0, failed: 0 });
+      expect(await countImp()).toBe(0);
+    });
+
+    it('imports the 20-product file without errors; a partial file then updates only its columns', async () => {
+      const m = await loadImport();
+      const text = await fixture();
+      const preview = m.previewCsv(text);
+      if (!preview.ok) throw new Error('preview failed');
+      const report = await m.runImport(await adminId(), text, preview.mapping, false);
+      expect(report).toMatchObject({ ok: true, dryRun: false, created: 20, updated: 0, failed: 0 });
+      expect(await countImp()).toBe(20);
+
+      const p = await prisma.product.findUniqueOrThrow({
+        where: { sku: 'IMP-005' },
+        include: {
+          translations: true,
+          categories: { include: { category: true } },
+          packaging: true,
+        },
+      });
+      expect(p.priceBani).toBe(13599);
+      expect(p.status).toBe('ACTIVE');
+      expect(p.categories.map((c) => c.category.key).sort()).toEqual(['toiletry-bags', 'travel']);
+      expect(p.categories.find((c) => c.isPrimary)?.category.key).toBe('toiletry-bags');
+      expect(p.packaging.map((x) => `${x.material}:${x.grams}`).sort()).toEqual([
+        'carton:120',
+        'polyethylene:5',
+      ]);
+      expect(p.translations.map((t) => t.locale).sort()).toEqual(['en', 'hu', 'ro']);
+      expect(p.translations.find((t) => t.locale === 'ro')?.name).toBe(
+        'Geantă import 5, ediția „specială”',
+      );
+      const odd = await prisma.productTranslation.findFirstOrThrow({
+        where: { product: { sku: 'IMP-001' }, locale: 'ro' },
+      });
+      expect(odd.descriptionLong).toBe(
+        'Linia 1 pentru 1.\nLinia 2; cu punct și virgulă, și "ghilimele".',
+      );
+      expect((await prisma.product.findUniqueOrThrow({ where: { sku: 'IMP-004' } })).status).toBe(
+        'DRAFT',
+      );
+
+      // a file with only sku + price changes just the price (and keeps the rest)
+      const partial = 'sku,price\nIMP-005,"200,00"\nIMP-007,210\n';
+      const pr = m.previewCsv(partial);
+      if (!pr.ok) throw new Error('preview failed');
+      const up = await m.runImport(await adminId(), partial, pr.mapping, false);
+      expect(up).toMatchObject({ ok: true, created: 0, updated: 2, failed: 0 });
+      const after = await prisma.product.findUniqueOrThrow({
+        where: { sku: 'IMP-005' },
+        include: { translations: true, packaging: true },
+      });
+      expect(after.priceBani).toBe(20000);
+      expect(after.translations).toHaveLength(3);
+      expect(after.packaging).toHaveLength(2);
+      expect(await prisma.priceHistory.count({ where: { productId: after.id } })).toBe(2);
+    });
+
+    it('lists bad rows with their line and reason and still imports the good ones', async () => {
+      const m = await loadImport();
+      const text = [
+        'sku,brand,price,name_ro,categories,status',
+        'IMPX-1,Zellia,"99,90",Rucsac valid,backpacks,ACTIVE', // line 2 ok
+        ',Zellia,10,Fără SKU,,', // 3 no sku
+        'IMPX-1,Zellia,10,Duplicat,,', // 4 duplicate in file
+        'IMPX-3,Zellia,abc,Preț greșit,,', // 5 bad price
+        'IMPX-4,Zellia,10,,,', // 6 no ro name
+        'IMPX-5,Zellia,10,Categorie,nu-exista,', // 7 unknown category
+        'IMPX-6,Zellia,10,Rucsac valid,,', // 8 same slug as line 2 in this file
+        'IMP-001,Zellia,10,Alt nume,,maybe', // 9 bad status on an existing product
+        'IMPX-8,Zellia,"1 299,00",Cu spații în preț,,DRAFT', // 10 ok
+      ].join('\n');
+      const preview = m.previewCsv(text);
+      if (!preview.ok) throw new Error('preview failed');
+      const report = await m.runImport(await adminId(), text, preview.mapping, false);
+      if (!report.ok) throw new Error(report.code);
+      expect(report).toMatchObject({ created: 2, updated: 0, failed: 7 });
+      const byLine = Object.fromEntries(report.rows.map((r) => [r.line, r]));
+      expect(byLine[2]).toMatchObject({ action: 'create' });
+      expect(byLine[3]?.errors).toEqual([{ field: 'sku', code: 'required' }]);
+      expect(byLine[4]?.errors).toEqual([{ field: 'sku', code: 'duplicate_in_file' }]);
+      expect(byLine[5]?.errors).toEqual([{ field: 'price', code: 'invalid' }]);
+      expect(byLine[6]?.errors).toEqual([{ field: 'translations.ro.name', code: 'required' }]);
+      expect(byLine[7]?.errors).toEqual([
+        { field: 'categories', code: 'unknown_category', detail: 'nu-exista' },
+      ]);
+      expect(byLine[8]?.errors).toEqual([{ field: 'slug', code: 'slug_taken' }]);
+      expect(byLine[9]?.errors).toEqual([{ field: 'status', code: 'invalid' }]);
+      expect(byLine[10]).toMatchObject({ action: 'create' });
+      expect(await prisma.product.count({ where: { sku: { startsWith: 'IMPX' } } })).toBe(2);
+      expect((await prisma.product.findUniqueOrThrow({ where: { sku: 'IMPX-8' } })).priceBani).toBe(
+        129900,
+      );
+    });
+
+    it('refuses unusable files as a whole', async () => {
+      const m = await loadImport();
+      const admin = await adminId();
+      expect(m.previewCsv('')).toEqual({ ok: false, code: 'empty' });
+      expect(m.previewCsv('sku,price\n')).toEqual({ ok: false, code: 'empty' });
+      expect(m.previewCsv('sku\n"open')).toEqual({ ok: false, code: 'bad_csv' });
+      expect(await m.runImport(admin, 'price,name_ro\n10,x', ['price', 'name_ro'], true)).toEqual({
+        ok: false,
+        code: 'no_sku_column',
+      });
+      // a mapping may point a column at a field the user chose, and ignore a column with null
+      const r = await m.runImport(
+        admin,
+        'Cikkszám,Ár,Megjegyzés\nIMPX-9,10,x',
+        ['sku', 'price', null],
+        true,
+      );
+      expect(r).toMatchObject({ ok: true, failed: 1 }); // no name_ro column, so the new product is invalid
+    });
+
+    it('exports with the import column names and the export imports back unchanged', async () => {
+      const m = await loadImport();
+      const admin = await adminId();
+      const exported = await m.exportProductsCsv({ q: 'IMP-0' });
+      const parsed = m.parseCsv(exported);
+      expect(parsed.delimiter).toBe(';');
+      expect(exported.startsWith('﻿')).toBe(true);
+      const header = parsed.rows[0]!;
+      expect(header).toEqual(m.IMPORT_FIELDS.map((f) => f.key));
+      expect(parsed.rows.length - 1).toBe(20);
+      const row = (sku: string) =>
+        Object.fromEntries(header.map((h, i) => [h, parsed.rows.find((r) => r[0] === sku)![i]]));
+      expect(row('IMP-005')).toMatchObject({
+        price: '200,00',
+        categories: expect.stringContaining('travel'),
+      });
+
+      const preview = m.previewCsv(exported);
+      if (!preview.ok) throw new Error('preview failed');
+      const report = await m.runImport(admin, exported, preview.mapping, true);
+      expect(report).toMatchObject({ ok: true, created: 0, updated: 20, failed: 0 });
+
+      const template = m.parseCsv(await m.exportProductsCsv(null, true));
+      expect(template.rows).toHaveLength(2);
+      expect(template.rows[0]).toEqual(header);
+    });
+  });
 });

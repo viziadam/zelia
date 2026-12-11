@@ -2,6 +2,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { roundPrice, type Rounding } from '@/domain/margin';
 import {
   PRODUCT_LOCALES,
+  emptyFormInput,
   formatBaniInput,
   type ProductData,
   type ProductFormInput,
@@ -43,11 +44,10 @@ export type ProductListRow = {
 
 const LOW_STOCK = 3;
 
-export async function listProducts(f: ProductListFilters = {}) {
-  const pageSize = Math.min(100, Math.max(5, f.pageSize ?? 25));
-  const page = Math.max(1, Math.trunc(f.page ?? 1) || 1);
+/** The list filters as a Prisma condition (shared by the list and the CSV export). */
+export function productWhere(f: ProductListFilters): Prisma.ProductWhereInput {
   const q = f.q?.trim();
-  const where: Prisma.ProductWhereInput = {
+  return {
     ...(f.status && f.status !== 'all' ? { status: f.status } : {}),
     ...(f.categoryId ? { categories: { some: { categoryId: f.categoryId } } } : {}),
     ...(q
@@ -64,6 +64,12 @@ export async function listProducts(f: ProductListFilters = {}) {
     ...(f.stock === 'out' ? { supplierStock: { lte: 0 } } : {}),
     ...(f.stock === 'low' ? { supplierStock: { gt: 0, lte: LOW_STOCK } } : {}),
   };
+}
+
+export async function listProducts(f: ProductListFilters = {}) {
+  const pageSize = Math.min(100, Math.max(5, f.pageSize ?? 25));
+  const page = Math.max(1, Math.trunc(f.page ?? 1) || 1);
+  const where = productWhere(f);
   const orderBy: Prisma.ProductOrderByWithRelationInput[] =
     f.sort === 'sku'
       ? [{ sku: 'asc' }]
@@ -128,50 +134,7 @@ export type ProductEditData = {
 const s = (v: string | number | null | undefined) => (v == null ? '' : String(v));
 const money = formatBaniInput;
 
-export function emptyProductForm(): ProductFormInput {
-  const t = () => ({
-    name: '',
-    slug: '',
-    descriptionShort: '',
-    descriptionLong: '',
-    seoTitle: '',
-    seoDescription: '',
-    gpsrWarnings: '',
-  });
-  return {
-    sku: '',
-    manufacturerSku: '',
-    brand: '',
-    status: 'DRAFT',
-    variantGroupCode: '',
-    categoryIds: [],
-    primaryCategoryId: '',
-    translations: { ro: t(), hu: t(), en: t() },
-    price: '',
-    compareAtPrice: '',
-    marginPercentOverride: '',
-    minMarginPercentOverride: '',
-    supplierId: '',
-    supplierSku: '',
-    supplierProductId: '',
-    supplierUrl: '',
-    supplierPriceNetHuf: '',
-    supplierPriceGrossHuf: '',
-    stockBuffer: '0',
-    outOfStockBehavior: 'SHOW_SOLD_OUT',
-    heightCm: '',
-    widthCm: '',
-    depthCm: '',
-    weightKg: '',
-    volumeL: '',
-    gpsrManufacturerName: '',
-    gpsrManufacturerAddress: '',
-    gpsrManufacturerEmail: '',
-    seoCanonical: '',
-    packaging: [],
-    attributes: {},
-  };
-}
+export const emptyProductForm = emptyFormInput;
 
 export async function getProductForEdit(id: string): Promise<ProductEditData | null> {
   const p = await prisma.product.findUnique({
@@ -273,6 +236,26 @@ class Fail extends Error {
   }
 }
 
+/** SKU and per-language slug must be unique; returns the first clash with another product, if any. */
+export async function findSaveConflict(
+  db: Prisma.TransactionClient,
+  id: string | null,
+  d: ProductData,
+): Promise<SaveFailure | null> {
+  const skuOwner = await db.product.findUnique({ where: { sku: d.sku }, select: { id: true } });
+  if (skuOwner && skuOwner.id !== id) return { code: 'sku_taken' };
+  for (const locale of PRODUCT_LOCALES) {
+    const t = d.translations[locale];
+    if (!t) continue;
+    const clash = await db.productTranslation.findUnique({
+      where: { locale_slug: { locale, slug: t.slug } },
+      select: { productId: true },
+    });
+    if (clash && clash.productId !== id) return { code: 'slug_taken', locale };
+  }
+  return null;
+}
+
 /** Creates (id null) or updates a product with all its parts in one transaction. */
 export async function saveProduct(
   adminId: string,
@@ -295,17 +278,8 @@ export async function saveProduct(
         : null;
       if (id && !existing) throw new Fail({ code: 'not_found' });
 
-      const skuOwner = await tx.product.findUnique({ where: { sku: d.sku }, select: { id: true } });
-      if (skuOwner && skuOwner.id !== id) throw new Fail({ code: 'sku_taken' });
-      for (const locale of PRODUCT_LOCALES) {
-        const t = d.translations[locale];
-        if (!t) continue;
-        const clash = await tx.productTranslation.findUnique({
-          where: { locale_slug: { locale, slug: t.slug } },
-          select: { productId: true },
-        });
-        if (clash && clash.productId !== id) throw new Fail({ code: 'slug_taken', locale });
-      }
+      const conflict = await findSaveConflict(tx, id, d);
+      if (conflict) throw new Fail(conflict);
 
       // references must exist (the form could be stale or forged)
       if (d.categoryIds.length) {

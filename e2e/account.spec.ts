@@ -108,8 +108,14 @@ test.describe('customer account (ro)', () => {
 
     // a saved address pre-fills the checkout, and the order is tied to the account
     await page.goto('/cont/adrese');
-    await page.getByRole('button', { name: 'Adaugă o adresă' }).click();
     const form = page.getByRole('form', { name: 'Adaugă o adresă' });
+    // the click can land before hydration; retry only while the form is still closed
+    await expect(async () => {
+      if (!(await form.isVisible())) {
+        await page.getByRole('button', { name: 'Adaugă o adresă' }).click();
+      }
+      await expect(form).toBeVisible({ timeout: 2000 });
+    }).toPass();
     await form.getByLabel('Prenume', { exact: true }).fill('Ana');
     await form.getByLabel('Nume', { exact: true }).fill('Popescu');
     await form.getByLabel('Telefon', { exact: true }).fill('0721 234 567');

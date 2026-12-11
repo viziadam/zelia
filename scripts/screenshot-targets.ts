@@ -8,6 +8,8 @@ export type ScreenshotTarget = {
   addProducts?: string[];
   /** Clicks the tab/button with this accessible name before the shot. */
   click?: string;
+  /** Arbitrary page interaction before the shot. */
+  steps?: (page: import('playwright').Page) => Promise<void>;
 };
 
 /** Pages to capture per slice (Romanian default locale has no URL prefix). */
@@ -109,5 +111,32 @@ SCREENSHOT_TARGETS['S1.10'] = [
     name: 'admin-product-images',
     auth: 'admin',
     click: 'Képek',
+  },
+];
+
+SCREENSHOT_TARGETS['S1.11'] = [
+  { path: '/admin/products/import', name: 'admin-import-empty', auth: 'admin' },
+  {
+    path: '/admin/products/import',
+    name: 'admin-import-dry-run',
+    auth: 'admin',
+    steps: async (page) => {
+      const csv = [
+        'sku;brand;price;name_ro;name_hu;categories',
+        'SHOT-1;Zellia;129,99;Rucsac de oraș;Városi hátizsák;backpacks',
+        'SHOT-2;Zellia;nu e număr;Geantă greșită;;backpacks',
+        'SHOT-3;Zellia;49,90;Portofel;;nu-exista',
+        ';Zellia;10;Fără SKU;;',
+      ].join('\r\n');
+      await page.getByLabel(/CSV-fájl/).setInputFiles({
+        name: 'products.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(csv, 'utf8'),
+      });
+      await page.getByRole('button', { name: 'Fájl beolvasása' }).click();
+      await page.getByRole('heading', { name: 'Oszlopok leképezése' }).waitFor();
+      await page.getByRole('button', { name: 'Próbafuttatás' }).click();
+      await page.getByTestId('import-summary').waitFor();
+    },
   },
 ];

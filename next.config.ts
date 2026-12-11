@@ -7,7 +7,8 @@ const config: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
-  experimental: { authInterrupts: true },
+  // 4 MB: the product CSV import posts the file to a server action.
+  experimental: { authInterrupts: true, serverActions: { bodySizeLimit: '4mb' } },
 };
 
 export default withNextIntl(config);

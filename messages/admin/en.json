@@ -302,6 +302,63 @@
       "yes": "Yes",
       "unit": "Unit: {unit}"
     },
-    "pagination": "Pagination"
+    "pagination": "Pagination",
+    "import": {
+      "title": "Import products from CSV",
+      "back": "Back to products",
+      "intro": "The first row is the column header. Products are matched by SKU: an unknown SKU creates a product, a known one is updated. An empty cell never changes the existing value. Bad rows are skipped and listed.",
+      "template": "Download template",
+      "exportAll": "Export all products",
+      "file": "CSV file (up to 4 MB, 2000 rows)",
+      "read": "Read file",
+      "reading": "Reading…",
+      "mappingTitle": "Map columns",
+      "mappingHint": "Choose the product field each column goes into. Known headers are matched automatically.",
+      "column": "Column in the file",
+      "field": "Product field",
+      "skip": "— skip —",
+      "sample": "Sample from the first rows",
+      "rowsInFile": "{count, plural, one {# data row} other {# data rows}} in the file",
+      "dryRun": "Dry run",
+      "run": "Start import",
+      "working": "Working…",
+      "dryDone": "Dry run finished, nothing was changed: {created} new, {updated} updates, {failed} bad rows.",
+      "runDone": "Import finished: {created} created, {updated} updated, {failed} bad rows.",
+      "resultTitle": "Result per row",
+      "line": "Line",
+      "sku": "SKU",
+      "result": "Result",
+      "details": "Details",
+      "action": {
+        "create": "New product",
+        "update": "Update",
+        "error": "Error"
+      },
+      "onlyErrors": "Only bad rows",
+      "noErrors": "All rows are fine.",
+      "fieldError": "{field}: {reason}",
+      "code": {
+        "required": "required",
+        "invalid": "invalid value",
+        "too_long": "too long",
+        "duplicate_in_file": "the SKU appears more than once in the file",
+        "unknown_category": "unknown category key: {detail}",
+        "unknown_supplier": "unknown supplier code: {detail}",
+        "slug_taken": "the URL slug is already in use",
+        "sku_taken": "the SKU is already in use",
+        "not_found": "product not found",
+        "bad_reference": "invalid reference"
+      },
+      "fileError": {
+        "empty": "The file is empty or has only a header.",
+        "too_large": "The file is larger than 4 MB.",
+        "too_many_rows": "The file has more than 2000 rows. Split it into parts.",
+        "bad_csv": "The file is not valid CSV (unclosed quote).",
+        "no_sku_column": "No column is mapped to the “sku” field.",
+        "generic": "The operation failed."
+      },
+      "importButton": "Import",
+      "exportButton": "CSV export"
+    }
   }
 }
