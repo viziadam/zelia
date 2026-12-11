@@ -102,8 +102,9 @@ export default async function LocaleLayout({
         >
           {tc('skipToContent')}
         </a>
-        <Topbar messages={topbarMessages} label={tTop('region')} />
+        {/* Before the top bar: it overlays that bar (position absolute at the very top). */}
         <LocaleSuggestion />
+        <Topbar messages={topbarMessages} label={tTop('region')} />
         <SiteHeader />
         <main id="content">{children}</main>
         <SiteFooter />

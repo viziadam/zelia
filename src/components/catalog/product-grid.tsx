@@ -42,6 +42,8 @@ export function ProductGrid({ cards, total, page, pageCount, categoryKey, search
 
   return (
     <div>
+      {/* Keeps the heading order valid: the cards' titles are h3. */}
+      <h2 className="sr-only">{t('productList')}</h2>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-3">
         {all.map((p, i) => (
           <li key={p.id}>

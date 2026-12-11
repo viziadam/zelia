@@ -133,6 +133,7 @@
     "cta": "Back to the home page"
   },
   "catalog": {
+    "productList": "Product list",
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "readMore": "more",

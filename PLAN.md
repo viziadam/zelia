@@ -62,7 +62,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.4 | Irányítópult | kész |
 | S3.5 | Riportok | kész |
 | S3.6 | Admin angolul és fordításkezelés | kész |
-| S3.7 | Végső minőségi kör | folyamatban |
+| S3.7 | Végső minőségi kör | kész |
 
 
 ## Szeletenkénti tervek

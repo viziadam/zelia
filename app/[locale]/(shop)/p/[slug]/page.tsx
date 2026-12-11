@@ -344,7 +344,11 @@ export default async function ProductPage({ params }: Props) {
               />
             ) : null}
 
-            <Accordion items={accordionItems} defaultOpen={['description', 'specs']} />
+            <Accordion
+              items={accordionItems}
+              defaultOpen={['description', 'specs']}
+              headingLevel={2}
+            />
           </div>
         </div>
       </div>

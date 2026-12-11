@@ -34,7 +34,7 @@ export function LocaleSuggestion() {
     // 40 px shift counts as layout shift (CLS, Lighthouse).
     <div className="relative z-40 h-0">
       <div className="absolute inset-x-0 top-0 border-b border-border-subtle bg-accent-pine-soft text-accent-pine shadow-sm">
-        <div className="container-shop flex min-h-10 items-center justify-center gap-3 text-body-sm">
+        <div className="container-shop flex h-8 items-center justify-center gap-3 text-body-sm">
           <span lang={target}>{t(`${key}.text`)}</span>
           <Link
             lang={target}
@@ -52,7 +52,7 @@ export function LocaleSuggestion() {
               localStorage.setItem(DISMISS_KEY, '1');
               window.dispatchEvent(new Event('locale-suggestion-dismissed'));
             }}
-            className="-mr-2 inline-flex size-10 items-center justify-center"
+            className="-mr-1 inline-flex size-8 items-center justify-center"
           >
             <X aria-hidden strokeWidth={1.5} className="size-4" />
           </button>
