@@ -38,7 +38,8 @@
     "settings": "Settings",
     "audit": "Audit log",
     "redirects": "Redirects",
-    "returns": "Returns"
+    "returns": "Returns",
+    "translations": "Translations"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1987,6 +1988,39 @@
         "hufFlat": "Flat-rate tax"
       },
       "noRate": "No exchange rate is saved, so the percentages of the converted limits cannot be calculated."
+    }
+  },
+  "translations": {
+    "title": "Translations",
+    "intro": "Missing or incomplete translations by type. Romanian is the base language; where the Hungarian or English version is missing, the shop shows Romanian.",
+    "allComplete": "All translations are complete.",
+    "summary": "{incomplete} incomplete of {total}",
+    "onlyMissing": "Incomplete only",
+    "item": "Item",
+    "status": "Status",
+    "complete": "Complete",
+    "missing": "Missing",
+    "edit": "Edit",
+    "noEditor": "No editor yet",
+    "empty": "There are no items of this type.",
+    "localeLabel": "Language",
+    "providerOff": "Machine translation is not enabled (a translation service can be connected later).",
+    "typesNav": "Translation types",
+    "type": {
+      "products": "Products",
+      "categories": "Categories",
+      "attributes": "Attributes",
+      "attributeOptions": "Attribute values",
+      "pages": "Static pages",
+      "emailTemplates": "E-mail templates",
+      "homepageBlocks": "Homepage blocks",
+      "banners": "Banners",
+      "announcements": "Announcement bar",
+      "topbar": "Top bar messages",
+      "shipping": "Shipping methods",
+      "payment": "Payment methods",
+      "coupons": "Coupons",
+      "promotions": "Promotions"
     }
   }
 }

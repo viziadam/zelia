@@ -895,3 +895,49 @@ SCREENSHOT_TARGETS['S3.5'] = [
     after: s35Cleanup,
   },
 ];
+
+// ───────────── S3.6: translations view and admin in English ─────────────
+
+const s36: { bannerId?: string } = {};
+
+const s36Seed = async () => {
+  const db = await s27Db();
+  s36.bannerId = `shot-trl-${Date.now().toString(36)}`;
+  await db.query(`INSERT INTO "Banner" (id, position, enabled) VALUES ($1, 99, false)`, [
+    s36.bannerId,
+  ]);
+  await db.query(
+    `INSERT INTO "BannerTranslation" ("bannerId", locale, title) VALUES ($1, 'ro', 'Doar în română')`,
+    [s36.bannerId],
+  );
+};
+
+const s36Cleanup = async () => {
+  const db = await s27Db();
+  if (s36.bannerId) await db.query(`DELETE FROM "Banner" WHERE id = $1`, [s36.bannerId]);
+  s36.bannerId = undefined;
+};
+
+const switchToEnglish = async (page: import('playwright').Page) => {
+  await page.getByRole('button', { name: 'Felhasználói menü' }).click();
+  await page.getByRole('menuitem', { name: 'English' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Translations' }).waitFor();
+  await page.waitForLoadState('networkidle');
+};
+
+SCREENSHOT_TARGETS['S3.6'] = [
+  {
+    path: '/admin/translations?type=banners',
+    name: 'admin-translations-banners',
+    auth: 'admin',
+    before: s36Seed,
+    after: s36Cleanup,
+  },
+  { path: '/admin/translations?type=products', name: 'admin-translations-products', auth: 'admin' },
+  {
+    path: '/admin/translations?type=products&missing=1',
+    name: 'admin-translations-en',
+    auth: 'admin',
+    steps: switchToEnglish,
+  },
+];

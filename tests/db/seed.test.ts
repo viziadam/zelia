@@ -7000,4 +7000,89 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(p.range!.from.toISOString()).toBe('2032-04-30T21:00:00.000Z');
     });
   });
+  describe('translations overview (S3.6)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      return import('../../src/server/admin/translations');
+    };
+    const bannerIds: string[] = [];
+    const messageIds: string[] = [];
+
+    afterAll(async () => {
+      await prisma.banner.deleteMany({ where: { id: { in: bannerIds } } });
+      await prisma.announcementBarMessage.deleteMany({ where: { id: { in: messageIds } } });
+    });
+
+    it('lists banners with the languages they still miss and drops them once translated', async () => {
+      const { listTranslationItems } = await load();
+      const banner = await prisma.banner.create({
+        data: {
+          translations: { create: [{ locale: 'ro', title: `Reducere ${RUN}` }] },
+        },
+      });
+      bannerIds.push(banner.id);
+      const find = async () =>
+        (await listTranslationItems('banners')).find((i) => i.id === banner.id)!;
+
+      let item = await find();
+      expect(item.label).toBe(`Reducere ${RUN}`);
+      expect(item.missing).toEqual(['hu', 'en']);
+      expect(item.href).toBe(`/admin/homepage/banners/${banner.id}`);
+
+      await prisma.bannerTranslation.create({
+        data: { bannerId: banner.id, locale: 'hu', title: `Akció ${RUN}` },
+      });
+      await prisma.bannerTranslation.create({
+        data: { bannerId: banner.id, locale: 'en', title: '   ' },
+      });
+      item = await find();
+      expect(item.missing).toEqual(['en']);
+
+      await prisma.bannerTranslation.update({
+        where: { bannerId_locale: { bannerId: banner.id, locale: 'en' } },
+        data: { title: `Sale ${RUN}` },
+      });
+      expect((await find()).missing).toEqual([]);
+    });
+
+    it('flags an announcement line without a Hungarian text', async () => {
+      const { listTranslationItems } = await load();
+      const m = await prisma.announcementBarMessage.create({
+        data: {
+          translations: {
+            create: [
+              { locale: 'ro', text: `Livrare gratuită ${RUN}` },
+              { locale: 'en', text: `Free delivery ${RUN}` },
+            ],
+          },
+        },
+      });
+      messageIds.push(m.id);
+      const item = (await listTranslationItems('announcements')).find((i) => i.id === m.id)!;
+      expect(item.missing).toEqual(['hu']);
+    });
+
+    it('applies the product rule: a name plus a short or long description', async () => {
+      const { listTranslationItems } = await load();
+      const products = await listTranslationItems('products');
+      expect(products.length).toBeGreaterThan(0);
+      const seeded = await prisma.productTranslation.findFirst({
+        where: { locale: 'en', descriptionShort: { not: null } },
+        select: { productId: true },
+      });
+      expect(seeded).not.toBeNull();
+      expect(products.find((p) => p.id === seeded!.productId)?.missing).not.toContain('en');
+    });
+
+    it('builds the overview with a summary per type', async () => {
+      const { getTranslationOverview } = await load();
+      const { overview, items } = await getTranslationOverview();
+      expect(overview.map((o) => o.key)).toContain('shipping');
+      const banners = overview.find((o) => o.key === 'banners')!.summary;
+      expect(banners.total).toBe(items.banners.length);
+      expect(banners.incomplete).toBe(items.banners.filter((i) => i.missing.length > 0).length);
+    });
+  });
 });

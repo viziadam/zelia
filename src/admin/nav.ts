@@ -45,6 +45,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { key: 'reviews', href: '/admin/reviews', area: 'reviews', icon: 'star' },
       { key: 'content', href: '/admin/content', area: 'content', icon: 'file-text' },
       { key: 'redirects', href: '/admin/redirects', area: 'content', icon: 'corner-down-right' },
+      { key: 'translations', href: '/admin/translations', area: 'content', icon: 'languages' },
     ],
   },
   {

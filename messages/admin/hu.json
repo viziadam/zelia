@@ -38,7 +38,8 @@
     "settings": "Beállítások",
     "audit": "Napló",
     "redirects": "Átirányítások",
-    "returns": "Visszaküldések"
+    "returns": "Visszaküldések",
+    "translations": "Fordítások"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1987,6 +1988,39 @@
         "hufFlat": "Átalányadó"
       },
       "noRate": "Nincs elmentett árfolyam, ezért az átváltott határok százaléka nem számolható."
+    }
+  },
+  "translations": {
+    "title": "Fordítások",
+    "intro": "A hiányzó vagy hiányos fordítások típusonként. A román az alapnyelv; ha a magyar vagy angol változat hiányzik, a webshop a románt mutatja.",
+    "allComplete": "Minden fordítás kész.",
+    "summary": "{incomplete} hiányos / {total}",
+    "onlyMissing": "Csak a hiányosak",
+    "item": "Tétel",
+    "status": "Állapot",
+    "complete": "Kész",
+    "missing": "Hiányzik",
+    "edit": "Szerkesztés",
+    "noEditor": "Nincs szerkesztő még",
+    "empty": "Ebben a típusban nincs tétel.",
+    "localeLabel": "Nyelv",
+    "providerOff": "A gépi fordítás nincs bekapcsolva (a fordítószolgáltatás később köthető be).",
+    "typesNav": "Fordítási típusok",
+    "type": {
+      "products": "Termékek",
+      "categories": "Kategóriák",
+      "attributes": "Tulajdonságok",
+      "attributeOptions": "Tulajdonságértékek",
+      "pages": "Statikus oldalak",
+      "emailTemplates": "E-mail-sablonok",
+      "homepageBlocks": "Főoldali blokkok",
+      "banners": "Bannerek",
+      "announcements": "Hirdetménysáv",
+      "topbar": "Felső sáv üzenetei",
+      "shipping": "Szállítási módok",
+      "payment": "Fizetési módok",
+      "coupons": "Kuponok",
+      "promotions": "Akciók"
     }
   }
 }

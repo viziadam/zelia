@@ -61,7 +61,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.3 | Számlázó adapter | kész |
 | S3.4 | Irányítópult | kész |
 | S3.5 | Riportok | kész |
-| S3.6 | Admin angolul és fordításkezelés | todo |
+| S3.6 | Admin angolul és fordításkezelés | kész |
 | S3.7 | Végső minőségi kör | todo |
 
 
@@ -369,3 +369,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/reports.ts` (betöltők a rendelések pillanatképeiből – az EPR a rendelési tétel csomagolási pillanatképéből, így visszamenőleg is helyes), CSV útvonal `/api/admin/reports/[report]` (owner, auditnapló).
 - Admin: Riportok oldal (`/admin/reports`, owner): fülek (Értékesítés, Árrés, EPR, Hűségpontok, Kuponok, Adóhatár havonta), hónap- vagy dátum-szűrő, táblázatok, CSV letöltés.
 - Tesztek: unit (EPR kg ismert adathalmazon, kerekítés, hónaphatárok óraátállításnál, értékesítés, árrés, kötelezettség, kuponok), DB (ismert tesztadat → EPR CSV kg-ok), e2e (riportok megnyitása, EPR CSV letöltés, operátor tiltva); képernyőkép S3.5.
+
+- Domain `src/domain/translations.ts` (+ tests): per-type required fields, `missingLocales`, summary per type (HU/EN gaps; RO is the fallback base).
+- Server `src/server/admin/translations.ts`: loaders for products, categories, attributes, options, pages, e-mail templates, homepage blocks, banners, announcement/topbar lines, shipping, payment, coupons, promotions; edit links where an admin editor exists.
+- `TranslationProvider` interface + `NoopTranslationProvider` in `src/server/translation/` (+ test); no machine-translate button yet.
+- UI: `/admin/translations` (type tabs with counts, list of items with missing locales, link to editor), nav item (area `content`), hu/en messages.
+- Admin English: unit guard that every literal `t('…')` key in admin code exists in hu+en; e2e walks every admin page in English and finds no raw keys.
+- Tests: unit + DB test of loader, e2e (owner sees missing HU/EN of a seeded product; English UI), screenshots S3.6.
