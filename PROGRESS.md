@@ -6,7 +6,7 @@ A szeletek bejegyzései időrendben kerülnek ide (formátum: `AGENTS.md`). A ki
 A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, mit választottál ideiglenesen, hol állítható.
 
 - Bolt neve, logója, domainje – ideiglenesen `{{BRAND}}` / `{{DOMAIN}}` (env)
-- Ág-stratégia – az AGENTS.md trunk-based `main`-t ír, de a környezet kijelölt fejlesztői ága `claude/compassionate-meitner-btuyqv`; ide commitolok és pusholok, a `main`-be merge a tulajdonos döntése
+- Ág-stratégia – az AGENTS.md trunk-based `main`-t ír, de a környezet kijelölt fejlesztői ága `claude/compassionate-meitner-btuyqv`; ide commitolok és pusholok minden szelet után (PR #1 nyitva a `main` felé), a merge a tulajdonos döntése
 - GPSR gyártói adatok, eladói cégadatok, légitársasági kabinméretek – a seedben helyőrző; adminból szerkeszthető lesz (S1.10, S1.14)
 - Staging szerver – amíg nincs `STAGING_*` titok, a telepítő job kihagyódik; a haladás a `docs/progress` képernyőképein látható
 - Stripe-hozzáférés – ideiglenesen offline mock (csak nem éles módban); élesben `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` kell (S1.14-től adminból)
@@ -23,6 +23,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Hírlevél – az elhagyott kosár emlékeztető 24 óra tétlenség után megy ki, csak aktív (megerősített) feliratkozó, bejelentkezett vásárlónak, kosaranként egyszer; adminból állítható (0 = ki). A küldő cím/domain (SPF/DKIM) és a külső hírlevél-szolgáltató (pl. Brevo) még nyitott
 - Értékelések – a kérő e-mail 7 nappal a kézbesítés után megy ki (rendelésenként egyszer), az értékelés jóváhagyásért 0 bónuszpont jár; mindkettő adminból állítható (Értékelések). Az értékelések a termék összes változatán közösek
 - Termékfeedek – a compari.ro XML elemnevei saját feltevésen alapulnak, a partneri specifikációval ellenőrizni kell; a terméken még nincs vonalkód (GTIN), ezért a Google feedben `identifier_exists=no` szerepel, ha nincs gyártói cikkszám; a feedcímek kulcsa az adminban újragenerálható
+- Visszaküldések (RMA) – ideiglenesen csak az admin rögzíti az igényt (nincs vásárlói űrlap, nincs állapot-e-mail a vásárlónak); a szállítási díj visszatérítése az operátor döntése (a javasolt összeg csak a visszaküldött darabok értéke, szerkeszthető); a hűségpontok a visszatérített rész arányában vonódnak vissza
 
 ## Napló
 
@@ -256,3 +257,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 13 unit (kimenetek újraparszolva fast-xml-parserrel és parseCsv-vel), 5 DB, 3 e2e – zöld; teljes csomag 816 unit + teljes e2e zöld
 - Megnézhető: docs/progress/S2.8/
 - Nyitott: TODO(owner-decision) compari.ro elemnevek ellenőrzése a partneri specifikációval; GTIN a terméken még nincs (identifier_exists=no) → Döntésre vár
+
+## S2.9 – Admin vásárlók és visszaküldések (RMA) (2026-12-11)
+- Kész: vásárlók modul (`/admin/customers`: lista keresés/hírlevél/címke/törlési kérelem szűrővel, összes költés – a lemondott és fizetetlen rendelések nélkül, a visszatérítés levonásával –, pontegyenleg, hírlevél-állapot; adatlap rendelés-előzménnyel, címkék szerkesztése, GDPR export JSON-ban és anonimizálás: a hírlevél-sor és a név az értékelésen is törlődik, a rendelések a könyvelés miatt megmaradnak, a napló nem tartalmaz e-mail címet); visszaküldések (RMA: `/admin/returns`, igény rögzítése a kézbesített rendelés oldalán tételenként és darabra, igényelve → jóváhagyva → megérkezett → visszatérítve vagy elutasítva; kártyánál a fizetési adapteren át, utánvétnél kézi rögzítéssel; a rendelés „Visszaküldés folyamatban”, majd nyitott igény nélkül vissza „Kézbesítve”-re, teljes visszatérítésnél „Visszatérítve”); a hűségpontok a visszatérített rész arányában, teljes visszatérítésnél teljesen visszavonódnak (a megfizetett pontok vissza is járnak); minden lépés az idővonalon és a naplóban
+- Tesztek: 18 unit (állapotgép, mennyiségek, ellenőrzés, pontarány, költés, címkék, szűrők), 7 DB (kártyás lánc igény → visszatérítés mockkal → pontok visszavonva, részleges utánvét, versenyhelyzet, szűrők, vásárlói lista, GDPR), 3 e2e + 1 jogosultság – zöld; teljes csomag 841 unit + 134 e2e
+- Megnézhető: docs/progress/S2.9/
+- Nyitott: nincs vásárlói oldali visszaküldési űrlap és nincs e-mail a vásárlónak a visszaküldés állapotáról (az igényt az admin rögzíti) → TODO(owner-decision) Döntésre vár; a szállítási díj visszatérítése az operátor döntése (az összeg szerkeszthető)

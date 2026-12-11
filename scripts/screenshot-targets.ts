@@ -492,3 +492,100 @@ SCREENSHOT_TARGETS['S2.7'] = [
 ];
 
 SCREENSHOT_TARGETS['S2.8'] = [{ path: '/admin/feeds', name: 'admin-feeds', auth: 'admin' }];
+
+// ───────────── S2.9: customers and returns ─────────────
+
+const S29_EMAIL = 'screenshots-s29@example.test';
+const s29Ids = { customer: '', order: '', ret: '' };
+
+const s29Cleanup = async () => {
+  const db = await s27Db();
+  await db.query(`DELETE FROM "Order" WHERE email = $1`, [S29_EMAIL]);
+  await db.query(`DELETE FROM "Customer" WHERE email = $1`, [S29_EMAIL]);
+};
+
+/** A customer with a delivered order of two trolleys, one of them claimed back and received. */
+const s29Seed = async () => {
+  await s29Cleanup();
+  const { randomUUID } = await import('node:crypto');
+  const db = await s27Db();
+  const customer = randomUUID();
+  const order = randomUUID();
+  const item = randomUUID();
+  const ret = randomUUID();
+  Object.assign(s29Ids, { customer, order, ret });
+  await db.query(
+    `INSERT INTO "Customer" (id, email, "firstName", "lastName", locale, tags, "newsletterOptIn", "updatedAt")
+     VALUES ($1, $2, 'Ioana', 'Popescu', 'ro', '{vip,cadou}', true, now())`,
+    [customer, S29_EMAIL],
+  );
+  await db.query(
+    `INSERT INTO "Order" (id, "publicId", status, "customerId", locale, email, phone, "shipFirstName", "shipLastName", "shipCounty",
+       "shipCity", "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+       "shippingMethodCode", "shippingMethodName", "termsAcceptedAt", "deliveredAt", "updatedAt")
+     VALUES ($1, $2, 'RETURN_IN_PROGRESS', $3, 'ro', $4, '+40721000111', 'Ioana', 'Popescu', 'Cluj', 'Cluj-Napoca',
+       'Strada Memorandumului 10', '400114', 'HU_SUBJECT_EXEMPT', 35000, 37000, 'COD', 'COD', 'courier', 'Curier', now(), now(), now())`,
+    [order, `screenshots-s29-${order}`, customer, S29_EMAIL],
+  );
+  await db.query(
+    `INSERT INTO "OrderItem" (id, "orderId", sku, name, "variantLabel", quantity, "unitPriceBani", "lineTotalBani")
+     VALUES ($1, $2, 'PPB088-ALB-S', 'Troler polipropilenă', 'Albastru · S', 2, 17500, 35000)`,
+    [item, order],
+  );
+  await db.query(
+    `INSERT INTO "ReturnRequest" (id, "orderId", status, reason, note) VALUES ($1, $2, 'RECEIVED', 'Prea mare pentru bagajul de cabină', 'Colet primit în depozit.')`,
+    [ret, order],
+  );
+  await db.query(
+    `INSERT INTO "ReturnItem" (id, "returnId", "orderItemId", quantity) VALUES ($1, $2, $3, 1)`,
+    [randomUUID(), ret, item],
+  );
+};
+
+const s29Go =
+  (path: () => string): ScreenshotTarget['steps'] =>
+  async (page) => {
+    await page.goto(`${new URL(page.url()).origin}${path()}`);
+    await page.waitForLoadState('networkidle');
+  };
+
+SCREENSHOT_TARGETS['S2.9'] = [
+  {
+    path: '/admin/returns?q=screenshots-s29',
+    name: 'admin-returns',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+  },
+  {
+    path: '/admin/returns',
+    name: 'admin-return-detail',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+    steps: s29Go(() => `/admin/returns/${s29Ids.ret}`),
+  },
+  {
+    path: '/admin/orders',
+    name: 'admin-order-returns',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+    steps: s29Go(() => `/admin/orders/${s29Ids.order}`),
+  },
+  {
+    path: '/admin/customers?q=screenshots-s29',
+    name: 'admin-customers',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+  },
+  {
+    path: '/admin/customers',
+    name: 'admin-customer-detail',
+    auth: 'admin',
+    before: s29Seed,
+    after: s29Cleanup,
+    steps: s29Go(() => `/admin/customers/${s29Ids.customer}`),
+  },
+];

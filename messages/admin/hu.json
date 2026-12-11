@@ -37,7 +37,8 @@
     "integrations": "Integrációk",
     "settings": "Beállítások",
     "audit": "Napló",
-    "redirects": "Átirányítások"
+    "redirects": "Átirányítások",
+    "returns": "Visszaküldések"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -675,7 +676,13 @@
       "system": "Rendszer",
       "customer": "Vásárló",
       "forwardFailed": "A beszállítónak továbbítás nem sikerült ({attempt}/{max}. próba)",
-      "withdrawalRequested": "Az ügyfél elállást jelzett az űrlapon"
+      "withdrawalRequested": "Az ügyfél elállást jelzett az űrlapon",
+      "refundedManual": "Visszatérítés rögzítve (kézi kifizetés): {amount}",
+      "return_requested": "Visszaküldési igény rögzítve ({units} db)",
+      "return_approved": "Visszaküldés jóváhagyva",
+      "return_received": "A visszaküldött csomag megérkezett",
+      "return_rejected": "Visszaküldés elutasítva",
+      "return_refunded": "Visszaküldés visszatérítve: {amount}; visszavont pontok: {points}"
     },
     "emailKind": {
       "order_confirmation": "visszaigazolás",
@@ -1445,6 +1452,191 @@
       "no_brand": "nincs márka (kimarad)",
       "no_identifier": "nincs gyártói cikkszám vagy vonalkód",
       "image_format": "SVG kép (a csatornák nem fogadják el)"
+    }
+  },
+  "returns": {
+    "title": "Visszaküldések",
+    "intro": "A kézbesített rendelésekre rögzített visszaküldési igények. A visszatérítéskor a rendelés hűségpontjai is visszavonódnak.",
+    "status": {
+      "REQUESTED": "Igényelve",
+      "APPROVED": "Jóváhagyva",
+      "RECEIVED": "Megérkezett",
+      "REFUNDED": "Visszatérítve",
+      "REJECTED": "Elutasítva"
+    },
+    "filter": {
+      "tabs": "Állapot szerinti szűrés",
+      "all": "Mind"
+    },
+    "search": "Keresés",
+    "searchPlaceholder": "Rendelésszám (#1001), név vagy e-mail",
+    "apply": "Szűrés",
+    "reset": "Törlés",
+    "empty": "Nincs a szűrésnek megfelelő visszaküldés.",
+    "col": {
+      "order": "Rendelés",
+      "date": "Igény ideje",
+      "customer": "Vásárló",
+      "status": "Állapot",
+      "units": "Darab",
+      "refund": "Visszatérítés"
+    },
+    "pagination": "Lapozás",
+    "prev": "Előző",
+    "next": "Következő",
+    "page": "{page}. oldal / {pages}",
+    "panel": {
+      "title": "Visszaküldések",
+      "add": "Visszaküldés rögzítése",
+      "notAvailable": "Visszaküldés csak kézbesített rendelésre rögzíthető."
+    },
+    "new": {
+      "title": "Új visszaküldés",
+      "units": "Visszaküldött darabok",
+      "left": "még {count} db küldhető vissza",
+      "qty": "Darab",
+      "reason": "Ok",
+      "note": "Megjegyzés (belső)",
+      "submit": "Igény rögzítése",
+      "nothingLeft": "Minden tétel visszaküldési igénnyel le van fedve."
+    },
+    "detail": {
+      "back": "Vissza a visszaküldésekhez",
+      "title": "Visszaküldés – #{number}",
+      "claim": "Az igény",
+      "reason": "Ok",
+      "note": "Megjegyzés",
+      "order": "Rendelés",
+      "customer": "Vásárló",
+      "payment": "Fizetés",
+      "items": "Tételek",
+      "product": "Termék",
+      "returned": "Visszaküldve",
+      "line": "Tétel értéke",
+      "suggested": "Javasolt visszatérítés",
+      "orderRefunded": "A rendelésből eddig visszatérítve",
+      "refunded": "Visszatérítve",
+      "points": "Hűségpontok",
+      "pointsLine": "A rendelés {earned} pontot hozott, ebből eddig {reverted} pont lett visszavonva.",
+      "pointsGuest": "Vendég rendelés: nincs hűségpont."
+    },
+    "actions": {
+      "title": "Műveletek",
+      "none": "Ehhez az igényhez nincs további művelet.",
+      "APPROVED": "Jóváhagyás",
+      "RECEIVED": "Megérkezett",
+      "REJECTED": "Elutasítás",
+      "moved": "Az igény állapota: {status}.",
+      "confirmReject": "Biztosan elutasítod ezt a visszaküldést?"
+    },
+    "refund": {
+      "title": "Visszatérítés",
+      "hintCard": "A kártyás összeg a fizetési szolgáltatón át megy vissza. Még visszatéríthető: {amount}.",
+      "hintCod": "Utánvét: a pénzt te utalod vissza, itt rögzíted. Még visszatéríthető: {amount}.",
+      "amount": "Összeg (RON)",
+      "submit": "Visszatérítés",
+      "confirm": "Visszatérítesz {amount} RON-t? Ez nem vonható vissza.",
+      "done": "A visszatérítés kész, {points} hűségpont visszavonva.",
+      "pointsNote": "A hűségpontok a visszatérített rész arányában vonódnak vissza; teljes visszatérítésnél az összes."
+    },
+    "fieldError": {
+      "required": "Kötelező.",
+      "too_long": "Túl hosszú.",
+      "none": "Adj meg legalább egy darabot.",
+      "exceeds": "Többet adtál meg, mint ami visszaküldhető.",
+      "invalid_quantity": "Érvénytelen darabszám.",
+      "invalid_amount": "Érvénytelen összeg."
+    },
+    "error": {
+      "not_found": "Nem található.",
+      "conflict": "Közben megváltozott. Frissítsd az oldalt.",
+      "order_not_returnable": "Csak kézbesített rendelésre rögzíthető visszaküldés.",
+      "invalid": "Ellenőrizd a megadott adatokat.",
+      "invalid_input": "Érvénytelen adat.",
+      "transition_not_allowed": "Ez az állapotváltás nem engedélyezett.",
+      "wrong_status": "A visszatérítéshez az igénynek „Megérkezett” állapotban kell lennie.",
+      "refund_invalid": "A visszatérítés összege nem megfelelő.",
+      "provider_unavailable": "A fizetési szolgáltató nem érhető el.",
+      "provider_error": "A visszatérítés nem sikerült a fizetési szolgáltatónál."
+    }
+  },
+  "customers": {
+    "title": "Vásárlók",
+    "countLabel": "{count, plural, one {# vásárló} other {# vásárló}}",
+    "views": "Nézetek",
+    "view": {
+      "all": "Mind",
+      "deletion": "Törlési kérelem"
+    },
+    "search": "Keresés",
+    "searchPlaceholder": "Név, e-mail vagy telefon",
+    "filter": {
+      "newsletter": "Hírlevél",
+      "any": "Mind",
+      "subscribed": "Feliratkozott",
+      "not_subscribed": "Nincs feliratkozva",
+      "tag": "Címke"
+    },
+    "apply": "Szűrés",
+    "reset": "Törlés",
+    "empty": "Nincs a szűrésnek megfelelő vásárló.",
+    "col": {
+      "customer": "Vásárló",
+      "orders": "Rendelések",
+      "spent": "Összes költés",
+      "points": "Pontok",
+      "newsletter": "Hírlevél",
+      "tags": "Címkék",
+      "since": "Regisztrált"
+    },
+    "subscribed": "Feliratkozott",
+    "notSubscribed": "Nem",
+    "deletionBadge": "Törlést kért",
+    "pagination": "Lapozás",
+    "prev": "Előző",
+    "next": "Következő",
+    "page": "{page}. oldal / {pages}",
+    "detail": {
+      "back": "Vissza a vásárlókhoz",
+      "anonymizedTitle": "Anonimizált vásárló",
+      "anonymized": "Anonimizálva",
+      "orders": "Rendelések",
+      "spent": "Összes költés",
+      "points": "Beváltható pont",
+      "pending": "Függő pont",
+      "profile": "Adatok",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "language": "Nyelv",
+      "newsletter": "Hírlevél",
+      "since": "Regisztrált",
+      "reviews": "Értékelések",
+      "addresses": "Címek",
+      "orderHistory": "Rendelések",
+      "noOrders": "Még nincs rendelése."
+    },
+    "tags": {
+      "title": "Címkék",
+      "label": "Címkék",
+      "hint": "Vesszővel elválasztva, legfeljebb 10.",
+      "save": "Mentés",
+      "saved": "A címkék mentve."
+    },
+    "gdpr": {
+      "title": "Adatkezelés (GDPR)",
+      "hint": "Az export a vásárló összes adatát tartalmazza. Az anonimizálás törli a személyes adatokat és a hírlevél-feliratkozást; a rendelések a számviteli megőrzés miatt megmaradnak, de leválnak a fiókról.",
+      "export": "Adatok exportja (JSON)",
+      "anonymize": "Anonimizálás",
+      "confirmAnonymize": "Az anonimizálás nem vonható vissza. Biztosan folytatod?",
+      "anonymized": "A fiók anonimizálva.",
+      "alreadyDone": "A fiók anonimizálva van, további művelet nincs.",
+      "deletionRequested": "A vásárló törlést kért."
+    },
+    "error": {
+      "not_found": "Nem található.",
+      "tags_too_many": "Legfeljebb 10 címke adható meg.",
+      "tags_too_long": "Egy címke legfeljebb 30 karakter lehet.",
+      "already_anonymized": "A fiók már anonimizálva van."
     }
   }
 }

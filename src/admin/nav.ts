@@ -10,6 +10,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { key: 'dashboard', href: '/admin', area: 'dashboard', icon: 'layout-dashboard' },
       { key: 'orders', href: '/admin/orders', area: 'orders', icon: 'receipt' },
+      { key: 'returns', href: '/admin/returns', area: 'orders', icon: 'undo' },
       { key: 'products', href: '/admin/products', area: 'products', icon: 'package' },
       { key: 'categories', href: '/admin/categories', area: 'categories', icon: 'folder-tree' },
       {

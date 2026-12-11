@@ -50,7 +50,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S2.6 | Hírlevél | kész |
 | S2.7 | Értékelések | kész |
 | S2.8 | Termékfeedek | kész |
-| S2.9 | Admin vásárlók és visszaküldések | todo |
+| S2.9 | Admin vásárlók és visszaküldések | kész |
 
 ## R3 – Integráció, riportok, finomhangolás
 
@@ -324,3 +324,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Route: `app/api/feeds/[file]/route.ts` – `google.xml`, `meta.csv`, `compari.xml`, `?lang=ro|hu|en`, token compared in constant time; wrong token or disabled feed = plain 404; `noindex`, short cache; `/api/feeds` stays out of robots.
 - Admin: `/admin/feeds` – per feed: URL per language (with token), on/off, product counts and the list of products with problems; regenerate token.
 - Tests: unit; DB tests (inclusion rules, sale price, stock, token, per-language); e2e: token/404 rules, valid XML/CSV, admin page; screenshots S2.8.
+
+### S2.9 – Admin vásárlók és visszaküldések (RMA)
+Állapot: kész
+- Domain (teszt előbb): `src/domain/rma.ts` – visszaküldés állapotgépe (igényelve → jóváhagyva → megérkezett → visszatérítve; elutasítás), visszaküldhető mennyiség tételenként (a nem elutasított igények levonásával), űrlap-ellenőrzés, javasolt visszatérítés, a pontvisszavonás aránya részleges visszatérítésnél; `src/domain/customer-admin.ts` – összes költés (csak teljesített, nem lemondott rendelések, a visszatérítés levonásával), címkék, lista-szűrők.
+- Szerver: `src/server/admin/returns.ts` (igény rögzítése kézbesített rendelésre → rendelés „Visszaküldés folyamatban”; állapotváltás versenyhelyzet ellen feltételes frissítéssel; visszatérítés: kártyánál a fizetési adapteren át, utánvétnél kézi rögzítéssel; a pontok visszavonása teljes visszatérítésnél `reverseOrderPoints`, részlegesnél arányosan; ha nincs nyitott igény, a rendelés visszalép „Kézbesítve”-re; minden írás `OrderEvent` + `AuditLog`), `src/server/admin/customers.ts` (lista szűréssel/lapozással, adatlap, címkék, GDPR export JSON + anonimizálás a hírlevél-sor törlésével).
+- UI: `/admin/returns` + `/admin/returns/[id]`, visszaküldés felvétele a rendelés oldalán, `/admin/customers` + `/admin/customers/[id]`, `/api/admin/customers/[id]/export`; HU/EN üzenetek.
+- Teszt: unit (két domain modul), DB (teljes lánc: igény → jóváhagyás → megérkezett → visszatérítés mockkal → pontok visszavonva; részleges; COD; túl sok mennyiség; versenyhelyzet; vásárlói lista/költés; anonimizálás), e2e (operátor felvesz egy visszaküldést és végigviszi; vásárlói adatlap, címke, export), képernyőképek.

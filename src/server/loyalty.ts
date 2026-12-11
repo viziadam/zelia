@@ -12,6 +12,7 @@ import {
   type LedgerState,
   type LoyaltyConfig,
 } from '@/domain/loyalty';
+import { pointsToRevert } from '@/domain/rma';
 import { writeAudit } from '@/server/audit';
 import { prisma } from '@/server/db';
 
@@ -256,6 +257,54 @@ export async function reverseOrderPoints(
     });
   }
   return { reverted: revertEarned, restored: restoreRedeemed };
+}
+
+/**
+ * A refund after a return takes back the matching share of the points the order earned. A refund
+ * of the whole order undoes everything (earned points revoked, points paid with restored).
+ * Safe to call after each refund: it only takes back what earlier calls did not.
+ */
+export async function revertPointsForRefund(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  refund: { refundedBani: number; totalBani: number },
+  reason: string,
+  now = new Date(),
+): Promise<number> {
+  if (refund.refundedBani >= refund.totalBani) {
+    return (await reverseOrderPoints(tx, orderId, reason, now)).reverted;
+  }
+  const order = await tx.order.findUnique({ where: { id: orderId }, select: { customerId: true } });
+  if (!order?.customerId) return 0;
+  const account = await tx.loyaltyAccount.findUnique({
+    where: { customerId: order.customerId },
+    select: { id: true },
+  });
+  if (!account) return 0;
+  await lockAccount(tx, account.id);
+  const mine = (await accountEntries(tx, account.id)).filter((e) => e.orderId === orderId);
+  const earned = mine
+    .filter((e) => e.type === 'EARN_PENDING' || e.type === 'EARN_AVAILABLE')
+    .reduce((s, e) => s + e.points, 0);
+  const reverted = -mine.filter((e) => e.type === 'REVERT').reduce((s, e) => s + e.points, 0);
+  const points = pointsToRevert({
+    earnedPoints: earned,
+    revertedPoints: reverted,
+    refundedBani: refund.refundedBani,
+    totalBani: refund.totalBani,
+  });
+  if (points > 0)
+    await tx.loyaltyLedgerEntry.create({
+      data: {
+        accountId: account.id,
+        type: 'REVERT',
+        points: -points,
+        orderId,
+        reason,
+        createdAt: now,
+      },
+    });
+  return points;
 }
 
 /** Welcome bonus for a new customer (when the program is on and a bonus is configured). */

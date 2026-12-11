@@ -18,6 +18,7 @@ import {
   SlidersHorizontal,
   Star,
   Ticket,
+  Undo2,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import {
 export const NAV_ICONS: Record<string, LucideIcon> = {
   'layout-dashboard': LayoutDashboard,
   receipt: Receipt,
+  undo: Undo2,
   package: Package,
   'folder-tree': FolderTree,
   'sliders-horizontal': SlidersHorizontal,

@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { OrderActions } from '@/components/admin/orders/order-actions';
 import { OrderStatusBadge } from '@/components/admin/orders/status-badge';
+import { NewReturnForm } from '@/components/admin/returns/new-return-form';
+import { ReturnStatusBadge } from '@/components/admin/returns/status-badge';
 import { SupplierPanel } from '@/components/admin/orders/supplier-panel';
 import { Badge } from '@/components/ui';
 import { formatBaniInput } from '@/domain/product-form';
@@ -10,6 +12,7 @@ import { formatMoney } from '@/domain/money';
 import type { OrderStatus } from '@/domain/order-state';
 import { FORWARD_MAX_ATTEMPTS, canForward } from '@/domain/supplier';
 import { getOrderDetail } from '@/server/admin/orders';
+import { returnFormData, returnsForOrder } from '@/server/admin/returns';
 import { getSupplierConfig } from '@/server/suppliers';
 import { requireAdmin } from '@/server/admin-guard';
 
@@ -22,6 +25,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const detail = await getOrderDetail(id);
   if (!detail) notFound();
   const { order: o, transitions, refundable, refundTodo, actors } = detail;
+  const [returnForm, orderReturns] = await Promise.all([
+    returnFormData(o.id),
+    returnsForOrder(o.id),
+  ]);
   const status = o.status as OrderStatus;
   const money = (bani: number) => formatMoney(bani, me.locale);
   const dateTime = (d: Date) =>
@@ -56,6 +63,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           result: t(`orders.emailResult.${String(data.status)}`),
         });
       case 'PAYMENT':
+        if (e.message === 'refunded_manual')
+          return t('orders.event.refundedManual', { amount: money(Number(data.amountBani) || 0) });
         if (e.message === 'refunded' || e.message === 'partially_refunded')
           return t(`orders.event.${e.message}`, {
             amount: money(Number(data.amountBani) || 0),
@@ -69,6 +78,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           });
         return e.message === 'refund_failed' ? t('orders.event.refundFailed') : e.message;
       case 'NOTE':
+        if (e.message === 'return_refunded')
+          return t('orders.event.return_refunded', {
+            amount: money(Number(data.amountBani) || 0),
+            points: Number(data.pointsReverted) || 0,
+          });
+        if (e.message.startsWith('return_'))
+          return t(`orders.event.${e.message}`, { units: Number(data.units) || 0 });
         if (e.message === 'withdrawal_requested') return t('orders.event.withdrawalRequested');
         return e.message === 'tracking_updated'
           ? t('orders.event.trackingUpdated', { number: String(data.trackingNumber ?? '') })
@@ -223,6 +239,53 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </dl>
             </section>
           </div>
+
+          <section
+            className={card}
+            aria-label={t('returns.panel.title')}
+            data-testid="order-returns"
+          >
+            <h2 className="text-h5">{t('returns.panel.title')}</h2>
+            {orderReturns.length > 0 ? (
+              <ul className="flex flex-col gap-2">
+                {orderReturns.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center gap-2 text-body-sm">
+                    <ReturnStatusBadge status={r.status} label={t(`returns.status.${r.status}`)} />
+                    <Link
+                      href={`/admin/returns/${r.id}`}
+                      className="underline underline-offset-2"
+                      data-testid="order-return-link"
+                    >
+                      {r.reason}
+                    </Link>
+                    {r.refundBani > 0 ? (
+                      <span className="text-text-muted">{money(r.refundBani)}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {returnForm?.canRequest ? (
+              <details data-testid="new-return">
+                <summary className="cursor-pointer text-body-sm font-medium">
+                  {t('returns.panel.add')}
+                </summary>
+                <div className="mt-3">
+                  <NewReturnForm
+                    orderId={o.id}
+                    lines={returnForm.lines.map((l) => ({
+                      id: l.id,
+                      name: l.name,
+                      detail: [l.sku, l.variantLabel].filter(Boolean).join(' · '),
+                      returnable: l.returnable,
+                    }))}
+                  />
+                </div>
+              </details>
+            ) : orderReturns.length === 0 ? (
+              <p className="text-body-sm text-text-muted">{t('returns.panel.notAvailable')}</p>
+            ) : null}
+          </section>
 
           <section className={card} aria-label={t('orders.timeline.title')}>
             <h2 className="text-h5">{t('orders.timeline.title')}</h2>

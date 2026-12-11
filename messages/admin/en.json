@@ -37,7 +37,8 @@
     "integrations": "Integrations",
     "settings": "Settings",
     "audit": "Audit log",
-    "redirects": "Redirects"
+    "redirects": "Redirects",
+    "returns": "Returns"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -675,7 +676,13 @@
       "system": "System",
       "customer": "Customer",
       "forwardFailed": "Forwarding to the supplier failed (attempt {attempt} of {max})",
-      "withdrawalRequested": "The customer sent a withdrawal notice through the form"
+      "withdrawalRequested": "The customer sent a withdrawal notice through the form",
+      "refundedManual": "Refund recorded (paid out by hand): {amount}",
+      "return_requested": "Return claim recorded ({units} pcs)",
+      "return_approved": "Return approved",
+      "return_received": "Returned parcel received",
+      "return_rejected": "Return rejected",
+      "return_refunded": "Return refunded: {amount}; points taken back: {points}"
     },
     "emailKind": {
       "order_confirmation": "confirmation",
@@ -1445,6 +1452,191 @@
       "no_brand": "no brand (left out)",
       "no_identifier": "no manufacturer code or barcode",
       "image_format": "SVG image (channels reject it)"
+    }
+  },
+  "returns": {
+    "title": "Returns",
+    "intro": "Return claims recorded against delivered orders. A refund also takes back the loyalty points the order earned.",
+    "status": {
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "RECEIVED": "Received",
+      "REFUNDED": "Refunded",
+      "REJECTED": "Rejected"
+    },
+    "filter": {
+      "tabs": "Filter by status",
+      "all": "All"
+    },
+    "search": "Search",
+    "searchPlaceholder": "Order number (#1001), name or e-mail",
+    "apply": "Filter",
+    "reset": "Clear",
+    "empty": "No returns match the filter.",
+    "col": {
+      "order": "Order",
+      "date": "Claimed",
+      "customer": "Customer",
+      "status": "Status",
+      "units": "Units",
+      "refund": "Refund"
+    },
+    "pagination": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "panel": {
+      "title": "Returns",
+      "add": "Record a return",
+      "notAvailable": "A return can only be recorded for a delivered order."
+    },
+    "new": {
+      "title": "New return",
+      "units": "Units returned",
+      "left": "{count} left to return",
+      "qty": "Units",
+      "reason": "Reason",
+      "note": "Note (internal)",
+      "submit": "Record claim",
+      "nothingLeft": "Every item is already covered by a return claim."
+    },
+    "detail": {
+      "back": "Back to returns",
+      "title": "Return – #{number}",
+      "claim": "The claim",
+      "reason": "Reason",
+      "note": "Note",
+      "order": "Order",
+      "customer": "Customer",
+      "payment": "Payment",
+      "items": "Items",
+      "product": "Product",
+      "returned": "Returned",
+      "line": "Value",
+      "suggested": "Suggested refund",
+      "orderRefunded": "Refunded on the order so far",
+      "refunded": "Refunded",
+      "points": "Loyalty points",
+      "pointsLine": "The order earned {earned} points, {reverted} of them taken back so far.",
+      "pointsGuest": "Guest order: no loyalty points."
+    },
+    "actions": {
+      "title": "Actions",
+      "none": "No further action for this claim.",
+      "APPROVED": "Approve",
+      "RECEIVED": "Mark received",
+      "REJECTED": "Reject",
+      "moved": "Claim status: {status}.",
+      "confirmReject": "Reject this return?"
+    },
+    "refund": {
+      "title": "Refund",
+      "hintCard": "The card amount goes back through the payment provider. Still refundable: {amount}.",
+      "hintCod": "Cash on delivery: you pay the money back yourself and record it here. Still refundable: {amount}.",
+      "amount": "Amount (RON)",
+      "submit": "Refund",
+      "confirm": "Refund {amount} RON? This cannot be undone.",
+      "done": "Refund done, {points} loyalty points taken back.",
+      "pointsNote": "Points are taken back in proportion to the part refunded; a full refund takes back all of them."
+    },
+    "fieldError": {
+      "required": "Required.",
+      "too_long": "Too long.",
+      "none": "Enter at least one unit.",
+      "exceeds": "More than can be returned.",
+      "invalid_quantity": "Invalid quantity.",
+      "invalid_amount": "Invalid amount."
+    },
+    "error": {
+      "not_found": "Not found.",
+      "conflict": "It changed meanwhile. Reload the page.",
+      "order_not_returnable": "A return can only be recorded for a delivered order.",
+      "invalid": "Check the details you entered.",
+      "invalid_input": "Invalid input.",
+      "transition_not_allowed": "This status change is not allowed.",
+      "wrong_status": "The claim must be in the “Received” state to be refunded.",
+      "refund_invalid": "The refund amount is not valid.",
+      "provider_unavailable": "The payment provider is not available.",
+      "provider_error": "The payment provider could not complete the refund."
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "countLabel": "{count, plural, one {# customer} other {# customers}}",
+    "views": "Views",
+    "view": {
+      "all": "All",
+      "deletion": "Deletion requests"
+    },
+    "search": "Search",
+    "searchPlaceholder": "Name, e-mail or phone",
+    "filter": {
+      "newsletter": "Newsletter",
+      "any": "Any",
+      "subscribed": "Subscribed",
+      "not_subscribed": "Not subscribed",
+      "tag": "Tag"
+    },
+    "apply": "Filter",
+    "reset": "Clear",
+    "empty": "No customers match the filter.",
+    "col": {
+      "customer": "Customer",
+      "orders": "Orders",
+      "spent": "Total spent",
+      "points": "Points",
+      "newsletter": "Newsletter",
+      "tags": "Tags",
+      "since": "Registered"
+    },
+    "subscribed": "Subscribed",
+    "notSubscribed": "No",
+    "deletionBadge": "Asked to be deleted",
+    "pagination": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "detail": {
+      "back": "Back to customers",
+      "anonymizedTitle": "Anonymised customer",
+      "anonymized": "Anonymised",
+      "orders": "Orders",
+      "spent": "Total spent",
+      "points": "Redeemable points",
+      "pending": "Pending points",
+      "profile": "Details",
+      "email": "E-mail",
+      "phone": "Phone",
+      "language": "Language",
+      "newsletter": "Newsletter",
+      "since": "Registered",
+      "reviews": "Reviews",
+      "addresses": "Addresses",
+      "orderHistory": "Orders",
+      "noOrders": "No orders yet."
+    },
+    "tags": {
+      "title": "Tags",
+      "label": "Tags",
+      "hint": "Separated by commas, at most 10.",
+      "save": "Save",
+      "saved": "Tags saved."
+    },
+    "gdpr": {
+      "title": "Data protection (GDPR)",
+      "hint": "The export holds all the data we have on the customer. Anonymising erases personal data and the newsletter subscription; orders are kept for accounting law but are detached from the account.",
+      "export": "Export data (JSON)",
+      "anonymize": "Anonymise",
+      "confirmAnonymize": "Anonymising cannot be undone. Continue?",
+      "anonymized": "The account is anonymised.",
+      "alreadyDone": "The account is anonymised; nothing more to do.",
+      "deletionRequested": "The customer asked to be deleted."
+    },
+    "error": {
+      "not_found": "Not found.",
+      "tags_too_many": "At most 10 tags.",
+      "tags_too_long": "A tag can be at most 30 characters.",
+      "already_anonymized": "The account is already anonymised."
     }
   }
 }
