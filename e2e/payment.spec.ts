@@ -43,6 +43,17 @@ async function placeCardOrder(page: Page, email: string) {
 const status = async (email: string) =>
   (await db.query(`SELECT status, "paymentStatus" FROM "Order" WHERE email = $1`, [email])).rows[0];
 
+const mailCount = async (email: string) =>
+  Number(
+    (
+      await db.query(
+        `SELECT count(*) FROM "OrderEvent" e JOIN "Order" o ON o.id = e."orderId"
+          WHERE o.email = $1 AND e.type = 'EMAIL' AND e.data->>'status' = 'sent'`,
+        [email],
+      )
+    ).rows[0].count,
+  );
+
 test.describe('card payment (offline test provider)', () => {
   test('a declined card keeps the order open; a good card then confirms it', async ({ page }) => {
     const email = emailFor('flow');
@@ -61,6 +72,7 @@ test.describe('card payment (offline test provider)', () => {
       await expect(page.getByText('Plata nu a reușit').first()).toBeVisible({ timeout: 2500 });
     }).toPass();
     expect(await status(email)).toEqual({ status: 'AWAITING_PAYMENT', paymentStatus: 'FAILED' });
+    expect(await mailCount(email)).toBe(0); // no confirmation while the order is unpaid
 
     await card.fill('4242 4242 4242 4242');
     await pay.click();
@@ -70,6 +82,7 @@ test.describe('card payment (offline test provider)', () => {
     await expect(page.getByText('Plătit cu cardul.')).toBeVisible();
     await expect(page.getByLabel('Număr card (test)')).toHaveCount(0);
     expect(await status(email)).toEqual({ status: 'CONFIRMED', paymentStatus: 'PAID' });
+    expect(await mailCount(email)).toBe(1);
   });
 
   test('the cash-on-delivery order page has no payment form', async ({ page }) => {

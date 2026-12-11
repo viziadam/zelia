@@ -10,6 +10,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - GPSR gyártói adatok, eladói cégadatok, légitársasági kabinméretek – a seedben helyőrző; adminból szerkeszthető lesz (S1.10, S1.14)
 - Staging szerver – amíg nincs `STAGING_*` titok, a telepítő job kihagyódik; a haladás a `docs/progress` képernyőképein látható
 - Stripe-hozzáférés – ideiglenesen offline mock (csak nem éles módban); élesben `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` kell (S1.14-től adminból)
+- Feladó e-mail cím/domain (`MAIL_FROM`) és SMTP-szolgáltató – ideiglenesen `no-reply@localhost` és offline mock küldő (csak nem éles módban); élesben `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM` kell (SPF/DKIM a domainen; S1.14-től adminból)
 - Utánvét díja és ingyenes szállítás küszöbe – ideiglenesen 9,99 lei és 300 lei (szállítási mód a seedben; adminból: S1.14)
 
 ## Napló
@@ -107,3 +108,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 220 unit/DB (payment domain 8, provider+aláírás 8, DB fizetés 6 új), 73 e2e (payment 3 új) – zöld
 - Megnézhető: docs/progress/S1.7/ (fizetési lépés 390 és 1440 px; a valódi Stripe Elements űrlap itt nem látható)
 - Nyitott: éles Stripe-kulcsok (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) az adminban/env-ben → Döntésre vár; a valódi Elements űrlap és a Stripe-hívások hálózat nélkül nem futtathatók, ezért csak adapter-szinten (fake klienssel) tesztelt; visszatérítés S1.13
+
+## S1.8 – Tranzakciós e-mailek (2026-12-11)
+- Kész: tranzakciós levelek (megerősítés, expediálva, lemondva) a vevő nyelvén ro/hu/en: tiszta HTML+szöveg sablon a tokenek színeivel (`src/domain/order-email.ts`), `EmailTransport` adapter (SMTP/nodemailer, offline mock nem éles módban), küldés + `OrderEvent` (EMAIL) naplózás, duplikáció-védelem, hiba nem akasztja meg a rendelést; utánvétnél leadáskor (`after()`), kártyánál a sikeres fizetés után megy a megerősítés (visszavonási tájékoztató + formular-de-retragere link benne)
+- Eltérés a SPEC-től: React Email helyett sima HTML-sablon (a csomag elavult/nem támogatott); az „expediálva” és „lemondva” levelet az admin (S1.13) hívja, az újrapróbálás a workerből S1.15-ben
+- Tesztek: 244 unit/DB (köztük sablon-snapshot 3 nyelven, esemény + duplikáció, hibás küldő), 73 e2e (utánvét ro/hu/en és kártya: tárgy és eseményszám) – zöld
+- Megnézhető: docs/progress/S1.8/ (email-ro-390/1440, email-hu-390 – a levél renderelt HTML-je)
+- Nyitott: TODO(owner-decision) feladó cím és SMTP-szolgáltató → Döntésre vár

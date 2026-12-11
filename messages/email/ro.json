@@ -1,0 +1,48 @@
+{
+  "subject": {
+    "order_confirmation": "Comanda ta nr. {number} a fost primită",
+    "order_shipped": "Comanda ta nr. {number} a fost expediată",
+    "order_cancelled": "Comanda ta nr. {number} a fost anulată"
+  },
+  "preheader": {
+    "order_confirmation": "Îți mulțumim pentru comandă! Mai jos găsești detaliile.",
+    "order_shipped": "Coletul tău este pe drum.",
+    "order_cancelled": "Comanda a fost anulată."
+  },
+  "greeting": "Bună, {name}!",
+  "confirmation": {
+    "intro": "Am primit comanda ta și o pregătim pentru livrare.",
+    "paymentCod": "Plată la livrare: {amount}. Plătești curierului când primești coletul.",
+    "paymentCardPaid": "Plătit cu cardul.",
+    "delivery": "Livrare estimată până la {date}"
+  },
+  "shipped": {
+    "intro": "Coletul tău a fost predat curierului.",
+    "carrier": "Curier: {carrier}",
+    "tracking": "Număr de urmărire: {tracking}",
+    "trackLink": "Urmărește coletul",
+    "deliveryNote": "Livrarea ajunge de obicei în {min}–{max} zile lucrătoare."
+  },
+  "cancelled": {
+    "intro": "Comanda ta a fost anulată.",
+    "refundCard": "Dacă ai plătit cu cardul, suma îți va fi rambursată pe același card.",
+    "contact": "Dacă ai întrebări, răspunde la acest e-mail."
+  },
+  "labels": {
+    "order": "Comanda nr. {number}",
+    "items": "Produse",
+    "quantity": "Cantitate: {count}",
+    "subtotal": "Subtotal",
+    "discount": "Reduceri",
+    "shipping": "Livrare",
+    "free": "Gratuit",
+    "codFee": "Taxă ramburs",
+    "total": "Total",
+    "address": "Adresa de livrare",
+    "withdrawalTitle": "Retragere din contract și retur",
+    "withdrawalText": "Informații despre retur și formularul de retragere:",
+    "withdrawalForm": "Formular de retragere",
+    "returnsInfo": "Retur și rambursare"
+  },
+  "footer": "Primești acest e-mail pentru că ai plasat o comandă la {brand}."
+}

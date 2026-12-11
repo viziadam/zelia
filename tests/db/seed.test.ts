@@ -665,6 +665,25 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       ).toBe('PAID');
     });
 
+    it('sends the confirmation e-mail once, when the card payment succeeds', async () => {
+      const { m, order } = await cardOrder();
+      await m.preparePayment(order.publicId);
+      const mails = () =>
+        prisma.orderEvent.findMany({ where: { orderId: order.id, type: 'EMAIL' } });
+      expect(await mails()).toHaveLength(0); // nothing while the payment is open
+      const hook = m.signMockWebhook('payment_intent.succeeded', `pi_mock_${order.id}`, order.id);
+      await m.handlePaymentWebhook(hook.payload, hook.signature);
+      await m.handlePaymentWebhook(hook.payload, hook.signature);
+      const events = await mails();
+      expect(events).toHaveLength(1);
+      expect(events[0]?.data).toMatchObject({
+        kind: 'order_confirmation',
+        status: 'sent',
+        to: 'ion@example.ro',
+        locale: 'ro',
+      });
+    });
+
     it('rejects a webhook with a bad signature and changes nothing', async () => {
       const { m, order } = await cardOrder();
       const hook = m.signMockWebhook('payment_intent.succeeded', `pi_mock_${order.id}`, order.id);
@@ -682,6 +701,105 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       const cod = await prisma.order.findFirstOrThrow({ where: { paymentMethod: 'COD' } });
       expect((await m.preparePayment(cod.publicId)).state).toBe('unavailable');
       expect(await m.payWithMock(cod.publicId, '4242424242424242')).toBe('unavailable');
+    });
+  });
+  describe('order e-mails', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [cart, order, mail, transport] = await Promise.all([
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/email/send-order-email'),
+        import('../../src/server/email/transport'),
+      ]);
+      return { ...cart, ...order, ...mail, ...transport };
+    };
+    async function codOrder(locale: 'ro' | 'hu' | 'en') {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(
+        token,
+        locale,
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+        1,
+      );
+      const r = await m.placeOrder({
+        token,
+        locale,
+        vatNote: 'Test note',
+        data: {
+          firstName: 'Eva',
+          lastName: 'Nagy',
+          phone: '+40723111222',
+          email: 'eva@example.ro',
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Test 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+      });
+      if (!r.ok) throw new Error(r.code);
+      return { m, publicId: r.publicId, number: r.number };
+    }
+    const events = (publicId: string) =>
+      prisma.orderEvent.findMany({
+        where: { order: { publicId }, type: 'EMAIL' },
+        orderBy: { createdAt: 'asc' },
+      });
+
+    it.each([
+      ['ro', 'a fost primită'],
+      ['hu', 'megkaptuk'],
+      ['en', 'received'],
+    ] as const)('records a %s confirmation and never sends it twice', async (locale, word) => {
+      const { m, publicId, number } = await codOrder(locale);
+      expect(await m.sendOrderEmail({ publicId }, 'order_confirmation')).toBe('sent');
+      expect(await m.sendOrderEmail({ publicId }, 'order_confirmation')).toBe('skipped');
+      const list = await events(publicId);
+      expect(list).toHaveLength(1);
+      const data = list[0]?.data as { subject: string; status: string };
+      expect(data.status).toBe('sent');
+      expect(data.subject).toContain(String(number));
+      expect(data.subject).toContain(word);
+    });
+
+    it('allows the shipped mail to be sent again when forced, and records a failure without throwing', async () => {
+      const { m, publicId } = await codOrder('ro');
+      await prisma.order.update({
+        where: { publicId },
+        data: {
+          carrier: 'FAN Courier',
+          trackingNumber: 'AWB1',
+          trackingUrl: 'https://t.test/AWB1',
+        },
+      });
+      expect(await m.sendOrderEmail({ publicId }, 'order_shipped')).toBe('sent');
+      expect(await m.sendOrderEmail({ publicId }, 'order_shipped')).toBe('sent');
+      m.setEmailTransportForTests({
+        kind: 'smtp',
+        send: async () => {
+          throw new Error('connection refused');
+        },
+      });
+      try {
+        expect(await m.sendOrderEmail({ publicId }, 'order_cancelled')).toBe('failed');
+      } finally {
+        m.setEmailTransportForTests(undefined);
+      }
+      const list = await events(publicId);
+      expect(list.map((e) => (e.data as { status: string }).status)).toEqual([
+        'sent',
+        'sent',
+        'failed',
+      ]);
+      expect(list[2]?.data).toMatchObject({ error: 'connection refused' });
+      // a failed attempt does not block a later retry
+      expect(await m.sendOrderEmail({ publicId }, 'order_cancelled')).toBe('sent');
     });
   });
 });

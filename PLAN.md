@@ -26,7 +26,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.5 | Kosár | kész |
 | S1.6 | Pénztár utánvéttel | kész |
 | S1.7 | Kártyás fizetés | kész |
-| S1.8 | Tranzakciós e-mailek | todo |
+| S1.8 | Tranzakciós e-mailek | kész |
 | S1.9 | Vásárlói fiók | todo |
 | S1.10 | Admin termékek | todo |
 | S1.11 | Admin CSV import/export | todo |
@@ -189,3 +189,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Adapter: `src/server/payments/` – `PaymentProvider` interfész, `StripeProvider` (Payment Element, RON, egész baniban, idempotencia-kulcs, webhook-aláírás ellenőrzés) és `MockProvider` (fejlesztői/e2e mód, ha nincs `STRIPE_SECRET_KEY`; élesben nincs mock). Az aláírás-ellenőrzés offline is tesztelhető (`generateTestHeaderString`).
 - Folyamat: a kártyás rendelés `AWAITING_PAYMENT` állapotban jön létre, a visszaigazoló oldalon fizetési panel (Stripe Payment Element vagy teszt-űrlap) jelenik meg; a webhook (`/api/webhooks/stripe`) és az oldal-betöltéskori egyeztetés is `CONFIRMED`/`PAID`-re állít; sikertelen fizetés után újrapróbálható.
 - Teszt: unit (domain, provider, aláírás), DB (webhook-kezelés idempotens), e2e (teszt-kártya siker és elutasítás, hibás aláírású webhook 400).
+
+### S1.8 – Tranzakciós e-mailek
+Állapot: kész
+- Domain: `src/domain/order-email.ts` – tiszta függvény, ami a rendelés pillanatképéből tárgyat, HTML-t és szöveges változatot épít (ro/hu/en, escape-elt); a szövegek a `messages/email/*.json`-ból jönnek. Unit/snapshot teszt előbb mindhárom nyelven.
+- Adapter: `src/server/email/` – `EmailTransport` interfész, `SmtpTransport` (nodemailer, ha van `SMTP_HOST`), `MockTransport` (nem élesben; csak rögzít). Nincs React Email (a csomag elavult): sima HTML-sablon, a színek a tokenekből.
+- Küldés: `sendOrderEmail(publicId, kind)` – megerősítés (utánvét: leadáskor `after()`-ből; kártya: sikeres fizetéskor), „expediálva” (S1.13-hoz) és „lemondva”; minden küldés `OrderEvent` (EMAIL), a már elküldött levelet nem küldi újra; hiba naplózva, nem dobja el a rendelést.
+- Teszt: unit (sablon), DB (esemény + duplikáció-védelem, kártyás fizetés után levél), e2e (utánvétes rendelés → EMAIL esemény, a megfelelő nyelvű tárggyal).

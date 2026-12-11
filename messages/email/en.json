@@ -1,0 +1,48 @@
+{
+  "subject": {
+    "order_confirmation": "We received your order no. {number}",
+    "order_shipped": "Your order no. {number} has been shipped",
+    "order_cancelled": "Your order no. {number} was cancelled"
+  },
+  "preheader": {
+    "order_confirmation": "Thank you for your order! Here are the details.",
+    "order_shipped": "Your parcel is on its way.",
+    "order_cancelled": "Your order was cancelled."
+  },
+  "greeting": "Hello {name},",
+  "confirmation": {
+    "intro": "We received your order and are preparing it for delivery.",
+    "paymentCod": "Pay on delivery: {amount}. You pay the courier when you receive the parcel.",
+    "paymentCardPaid": "Paid by card.",
+    "delivery": "Estimated delivery by {date}"
+  },
+  "shipped": {
+    "intro": "Your parcel was handed to the courier.",
+    "carrier": "Courier: {carrier}",
+    "tracking": "Tracking number: {tracking}",
+    "trackLink": "Track your parcel",
+    "deliveryNote": "Delivery usually takes {min}–{max} working days."
+  },
+  "cancelled": {
+    "intro": "Your order was cancelled.",
+    "refundCard": "If you paid by card, the amount will be refunded to the same card.",
+    "contact": "If you have questions, just reply to this e-mail."
+  },
+  "labels": {
+    "order": "Order no. {number}",
+    "items": "Items",
+    "quantity": "Quantity: {count}",
+    "subtotal": "Subtotal",
+    "discount": "Discounts",
+    "shipping": "Shipping",
+    "free": "Free",
+    "codFee": "Cash-on-delivery fee",
+    "total": "Total",
+    "address": "Delivery address",
+    "withdrawalTitle": "Withdrawal and returns",
+    "withdrawalText": "Information about returns and the withdrawal form:",
+    "withdrawalForm": "Withdrawal form",
+    "returnsInfo": "Returns and refunds"
+  },
+  "footer": "You are receiving this e-mail because you placed an order at {brand}."
+}

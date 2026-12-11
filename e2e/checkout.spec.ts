@@ -14,6 +14,21 @@ test.afterAll(async () => {
   await db.query(`DELETE FROM "Order" WHERE email LIKE $1`, [`e2e-${RUN}-%@example.test`]);
 });
 
+/** The confirmation mail is sent after the response; wait for its order event (mock transport in e2e). */
+async function confirmationMail(email: string) {
+  let data: { status: string; subject: string; to: string; locale: string } | undefined;
+  await expect(async () => {
+    const { rows } = await db.query(
+      `SELECT e.data FROM "OrderEvent" e JOIN "Order" o ON o.id = e."orderId"
+        WHERE o.email = $1 AND e.type = 'EMAIL'`,
+      [email],
+    );
+    expect(rows).toHaveLength(1);
+    data = rows[0].data;
+  }).toPass();
+  return data!;
+}
+
 async function addToCart(page: Page, path: string, name: string, confirmation: RegExp) {
   await page.goto(path);
   const button = page.getByRole('button', { name, exact: true }).first();
@@ -107,6 +122,10 @@ test.describe('checkout (ro)', () => {
       },
     ]);
 
+    const mail = await confirmationMail(email);
+    expect(mail).toMatchObject({ status: 'sent', to: email, locale: 'ro' });
+    expect(mail.subject).toMatch(/^Comanda ta nr\. \d{4,} a fost primită$/);
+
     // the cart is empty afterwards and the badge is reset
     await page.goto('/cos');
     await expect(page.getByRole('heading', { level: 1, name: 'Coșul tău este gol' })).toBeVisible();
@@ -196,6 +215,9 @@ test.describe('checkout (hu / en)', () => {
       emailFor('hu'),
     ]);
     expect(rows).toEqual([{ locale: 'hu' }]);
+    expect((await confirmationMail(emailFor('hu'))).subject).toMatch(
+      /^A\(z\) \d{4,}\. számú rendelésedet megkaptuk$/,
+    );
   });
 
   test('English cash-on-delivery order', async ({ page }) => {
@@ -225,5 +247,8 @@ test.describe('checkout (hu / en)', () => {
       page.getByRole('heading', { level: 1, name: 'Thank you for your order!' }),
     ).toBeVisible();
     await expect(page.getByText('Pay on delivery: RON 109.97')).toBeVisible();
+    expect((await confirmationMail(emailFor('en'))).subject).toMatch(
+      /^We received your order no\. \d{4,}$/,
+    );
   });
 });

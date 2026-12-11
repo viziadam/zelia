@@ -19,25 +19,25 @@ const placeholders = (s: string) =>
     .sort()
     .join(',');
 
-describe.each([{ name: 'shop', locales: ['ro', 'hu', 'en'], base: 'ro' }])(
-  '$name messages',
-  ({ name, locales, base }) => {
-    const data = Object.fromEntries(locales.map((l) => [l, flatten(load(`${name}/${l}.json`))]));
-    const baseKeys = Object.keys(data[base]!).sort();
+describe.each([
+  { name: 'shop', locales: ['ro', 'hu', 'en'], base: 'ro' },
+  { name: 'email', locales: ['ro', 'hu', 'en'], base: 'ro' },
+])('$name messages', ({ name, locales, base }) => {
+  const data = Object.fromEntries(locales.map((l) => [l, flatten(load(`${name}/${l}.json`))]));
+  const baseKeys = Object.keys(data[base]!).sort();
 
-    it.each(locales)('%s has exactly the same keys as the base locale', (l) => {
-      expect(Object.keys(data[l]!).sort()).toEqual(baseKeys);
-    });
-    it.each(locales)('%s has no empty values and the same placeholders', (l) => {
-      for (const k of baseKeys) {
-        expect(data[l]![k], `${l}:${k}`).not.toBe('');
-        expect(placeholders(data[l]![k]!), `${l}:${k} placeholders`).toBe(
-          placeholders(data[base]![k]!),
-        );
-      }
-    });
-    it.each(locales)('%s uses comma-below ș/ț, never cedilla ş/ţ', (l) => {
-      expect(JSON.stringify(data[l])).not.toMatch(/[ŞşŢţ]/);
-    });
-  },
-);
+  it.each(locales)('%s has exactly the same keys as the base locale', (l) => {
+    expect(Object.keys(data[l]!).sort()).toEqual(baseKeys);
+  });
+  it.each(locales)('%s has no empty values and the same placeholders', (l) => {
+    for (const k of baseKeys) {
+      expect(data[l]![k], `${l}:${k}`).not.toBe('');
+      expect(placeholders(data[l]![k]!), `${l}:${k} placeholders`).toBe(
+        placeholders(data[base]![k]!),
+      );
+    }
+  });
+  it.each(locales)('%s uses comma-below ș/ț, never cedilla ş/ţ', (l) => {
+    expect(JSON.stringify(data[l])).not.toMatch(/[ŞşŢţ]/);
+  });
+});

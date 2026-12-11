@@ -1,5 +1,6 @@
 import { decidePaymentUpdate, type PaymentResult } from '@/domain/payment';
 import { prisma } from '@/server/db';
+import { sendOrderEmail } from '@/server/email/send-order-email';
 import { getPaymentProvider } from './index';
 import { MOCK_CARD_DECLINED, MOCK_CARD_OK, signMockWebhook } from './mock-provider';
 
@@ -21,7 +22,7 @@ export async function applyPaymentResult(
       : null;
   if (!where) return null;
 
-  return prisma.$transaction(async (tx) => {
+  const applied = await prisma.$transaction(async (tx) => {
     const order = await tx.order.findFirst({
       where,
       select: { id: true, status: true, paymentStatus: true, paymentMethod: true },
@@ -49,8 +50,14 @@ export async function applyPaymentResult(
         actorType: 'system',
       },
     });
-    return { orderId: order.id, changed: true };
+    return { orderId: order.id, changed: true, confirm: decision.note === 'payment_succeeded' };
   });
+  if (!applied) return null;
+  // The card order is only confirmed to the customer once the money has arrived (never throws).
+  if (applied.changed && applied.confirm) {
+    await sendOrderEmail({ orderId: applied.orderId }, 'order_confirmation');
+  }
+  return { orderId: applied.orderId, changed: applied.changed };
 }
 
 export type WebhookOutcome = 'ok' | 'invalid_signature' | 'unavailable';

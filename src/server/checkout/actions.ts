@@ -1,12 +1,14 @@
 'use server';
 
 import { cookies, headers } from 'next/headers';
+import { after } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { validateCheckout, type CheckoutErrors, type CheckoutInput } from '@/domain/checkout';
 import { formatRatePercent, isVatMode, vatDisplay } from '@/domain/vat';
 import { isLocale } from '@/i18n/routing';
 import { CART_COUNT_COOKIE } from '@/lib/cart-count';
 import { CART_COOKIE, isCartToken } from '@/server/cart/cart';
+import { sendOrderEmail } from '@/server/email/send-order-email';
 import { isCardPaymentEnabled } from '@/server/payments';
 import { RateLimiter } from '@/server/rate-limit';
 import { asInt, asString, getSettings } from '@/server/settings';
@@ -54,5 +56,10 @@ export async function placeOrderAction(
   // The cart is gone; reset the cookies that pointed at it.
   jar.delete(CART_COOKIE);
   jar.set(CART_COUNT_COOKIE, '0', { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 });
+  // Cash on delivery is confirmed right away; card orders get their mail once the payment succeeds.
+  if (data.paymentMethod === 'COD') {
+    const { publicId } = result;
+    after(() => sendOrderEmail({ publicId }, 'order_confirmation'));
+  }
   return { ok: true, publicId: result.publicId };
 }
