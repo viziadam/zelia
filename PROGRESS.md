@@ -263,3 +263,17 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 18 unit (állapotgép, mennyiségek, ellenőrzés, pontarány, költés, címkék, szűrők), 7 DB (kártyás lánc igény → visszatérítés mockkal → pontok visszavonva, részleges utánvét, versenyhelyzet, szűrők, vásárlói lista, GDPR), 3 e2e + 1 jogosultság – zöld; teljes csomag 841 unit + 134 e2e
 - Megnézhető: docs/progress/S2.9/
 - Nyitott: nincs vásárlói oldali visszaküldési űrlap és nincs e-mail a vásárlónak a visszaküldés állapotáról (az igényt az admin rögzíti) → TODO(owner-decision) Döntésre vár; a szállítási díj visszatérítése az operátor döntése (az összeg szerkeszthető)
+
+## R2 – Marketing és hűség: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás (az R1-hez képest)**
+- **Árak és kedvezmények:** időzített akciók (termék / kategória / variánscsoport, % vagy fix ár, jelvény, visszaszámláló, Omnibus-referenciaár az árelőzményből), kuponok (%, fix, ingyenes szállítás; minimum, limitek, szűkítés, kombinálhatóság), kosárérték-alapú mennyiségi kedvezmény; a rendelés minden kedvezményt pillanatképként ment.
+- **Tartalom és marketing:** főoldal-szerkesztő (hero, csempék, termékblokkok szabállyal, USP-sáv, hírlevél-blokk, ütemezés), felső sáv üzenetei, hírlevél dupla opt-innel + egykattintásos leiratkozással + elhagyott kosár emlékeztetővel (worker) + CSV export, termékfeedek (Google Merchant, Meta, compari.ro; nyelvenként, titkos újragenerálható kulccsal, hiánylistával).
+- **Hűség és visszajelzés:** hűségprogram (gyűjtés, függő → beváltható pont 14 nappal a kézbesítés után, beváltás a kosárban, lejárat, főkönyv, kézi korrekció), igazolt vásárlói értékelések moderálással, értékelés-kérő e-mail, csillagok és `aggregateRating` JSON-LD.
+- **Admin:** vásárlók modul (lista, adatlap, összes költés, pontegyenleg, címkék, GDPR export + anonimizálás), visszaküldések (RMA: igény → jóváhagyás → megérkezett → visszatérítés kártyán vagy utánvéten; a hűségpontok arányosan visszavonódnak; a rendelés állapota követi), mindez az idővonalon és az audit-naplóban.
+- **Minőség:** 841 unit/DB teszt, 134 e2e (zöld), minden szelethez képernyőképek a `docs/progress/S2.x/` alatt.
+
+**Indítás és telepítés**: változatlan az R1-hez képest (`README.md`); új: a worker (`pnpm worker`) most már az elhagyott kosár és az értékelés-kérő e-maileket is küldi, a `pnpm db:migrate` két új migrációt futtat (értékelések, hűség), a feedek a `/admin/feeds` oldalon kapott címeken érhetők el.
+
+**Új Döntésre vár tételek ebben a kiadásban** (részletek a lista végén): hűségprogram értékei · hírlevél: emlékeztető késleltetése, küldő domain (SPF/DKIM), szolgáltató (pl. Brevo) · értékelések: kérés késleltetése és bónusz · termékfeedek: compari.ro elemnevek ellenőrzése, vonalkód (GTIN) a terméken · visszaküldések: vásárlói űrlap és állapot-e-mail, szállítási díj visszatérítése.
+**Ismert, szándékosan későbbre hagyott:** kártyás, fizetésre váró rendelés addig foglalja a kupont/pontot, míg le nem mondják · az ár-szűrő/rendezés az alapárat használja akciónál is · a „legjobb értékelés” rendezés termékenként számol · a főoldali „Promoții” visszaszámláló kézi · születésnapi bónusz nincs · logó/favicon feltöltés, MNB árfolyam, CSP fejléc.
+**Nem kipróbált itt:** valódi Stripe-visszatérítés és SMTP/hírlevél-szolgáltató (mock/fake klienssel tesztelt), Docker/Caddy (nincs Docker a környezetben).
