@@ -415,6 +415,19 @@
     "withdrawalForm": "Elállási nyilatkozat",
     "returnsInfo": "Visszaküldés és visszatérítés",
     "continue": "Vásárlás folytatása",
-    "notFound": "A rendelés nem található."
+    "notFound": "A rendelés nem található.",
+    "awaitingTitle": "Még egy lépés: fizesd ki a rendelést"
+  },
+  "payment": {
+    "title": "Fizetés bankkártyával",
+    "amount": "Fizetendő összeg: {amount}",
+    "pay": "Fizetés: {amount}",
+    "paying": "A fizetés feldolgozása…",
+    "failed": "A fizetés nem sikerült. Ellenőrizd a kártyaadatokat, vagy próbálj másik kártyát.",
+    "declined": "A kártyát elutasították. Próbálj másik kártyát.",
+    "unavailable": "A kártyás fizetés jelenleg nem érhető el. Kérjük, vedd fel velünk a kapcsolatot a rendelésszám megadásával.",
+    "mockNotice": "Teszt mód: valódi fizetés nem történik. Teszt kártya: 4242 4242 4242 4242 (sikeres) vagy 4000 0000 0000 0002 (elutasított).",
+    "cardNumber": "Kártyaszám (teszt)",
+    "secure": "A fizetést a Stripe dolgozza fel biztonságosan; a kártyaadatok nem jutnak el hozzánk."
   }
 }

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
 
-// Own pool: other specs end the shared one in their afterAll, and workers are reused.
+// Own pool (never ended here: workers can run a spec's tests in several rounds; the process exit closes it).
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
 
 type Page = import('@playwright/test').Page;
@@ -12,7 +12,6 @@ const emailFor = (tag: string) => `e2e-${RUN}-${tag}@example.test`;
 
 test.afterAll(async () => {
   await db.query(`DELETE FROM "Order" WHERE email LIKE $1`, [`e2e-${RUN}-%@example.test`]);
-  await db.end();
 });
 
 async function addToCart(page: Page, path: string, name: string, confirmation: RegExp) {
@@ -60,6 +59,7 @@ async function fill(page: Page, l: Labels, email: string) {
   await page.getByLabel(l.city, { exact: true }).fill('Cluj-Napoca');
   await page.getByLabel(l.street, { exact: true }).fill('Strada Memorandumului 10');
   await page.getByLabel(l.postal, { exact: true }).fill('400114');
+  await page.getByRole('radio', { name: /Ramburs|Utánvét|Cash on delivery/ }).check();
   await page.getByLabel(l.terms).check();
 }
 
@@ -71,6 +71,7 @@ test.describe('checkout (ro)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Finalizează comanda' }),
     ).toBeVisible();
+    await page.getByRole('radio', { name: /Ramburs/ }).check();
     // 79,99 + 19,99 shipping + 9,99 cash-on-delivery fee
     await expect(page.getByTestId('checkout-total')).toHaveText('109,97 lei');
     await fill(page, RO, email);
@@ -150,9 +151,9 @@ test.describe('checkout (ro)', () => {
         .locator('form input[name], form select[name]')
         .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).name)),
     ).toEqual(expect.not.arrayContaining(['company', 'companyName', 'cui', 'vatId', 'taxId']));
-    await expect(page.getByRole('radio', { name: /Ramburs/ })).toBeChecked();
-    // the shop does not offer card payments before the card slice
-    await expect(page.getByRole('radio', { name: /Card/ })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /Ramburs/ })).not.toBeChecked();
+    // card is offered next to cash on delivery (offline test provider in development)
+    await expect(page.getByRole('radio', { name: /Card bancar/ })).toBeChecked();
   });
 
   test('an empty cart is sent back to the cart page', async ({ page }) => {
@@ -168,6 +169,7 @@ test.describe('checkout (hu / en)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Rendelés véglegesítése' }),
     ).toBeVisible();
+    await page.getByRole('radio', { name: /Utánvét/ }).check();
     await expect(page.getByTestId('checkout-total')).toHaveText('109,97 lej');
     await fill(
       page,
@@ -199,6 +201,7 @@ test.describe('checkout (hu / en)', () => {
   test('English cash-on-delivery order', async ({ page }) => {
     await addToCart(page, '/en' + COSMETIC, 'Add to cart', /added to your cart/);
     await page.goto('/en/checkout');
+    await page.getByRole('radio', { name: /Cash on delivery/ }).check();
     await expect(page.getByTestId('checkout-total')).toHaveText('RON 109.97');
     await fill(
       page,

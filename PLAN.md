@@ -25,7 +25,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.4 | Keresés | kész |
 | S1.5 | Kosár | kész |
 | S1.6 | Pénztár utánvéttel | kész |
-| S1.7 | Kártyás fizetés | todo |
+| S1.7 | Kártyás fizetés | kész |
 | S1.8 | Tranzakciós e-mailek | todo |
 | S1.9 | Vásárlói fiók | todo |
 | S1.10 | Admin termékek | todo |
@@ -182,3 +182,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - UI: `/finalizare-comanda` egyoldalas űrlap (kapcsolat, cím megyelistával, szállítás, fizetés – csak utánvét, amíg a Stripe (S1.7) nincs, kötelező ÁSZF-jelölő, opcionális hírlevél, egyértelmű gomb), összesítő oldalsáv; `/comanda/[publicId]/confirmare` visszaigazoló oldal.
 - Teszt: unit, DB (rendelés létrehozása, pillanatkép, dupla beküldés, készlethiány), e2e 3 nyelven (utánvétes rendelés; nincs céges mező).
 - Később: e-mail (S1.8), kártya (S1.7), vásárlói fiók-összekötés (S1.9), beszállítói továbbítás (S1.15), hozzájárulás-napló (S1.16).
+
+### S1.7 – Kártyás fizetés
+Állapot: kész
+- Domain: `src/domain/payment.ts` – a fizetési eredmény (sikeres/sikertelen) hatása a rendelés állapotára, idempotensen; unit teszt előbb.
+- Adapter: `src/server/payments/` – `PaymentProvider` interfész, `StripeProvider` (Payment Element, RON, egész baniban, idempotencia-kulcs, webhook-aláírás ellenőrzés) és `MockProvider` (fejlesztői/e2e mód, ha nincs `STRIPE_SECRET_KEY`; élesben nincs mock). Az aláírás-ellenőrzés offline is tesztelhető (`generateTestHeaderString`).
+- Folyamat: a kártyás rendelés `AWAITING_PAYMENT` állapotban jön létre, a visszaigazoló oldalon fizetési panel (Stripe Payment Element vagy teszt-űrlap) jelenik meg; a webhook (`/api/webhooks/stripe`) és az oldal-betöltéskori egyeztetés is `CONFIRMED`/`PAID`-re állít; sikertelen fizetés után újrapróbálható.
+- Teszt: unit (domain, provider, aláírás), DB (webhook-kezelés idempotens), e2e (teszt-kártya siker és elutasítás, hibás aláírású webhook 400).

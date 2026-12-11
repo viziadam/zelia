@@ -415,6 +415,19 @@
     "withdrawalForm": "Formular de retragere",
     "returnsInfo": "Retur și rambursare",
     "continue": "Continuă cumpărăturile",
-    "notFound": "Comanda nu a fost găsită."
+    "notFound": "Comanda nu a fost găsită.",
+    "awaitingTitle": "Mai e un pas: plătește comanda"
+  },
+  "payment": {
+    "title": "Plătește cu cardul",
+    "amount": "Sumă de plată: {amount}",
+    "pay": "Plătește {amount}",
+    "paying": "Se procesează plata…",
+    "failed": "Plata nu a reușit. Verifică datele cardului sau încearcă alt card.",
+    "declined": "Cardul a fost refuzat. Încearcă alt card.",
+    "unavailable": "Plata cu cardul nu este disponibilă momentan. Te rugăm să ne contactezi, menționând numărul comenzii.",
+    "mockNotice": "Mod de test: nu se efectuează nicio plată reală. Card de test: 4242 4242 4242 4242 (reușită) sau 4000 0000 0000 0002 (refuzată).",
+    "cardNumber": "Număr card (test)",
+    "secure": "Plata este procesată securizat de Stripe; datele cardului nu ajung la noi."
   }
 }

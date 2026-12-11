@@ -560,4 +560,128 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+
+  describe('card payment', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [cart, order, pay, mock] = await Promise.all([
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/payments/orders'),
+        import('../../src/server/payments/mock-provider'),
+      ]);
+      return { ...cart, ...order, ...pay, ...mock };
+    };
+    const data = {
+      firstName: 'Ion',
+      lastName: 'Ionescu',
+      phone: '+40722333444',
+      email: 'ion@example.ro',
+      county: 'Iași',
+      city: 'Iași',
+      street: 'Strada Lăpușneanu 1',
+      details: null,
+      postalCode: '700001',
+      shippingMethod: 'courier',
+      paymentMethod: 'CARD' as const,
+      termsAccepted: true,
+      newsletter: false,
+    };
+    async function cardOrder() {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(
+        token,
+        'ro',
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-BEJ' } })).id,
+        1,
+      );
+      const r = await m.placeOrder({ token, locale: 'ro', data, vatNote: '', cardEnabled: true });
+      if (!r.ok) throw new Error(r.code);
+      const order = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      return { m, order };
+    }
+
+    it('a card order waits for payment, with no COD fee', async () => {
+      const { order } = await cardOrder();
+      expect(order).toMatchObject({
+        status: 'AWAITING_PAYMENT',
+        paymentMethod: 'CARD',
+        paymentStatus: 'PENDING',
+        codFeeBani: 0,
+      });
+      expect(order.totalBani).toBe(order.subtotalBani + order.shippingBani);
+    });
+
+    it('creates one intent per order and re-uses it', async () => {
+      const { m, order } = await cardOrder();
+      const a = await m.preparePayment(order.publicId);
+      const b = await m.preparePayment(order.publicId);
+      expect(a).toMatchObject({ state: 'pay', kind: 'mock' });
+      expect(b).toEqual(a);
+      const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(after.stripePaymentIntentId).toBe(`pi_mock_${order.id}`);
+    });
+
+    it('a signed success webhook confirms the order once, however often it is delivered', async () => {
+      const { m, order } = await cardOrder();
+      await m.preparePayment(order.publicId);
+      const hook = m.signMockWebhook('payment_intent.succeeded', `pi_mock_${order.id}`, order.id);
+      expect(await m.handlePaymentWebhook(hook.payload, hook.signature)).toBe('ok');
+      expect(await m.handlePaymentWebhook(hook.payload, hook.signature)).toBe('ok');
+      const paid = await prisma.order.findUniqueOrThrow({
+        where: { id: order.id },
+        include: { events: true },
+      });
+      expect(paid).toMatchObject({ status: 'CONFIRMED', paymentStatus: 'PAID' });
+      expect(paid.paidAt).not.toBeNull();
+      expect(paid.events.filter((e) => e.type === 'PAYMENT')).toHaveLength(1);
+      expect((await m.preparePayment(order.publicId)).state).toBe('paid');
+    });
+
+    it('a failed payment can be retried and then succeed', async () => {
+      const { m, order } = await cardOrder();
+      await m.preparePayment(order.publicId);
+      expect(await m.payWithMock(order.publicId, '4000 0000 0000 0002')).toBe('declined');
+      expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+        status: 'AWAITING_PAYMENT',
+        paymentStatus: 'FAILED',
+      });
+      expect((await m.preparePayment(order.publicId)).state).toBe('pay');
+      expect(await m.payWithMock(order.publicId, '4242 4242 4242 4242')).toBe('paid');
+      expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+        status: 'CONFIRMED',
+        paymentStatus: 'PAID',
+      });
+      // a late "failed" event cannot undo a payment
+      const late = m.signMockWebhook(
+        'payment_intent.payment_failed',
+        `pi_mock_${order.id}`,
+        order.id,
+      );
+      await m.handlePaymentWebhook(late.payload, late.signature);
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus,
+      ).toBe('PAID');
+    });
+
+    it('rejects a webhook with a bad signature and changes nothing', async () => {
+      const { m, order } = await cardOrder();
+      const hook = m.signMockWebhook('payment_intent.succeeded', `pi_mock_${order.id}`, order.id);
+      expect(await m.handlePaymentWebhook(hook.payload, 't=1,v1=deadbeef')).toBe(
+        'invalid_signature',
+      );
+      expect(await m.handlePaymentWebhook(hook.payload, null)).toBe('invalid_signature');
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus,
+      ).toBe('PENDING');
+    });
+
+    it('does not offer payment for cash-on-delivery orders', async () => {
+      const m = await load();
+      const cod = await prisma.order.findFirstOrThrow({ where: { paymentMethod: 'COD' } });
+      expect((await m.preparePayment(cod.publicId)).state).toBe('unavailable');
+      expect(await m.payWithMock(cod.publicId, '4242424242424242')).toBe('unavailable');
+    });
+  });
 });

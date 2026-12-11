@@ -1,6 +1,7 @@
 import type { PaymentMethodCode } from '@/domain/checkout';
 import type { AppLocale } from '@/i18n/routing';
 import { prisma } from '@/server/db';
+import { isCardPaymentEnabled } from '@/server/payments';
 import type {
   CheckoutPaymentOption,
   CheckoutShippingOption,
@@ -8,9 +9,6 @@ import type {
 
 const pick = <T extends { locale: string }>(rows: T[], locale: AppLocale): T | undefined =>
   rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === 'ro');
-
-/** TODO(S1.7): card payments are offered once Stripe is configured and the card slice is in. */
-export const isCardPaymentEnabled = (): boolean => false;
 
 /** Enabled delivery and payment methods with their names in the shopper's language. */
 export async function getCheckoutOptions(locale: AppLocale): Promise<{

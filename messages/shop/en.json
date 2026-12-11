@@ -415,6 +415,19 @@
     "withdrawalForm": "Withdrawal form",
     "returnsInfo": "Returns and refunds",
     "continue": "Continue shopping",
-    "notFound": "Order not found."
+    "notFound": "Order not found.",
+    "awaitingTitle": "One more step: pay for your order"
+  },
+  "payment": {
+    "title": "Pay by card",
+    "amount": "Amount due: {amount}",
+    "pay": "Pay {amount}",
+    "paying": "Processing payment…",
+    "failed": "The payment did not go through. Check your card details or try another card.",
+    "declined": "The card was declined. Try another card.",
+    "unavailable": "Card payment is not available right now. Please contact us and mention your order number.",
+    "mockNotice": "Test mode: no real payment is made. Test card: 4242 4242 4242 4242 (success) or 4000 0000 0000 0002 (declined).",
+    "cardNumber": "Card number (test)",
+    "secure": "The payment is processed securely by Stripe; your card details never reach us."
   }
 }

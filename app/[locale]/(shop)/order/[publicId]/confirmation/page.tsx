@@ -10,9 +10,14 @@ import { formatMoney, type Locale } from '@/domain/money';
 import { Link } from '@/i18n/navigation';
 import { isLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
+import { PaymentPanel } from '@/components/checkout/payment-panel';
 import { prisma } from '@/server/db';
+import { preparePayment, type PreparedPayment } from '@/server/payments/orders';
 
-type Props = { params: Promise<{ locale: string; publicId: string }> };
+type Props = {
+  params: Promise<{ locale: string; publicId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -21,22 +26,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t('metaTitle'), robots: { index: false, follow: false } };
 }
 
-export default async function OrderConfirmationPage({ params }: Props) {
+export default async function OrderConfirmationPage({ params, searchParams }: Props) {
   const { locale: l, publicId } = await params;
   if (!isLocale(l) || !/^[A-Za-z0-9_-]{10,40}$/.test(publicId)) notFound();
   const locale = l;
   setRequestLocale(locale);
-  const order = await prisma.order.findUnique({
-    where: { publicId },
-    include: { items: { orderBy: { id: 'asc' } } },
-  });
+  const load = () =>
+    prisma.order.findUnique({
+      where: { publicId },
+      include: { items: { orderBy: { id: 'asc' } } },
+    });
+  let order = await load();
   if (!order) notFound();
 
+  // Card orders: open (or re-use) the payment intent. If the provider already reports success – the
+  // shopper came back from the bank before the webhook – this also marks the order paid.
+  let payment: PreparedPayment = { state: 'unavailable' };
+  if (order.paymentMethod === 'CARD' && order.paymentStatus !== 'PAID') {
+    payment = await preparePayment(publicId).catch(() => ({ state: 'unavailable' }) as const);
+    if (payment.state === 'paid') order = (await load())!;
+  }
+  const sp = await searchParams;
+  const awaitingPayment = order.paymentMethod === 'CARD' && order.paymentStatus !== 'PAID';
+
   const t = await getTranslations('confirmation');
+  const tp = await getTranslations('payment');
   const money = (n: number) => formatMoney(n, locale as Locale);
   const page = (key: 'withdrawal' | 'returns') =>
     ({ pathname: '/pages/[slug]', params: { slug: STATIC_PAGE_SLUGS[key][locale] } }) as never;
-  const payment =
+  const paymentNote =
     order.paymentMethod === 'COD'
       ? t('paymentCod', { amount: money(order.totalBani) })
       : order.paymentStatus === 'PAID'
@@ -46,10 +64,12 @@ export default async function OrderConfirmationPage({ params }: Props) {
   return (
     <div className="container-shop max-w-4xl pt-6 pb-12">
       <div className="flex flex-col items-center gap-3 text-center">
-        <span className="inline-flex size-14 items-center justify-center rounded-pill bg-accent-pine-soft text-accent-pine">
-          <Check aria-hidden strokeWidth={1.5} className="size-7" />
-        </span>
-        <h1>{t('title')}</h1>
+        {awaitingPayment ? null : (
+          <span className="inline-flex size-14 items-center justify-center rounded-pill bg-accent-pine-soft text-accent-pine">
+            <Check aria-hidden strokeWidth={1.5} className="size-7" />
+          </span>
+        )}
+        <h1>{awaitingPayment ? t('awaitingTitle') : t('title')}</h1>
         <p className="text-h4" data-testid="order-number">
           {t('orderNumber', { number: order.number })}
         </p>
@@ -61,8 +81,25 @@ export default async function OrderConfirmationPage({ params }: Props) {
             })}
           </p>
         ) : null}
-        <p className="max-w-xl text-body-sm text-text-muted">{payment}</p>
+        <p className="max-w-xl text-body-sm text-text-muted">{paymentNote}</p>
       </div>
+
+      {awaitingPayment ? (
+        payment.state === 'pay' ? (
+          <PaymentPanel
+            publicId={order.publicId}
+            amountBani={order.totalBani}
+            kind={payment.kind}
+            clientSecret={payment.clientSecret}
+            publishableKey={payment.publishableKey}
+            failedReturn={sp.redirect_status === 'failed' || order.paymentStatus === 'FAILED'}
+          />
+        ) : (
+          <p role="alert" className="mx-auto mt-8 max-w-xl text-center text-body-sm text-error">
+            {tp('unavailable')}
+          </p>
+        )
+      ) : null}
 
       <div className="mt-10 grid gap-6 md:grid-cols-[1fr_20rem] md:items-start">
         <section

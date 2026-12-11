@@ -7,6 +7,7 @@ import { formatRatePercent, isVatMode, vatDisplay } from '@/domain/vat';
 import { isLocale } from '@/i18n/routing';
 import { CART_COUNT_COOKIE } from '@/lib/cart-count';
 import { CART_COOKIE, isCartToken } from '@/server/cart/cart';
+import { isCardPaymentEnabled } from '@/server/payments';
 import { RateLimiter } from '@/server/rate-limit';
 import { asInt, asString, getSettings } from '@/server/settings';
 import { placeOrder, type PlaceOrderFailure } from './place-order';
@@ -41,7 +42,13 @@ export async function placeOrderAction(
     asString(settings['vat.note.' + locale]) ||
     t(vatDisplay(mode, rateBps).noteKey, { rate: formatRatePercent(rateBps) });
 
-  const result = await placeOrder({ token, locale, data, vatNote });
+  const result = await placeOrder({
+    token,
+    locale,
+    data,
+    vatNote,
+    cardEnabled: isCardPaymentEnabled(),
+  });
   if (!result.ok) return { ok: false, errors: {}, failure: result.code };
 
   // The cart is gone; reset the cookies that pointed at it.

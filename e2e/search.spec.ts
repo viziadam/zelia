@@ -79,8 +79,10 @@ test.describe('search (ro)', () => {
     const nav = page.getByRole('navigation', { name: 'Restrânge după categorie' });
     await expect(nav.getByRole('link', { name: 'Toate' })).toHaveAttribute('aria-current', 'true');
     const chip = nav.getByRole('link').nth(1);
-    await chip.click();
-    await expect(page).toHaveURL(/categorie=/);
+    await expect(async () => {
+      await chip.click();
+      await expect(page).toHaveURL(/categorie=/, { timeout: 1500 });
+    }).toPass();
     await expect(nav.getByRole('link', { name: 'Toate' })).not.toHaveAttribute(
       'aria-current',
       'true',

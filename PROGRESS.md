@@ -9,6 +9,8 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Ág-stratégia – az AGENTS.md trunk-based `main`-t ír, de a környezet kijelölt fejlesztői ága `claude/compassionate-meitner-btuyqv`; ide commitolok és pusholok, a `main`-be merge a tulajdonos döntése
 - GPSR gyártói adatok, eladói cégadatok, légitársasági kabinméretek – a seedben helyőrző; adminból szerkeszthető lesz (S1.10, S1.14)
 - Staging szerver – amíg nincs `STAGING_*` titok, a telepítő job kihagyódik; a haladás a `docs/progress` képernyőképein látható
+- Stripe-hozzáférés – ideiglenesen offline mock (csak nem éles módban); élesben `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` kell (S1.14-től adminból)
+- Utánvét díja és ingyenes szállítás küszöbe – ideiglenesen 9,99 lei és 300 lei (szállítási mód a seedben; adminból: S1.14)
 
 ## Napló
 
@@ -99,3 +101,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 198 unit/DB (romania, checkout, vatIncludedBani, DB rendelés 4 új), 70 e2e (checkout 6 új: ro/hu/en utánvétes rendelés, validáció, nincs céges mező) – zöld
 - Megnézhető: docs/progress/S1.6/ (pénztár ro/hu/en, visszaigazolás; 390 és 1440 px)
 - Nyitott: kártya (S1.7), e-mail (S1.8), fiókhoz kötés (S1.9), továbbítás (S1.15), hozzájárulás-napló (S1.16); a `/pagini/…` jogi oldalak S1.16-ban készülnek el
+
+## S1.7 – Kártyás fizetés (2026-12-11)
+- Kész: kártyás fizetés `PaymentProvider` adapteren át (Stripe Payment Element, RON egész baniban, idempotencia-kulcs rendelésenként; offline mock fejlesztéshez/e2e-hez, élesben mock nincs); a kártyás rendelés `AWAITING_PAYMENT`-ben jön létre, a visszaigazoló oldalon fizetési panel, sikertelen fizetés után újrapróbálható; `/api/webhooks/stripe` aláírás-ellenőrzéssel (hibás/hiányzó → 400), idempotens állapotváltás `PAID`/`CONFIRMED`; oldalbetöltéskori egyeztetés a webhook előtti visszatérésre
+- Tesztek: 220 unit/DB (payment domain 8, provider+aláírás 8, DB fizetés 6 új), 73 e2e (payment 3 új) – zöld
+- Megnézhető: docs/progress/S1.7/ (fizetési lépés 390 és 1440 px; a valódi Stripe Elements űrlap itt nem látható)
+- Nyitott: éles Stripe-kulcsok (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) az adminban/env-ben → Döntésre vár; a valódi Elements űrlap és a Stripe-hívások hálózat nélkül nem futtathatók, ezért csak adapter-szinten (fake klienssel) tesztelt; visszatérítés S1.13
