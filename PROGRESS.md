@@ -15,6 +15,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Árrés-számoló költségalapja – ideiglenesen a bruttó beszállítói ár (az egyéni vállalkozó nem vonhat le áfát); a nettóra váltás a `pricing.costBasis` beállítással (S1.14 admin), alapérték 45% árrés / 20% minimum / …,99 kerekítés
 - Árfolyam-forrás – ideiglenesen BNR napi árfolyam (kézi érték is választható: Beállítások → Árazás és árfolyam); MNB nincs bekötve
 - Ünnepnapok listája – üres; a román/magyar munkaszüneti napokat az admin Beállítások → Szállítás és fizetés alatt kell megadni
+- Beszállítói összekötés végleges módja – ideiglenesen Kézi (alap) és E-mail adapter, Integrációk oldalon váltható; rendelőlap CSV-ben (PDF nincs); háttérfeladatok pg-boss helyett DB-alapú ütemezővel
 
 ## Napló
 
@@ -155,3 +156,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 533 unit/DB (settings-form 22, BNR 4, DB 7 új), e2e: admin-settings 1 új (szállítási díj, validáció, Stripe-titok nem kerül vissza, áfa-mód + audit) – zöld; teljes csomag 90 e2e zöld
 - Megnézhető: docs/progress/S1.14/ (6 fül, hu admin, 390 és 1440 px)
 - Nyitott: logó/favicon feltöltés még nincs (helyőrző); MNB-árfolyam nincs (BNR + kézi) – TODO(owner-decision) → Döntésre vár; napi BNR-frissítés a háttérfeladattal jön (S1.15)
+
+## S1.15 – Beszállítói továbbítás (2026-12-11)
+- Kész: beszállítói továbbítás – `SupplierAdapter` interfész (SPEC 6.1), ManualAdapter (rendelőlap CSV, letölthető a rendelés oldaláról) és EmailAdapter (levél + CSV melléklet a beszállítónak), idempotens továbbítás (feltételes `updateMany` zárolás + `CONFIRMED → FORWARDED` csak ha az állapot még az; dupla kattintás/két worker/közbeni lemondás nem küld kétszer), hibánál 5 próba 1 perc → 10 perc → 1 óra → 6 óra várakozással, utána „kézi beavatkozás kell” jelzés az irányítópulton és az Integrációk oldalon, „Újrapróbálás” gomb; CSV-s készletfrissítés (beszállítói SKU, tartalékként saját SKU; ismeretlen/hibás sorok jelentve); Integrációk oldal (csak Tulajdonos): mód, e-mail cím, automatikus továbbítás, kapcsolat tesztelése, futásnapló; a rendelés oldalán „Továbbítás a beszállítónak” + rendelőlap
+- Worker: **pg-boss helyett DB-alapú ütemező** (percenként: továbbítandó rendelések, ha az automatikus mód be van kapcsolva; napi BNR-frissítés) – nincs extra függőség, a sor a Postgres, a zárolás feltételes update, ezért kétszer futtatva is biztonságos; `pnpm build:worker` + indítás ellenőrizve
+- Tesztek: 554 unit/DB (supplier 14 új, DB 7 új: kézi/e-mail mód, 3 párhuzamos hívás = 1 levél, ütemezett újrapróbálás és leállás az 5. hibánál, kifizetetlen kártyás/lemondott rendelés, worker automata mód, kapcsolat mentése/teszt, készlet-CSV), e2e: admin-supplier 1 új – zöld; teljes csomag 91 e2e zöld
+- Megnézhető: docs/progress/S1.15/ (Integrációk, rendelés beszállító-panellel, irányítópult – hu admin, 390 és 1440 px)
+- Nyitott: TODO(owner-decision) a beszállítói összekötés végleges módja (Manual/E-mail kész; Feed és Shoprenter az R2-ben); a beszállítói visszaigazolás és a követőszám kézzel rögzítendő (állapotváltás a rendelés oldalán); PDF rendelőlap nincs (CSV) → Döntésre vár

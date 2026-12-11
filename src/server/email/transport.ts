@@ -11,6 +11,7 @@ export type OutgoingEmail = {
   text: string;
   /** Silent copy (e.g. the owner's mailbox), from the admin settings. */
   bcc?: string;
+  attachments?: { filename: string; content: string; contentType: string }[];
 };
 
 /** Anything that can deliver an e-mail. The shop talks to this interface only (SMTP today, other providers later). */

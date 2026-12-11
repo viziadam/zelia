@@ -33,7 +33,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.12 | Admin kategóriák | kész |
 | S1.13 | Admin rendelések | kész |
 | S1.14 | Admin beállítások | kész |
-| S1.15 | Beszállítói továbbítás (Manual + Email adapter) | todo |
+| S1.15 | Beszállítói továbbítás (Manual + Email adapter) | kész |
 | S1.16 | Jogi minimum | todo |
 | S1.17 | SEO | todo |
 | S1.18 | Élesítés | todo |
@@ -241,3 +241,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/settings.ts` (olvasás/írás, minden írás `AuditLog`, a titkok AES-GCM-mel titkosítva és soha nem mennek vissza a kliensre), `src/server/fx.ts` (BNR-lekérés adapteren át + kézi árfolyam, `getPricingSettings` ezt használja), `src/server/store-settings.ts` (márka/domain/kapcsolat az adminból, env tartalék); az e-mail- és fizetési adapter a beállításokból (adminban megadott SMTP/Stripe) építkezik, env tartalékkal; ünnepnapok és küszöb a szállítási becslésben / készletjelzésben.
 - UI: `/admin/settings` (csak Tulajdonos) fülekkel: Bolt és eladó, Áfa, Szállítás és fizetés, Árazás és árfolyam, Kabinméretek, E-mail; HU/EN üzenetek; a titkos mezők „beállítva / csere” jelzéssel.
 - Teszt: unit (minden validátor, BNR XML), DB (mentés + audit, titkosítás: nyers érték nincs az adatbázisban és a kliensnek szánt nézetben, **áfa-mód váltása csak az új rendelésekre hat**, ünnepnap eltolja a kézbesítést, kézi árfolyam hat az árrésre, kabinméret CRUD), e2e (tulajdonos módosítja az eladó adatait és a szállítási díjat → látszik a boltban; az operátor nem éri el).
+
+### S1.15 – Beszállítói továbbítás (Manual + Email adapter)
+Állapot: kész
+- Domain (teszt előbb): `src/domain/supplier.ts` – `ForwardOrderPayload` építése a rendelésből (csak szállítási cím és tételek, számlázási/céges adat nincs), rendelőlap CSV (`;`, BOM, képletvédelem) és szöveges levél, újrapróbálási ütemezés (5 próba, exponenciális: 1 perc → 10 → 1 óra → 6 óra), továbbíthatóság (CONFIRMED, még nincs `supplierForwardedAt`, kártyás csak fizetve), készlet-CSV (SKU;mennyiség) ellenőrzése soronként.
+- Szerver: `src/server/suppliers/` – `SupplierAdapter` interfész (SPEC 6.1), `ManualAdapter` (rendelőlap készül, letölthető), `EmailAdapter` (levél a beszállítónak az e-mail adapteren át), `getSupplierAdapter()` az `IntegrationConnection(SUPPLIER)` sorból; `forward.ts` – idempotens továbbítás (`updateMany` zárolás: egyszerre egy futás, `supplierForwardedAt` után soha többé), siker → `FORWARDED` + `supplierExternalId` + idővonal, hiba → `forwardAttempts`, `forwardError`, `nextForwardAt`; 5 hiba után „sikertelen” jelzés az irányítópulton; `stock-import.ts` – CSV-s készletfrissítés (`supplierStock`, `supplierStockSyncedAt`, ismeretlen SKU a jelentésben); `integrations.ts` – kapcsolat mentése/tesztje, futásnapló (`IntegrationRun`/`Log`).
+- Worker: `pg-boss` helyett (nincs extra függőség, a Postgres a sor) DB-alapú ütemező `src/worker/`: percenként lekéri a továbbítható rendeléseket (ha az automatikus mód be van kapcsolva), napi BNR-frissítés; a döntés a PROGRESS-ben.
+- UI: `/admin/integrations` (csak Tulajdonos): Beszállító kártya (mód: Kézi/E-mail, beszállítói e-mail, automatikus továbbítás be/ki, kapcsolat tesztelése, készlet CSV feltöltés, utolsó futások + hibák); a rendelés oldalán „Továbbítás a beszállítónak” gomb, rendelőlap letöltése, hiba-jelzés; irányítópult jelzés a sikertelen továbbításokról. HU/EN üzenetek.
+- Teszt: unit (payload, CSV, backoff, készlet-CSV), DB (fizetett rendelés → e-mail a beszállítónak → FORWARDED; dupla/párhuzamos továbbítás egyszer fut; hibánál újrapróbálás ütemezése, 5. hiba után leáll; kártyás kifizetetlen nem továbbítható; CSV-import), e2e (tulajdonos beállítja az e-mail módot, operátor továbbít egy rendelést, rendelőlap letölthető; operátor nem éri el az Integrációkat).

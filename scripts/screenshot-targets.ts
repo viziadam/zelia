@@ -170,3 +170,9 @@ SCREENSHOT_TARGETS['S1.14'] = ['store', 'vat', 'shipping', 'pricing', 'cabin', '
     auth: 'admin' as const,
   }),
 );
+
+SCREENSHOT_TARGETS['S1.15'] = [
+  { path: '/admin/integrations', name: 'admin-integrations', auth: 'admin' },
+  { path: '/admin/orders/{{orderId:cod}}', name: 'admin-order-supplier', auth: 'admin' },
+  { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
+];

@@ -3,11 +3,14 @@ import { notFound } from 'next/navigation';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { OrderActions } from '@/components/admin/orders/order-actions';
 import { OrderStatusBadge } from '@/components/admin/orders/status-badge';
+import { SupplierPanel } from '@/components/admin/orders/supplier-panel';
 import { Badge } from '@/components/ui';
 import { formatBaniInput } from '@/domain/product-form';
 import { formatMoney } from '@/domain/money';
 import type { OrderStatus } from '@/domain/order-state';
+import { FORWARD_MAX_ATTEMPTS, canForward } from '@/domain/supplier';
 import { getOrderDetail } from '@/server/admin/orders';
+import { getSupplierConfig } from '@/server/suppliers';
 import { requireAdmin } from '@/server/admin-guard';
 
 const card = 'flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-4';
@@ -30,6 +33,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const discounts =
     o.promotionDiscountBani + o.volumeDiscountBani + o.couponDiscountBani + o.pointsDiscountBani;
   const cardPaid = o.paymentMethod === 'CARD' && refundable > 0;
+  const supplier = await getSupplierConfig();
+  const forwardable = canForward(o).ok;
 
   const resend: ('order_confirmation' | 'order_shipped' | 'order_cancelled')[] = [];
   if (status !== 'NEW' && status !== 'AWAITING_PAYMENT') resend.push('order_confirmation');
@@ -57,6 +62,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           });
         return e.message;
       case 'INTEGRATION':
+        if (e.message === 'forward_failed')
+          return t('orders.event.forwardFailed', {
+            attempt: Number(data.attempt) || 0,
+            max: FORWARD_MAX_ATTEMPTS,
+          });
         return e.message === 'refund_failed' ? t('orders.event.refundFailed') : e.message;
       case 'NOTE':
         return e.message === 'tracking_updated'
@@ -236,22 +246,39 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </section>
         </div>
 
-        <OrderActions
-          id={o.id}
-          status={status}
-          transitions={transitions}
-          tracking={{
-            number: o.trackingNumber ?? '',
-            carrier: o.carrier ?? '',
-            url: o.trackingUrl ?? '',
-          }}
-          refundable={refundable}
-          refundableInput={formatBaniInput(refundable)}
-          refundTodo={refundTodo}
-          cardPaid={cardPaid}
-          resend={resend}
-          note={o.internalNote ?? ''}
-        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <SupplierPanel
+            id={o.id}
+            adapterId={supplier.adapterId}
+            forwardedAt={o.supplierForwardedAt?.toISOString() ?? null}
+            externalId={o.supplierExternalId}
+            canForward={forwardable}
+            attempts={o.forwardAttempts}
+            maxAttempts={FORWARD_MAX_ATTEMPTS}
+            error={o.forwardError}
+            sheetUrl={
+              status === 'NEW' || status === 'AWAITING_PAYMENT'
+                ? null
+                : `/api/admin/orders/${o.id}/supplier-sheet`
+            }
+          />
+          <OrderActions
+            id={o.id}
+            status={status}
+            transitions={transitions}
+            tracking={{
+              number: o.trackingNumber ?? '',
+              carrier: o.carrier ?? '',
+              url: o.trackingUrl ?? '',
+            }}
+            refundable={refundable}
+            refundableInput={formatBaniInput(refundable)}
+            refundTodo={refundTodo}
+            cardPaid={cardPaid}
+            resend={resend}
+            note={o.internalNote ?? ''}
+          />
+        </div>
       </div>
     </div>
   );

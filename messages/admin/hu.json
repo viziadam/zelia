@@ -75,7 +75,9 @@
     "title": "Irányítópult",
     "welcome": "Üdv, {name}!",
     "intro": "Az irányítópult mutatói (bevétel, teendők, adózási határfigyelő) a következő szeletekben készülnek el.",
-    "role": "Szerepkör: {role}"
+    "role": "Szerepkör: {role}",
+    "failedForwards": "{count} rendelés továbbítása sikertelen.",
+    "openOrders": "Megerősített rendelések"
   },
   "forbidden": {
     "title": "Nincs jogosultságod",
@@ -670,7 +672,8 @@
       "trackingUpdated": "Követőszám módosítva: {number}",
       "admin": "Admin",
       "system": "Rendszer",
-      "customer": "Vásárló"
+      "customer": "Vásárló",
+      "forwardFailed": "A beszállítónak továbbítás nem sikerült ({attempt}/{max}. próba)"
     },
     "emailKind": {
       "order_confirmation": "visszaigazolás",
@@ -703,6 +706,34 @@
       "provider_error": "A fizetési szolgáltató elutasította a visszatérítést.",
       "email_not_applicable": "Ez az e-mail ebben az állapotban nem küldhető.",
       "invalid_input": "Érvénytelen kérés."
+    },
+    "supplier": {
+      "title": "Beszállító",
+      "forward": "Továbbítás a beszállítónak",
+      "retry": "Újrapróbálás",
+      "sheet": "Rendelőlap letöltése (CSV)",
+      "notReady": "Csak megerősített (kártyásnál kifizetett) rendelés továbbítható.",
+      "forwarded": "Továbbítva ({mode}), hivatkozás: {ref}.",
+      "mode": {
+        "manual": "kézi",
+        "email": "e-mail"
+      },
+      "failed": "A továbbítás nem sikerült ({attempt}/{max}): {error}",
+      "done": {
+        "sent": "A rendelés elküldve a beszállítónak.",
+        "sheet": "A rendelőlap kész; töltsd le és add tovább a beszállítónak."
+      },
+      "error": {
+        "not_found": "A rendelés nem található.",
+        "not_confirmed": "Csak megerősített rendelés továbbítható.",
+        "already_forwarded": "A rendelés már továbbítva van.",
+        "payment_required": "A kártyás rendelés még nincs kifizetve.",
+        "no_items": "A rendelésnek nincs tétele.",
+        "busy": "A továbbítás már folyamatban van vagy várakozik az újrapróbálásra.",
+        "conflict": "A rendelés közben megváltozott; nézd át az állapotát.",
+        "adapter_failed": "A továbbítás nem sikerült; az újrapróbálás ütemezve van.",
+        "exhausted": "Az összes próbálkozás elfogyott; használd az Újrapróbálás gombot."
+      }
     }
   },
   "search": {
@@ -887,6 +918,77 @@
       "invalid": "Érvénytelen kérés.",
       "unavailable": "A BNR szervere most nem érhető el.",
       "invalid_file": "A letöltött fájl nem használható BNR árfolyamfájl."
+    }
+  },
+  "integrations": {
+    "title": "Integrációk",
+    "intro": "Külső szolgáltatások kapcsolatai. A hitelesítő adatok titkosítva tárolódnak.",
+    "failedForwards": "{count} rendelés továbbítása többszöri próbálkozás után sem sikerült – kézi beavatkozás kell.",
+    "supplier": {
+      "title": "Beszállító (Zellia)",
+      "hint": "Hogyan jut el a fizetett rendelés a beszállítóhoz.",
+      "mode": "Mód",
+      "modes": {
+        "manual": "Kézi (rendelőlap letöltése)",
+        "email": "E-mail (rendelőlap küldése)"
+      },
+      "modeHelp": {
+        "manual": "A rendelőlap a rendelés oldaláról tölthető le, és te adod tovább a beszállítónak.",
+        "email": "A rendelőlapot a rendszer elküldi a beszállító e-mail címére. A visszaigazolás és a követőszám kézzel kerül rögzítésre."
+      },
+      "email": "A beszállító e-mail címe",
+      "emailHint": "E-mail módban kötelező.",
+      "autoForward": "Automatikus továbbítás",
+      "autoForwardHint": "Bekapcsolva a megerősített (kártyásnál kifizetett) rendelés percenként ellenőrzött háttérfeladattal automatikusan továbbítódik; hiba esetén 5 újrapróbálás következik növekvő várakozással."
+    },
+    "test": {
+      "button": "Kapcsolat tesztelése",
+      "ok": "A kapcsolat rendben van.",
+      "failed": "A teszt nem sikerült.",
+      "no_supplier_email": "Nincs megadva a beszállító e-mail címe.",
+      "no_transport": "Nincs beállítva e-mail küldés (Beállítások → E-mail).",
+      "last": "Utolsó teszt: {result} ({at})",
+      "passed": "sikeres",
+      "notPassed": "sikertelen"
+    },
+    "stock": {
+      "title": "Készlet frissítése CSV-ből",
+      "hint": "Fejléc kell egy SKU és egy mennyiség oszloppal (pl. sku;quantity). A SKU a termék beszállítói cikkszámára illeszkedik, ennek hiányában a saját cikkszámra.",
+      "file": "CSV fájl",
+      "upload": "Feltöltés",
+      "done": "Frissítve: {updated} termék, változatlan: {unchanged}.",
+      "unknown": "Ismeretlen SKU ({count}): {sample}",
+      "errors": "Hibás sorok (kihagyva): {lines}",
+      "code": {
+        "missing_sku": "hiányzó SKU",
+        "invalid_quantity": "hibás mennyiség",
+        "duplicate_sku": "ismétlődő SKU"
+      },
+      "error": {
+        "no_file": "Válassz egy fájlt.",
+        "too_large": "A fájl túl nagy (legfeljebb 5 MB).",
+        "no_header": "Nem található SKU és mennyiség oszlop a fejlécben.",
+        "empty": "A fájl nem tartalmaz sort."
+      }
+    },
+    "runs": {
+      "title": "Utolsó futások",
+      "hint": "A továbbítások, tesztek és készletfeltöltések naplója.",
+      "empty": "Még nem volt futás.",
+      "job": "Feladat",
+      "status": "Állapot",
+      "at": "Időpont",
+      "details": "Részletek",
+      "jobs": {
+        "forward-order": "Rendelés továbbítása",
+        "test-connection": "Kapcsolat tesztelése",
+        "stock-csv": "Készlet CSV"
+      },
+      "statuses": {
+        "RUNNING": "Fut",
+        "SUCCESS": "Sikeres",
+        "ERROR": "Hiba"
+      }
     }
   }
 }

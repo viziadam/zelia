@@ -75,7 +75,9 @@
     "title": "Dashboard",
     "welcome": "Hello, {name}!",
     "intro": "Dashboard indicators (revenue, tasks, tax threshold monitor) are built in later slices.",
-    "role": "Role: {role}"
+    "role": "Role: {role}",
+    "failedForwards": "{count} order(s) failed to forward.",
+    "openOrders": "Confirmed orders"
   },
   "forbidden": {
     "title": "Access denied",
@@ -670,7 +672,8 @@
       "trackingUpdated": "Tracking number changed: {number}",
       "admin": "Admin",
       "system": "System",
-      "customer": "Customer"
+      "customer": "Customer",
+      "forwardFailed": "Forwarding to the supplier failed (attempt {attempt} of {max})"
     },
     "emailKind": {
       "order_confirmation": "confirmation",
@@ -703,6 +706,34 @@
       "provider_error": "The payment provider rejected the refund.",
       "email_not_applicable": "This e-mail cannot be sent in the current status.",
       "invalid_input": "Invalid request."
+    },
+    "supplier": {
+      "title": "Supplier",
+      "forward": "Forward to supplier",
+      "retry": "Retry",
+      "sheet": "Download order sheet (CSV)",
+      "notReady": "Only a confirmed order (paid, for card orders) can be forwarded.",
+      "forwarded": "Forwarded ({mode}), reference: {ref}.",
+      "mode": {
+        "manual": "manual",
+        "email": "e-mail"
+      },
+      "failed": "Forwarding failed ({attempt}/{max}): {error}",
+      "done": {
+        "sent": "The order was sent to the supplier.",
+        "sheet": "The order sheet is ready; download it and pass it on to the supplier."
+      },
+      "error": {
+        "not_found": "The order was not found.",
+        "not_confirmed": "Only a confirmed order can be forwarded.",
+        "already_forwarded": "The order was already forwarded.",
+        "payment_required": "The card order is not paid yet.",
+        "no_items": "The order has no items.",
+        "busy": "Forwarding is already running or waiting for its retry.",
+        "conflict": "The order changed meanwhile; check its status.",
+        "adapter_failed": "Forwarding failed; a retry is scheduled.",
+        "exhausted": "All attempts are used; use the Retry button."
+      }
     }
   },
   "search": {
@@ -887,6 +918,77 @@
       "invalid": "Invalid request.",
       "unavailable": "The BNR server is not reachable right now.",
       "invalid_file": "The downloaded file is not a usable BNR rates file."
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "intro": "Connections to external services. Credentials are stored encrypted.",
+    "failedForwards": "{count} order(s) could not be forwarded after several attempts – manual action needed.",
+    "supplier": {
+      "title": "Supplier (Zellia)",
+      "hint": "How a paid order reaches the supplier.",
+      "mode": "Mode",
+      "modes": {
+        "manual": "Manual (download the order sheet)",
+        "email": "E-mail (send the order sheet)"
+      },
+      "modeHelp": {
+        "manual": "The order sheet can be downloaded from the order page and you pass it on to the supplier.",
+        "email": "The order sheet is sent to the supplier's e-mail address. Confirmation and tracking number are entered by hand."
+      },
+      "email": "Supplier e-mail address",
+      "emailHint": "Required in e-mail mode.",
+      "autoForward": "Forward automatically",
+      "autoForwardHint": "When on, a confirmed order (paid, for card orders) is forwarded by a background job that runs every minute; on failure it retries 5 times with growing waits."
+    },
+    "test": {
+      "button": "Test connection",
+      "ok": "The connection works.",
+      "failed": "The test failed.",
+      "no_supplier_email": "No supplier e-mail address is set.",
+      "no_transport": "E-mail sending is not set up (Settings → E-mail).",
+      "last": "Last test: {result} ({at})",
+      "passed": "passed",
+      "notPassed": "failed"
+    },
+    "stock": {
+      "title": "Update stock from CSV",
+      "hint": "Needs a header with a SKU and a quantity column (e.g. sku;quantity). The SKU matches the product's supplier SKU, or our own SKU when that is missing.",
+      "file": "CSV file",
+      "upload": "Upload",
+      "done": "Updated: {updated} product(s), unchanged: {unchanged}.",
+      "unknown": "Unknown SKUs ({count}): {sample}",
+      "errors": "Bad rows (skipped): {lines}",
+      "code": {
+        "missing_sku": "missing SKU",
+        "invalid_quantity": "invalid quantity",
+        "duplicate_sku": "duplicate SKU"
+      },
+      "error": {
+        "no_file": "Choose a file.",
+        "too_large": "The file is too large (5 MB at most).",
+        "no_header": "No SKU and quantity columns found in the header.",
+        "empty": "The file has no rows."
+      }
+    },
+    "runs": {
+      "title": "Latest runs",
+      "hint": "Log of forwardings, tests and stock uploads.",
+      "empty": "No runs yet.",
+      "job": "Job",
+      "status": "Status",
+      "at": "Time",
+      "details": "Details",
+      "jobs": {
+        "forward-order": "Order forwarding",
+        "test-connection": "Connection test",
+        "stock-csv": "Stock CSV"
+      },
+      "statuses": {
+        "RUNNING": "Running",
+        "SUCCESS": "Success",
+        "ERROR": "Error"
+      }
     }
   }
 }

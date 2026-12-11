@@ -1,14 +1,42 @@
-// Background worker entry point (pg-boss jobs are registered here from S1.15 on).
-const log = (msg: string) => console.log(JSON.stringify({ level: 'info', service: 'worker', msg }));
+// Background worker (S1.15): a small database-backed scheduler. Jobs read their own queue from
+// Postgres (e.g. confirmed orders not yet forwarded), claim work with conditional updates and are
+// therefore safe to run twice or on two workers at once; there is no separate job broker to run.
+import { forwardingJob, ratesJob, type JobLog } from './jobs';
+
+const log: JobLog = (msg, extra) =>
+  console.log(JSON.stringify({ level: 'info', service: 'worker', msg, ...extra }));
+const fail = (job: string, e: unknown) =>
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      service: 'worker',
+      job,
+      error: e instanceof Error ? e.message : String(e),
+    }),
+  );
+
+const TICK_MS = 60_000;
+let running = false;
+
+async function tick() {
+  if (running) return; // a slow pass never overlaps the next one
+  running = true;
+  try {
+    await forwardingJob(log).catch((e) => fail('forwarding', e));
+    await ratesJob(log).catch((e) => fail('rates', e));
+  } finally {
+    running = false;
+  }
+}
 
 log('worker started');
+void tick();
+const timer = setInterval(() => void tick(), TICK_MS);
 
 const shutdown = () => {
   log('worker stopping');
+  clearInterval(timer);
   process.exit(0);
 };
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
-
-// Keep the process alive until jobs exist.
-setInterval(() => undefined, 60_000);

@@ -592,6 +592,8 @@ model Order {
   supplierForwardedAt DateTime?
   forwardAttempts     Int       @default(0)
   forwardError        String?
+  /// Earliest time of the next forwarding attempt (null: now); set after a failed attempt (S1.15).
+  nextForwardAt       DateTime?
   trackingNumber      String?
   trackingUrl         String?
   carrier             String?

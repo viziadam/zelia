@@ -2573,4 +2573,335 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(await m.deleteCabin(admin, id)).toEqual({ ok: false, code: 'not_found' });
     });
   });
+
+  describe('supplier forwarding', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [fwd, intg, stock, mail, suppliers, cart, place] = await Promise.all([
+        import('../../src/server/suppliers/forward'),
+        import('../../src/server/admin/integrations'),
+        import('../../src/server/suppliers/stock-import'),
+        import('../../src/server/email/transport'),
+        import('../../src/server/suppliers'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+      ]);
+      return { ...fwd, ...intg, ...stock, ...mail, ...suppliers, ...cart, ...place };
+    };
+    const created: string[] = [];
+    let hadConnection = false;
+    let before: { adapterId: string; config: unknown } | null = null;
+    beforeAll(async () => {
+      const row = await prisma.integrationConnection.findUnique({ where: { type: 'SUPPLIER' } });
+      hadConnection = !!row;
+      before = row ? { adapterId: row.adapterId, config: row.config } : null;
+    });
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: created } } });
+      if (hadConnection && before)
+        await prisma.integrationConnection.update({
+          where: { type: 'SUPPLIER' },
+          data: { adapterId: before.adapterId, config: before.config as object },
+        });
+      else await prisma.integrationConnection.deleteMany({ where: { type: 'SUPPLIER' } });
+    });
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+
+    async function place(tag: string, paymentMethod: 'COD' | 'CARD' = 'COD') {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(
+        token,
+        'ro',
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+        2,
+      );
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        vatNote: '',
+        data: {
+          firstName: 'Ioana',
+          lastName: `Fwd${RUN}${tag}`,
+          phone: '+40723000111',
+          email: `fwd-${RUN}-${tag}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Test 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod,
+          termsAccepted: true,
+          newsletter: false,
+        },
+        cardEnabled: true,
+      });
+      if (!r.ok) throw new Error(r.code);
+      const o = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      created.push(o.id);
+      return { m, id: o.id, number: o.number };
+    }
+    const configure = async (adapterId: 'manual' | 'email', email = '', autoForward = false) => {
+      const m = await load();
+      expect(
+        await m.saveSupplierConnection(await adminId(), { adapterId, email, autoForward }),
+      ).toEqual({
+        ok: true,
+      });
+    };
+    const outbox = () => {
+      const sent: {
+        to: string;
+        subject: string;
+        text: string;
+        attachments?: { filename: string; content: string }[];
+      }[] = [];
+      return {
+        sent,
+        transport: {
+          kind: 'mock' as const,
+          send: async (mail: (typeof sent)[number]) => {
+            sent.push(mail);
+            return { messageId: 'x' };
+          },
+        },
+      };
+    };
+
+    it('manual mode: forwarding prepares the sheet and moves the order to FORWARDED, once', async () => {
+      await configure('manual');
+      const { m, id, number } = await place('manual');
+      const r = await m.forwardOrderToSupplier(id, { actorId: await adminId() });
+      expect(r).toEqual({ ok: true, externalId: String(number), status: 'sheet' });
+      expect(await prisma.order.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        status: 'FORWARDED',
+        supplierExternalId: String(number),
+        forwardError: null,
+        nextForwardAt: null,
+      });
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id } })).supplierForwardedAt,
+      ).not.toBeNull();
+      // a second call cannot forward again
+      expect(await m.forwardOrderToSupplier(id)).toEqual({ ok: false, code: 'already_forwarded' });
+      const events = await prisma.orderEvent.findMany({
+        where: { orderId: id, toStatus: 'FORWARDED' },
+      });
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({ actorType: 'admin' });
+    });
+
+    it('e-mail mode sends the sheet to the supplier; two parallel calls send exactly one mail', async () => {
+      await configure('email', 'supplier@example.hu');
+      const { m, id, number } = await place('mail');
+      const box = outbox();
+      m.setEmailTransportForTests(box.transport);
+      try {
+        const results = await Promise.all([
+          m.forwardOrderToSupplier(id),
+          m.forwardOrderToSupplier(id),
+          m.forwardOrderToSupplier(id),
+        ]);
+        expect(results.filter((r) => r.ok)).toHaveLength(1);
+        expect(box.sent).toHaveLength(1);
+        const mail = box.sent[0]!;
+        expect(mail.to).toBe('supplier@example.hu');
+        expect(mail.subject).toContain(String(number));
+        expect(mail.text).toContain('Cluj-Napoca');
+        expect(mail.text).toContain(`Fwd${RUN}mail`.replace('Fwd', 'Ioana Fwd'));
+        expect(mail.attachments?.[0]?.filename).toBe(`order-${number}.csv`);
+        expect(mail.attachments?.[0]?.content).toContain('Strada Test 1');
+        // a COD order tells the supplier how much to collect
+        expect(mail.text).toMatch(/Cash on delivery: \d+,\d{2} RON/);
+        expect((await prisma.order.findUniqueOrThrow({ where: { id } })).status).toBe('FORWARDED');
+      } finally {
+        m.setEmailTransportForTests(undefined);
+      }
+    });
+
+    it('a failing send is retried on the back-off schedule and stops after five attempts', async () => {
+      await configure('email', 'supplier@example.hu');
+      const { m, id } = await place('retry');
+      const failedBefore = await m.countFailedForwards();
+      m.setEmailTransportForTests({
+        kind: 'smtp',
+        send: async () => {
+          throw new Error('smtp down');
+        },
+      });
+      try {
+        let now = new Date();
+        const delays = [60_000, 600_000, 3_600_000, 21_600_000];
+        for (const [i, delay] of delays.entries()) {
+          const r = await m.forwardOrderToSupplier(id, { now });
+          expect(r).toMatchObject({ ok: false, code: 'adapter_failed', error: 'smtp down' });
+          const o = await prisma.order.findUniqueOrThrow({ where: { id } });
+          expect(o).toMatchObject({
+            status: 'CONFIRMED',
+            forwardAttempts: i + 1,
+            forwardError: 'smtp down',
+          });
+          expect(o.nextForwardAt?.getTime()).toBe(now.getTime() + delay);
+          // not due before the back-off is over
+          expect(
+            await m.forwardOrderToSupplier(id, { now: new Date(now.getTime() + delay - 1) }),
+          ).toEqual({
+            ok: false,
+            code: 'busy',
+          });
+          now = new Date(now.getTime() + delay);
+        }
+        const last = await m.forwardOrderToSupplier(id, { now });
+        expect(last).toMatchObject({ ok: false, code: 'adapter_failed', exhausted: true });
+        expect(await prisma.order.findUniqueOrThrow({ where: { id } })).toMatchObject({
+          forwardAttempts: 5,
+          nextForwardAt: null,
+        });
+        expect(await m.forwardOrderToSupplier(id, { now })).toEqual({
+          ok: false,
+          code: 'exhausted',
+        });
+        expect(await m.countFailedForwards()).toBe(failedBefore + 1);
+        const due = await m.findOrdersDueForForwarding(new Date(now.getTime() + 86_400_000), 500);
+        expect(due.map((o) => o.id)).not.toContain(id);
+        // the operator's retry starts over and now succeeds
+        m.setEmailTransportForTests(outbox().transport);
+        expect(await m.resetForwarding(id)).toBe(true);
+        expect(await m.forwardOrderToSupplier(id)).toMatchObject({ ok: true, status: 'sent' });
+        expect(await m.countFailedForwards()).toBe(failedBefore);
+        const failures = await prisma.orderEvent.count({
+          where: { orderId: id, type: 'INTEGRATION', message: 'forward_failed' },
+        });
+        expect(failures).toBe(5);
+      } finally {
+        m.setEmailTransportForTests(undefined);
+      }
+    });
+
+    it('refuses an unpaid card order and an order cancelled in the meantime', async () => {
+      await configure('manual');
+      const { m, id } = await place('card', 'CARD');
+      expect(await m.forwardOrderToSupplier(id)).toMatchObject({ ok: false });
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id } })).supplierForwardedAt,
+      ).toBeNull();
+      const cod = await place('cancel');
+      await prisma.order.update({ where: { id: cod.id }, data: { status: 'CANCELLED' } });
+      expect(await m.forwardOrderToSupplier(cod.id)).toEqual({ ok: false, code: 'not_confirmed' });
+      expect(await m.forwardOrderToSupplier('missing')).toEqual({ ok: false, code: 'not_found' });
+    });
+
+    it('the worker pass forwards due orders only when automatic forwarding is on', async () => {
+      const { m, id } = await place('auto');
+      await configure('manual', '', false);
+      const off = await m.runForwardingPass();
+      expect(off).toEqual({ enabled: false, forwarded: 0, failed: 0 });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id } })).status).toBe('CONFIRMED');
+      await configure('manual', '', true);
+      const on = await m.runForwardingPass();
+      expect(on.enabled).toBe(true);
+      expect(on.forwarded).toBeGreaterThanOrEqual(1);
+      expect(await prisma.order.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        status: 'FORWARDED',
+        supplierExternalId: expect.any(String),
+      });
+      // a pass with nothing due does nothing more
+      expect((await m.runForwardingPass()).forwarded).toBe(0);
+    });
+
+    it('saves the connection with validation and audit, and tests it', async () => {
+      const m = await load();
+      const admin = await adminId();
+      expect(
+        await m.saveSupplierConnection(admin, {
+          adapterId: 'email',
+          email: '',
+          autoForward: false,
+        }),
+      ).toEqual({
+        ok: false,
+        errors: { email: 'required' },
+      });
+      await configure('email', 'supplier@example.hu', true);
+      expect(await m.getSupplierConfig()).toEqual({
+        adapterId: 'email',
+        email: 'supplier@example.hu',
+        autoForward: true,
+      });
+      m.setEmailTransportForTests(outbox().transport);
+      try {
+        expect(await m.testSupplierConnection(admin)).toMatchObject({ ok: true });
+      } finally {
+        m.setEmailTransportForTests(undefined);
+      }
+      await configure('email', 'supplier@example.hu');
+      m.setEmailTransportForTests(null);
+      try {
+        expect(await m.testSupplierConnection(admin)).toEqual({
+          ok: false,
+          detail: 'no_transport',
+        });
+      } finally {
+        m.setEmailTransportForTests(undefined);
+      }
+      const view = await m.getIntegrationsView();
+      expect(view.supplier.lastTestOk).toBe(false);
+      expect(view.runs.some((r) => r.job === 'test-connection')).toBe(true);
+      expect(
+        await prisma.auditLog.count({
+          where: { action: 'integration.supplier.save', adminUserId: admin },
+        }),
+      ).toBeGreaterThanOrEqual(1);
+    });
+
+    it('imports a stock CSV by supplier SKU (own SKU as fallback) and reports the rest', async () => {
+      const m = await load();
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } });
+      const q = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-BEJ' } });
+      const keep = [p, q].map((x) => ({
+        id: x.id,
+        supplierSku: x.supplierSku,
+        supplierStock: x.supplierStock,
+        supplierStockSyncedAt: x.supplierStockSyncedAt,
+      }));
+      try {
+        await prisma.product.update({ where: { id: p.id }, data: { supplierSku: `SUP-${RUN}` } });
+        const r = await m.importSupplierStock(
+          `sku;quantity\nSUP-${RUN};17\nCOSM1-BEJ;4\nNOPE-${RUN};3\n;5\nCOSM1-NEG;x\n`,
+        );
+        expect(r).toMatchObject({ ok: true, updated: 2, unknown: [`NOPE-${RUN}`] });
+        if (r.ok)
+          expect(r.errors).toEqual([
+            { line: 5, code: 'missing_sku' },
+            { line: 6, code: 'invalid_quantity' },
+          ]);
+        expect(await prisma.product.findUniqueOrThrow({ where: { id: p.id } })).toMatchObject({
+          supplierStock: 17,
+        });
+        expect(
+          (await prisma.product.findUniqueOrThrow({ where: { id: p.id } })).supplierStockSyncedAt,
+        ).not.toBeNull();
+        expect(
+          (await prisma.product.findUniqueOrThrow({ where: { id: q.id } })).supplierStock,
+        ).toBe(4);
+        expect(await m.importSupplierStock('name;price\nx;1\n')).toEqual({
+          ok: false,
+          code: 'no_header',
+        });
+        expect(await m.importSupplierStock('sku;quantity\n')).toEqual({ ok: false, code: 'empty' });
+      } finally {
+        for (const k of keep)
+          await prisma.product.update({
+            where: { id: k.id },
+            data: {
+              supplierSku: k.supplierSku,
+              supplierStock: k.supplierStock,
+              supplierStockSyncedAt: k.supplierStockSyncedAt,
+            },
+          });
+      }
+    });
+  });
 });
