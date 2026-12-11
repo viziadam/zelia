@@ -45,7 +45,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S2.1 | Akciók | kész |
 | S2.2 | Kuponok | kész |
 | S2.3 | Mennyiségi kedvezmény | kész |
-| S2.4 | Főoldal-szerkesztő és bannerek | todo |
+| S2.4 | Főoldal-szerkesztő és bannerek | kész |
 | S2.5 | Hűségprogram | todo |
 | S2.6 | Hírlevél | todo |
 | S2.7 | Értékelések | todo |
@@ -292,3 +292,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/volume-discount.ts` (sávok betöltése), `getCartView` + `placeOrder` + `checkoutTotals` bekötés (a kupon a mennyiségi kedvezmény utáni értéken számol, a nem kombinálható kupon tiltva); admin mentés auditálva.
 - Felület: termékoldali sávtáblázat, kosár/pénztár sor és jelzés, admin szerkesztő (sorok hozzáadása/törlése); hu/en/ro szövegek.
 - Teszt: unit (sávválasztás, határérték, következő sáv, űrlap), DB (kosár, rendelés pillanatkép, kupon-kombináció), e2e (termékoldali táblázat, kosár küszöb átlépése, admin szerkesztés); képernyőképek.
+
+- Mit: főoldal-szerkesztő adminból: blokkok sorrendezése (fel/le), be/ki, ütemezés (kezdés/vége), új blokk/törlés, blokkonként nyelvenkénti (ro/hu/en) szövegek és beállítások; hero-bannerek (kép, link, ütemezés, szövegek nyelvenként); felső sáv üzenetei ütemezéssel (új `TopbarMessage` tábla, migrációval); ha nincs aktív üzenet, marad az alapértelmezett.
+- Domain (teszt előbb): `src/domain/home-block-form.ts` (blokktípusonkénti mezőséma, validáció, config/tartalom összeállítás), `src/domain/topbar.ts` (aktív üzenetek ütemezéssel, nyelvi fallback), `moveInOrder` a sorrendezéshez.
+- Szerver: `src/server/admin/homepage.ts` (lista, mentés, mozgatás, törlés, banner CRUD, felső sáv CRUD; audit), `src/server/topbar.ts`; `app/[locale]/layout.tsx` az aktív üzeneteket használja; a főoldal-betöltő (`loadHome`) már adatvezérelt.
+- Felület: `/admin/homepage` (blokklista), `/admin/homepage/[id]` (séma-vezérelt szerkesztő + bannerek), `/admin/homepage/banners/[id]`, `/admin/homepage/topbar`; hu/en admin szövegek.
+- Teszt: unit (séma-validáció, sorrend, ütemezés), DB (mentés → főoldal betöltés, ütemezés, mozgatás, topbar), e2e (blokk áthelyezése látszik a főoldalon, román szöveg szerkesztése, felső sáv üzenet); képernyőképek.

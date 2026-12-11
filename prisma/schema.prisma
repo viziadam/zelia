@@ -1174,3 +1174,24 @@ model AuditLog {
   @@index([createdAt])
   @@index([entityType, entityId])
 }
+
+/// One line of the announcement bar above the header (SPEC 5.7). Scheduled like banners.
+model TopbarMessage {
+  id        String    @id @default(cuid())
+  position  Int       @default(0)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  enabled   Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  translations TopbarMessageTranslation[]
+}
+
+model TopbarMessageTranslation {
+  messageId String
+  message   TopbarMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  locale    Locale
+  text      String
+
+  @@id([messageId, locale])
+}

@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import type { PlaceholderKind } from '@/components/shop/placeholder-image';
 import type { ProductCardData } from '@/components/shop/product-card';
 import { buildListing, type ListingCandidate } from '@/domain/catalog-listing';
+import { mergeContent } from '@/domain/home-block-form';
 import { activeBlocks, parseLinkSpec, type HomeBlockType } from '@/domain/home-blocks';
 import { availableQuantity } from '@/domain/stock';
 import type { Link } from '@/i18n/navigation';
@@ -166,11 +167,10 @@ export async function loadHome(
   ]);
   const out: HomeBlockView[] = [];
   for (const b of activeBlocks(blocks, now)) {
-    const content = rec(
-      (
-        b.translations.find((t) => t.locale === locale) ??
-        b.translations.find((t) => t.locale === 'ro')
-      )?.content,
+    // Per field: the language's own text where there is one, Romanian elsewhere.
+    const content = mergeContent(
+      rec(b.translations.find((t) => t.locale === 'ro')?.content),
+      locale === 'ro' ? {} : rec(b.translations.find((t) => t.locale === locale)?.content),
     );
     const config = rec(b.config);
     const type: HomeBlockType = b.type;

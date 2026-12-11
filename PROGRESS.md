@@ -222,3 +222,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 12 új unit (volume-discount, pricing), 5 új DB (mentés/validáció, következő sáv, sáv utáni összeg, kupon-kombináció, rendelés pillanatkép), 1 új e2e; teljes gate zöld
 - Megnézhető: docs/progress/S2.3/ (admin sávok, termékoldali táblázat, kosár kedvezménnyel)
 - Nyitott: a demo sávok (300/400/500 lej, 3/4/6%) kikapcsolva vannak a seedben, az adminban kapcsolhatók be; a % kijelzés tizedesvessző nélküli (3,5% → 3.5)
+
+## S2.4 – Főoldal-szerkesztő, bannerek, felső sáv (2026-12-11)
+- Kész: főoldali blokkok szerkesztője (hero, kategória csempék, újdonságok, akciók, utazási útmutató, előnyök sáv, hírlevél): típusonként séma-alapú űrlap, RO/HU/EN szövegek mezőnkénti román tartalékkal, láthatóság + időzítés, fel/le rendezés, új blokk/törlés; hero bannerek (kép feltöltés, időzítés, rendezés); felső sáv üzenetei (nyelvenként, időzítve, üres esetén a beépített sorok); mindegyik auditált
+- Tesztek: 16 új unit (űrlap-validáció, felső sáv), 8 DB teszt, 3 e2e – zöld (összesen 728 unit/DB)
+- Megnézhető: docs/progress/S2.4/ (admin lista, hero/USP szerkesztő, felső sáv, főoldal egyedi sávval)
+- Nyitott: a `newsletter` blokk megjelenítése az S2.6-ban (hírlevél); banner kép átméretezés nincs (feltöltött méret marad)

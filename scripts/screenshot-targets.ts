@@ -273,3 +273,43 @@ SCREENSHOT_TARGETS['S2.3'] = [
     after: setTiers(false),
   },
 ];
+
+const SHOT_TOPBAR = 'Nou: pungi de organizare la -20% această săptămână';
+const addTopbarLine = async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  const id = 'shot-topbar-line';
+  await db.query(`DELETE FROM "TopbarMessage" WHERE id = $1`, [id]);
+  await db.query(`INSERT INTO "TopbarMessage" (id, position, enabled) VALUES ($1, 0, true)`, [id]);
+  await db.query(
+    `INSERT INTO "TopbarMessageTranslation" ("messageId", locale, text) VALUES ($1, 'ro', $2)`,
+    [id, SHOT_TOPBAR],
+  );
+};
+const removeTopbarLine = async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "TopbarMessage" WHERE id = 'shot-topbar-line'`);
+};
+
+SCREENSHOT_TARGETS['S2.4'] = [
+  { path: '/admin/homepage', name: 'admin-homepage', auth: 'admin' },
+  {
+    path: '/admin/homepage',
+    name: 'admin-homepage-hero',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByRole('link', { name: 'Nyitó banner (hero)' }).click();
+      await page.getByRole('heading', { name: 'Bannerek' }).waitFor();
+    },
+  },
+  {
+    path: '/admin/homepage',
+    name: 'admin-homepage-usp',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByRole('link', { name: 'Előnyök sáv' }).click();
+      await page.getByTestId('usp-item').first().waitFor();
+    },
+  },
+  { path: '/admin/homepage/topbar', name: 'admin-topbar', auth: 'admin' },
+  { path: '/', name: 'home-custom-topbar', before: addTopbarLine, after: removeTopbarLine },
+];

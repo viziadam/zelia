@@ -10,6 +10,7 @@ import { LocaleSuggestion } from '@/components/layout/locale-suggestion';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { Topbar } from '@/components/layout/topbar';
+import { loadTopbarTexts } from '@/server/topbar';
 import { RootHtml } from '@/components/root-html';
 import { readConsentFromCookieString } from '@/lib/consent';
 import { routing } from '@/i18n/routing';
@@ -84,7 +85,11 @@ export default async function LocaleLayout({
   const tracking = await getTrackingIds();
   // The banner is rendered into the first HTML for visitors who have not decided yet (not after hydration).
   const consentDecided = readConsentFromCookieString((await cookies()).toString()) !== null;
-  const topbarMessages = [tTop('freeShipping', { threshold }), tTop('returns')];
+  // Lines edited in the admin win; without any, the built-in defaults stay.
+  const customTopbar = await loadTopbarTexts(locale);
+  const topbarMessages = customTopbar.length
+    ? customTopbar
+    : [tTop('freeShipping', { threshold }), tTop('returns')];
 
   return (
     <RootHtml lang={locale}>

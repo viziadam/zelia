@@ -923,7 +923,9 @@
       "unknown_sku": "Unknown SKU in the list.",
       "unknown_category": "Unknown category.",
       "unknown_group": "Unknown variant group code.",
-      "code_taken": "This code already exists."
+      "code_taken": "This code already exists.",
+      "not_image": "This file is not a JPG, PNG or WebP image.",
+      "too_large": "The image is larger than 5 MB."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1146,5 +1148,136 @@
     "enabled": "Enabled",
     "addRow": "Add tier",
     "removeRow": "Remove tier"
+  },
+  "homepage": {
+    "title": "Homepage and banners",
+    "intro": "Order, texts and schedule of the homepage blocks. Reorder blocks with the up/down arrows; a scheduled or disabled block is not shown in the shop. Missing Hungarian or English texts fall back to Romanian.",
+    "blocks": "Homepage blocks",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "bannerCount": "{count, plural, one {# banner} other {# banners}}",
+    "from": "from",
+    "until": "until",
+    "status": {
+      "active": "Visible",
+      "scheduled": "Scheduled",
+      "ended": "Ended",
+      "disabled": "Disabled"
+    },
+    "enable": "Enable",
+    "disable": "Disable",
+    "delete": "Delete",
+    "confirmDelete": "Delete “{name}”?",
+    "newBlock": "New block type",
+    "addBlock": "Add block",
+    "type": {
+      "hero": "Opening banner (hero)",
+      "category_tiles": "Category tiles",
+      "new_products": "New arrivals",
+      "promotions": "Promotions",
+      "travel_guide": "Travel guide",
+      "usp": "Benefits strip",
+      "newsletter": "Newsletter"
+    },
+    "back": "Back to homepage",
+    "visibility": "Visibility",
+    "visibilityHint": "The block is shown only when enabled and inside its time window. Times are in the shop's time zone (Bucharest); leave empty for no limit.",
+    "enabled": "Enabled",
+    "startsAt": "Starts",
+    "endsAt": "Ends",
+    "content": "Content",
+    "contentHint": "Romanian is required; Hungarian and English may stay empty and then show the Romanian text.",
+    "range": "{min}–{max}",
+    "countdownHint": "When set, a countdown is shown in the block.",
+    "categoriesHint": "Up to 8 categories, shown in the categories' own order.",
+    "link": {
+      "none": "No link",
+      "pages": "Pages",
+      "categories": "Categories",
+      "promotions": "Promotions page",
+      "search": "Search",
+      "cart": "Cart"
+    },
+    "field": {
+      "hero": {
+        "secondaryCta": "Second button label",
+        "secondaryLinkTo": "Second button link"
+      },
+      "category_tiles": {
+        "categoryKeys": "Categories shown"
+      },
+      "new_products": {
+        "title": "Title",
+        "viewAll": "“View all” link label",
+        "count": "Number of products",
+        "linkTo": "“View all” link target"
+      },
+      "promotions": {
+        "title": "Title",
+        "viewAll": "“View all” link label",
+        "count": "Number of products",
+        "linkTo": "“View all” link target",
+        "countdownEndsAt": "Countdown ends"
+      },
+      "travel_guide": {
+        "eyebrow": "Eyebrow",
+        "title": "Title",
+        "text": "Text",
+        "cta": "Button label",
+        "linkTo": "Button link",
+        "airlines": "Number of airlines shown"
+      },
+      "usp": {
+        "items": "Benefits"
+      },
+      "newsletter": {
+        "title": "Title",
+        "text": "Text"
+      }
+    },
+    "usp": {
+      "icon": "Icon",
+      "icons": {
+        "truck": "Delivery",
+        "return": "Returns",
+        "wallet": "Payment",
+        "shield": "Warranty"
+      },
+      "remove": "Remove benefit",
+      "title": "Title",
+      "text": "Text",
+      "add": "Add benefit"
+    },
+    "banners": "Banners",
+    "bannersHint": "The banners of the hero block rotate in this order. Each can be scheduled and switched separately.",
+    "bannersEmpty": "No banners yet: the shop shows the built-in default banner.",
+    "noImage": "No image",
+    "addBanner": "Add banner",
+    "banner": {
+      "new": "New banner",
+      "edit": "Edit banner",
+      "form": "Banner",
+      "hint": "A Romanian title is required. Everything else is optional.",
+      "field": {
+        "eyebrow": "Eyebrow",
+        "title": "Title",
+        "text": "Text",
+        "ctaLabel": "Button label",
+        "imageAlt": "Image alt text",
+        "linkTo": "Link"
+      },
+      "image": "Image",
+      "imageHint": "JPG, PNG or WebP, up to 5 MB. Without an image the brand colour background is shown.",
+      "upload": "Upload image",
+      "removeImage": "Remove the current image"
+    },
+    "topbar": {
+      "title": "Announcement bar",
+      "intro": "The rotating lines at the top of the shop. With no enabled, currently valid message the default (free shipping, returns) is shown.",
+      "line": "Message",
+      "newLine": "New message",
+      "text": "Text",
+      "add": "Add message"
+    }
   }
 }

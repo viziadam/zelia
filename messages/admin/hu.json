@@ -923,7 +923,9 @@
       "unknown_sku": "Ismeretlen cikkszám a listában.",
       "unknown_category": "Ismeretlen kategória.",
       "unknown_group": "Ismeretlen variánscsoport-kód.",
-      "code_taken": "Ez a kód már létezik."
+      "code_taken": "Ez a kód már létezik.",
+      "not_image": "Ez a fájl nem JPG, PNG vagy WebP kép.",
+      "too_large": "A kép nagyobb 5 MB-nál."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1146,5 +1148,136 @@
     "enabled": "Bekapcsolva",
     "addRow": "Sáv hozzáadása",
     "removeRow": "Sáv törlése"
+  },
+  "homepage": {
+    "title": "Főoldal és bannerek",
+    "intro": "A főoldal blokkjainak sorrendje, szövegei és időzítése. A fel/le nyilakkal rendezheted a blokkokat; az időzített vagy kikapcsolt blokk nem látszik a boltban. A hiányzó magyar vagy angol szöveg helyett a román jelenik meg.",
+    "blocks": "Főoldali blokkok",
+    "moveUp": "Feljebb",
+    "moveDown": "Lejjebb",
+    "bannerCount": "{count, plural, one {# banner} other {# banner}}",
+    "from": "ettől:",
+    "until": "eddig:",
+    "status": {
+      "active": "Látható",
+      "scheduled": "Időzítve",
+      "ended": "Lejárt",
+      "disabled": "Kikapcsolva"
+    },
+    "enable": "Bekapcsolás",
+    "disable": "Kikapcsolás",
+    "delete": "Törlés",
+    "confirmDelete": "Biztosan törlöd: „{name}”?",
+    "newBlock": "Új blokk típusa",
+    "addBlock": "Blokk hozzáadása",
+    "type": {
+      "hero": "Nyitó banner (hero)",
+      "category_tiles": "Kategória csempék",
+      "new_products": "Újdonságok",
+      "promotions": "Akciók",
+      "travel_guide": "Utazási útmutató",
+      "usp": "Előnyök sáv",
+      "newsletter": "Hírlevél"
+    },
+    "back": "Vissza a főoldalhoz",
+    "visibility": "Láthatóság",
+    "visibilityHint": "A blokk csak bekapcsolva és az időablakon belül jelenik meg. Az idő a bolt időzónájában (Bukarest) értendő; üresen hagyva nincs korlát.",
+    "enabled": "Bekapcsolva",
+    "startsAt": "Kezdet",
+    "endsAt": "Vége",
+    "content": "Tartalom",
+    "contentHint": "Román nyelven kötelező, a magyar és angol mező üresen hagyható: akkor a román szöveg látszik.",
+    "range": "{min}–{max}",
+    "countdownHint": "Ha megadod, visszaszámláló jelenik meg a blokkban.",
+    "categoriesHint": "Legfeljebb 8 kategória, a kijelölés sorrendje a kategóriák saját sorrendjét követi.",
+    "link": {
+      "none": "Nincs hivatkozás",
+      "pages": "Oldalak",
+      "categories": "Kategóriák",
+      "promotions": "Akciók oldal",
+      "search": "Keresés",
+      "cart": "Kosár"
+    },
+    "field": {
+      "hero": {
+        "secondaryCta": "Második gomb felirata",
+        "secondaryLinkTo": "Második gomb hivatkozása"
+      },
+      "category_tiles": {
+        "categoryKeys": "Megjelenő kategóriák"
+      },
+      "new_products": {
+        "title": "Cím",
+        "viewAll": "„Összes” hivatkozás felirata",
+        "count": "Termékek száma",
+        "linkTo": "„Összes” hivatkozás célja"
+      },
+      "promotions": {
+        "title": "Cím",
+        "viewAll": "„Összes” hivatkozás felirata",
+        "count": "Termékek száma",
+        "linkTo": "„Összes” hivatkozás célja",
+        "countdownEndsAt": "Visszaszámlálás vége"
+      },
+      "travel_guide": {
+        "eyebrow": "Felső kiscím",
+        "title": "Cím",
+        "text": "Szöveg",
+        "cta": "Gomb felirata",
+        "linkTo": "Gomb hivatkozása",
+        "airlines": "Megjelenő légitársaságok száma"
+      },
+      "usp": {
+        "items": "Előnyök"
+      },
+      "newsletter": {
+        "title": "Cím",
+        "text": "Szöveg"
+      }
+    },
+    "usp": {
+      "icon": "Ikon",
+      "icons": {
+        "truck": "Szállítás",
+        "return": "Visszaküldés",
+        "wallet": "Fizetés",
+        "shield": "Garancia"
+      },
+      "remove": "Előny törlése",
+      "title": "Cím",
+      "text": "Szöveg",
+      "add": "Előny hozzáadása"
+    },
+    "banners": "Bannerek",
+    "bannersHint": "A nyitó blokk bannerei, a megadott sorrendben váltakoznak. Időzíthetők és külön kapcsolhatók.",
+    "bannersEmpty": "Még nincs banner: a boltban a beépített alapbanner látszik.",
+    "noImage": "Nincs kép",
+    "addBanner": "Banner hozzáadása",
+    "banner": {
+      "new": "Új banner",
+      "edit": "Banner szerkesztése",
+      "form": "Banner",
+      "hint": "Román cím kötelező. A többi mező elhagyható.",
+      "field": {
+        "eyebrow": "Felső kiscím",
+        "title": "Cím",
+        "text": "Szöveg",
+        "ctaLabel": "Gomb felirata",
+        "imageAlt": "Kép alternatív szövege",
+        "linkTo": "Hivatkozás"
+      },
+      "image": "Kép",
+      "imageHint": "JPG, PNG vagy WebP, legfeljebb 5 MB. Kép nélkül a márka színes háttere látszik.",
+      "upload": "Kép feltöltése",
+      "removeImage": "Meglévő kép törlése"
+    },
+    "topbar": {
+      "title": "Felső sáv",
+      "intro": "A bolt tetején forgó sor üzenetei. Ha nincs bekapcsolt, éppen érvényes üzenet, az alapértelmezett (ingyenes szállítás, visszaküldés) látszik.",
+      "line": "Üzenet",
+      "newLine": "Új üzenet",
+      "text": "Szöveg",
+      "add": "Üzenet hozzáadása"
+    }
   }
 }

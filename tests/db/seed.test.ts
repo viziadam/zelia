@@ -3862,4 +3862,221 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(o.totalBani).toBe(p.priceBani - discount + o.shippingBani + o.codFeeBani);
     });
   });
+
+  describe('homepage editor (S2.4)', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const { mkdtempSync } = await import('node:fs');
+      const { tmpdir } = await import('node:os');
+      const { join } = await import('node:path');
+      uploadDir ||= mkdtempSync(join(tmpdir(), 'zelia-banners-'));
+      process.env.UPLOAD_DIR = uploadDir;
+      const [admin, home, topbar, form, bform] = await Promise.all([
+        import('../../src/server/admin/homepage'),
+        import('../../src/server/home'),
+        import('../../src/server/topbar'),
+        import('../../src/domain/home-block-form'),
+        import('../../src/domain/banner-form'),
+      ]);
+      return { ...admin, ...home, ...topbar, ...form, ...bform };
+    };
+    let uploadDir = '';
+    const labels = { discount: (p: number) => `-${p}%`, isNew: 'new', limitedStock: 'few' };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const l3 = (ro: string, hu = '', en = '') => ({ ro, hu, en });
+    const createdBlocks: string[] = [];
+    const usp = async (m: Awaited<ReturnType<typeof load>>, titles: [string, string, string]) => {
+      const id = await m.createBlock(await adminId(), 'usp');
+      expect(id).not.toBeNull();
+      createdBlocks.push(id!);
+      const form = m.emptyBlockForm('usp');
+      form.items = [{ icon: 'truck', title: l3(...titles), text: l3('Text ro', '', 'Text en') }];
+      const r = await m.saveBlock(await adminId(), id!, form);
+      expect(r.ok).toBe(true);
+      return id!;
+    };
+    afterAll(async () => {
+      await prisma.homepageBlock.deleteMany({ where: { id: { in: createdBlocks } } });
+      await prisma.topbarMessage.deleteMany({});
+      if (uploadDir) {
+        const { rm } = await import('node:fs/promises');
+        await rm(uploadDir, { recursive: true, force: true });
+      }
+    });
+
+    it('a new block starts disabled; saving makes it appear on the homepage', async () => {
+      const m = await load();
+      const id = await m.createBlock(await adminId(), 'usp');
+      createdBlocks.push(id!);
+      const before = await m.loadHome('ro', labels);
+      expect(before.some((b) => b.id === id)).toBe(false);
+      const form = m.emptyBlockForm('usp');
+      form.items = [{ icon: 'wallet', title: l3('Plată sigură'), text: l3('Card sau ramburs') }];
+      expect((await m.saveBlock(await adminId(), id!, form)).ok).toBe(true);
+      const after = await m.loadHome('ro', labels);
+      const block = after.find((b) => b.id === id);
+      expect(block).toMatchObject({
+        type: 'usp',
+        items: [{ icon: 'wallet', title: 'Plată sigură', text: 'Card sau ramburs' }],
+      });
+      expect(await m.createBlock(await adminId(), 'nope')).toBeNull();
+    });
+
+    it('validates before saving and reports error paths', async () => {
+      const m = await load();
+      const id = createdBlocks[0]!;
+      const form = m.emptyBlockForm('usp');
+      form.items = [{ icon: 'truck', title: l3(''), text: l3('x') }];
+      const r = await m.saveBlock(await adminId(), id, form);
+      expect(r).toMatchObject({ ok: false, errors: { 'items.0.title.ro': 'required' } });
+      expect(await m.saveBlock(await adminId(), 'missing', form)).toMatchObject({
+        ok: false,
+        code: 'not_found',
+      });
+    });
+
+    it('falls back to Romanian per field, not per record', async () => {
+      const m = await load();
+      const id = await usp(m, ['Livrare', 'Szállítás', '']);
+      const hu = (await m.loadHome('hu', labels)).find((b) => b.id === id);
+      const en = (await m.loadHome('en', labels)).find((b) => b.id === id);
+      expect(hu).toMatchObject({ items: [{ title: 'Szállítás', text: 'Text ro' }] });
+      expect(en).toMatchObject({ items: [{ title: 'Livrare', text: 'Text en' }] });
+    });
+
+    it('schedule and the enabled switch hide a block; ended blocks are reported', async () => {
+      const m = await load();
+      const id = createdBlocks.at(-1)!;
+      const now = new Date();
+      const row = async () => (await m.listBlocks(now)).find((b) => b.id === id)!;
+      expect((await row()).status).toBe('active');
+      await prisma.homepageBlock.update({
+        where: { id },
+        data: { endsAt: new Date(now.getTime() - 3600_000) },
+      });
+      expect((await row()).status).toBe('ended');
+      expect((await m.loadHome('ro', labels, now)).some((b) => b.id === id)).toBe(false);
+      await prisma.homepageBlock.update({
+        where: { id },
+        data: { endsAt: null, startsAt: new Date(now.getTime() + 3600_000) },
+      });
+      expect((await row()).status).toBe('scheduled');
+      await prisma.homepageBlock.update({ where: { id }, data: { startsAt: null } });
+      await m.setBlockEnabled(await adminId(), id, false);
+      expect((await row()).status).toBe('disabled');
+      expect((await m.loadHome('ro', labels)).some((b) => b.id === id)).toBe(false);
+      await m.setBlockEnabled(await adminId(), id, true);
+      expect((await m.loadHome('ro', labels)).some((b) => b.id === id)).toBe(true);
+    });
+
+    it('moves blocks up and down and the homepage follows the order', async () => {
+      const m = await load();
+      const [a, b] = createdBlocks.slice(-2) as [string, string];
+      const order = async () => (await m.loadHome('ro', labels)).map((x) => x.id);
+      const ia = (await order()).indexOf(a);
+      const ib = (await order()).indexOf(b);
+      expect(ia).toBeLessThan(ib);
+      await m.moveBlock(await adminId(), b, 'up');
+      expect((await order()).indexOf(b)).toBeLessThan((await order()).indexOf(a));
+      await m.moveBlock(await adminId(), b, 'down');
+      expect((await order()).indexOf(a)).toBeLessThan((await order()).indexOf(b));
+      const ids = (await m.listBlocks()).map((x) => x.id);
+      await m.moveBlock(await adminId(), ids[0]!, 'up'); // no-op at the top
+      expect((await m.listBlocks()).map((x) => x.id)).toEqual(ids);
+    });
+
+    it('deletes a block with its translations', async () => {
+      const m = await load();
+      const id = createdBlocks.pop()!;
+      expect(await m.deleteBlock(await adminId(), id)).toBe(true);
+      expect(await prisma.homepageBlockTranslation.count({ where: { blockId: id } })).toBe(0);
+      expect(await m.deleteBlock(await adminId(), id)).toBe(false);
+    });
+
+    it('banners: create with an image, reject non-images, reorder, delete', async () => {
+      const m = await load();
+      const hero = await prisma.homepageBlock.findFirstOrThrow({ where: { type: 'hero' } });
+      const png = new Uint8Array([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0, 0,
+      ]);
+      const input = m.emptyBannerForm();
+      input.title = l3('Banner de test', 'Teszt banner');
+      input.linkTo = 'route:/promotions';
+      const bad = await m.saveBanner(
+        await adminId(),
+        null,
+        hero.id,
+        input,
+        { bytes: new Uint8Array([1, 2, 3]) },
+        false,
+      );
+      expect(bad).toMatchObject({ ok: false, errors: { image: 'not_image' } });
+      const ok = await m.saveBanner(await adminId(), null, hero.id, input, { bytes: png }, false);
+      expect(ok.ok).toBe(true);
+      if (!ok.ok) return;
+      const rows = await m.listBanners(hero.id);
+      const mine = rows.find((r) => r.id === ok.id)!;
+      expect(mine.imageUrl).toMatch(/banners/);
+      expect(mine.title).toBe('Banner de test');
+      const hu = (await m.loadHome('hu', labels)).find((b) => b.id === hero.id);
+      expect(hu).toMatchObject({
+        slides: expect.arrayContaining([
+          expect.objectContaining({ id: ok.id, title: 'Teszt banner' }),
+        ]),
+      });
+      const en = (await m.loadHome('en', labels)).find((b) => b.id === hero.id);
+      expect(en).toMatchObject({
+        slides: expect.arrayContaining([
+          expect.objectContaining({ id: ok.id, title: 'Banner de test' }),
+        ]),
+      });
+      // removing the image clears the URL
+      const edit = await m.getBanner(ok.id);
+      expect(edit?.form.title.hu).toBe('Teszt banner');
+      await m.saveBanner(await adminId(), ok.id, hero.id, edit!.form, null, true);
+      expect((await m.getBanner(ok.id))?.imageUrl).toBeNull();
+      const before = (await m.listBanners(hero.id)).map((r) => r.id);
+      await m.moveBanner(await adminId(), ok.id, 'up');
+      const after = (await m.listBanners(hero.id)).map((r) => r.id);
+      expect(after.length).toBe(before.length);
+      expect(await m.deleteBanner(await adminId(), ok.id)).toBe(hero.id);
+      expect((await m.listBanners(hero.id)).some((r) => r.id === ok.id)).toBe(false);
+    });
+
+    it('topbar: shows the admin lines (per language), honours the schedule, falls back to defaults', async () => {
+      const m = await load();
+      await prisma.topbarMessage.deleteMany({});
+      expect(await m.loadTopbarTexts('ro')).toEqual([]);
+      const base = m.emptyTopbarForm();
+      const a = await m.saveTopbar(await adminId(), null, { ...base, text: l3('Salut', 'Szia') });
+      expect(a.ok).toBe(true);
+      const future = await m.saveTopbar(await adminId(), null, {
+        ...base,
+        text: l3('Mai târziu'),
+        startsAt: '2099-01-01T10:00',
+      });
+      expect(future.ok).toBe(true);
+      const off = await m.saveTopbar(await adminId(), null, {
+        ...base,
+        text: l3('Oprit'),
+        enabled: false,
+      });
+      expect(off.ok).toBe(true);
+      expect(await m.loadTopbarTexts('ro')).toEqual(['Salut']);
+      expect(await m.loadTopbarTexts('hu')).toEqual(['Szia']);
+      expect(await m.loadTopbarTexts('en')).toEqual(['Salut']);
+      expect(await m.saveTopbar(await adminId(), null, { ...base, text: l3('') })).toMatchObject({
+        ok: false,
+        errors: { 'text.ro': 'required' },
+      });
+      const rows = await m.listTopbar();
+      expect(rows.map((r) => r.status)).toEqual(['active', 'scheduled', 'disabled']);
+      if (a.ok) {
+        await m.moveTopbar(await adminId(), a.id, 'down');
+        expect((await m.listTopbar())[0]!.id).not.toBe(a.id);
+        expect(await m.deleteTopbar(await adminId(), a.id)).toBe(true);
+      }
+      expect(await m.loadTopbarTexts('ro')).toEqual([]);
+    });
+  });
 });
