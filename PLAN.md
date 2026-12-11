@@ -62,7 +62,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.4 | Irányítópult | kész |
 | S3.5 | Riportok | kész |
 | S3.6 | Admin angolul és fordításkezelés | kész |
-| S3.7 | Végső minőségi kör | todo |
+| S3.7 | Végső minőségi kör | folyamatban |
 
 
 ## Szeletenkénti tervek
@@ -376,3 +376,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - UI: `/admin/translations` (type tabs with counts, list of items with missing locales, link to editor), nav item (area `content`), hu/en messages.
 - Admin English: unit guard that every literal `t('…')` key in admin code exists in hu+en; e2e walks every admin page in English and finds no raw keys.
 - Tests: unit + DB test of loader, e2e (owner sees missing HU/EN of a seeded product; English UI), screenshots S3.6.
+
+- Dependencies: `pnpm audit` (the `effect` ReDoS via Prisma's config → pin a patched version with a `pnpm.overrides` entry), update patch/minor versions, no high/critical advisory left (prod and dev).
+- Security review (OWASP top 10): written checklist `docs/security-review.md`; automated guards: every `app/api/admin/**` handler is behind the admin guard, every server action in `src/server/**-actions.ts` calls a guard, raw SQL only with parameters, no `dangerouslySetInnerHTML` outside the sanitiser, security headers e2e; fix what the review finds.
+- Accessibility: extend `e2e/a11y.spec.ts` with axe (WCAG 2.1 A/AA, zero violations of any impact) on storefront pages in ro/hu/en and the main admin pages (hu and en).
+- Performance: Lighthouse mobile on a production build (home, category, product, cart); fix what keeps Performance below 90 (target ≥ 90 for Performance, SEO, Best Practices); record the numbers.
+- R3 closing summary in PROGRESS.md and chat (what the app does, how to run and deploy, Döntésre vár).

@@ -25,7 +25,8 @@ export function UserMenu({ name, email, role }: { name: string; email: string; r
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={t('topbar.userMenu')}
+        // WCAG 2.5.3: the accessible name starts with the visible initials.
+        aria-label={`${initials}: ${t('topbar.userMenu')}`}
         className="inline-flex size-9 items-center justify-center rounded-pill bg-surface-sand text-caption font-semibold"
       >
         {initials}

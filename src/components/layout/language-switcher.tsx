@@ -16,7 +16,8 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={t('change')}
+        // WCAG 2.5.3: the accessible name starts with the visible text.
+        aria-label={`${locale.toUpperCase()}: ${t('change')}`}
         className="inline-flex h-9 items-center gap-1 rounded-md border border-border-subtle bg-surface px-2.5 text-caption font-semibold uppercase hover:border-border-control"
       >
         {locale}

@@ -94,7 +94,7 @@ export default async function TranslationsPage({
             </span>
             <Link
               href={query(current, !onlyMissing)}
-              aria-pressed={onlyMissing}
+              aria-current={onlyMissing ? 'true' : undefined}
               className={
                 'inline-flex h-9 items-center rounded-md border px-3 text-body-sm ' +
                 (onlyMissing
