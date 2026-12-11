@@ -145,6 +145,18 @@ async function main() {
           );
           path = path.replace('{{firstProductId}}', first.rows[0]!.id);
         }
+        for (const [token, table] of [
+          ['categoryId', 'Category'],
+          ['attributeId', 'Attribute'],
+        ] as const) {
+          const m = path.match(new RegExp(`\\{\\{${token}:([a-z0-9-]+)\\}\\}`));
+          if (m) {
+            const row = await db.query<{ id: string }>(`SELECT id FROM "${table}" WHERE key = $1`, [
+              m[1],
+            ]);
+            path = path.replace(m[0], row.rows[0]!.id);
+          }
+        }
         await page.goto(`${baseURL}${path}`, { waitUntil: 'networkidle' });
         if (t.click) {
           await page.getByRole('tab', { name: t.click }).click();

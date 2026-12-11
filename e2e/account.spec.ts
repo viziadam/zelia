@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
+import { clickUntil } from './support/hydration';
 
 // Own pool (never ended here: workers can run a spec's tests in several rounds; the process exit closes it).
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
@@ -176,11 +177,13 @@ test.describe('customer account (ro)', () => {
     // already signed in: the sign-in page forwards to the account
     await page.goto('/cont/autentificare');
     await expect(page).toHaveURL(/\/cont$/);
-    await page
+    const signOut = page
       .getByRole('navigation', { name: 'Contul meu' })
-      .getByRole('button', { name: 'Ieși din cont' })
-      .click();
-    await expect(page).toHaveURL(/\/$/);
+      .getByRole('button', { name: 'Ieși din cont' });
+    await expect(async () => {
+      if (new URL(page.url()).pathname !== '/') await signOut.click({ timeout: 1000 });
+      await expect(page).toHaveURL(/\/$/, { timeout: 3000 });
+    }).toPass();
     await page.goto('/cont');
     await expect(page).toHaveURL(/\/cont\/autentificare$/);
   });
@@ -261,12 +264,18 @@ test.describe('customer account (ro)', () => {
     const list = page.getByTestId('address-list');
     await expect(list).toContainText('Strada Memorandumului 10');
     await expect(list).toContainText('Implicită');
-    await list.getByRole('button', { name: 'Modifică' }).click();
     const form = page.getByRole('form', { name: 'Modifică' });
+    // clicks before hydration are lost: retry until the form is open
+    await expect(async () => {
+      if (!(await form.isVisible())) await list.getByRole('button', { name: 'Modifică' }).click();
+      await expect(form).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await form.getByLabel('Stradă și număr', { exact: true }).fill('Strada Noua 5');
     await form.getByLabel('Cod poștal', { exact: true }).fill('12');
-    await form.getByRole('button', { name: 'Salvează adresa' }).click();
-    await expect(form.getByText('Verifică valoarea introdusă.')).toBeVisible();
+    await expect(async () => {
+      await form.getByRole('button', { name: 'Salvează adresa' }).click();
+      await expect(form.getByText('Verifică valoarea introdusă.')).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await form.getByLabel('Cod poștal', { exact: true }).fill('400115');
     await form.getByRole('button', { name: 'Salvează adresa' }).click();
     await expect(list).toContainText('Strada Noua 5');
@@ -280,13 +289,12 @@ test.describe('customer account (ro)', () => {
     // asking for a link never reveals whether the address has an account
     await page.goto('/cont/parola-uitata');
     await page.getByLabel('E-mail', { exact: true }).fill('nobody-here@example.test');
-    await page.getByRole('button', { name: 'Trimite linkul' }).click();
     const notice = 'Dacă există un cont cu această adresă';
-    await expect(page.getByRole('status')).toContainText(notice);
+    const send = page.getByRole('button', { name: 'Trimite linkul' });
+    await clickUntil(send, page.getByRole('status').filter({ hasText: notice }), 3000);
     await page.goto('/cont/parola-uitata');
     await page.getByLabel('E-mail', { exact: true }).fill(user.email);
-    await page.getByRole('button', { name: 'Trimite linkul' }).click();
-    await expect(page.getByRole('status')).toContainText(notice);
+    await clickUntil(send, page.getByRole('status').filter({ hasText: notice }), 3000);
     await expect
       .poll(
         async () =>
@@ -305,8 +313,10 @@ test.describe('customer account (ro)', () => {
     await page.goto(`/cont/resetare-parola?token=${token}`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page.getByLabel('Parolă nouă').fill('short');
-    await page.getByRole('button', { name: 'Salvează parola' }).click();
-    await expect(page.getByText('Parola trebuie să aibă cel puțin 10 caractere.')).toBeVisible();
+    await clickUntil(
+      page.getByRole('button', { name: 'Salvează parola' }),
+      page.getByText('Parola trebuie să aibă cel puțin 10 caractere.'),
+    );
     await page.getByLabel('Parolă nouă').fill('a completely new password');
     await page.getByRole('button', { name: 'Salvează parola' }).click();
     await expect(page.getByText('Parola a fost schimbată.')).toBeVisible();

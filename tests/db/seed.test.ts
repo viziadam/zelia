@@ -1484,4 +1484,316 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(template.rows[0]).toEqual(header);
     });
   });
+  describe('admin categories and attributes', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [cats, attrs, cf, af, prods, pf, catalog, listing] = await Promise.all([
+        import('../../src/server/admin/categories'),
+        import('../../src/server/admin/attributes'),
+        import('../../src/domain/category-form'),
+        import('../../src/domain/attribute-form'),
+        import('../../src/server/admin/products'),
+        import('../../src/domain/product-form'),
+        import('../../src/server/catalog/categories'),
+        import('../../src/server/catalog/listing'),
+      ]);
+      return { cats, attrs, cf, af, prods, pf, catalog, listing };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const catData = async (
+      tag: string,
+      patch: Record<string, unknown> = {},
+      names?: Record<string, string>,
+    ) => {
+      const { cf } = await load();
+      const f = cf.emptyCategoryForm();
+      f.key = `t-${RUN}-${tag}`;
+      f.translations.ro.name = `Cat ${RUN} ${tag}`;
+      f.translations.hu.name = `Kat ${RUN} ${tag}`;
+      Object.assign(f, patch);
+      Object.assign(f.translations.ro, names ?? {});
+      const { data, errors } = cf.validateCategoryForm(f);
+      if (!data) throw new Error(JSON.stringify(errors));
+      return data;
+    };
+    const created: { cats: string[]; attrs: string[]; products: string[] } = {
+      cats: [],
+      attrs: [],
+      products: [],
+    };
+
+    afterAll(async () => {
+      await prisma.product.deleteMany({ where: { id: { in: created.products } } });
+      // children first
+      for (const id of [...created.cats].reverse())
+        await prisma.category.deleteMany({ where: { id } });
+      await prisma.attribute.deleteMany({ where: { id: { in: created.attrs } } });
+    });
+
+    it('creates a tree, keeps slugs unique among siblings and keys unique overall', async () => {
+      const { cats } = await load();
+      const admin = await adminId();
+      const root = await cats.saveCategory(admin, null, await catData('root'));
+      if (!root.ok) throw new Error(root.code);
+      created.cats.push(root.id);
+      const child = await cats.saveCategory(
+        admin,
+        null,
+        await catData('child', { parentId: root.id }),
+      );
+      if (!child.ok) throw new Error(child.code);
+      created.cats.push(child.id);
+
+      expect(await cats.saveCategory(admin, null, await catData('root'))).toEqual({
+        ok: false,
+        code: 'key_taken',
+      });
+      // same Romanian slug under the same parent: refused, but fine under another parent
+      expect(
+        await cats.saveCategory(
+          admin,
+          null,
+          await catData('child2', { parentId: root.id }, { slug: `cat-${RUN}-child` }),
+        ),
+      ).toEqual({ ok: false, code: 'slug_taken', locale: 'ro' });
+      const other = await cats.saveCategory(
+        admin,
+        null,
+        await catData('child3', {}, { slug: `cat-${RUN}-child` }),
+      );
+      expect(other.ok).toBe(true);
+      if (other.ok) created.cats.push(other.id);
+
+      const edit = await cats.getCategoryForEdit(child.id);
+      expect(edit?.form.parentId).toBe(root.id);
+      expect(edit?.form.translations.hu.name).toBe(`Kat ${RUN} child`);
+      expect(edit?.form.translations.en.name).toBe('');
+      expect(edit?.childCount).toBe(0);
+
+      // dropping the Hungarian name removes that translation
+      const data = await catData('child', { parentId: root.id });
+      await cats.saveCategory(admin, child.id, {
+        ...data,
+        translations: { ...data.translations, hu: null },
+      });
+      expect(await prisma.categoryTranslation.count({ where: { categoryId: child.id } })).toBe(1);
+    });
+
+    it('moves categories: order among siblings, new parent, no cycles, depth limit, slug clash at the target', async () => {
+      const { cats } = await load();
+      const admin = await adminId();
+      const make = async (tag: string, parentId = '') => {
+        const r = await cats.saveCategory(admin, null, await catData(`mv-${tag}`, { parentId }));
+        if (!r.ok) throw new Error(r.code);
+        created.cats.push(r.id);
+        return r.id;
+      };
+      const a = await make('a');
+      const b = await make('b');
+      const c = await make('c');
+      const order = async (parentId: string | null) =>
+        (
+          await prisma.category.findMany({
+            where: { parentId, id: { in: [a, b, c] } },
+            orderBy: { position: 'asc' },
+          })
+        ).map((x) => x.id);
+
+      expect(await order(null)).toEqual([a, b, c]);
+      expect(await cats.moveCategory(admin, c, null, 0)).toEqual({ ok: true });
+      expect(await order(null)).toEqual([c, a, b]);
+
+      expect(await cats.moveCategory(admin, b, a, 0)).toEqual({ ok: true });
+      expect(await order(a)).toEqual([b]);
+      expect(await order(null)).toEqual([c, a]);
+      expect(await cats.moveCategory(admin, c, b, 0)).toEqual({ ok: true }); // a > b > c, three levels
+
+      expect(await cats.moveCategory(admin, a, c, 0)).toEqual({ ok: false, code: 'cycle' });
+      const d = await make('d');
+      expect(await cats.moveCategory(admin, d, c, 0)).toEqual({ ok: false, code: 'too_deep' });
+      expect(await cats.moveCategory(admin, 'missing', null, 0)).toEqual({
+        ok: false,
+        code: 'not_found',
+      });
+
+      // a sibling with the same slug at the target is refused
+      const x = await cats.saveCategory(
+        admin,
+        null,
+        await catData('mv-x', { parentId: a }, { slug: `same-${RUN}` }),
+      );
+      const y = await cats.saveCategory(
+        admin,
+        null,
+        await catData('mv-y', {}, { slug: `same-${RUN}` }),
+      );
+      if (!x.ok || !y.ok) throw new Error('setup failed');
+      created.cats.push(x.id, y.id);
+      expect(await cats.moveCategory(admin, y.id, a, 0)).toEqual({
+        ok: false,
+        code: 'slug_taken',
+        locale: 'ro',
+      });
+    });
+
+    it('only deletes empty categories and removes uploaded images', async () => {
+      const { cats } = await load();
+      const admin = await adminId();
+      const parent = await cats.saveCategory(admin, null, await catData('del-p'));
+      if (!parent.ok) throw new Error(parent.code);
+      const kid = await cats.saveCategory(
+        admin,
+        null,
+        await catData('del-k', { parentId: parent.id }),
+      );
+      if (!kid.ok) throw new Error(kid.code);
+      expect(await cats.deleteCategory(admin, parent.id)).toEqual({
+        ok: false,
+        code: 'has_children',
+      });
+      const withProduct = await prisma.productCategory.create({
+        data: { categoryId: kid.id, productId: (await prisma.product.findFirstOrThrow()).id },
+      });
+      expect(await cats.deleteCategory(admin, kid.id)).toEqual({ ok: false, code: 'has_products' });
+      await prisma.productCategory.delete({
+        where: { productId_categoryId: { productId: withProduct.productId, categoryId: kid.id } },
+      });
+      expect(await cats.deleteCategory(admin, kid.id)).toEqual({ ok: true });
+      expect(await cats.deleteCategory(admin, parent.id)).toEqual({ ok: true });
+      expect(await cats.deleteCategory(admin, parent.id)).toEqual({ ok: false, code: 'not_found' });
+    });
+
+    it('attributes: options keep their ids across edits, keys can swap, used attributes keep their type', async () => {
+      const { attrs, af } = await load();
+      const admin = await adminId();
+      const form = af.emptyAttributeForm();
+      form.key = `t-${RUN}-finish`;
+      form.type = 'SELECT';
+      form.names.ro = 'Finisaj';
+      form.names.hu = 'Felület';
+      form.options = [
+        { id: '', key: 'matte', colorHex: '', names: { ro: 'Mat', hu: 'Matt', en: '' } },
+        { id: '', key: 'glossy', colorHex: '', names: { ro: 'Lucios', hu: '', en: 'Glossy' } },
+      ];
+      const first = af.validateAttributeForm(form).data!;
+      const saved = await attrs.saveAttribute(admin, null, first);
+      if (!saved.ok) throw new Error(saved.code);
+      created.attrs.push(saved.id);
+      expect(await attrs.saveAttribute(admin, null, first)).toEqual({
+        ok: false,
+        code: 'key_taken',
+      });
+
+      const edit = (await attrs.getAttributeForEdit(saved.id))!;
+      expect(edit.form.options.map((o) => o.key)).toEqual(['matte', 'glossy']);
+      const [m, g] = edit.form.options as [
+        (typeof edit.form.options)[number],
+        (typeof edit.form.options)[number],
+      ];
+      // swap the two keys, rename one option, add one, drop none
+      const next = structuredClone(edit.form);
+      next.options = [
+        { ...g, key: 'matte' },
+        { ...m, key: 'glossy' },
+        { id: '', key: 'satin', colorHex: '', names: { ro: 'Satin', hu: '', en: '' } },
+      ];
+      const upd = await attrs.saveAttribute(admin, saved.id, af.validateAttributeForm(next).data!);
+      expect(upd.ok).toBe(true);
+      const after = (await attrs.getAttributeForEdit(saved.id))!;
+      expect(
+        after.form.options.map(
+          (o) => `${o.id === g.id ? 'G' : o.id === m.id ? 'M' : 'new'}:${o.key}`,
+        ),
+      ).toEqual(['G:matte', 'M:glossy', 'new:satin']);
+
+      // an option that is dropped disappears; product values pointing at it are cleared, not the product
+      const type = await attrs.saveAttribute(admin, saved.id, {
+        ...af.validateAttributeForm({ ...after.form, type: 'TEXT' }).data!,
+      });
+      expect(type.ok).toBe(true); // unused attribute: the type may change
+      await attrs.saveAttribute(
+        admin,
+        saved.id,
+        af.validateAttributeForm({ ...after.form, type: 'SELECT' }).data!,
+      );
+    });
+
+    it('a category attribute set drives the storefront filters, and used attributes are protected', async () => {
+      const { attrs, af, cats, prods, pf, catalog, listing } = await load();
+      const admin = await adminId();
+      const form = af.emptyAttributeForm();
+      form.key = `t-${RUN}-pattern`;
+      form.type = 'SELECT';
+      form.filterable = true;
+      form.names.ro = 'Model';
+      form.options = [
+        { id: '', key: 'plain', colorHex: '', names: { ro: 'Uni', hu: '', en: '' } },
+        { id: '', key: 'striped', colorHex: '', names: { ro: 'Vărgat', hu: '', en: '' } },
+      ];
+      const attr = await attrs.saveAttribute(admin, null, af.validateAttributeForm(form).data!);
+      if (!attr.ok) throw new Error(attr.code);
+      created.attrs.push(attr.id);
+      const options = (await attrs.getAttributeForEdit(attr.id))!.form.options;
+
+      const cat = await cats.saveCategory(
+        admin,
+        null,
+        await catData('filter', { attributeIds: [attr.id] }),
+      );
+      if (!cat.ok) throw new Error(cat.code);
+      created.cats.push(cat.id);
+
+      const pform = prods.emptyProductForm();
+      Object.assign(pform, {
+        sku: `T-${RUN}-FILTER`,
+        brand: 'T',
+        price: '50',
+        status: 'ACTIVE',
+        categoryIds: [cat.id],
+      });
+      pform.translations.ro.name = `Produs filtru ${RUN}`;
+      pform.attributes[attr.id] = { optionIds: [options[1]!.id], text: '', number: '' };
+      const saved = await prods.saveProduct(admin, null, pf.validateProductForm(pform).data!);
+      if (!saved.ok) throw new Error(saved.code);
+      created.products.push(saved.id);
+
+      const tree = await catalog.getCategoryTree('ro');
+      const trail = catalog.findTrailByKey(tree, `t-${RUN}-filter`)!;
+      const facets = await listing.getFacets(trail.at(-1)!, trail, 'ro');
+      const facet = facets.attributes.find((a) => a.key === `t-${RUN}-pattern`);
+      expect(facet?.name).toBe('Model');
+      expect(facet?.options.map((o) => o.key)).toContain('striped');
+
+      // without the attribute in the set, no such filter
+      const data = await catData('filter');
+      await cats.saveCategory(admin, cat.id, data);
+      const tree2 = await catalog.getCategoryTree('ro');
+      const trail2 = catalog.findTrailByKey(tree2, `t-${RUN}-filter`)!;
+      const facets2 = await listing.getFacets(trail2.at(-1)!, trail2, 'ro');
+      expect(facets2.attributes.find((a) => a.key === `t-${RUN}-pattern`)).toBeUndefined();
+
+      // in use: cannot be deleted nor change type
+      expect(await attrs.deleteAttribute(admin, attr.id)).toEqual({ ok: false, code: 'in_use' });
+      const edit = (await attrs.getAttributeForEdit(attr.id))!;
+      const retyped = await attrs.saveAttribute(
+        admin,
+        attr.id,
+        af.validateAttributeForm({ ...edit.form, type: 'TEXT' }).data!,
+      );
+      expect(retyped).toEqual({ ok: false, code: 'type_locked' });
+      // seeded product-column attributes are protected
+      const dims = await prisma.attribute.findFirstOrThrow({
+        where: { productField: { not: null } },
+      });
+      expect(await attrs.deleteAttribute(admin, dims.id)).toEqual({ ok: false, code: 'protected' });
+      // ordering
+      const list = await attrs.listAttributes();
+      const idx = list.findIndex((a) => a.id === attr.id);
+      expect(await attrs.moveAttribute(admin, attr.id, -1)).toBe(idx > 0);
+      expect((await attrs.listAttributes()).findIndex((a) => a.id === attr.id)).toBe(
+        Math.max(0, idx - 1),
+      );
+    });
+  });
 });

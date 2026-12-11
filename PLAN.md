@@ -30,7 +30,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.9 | Vásárlói fiók | kész |
 | S1.10 | Admin termékek | kész |
 | S1.11 | Admin CSV import/export | kész |
-| S1.12 | Admin kategóriák | todo |
+| S1.12 | Admin kategóriák | kész |
 | S1.13 | Admin rendelések | todo |
 | S1.14 | Admin beállítások | todo |
 | S1.15 | Beszállítói továbbítás (Manual + Email adapter) | todo |
@@ -219,3 +219,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/product-import.ts` – `runImport` (próbafuttatás vagy éles): SKU szerint létrehoz/frissít (üres cella a meglévő értéket nem törli), ugyanazt a `validateProductForm` + `saveProduct` útvonalat használja, sorszámos hibalistát ad; `exportProductsCsv` a lista szűrőivel. Limit: 2000 sor, 4 MB.
 - UI: `/admin/products/import` (fájl → oszlop-leképezés legördülőkkel → próbafuttatás → import; hibás sorok táblázata), „Import” és „CSV export” gomb a listán, sablon letöltése; route `/api/admin/products/export`.
 - Teszt: unit (csv, import-leképezés), DB (20 termékes tesztfájl hibátlan importja, frissítés, hibás sorok listája, próbafuttatás nem ír, export–import körút), e2e (feltöltés → próbafutás → import → a termék a boltban).
+
+### S1.12 – Admin kategóriák és tulajdonságok
+Állapot: kész
+- Domain (teszt előbb): `src/domain/category-form.ts` – kategória-űrlap ellenőrzése (kulcs, román név kötelező, slug, max. 3 szint), áthelyezés szabályai (nincs ciklus, mélységkorlát), testvérek sorrendjének újraszámolása; `src/domain/attribute-form.ts` – tulajdonság-űrlap (típus, mértékegység csak számhoz, nyelvenkénti név, választólista-értékek egyedi kulccsal, szín hex).
+- Szerver: `src/server/admin/categories.ts` (fa termékszámmal, mentés tranzakcióban: fordítások + attribútumkészlet + látszik a menüben/engedélyezett, slug egyedi a testvérek között nyelvenként, áthelyezés/sorrend, törlés csak üresen, kép feltöltés/törlés) és `src/server/admin/attributes.ts` (lista, mentés értékekkel és fordításokkal, sorrend, törlés védelem a seedelt `productField` tulajdonságokra); minden írás `AuditLog`.
+- UI: `/admin/categories` (fa: húzd-és-ejtsd + billentyűzettel elérhető fel/le/beljebb/kijjebb gombok), `/admin/categories/new|[id]` (alap, RO|HU|EN név/slug/leírás/SEO, kép, szűrő-attribútumkészlet), `/admin/attributes` + `new|[id]` (típus, értékek nyelvenként, szűrhető, sorrend); HU/EN admin üzenetek.
+- Teszt: unit (két domain modul), DB (mentés, slug-ütközés testvérek közt, áthelyezés/ciklus, törlés védelem, attribútumkészlet → a bolt szűrői követik), e2e (kategória felvétele, áthelyezés gombbal, attribútum hozzárendelése → a szűrő megjelenik a boltban; operátor eléri).

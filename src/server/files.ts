@@ -37,7 +37,11 @@ const MIME: Record<string, string> = {
 export const mimeFor = (name: string): string | null => MIME[path.extname(name).slice(1)] ?? null;
 
 /** Stores an image under `folder` with a random name; returns the public URL path. */
-export async function saveImage(folder: 'products', bytes: Uint8Array, kind: ImageKind) {
+export async function saveImage(
+  folder: 'products' | 'categories',
+  bytes: Uint8Array,
+  kind: ImageKind,
+) {
   const name = `${randomBytes(12).toString('hex')}.${kind}`;
   const dir = path.join(uploadRoot(), folder);
   await mkdir(dir, { recursive: true });

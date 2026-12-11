@@ -140,3 +140,16 @@ SCREENSHOT_TARGETS['S1.11'] = [
     },
   },
 ];
+
+// "{{categoryId:<key>}}" / "{{attributeId:<key>}}" resolve to the id of the seeded row with that key.
+SCREENSHOT_TARGETS['S1.12'] = [
+  { path: '/admin/categories', name: 'admin-categories', auth: 'admin' },
+  { path: '/admin/categories/new', name: 'admin-category-new', auth: 'admin' },
+  {
+    path: '/admin/categories/{{categoryId:backpacks}}',
+    name: 'admin-category-edit',
+    auth: 'admin',
+  },
+  { path: '/admin/attributes', name: 'admin-attributes', auth: 'admin' },
+  { path: '/admin/attributes/{{attributeId:color}}', name: 'admin-attribute-edit', auth: 'admin' },
+];
