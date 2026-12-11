@@ -7,6 +7,7 @@ import { BuyBox } from '@/components/product/buy-box';
 import { ProductGallery } from '@/components/product/gallery';
 import { RecentlyViewed } from '@/components/product/recently-viewed';
 import { VariantSelector } from '@/components/product/variant-selector';
+import { Countdown } from '@/components/home/countdown';
 import { JsonLd } from '@/components/seo/json-ld';
 import { CabinCheck, StockStatus } from '@/components/shop/commerce-bits';
 import { ProductCard } from '@/components/shop/product-card';
@@ -246,7 +247,18 @@ export default async function ProductPage({ params }: Props) {
                   size="pdp"
                 />
                 {pct > 0 ? <Badge variant="sale">-{pct}%</Badge> : null}
+                {p.promotion?.badgeText ? (
+                  <Badge variant="sale">{p.promotion.badgeText}</Badge>
+                ) : null}
               </div>
+              {p.promotion?.countdownEndsAt ? (
+                <div data-testid="sale-countdown">
+                  <Countdown
+                    endsAtIso={p.promotion.countdownEndsAt}
+                    nowIso={new Date().toISOString()}
+                  />
+                </div>
+              ) : null}
               {p.compareAtBani && p.lowestPriorBani != null ? (
                 <p className="text-caption text-text-muted">
                   {t('omnibus', { price: formatMoney(p.lowestPriorBani, locale as Locale) })}

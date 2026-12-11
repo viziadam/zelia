@@ -1,3 +1,4 @@
+import { resolveSalePrices } from '@/server/promotions';
 import { getLimitedStockThreshold } from '@/server/store-settings';
 import { cache, type ComponentProps } from 'react';
 import type { BadgeVariant } from '@/components/ui/badge';
@@ -294,6 +295,7 @@ export async function loadCards(
   const now = Date.now();
   const limitedThreshold = await getLimitedStockThreshold();
   const byId = new Map(products.map((p) => [p.id, p]));
+  const sales = await resolveSalePrices(ids, locale, new Date(now));
   return ids.flatMap((id) => {
     const p = byId.get(id);
     if (!p) return [];
@@ -302,8 +304,12 @@ export async function loadCards(
       p.translations.find((x) => x.locale === 'ro');
     if (!t) return [];
     const badges: { variant: BadgeVariant; label: string }[] = [];
-    const pct = p.compareAtPriceBani ? discountPercent(p.compareAtPriceBani, p.priceBani) : 0;
+    const sale = sales.get(id);
+    const priceBani = sale?.priceBani ?? p.priceBani;
+    const compareAtBani = sale ? sale.compareAtBani : p.compareAtPriceBani;
+    const pct = compareAtBani ? discountPercent(compareAtBani, priceBani) : 0;
     if (pct > 0) badges.push({ variant: 'sale', label: labels.discount(pct) });
+    if (sale?.badgeText) badges.push({ variant: 'sale', label: sale.badgeText });
     if (p.isNewUntil && p.isNewUntil.getTime() > now)
       badges.push({ variant: 'new', label: labels.isNew });
     if (
@@ -320,8 +326,8 @@ export async function loadCards(
         href: { pathname: '/p/[slug]', params: { slug: t.slug } } as unknown as Href,
         name: t.name,
         brand: p.brand,
-        priceBani: p.priceBani,
-        compareAtBani: p.compareAtPriceBani,
+        priceBani,
+        compareAtBani,
         imageUrl: first?.url ?? null,
         hoverImageUrl: second?.url ?? null,
         imageAlt: first

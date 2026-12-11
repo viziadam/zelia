@@ -2,6 +2,8 @@ import { cache } from 'react';
 import type { ProductCardData } from '@/components/shop/product-card';
 import { cabinFit } from '@/domain/cabin';
 import { lowestPriorPrice } from '@/domain/omnibus';
+import { effectivePriceHistory } from '@/domain/promotion';
+import { applicableRules, resolveSalePrices } from '@/server/promotions';
 import { availableQuantity, stockStatus, type StockStatus } from '@/domain/stock';
 import { variantChoices, type VariantInfo } from '@/domain/variants';
 import { isVatMode, vatDisplay, type VatDisplay } from '@/domain/vat';
@@ -49,6 +51,8 @@ export type ProductView = {
   seoDescription: string | null;
   priceBani: number;
   compareAtBani: number | null;
+  /** Active promotion: its badge text and when it ends (countdown), if shown. */
+  promotion: { badgeText: string | null; countdownEndsAt: string | null } | null;
   /** Reference price for the Omnibus note, only when discounted. */
   lowestPriorBani: number | null;
   isNew: boolean;
@@ -223,14 +227,20 @@ export const getProductView = cache(
     const primary = p.categories.find((c) => c.isPrimary) ?? p.categories[0];
     const trail = (primary && findTrailById(tree, primary.categoryId)) || [];
 
-    // Price history → Omnibus note (only for discounted prices)
+    // Active promotion (resolved now) and the Omnibus note: the price history includes the promotion windows
+    const sale = (await resolveSalePrices([p.id], locale, now)).get(p.id);
+    const priceBani = sale?.priceBani ?? p.priceBani;
+    const compareAtBani = sale ? sale.compareAtBani : p.compareAtPriceBani;
     let lowestPriorBani: number | null = null;
-    if (p.compareAtPriceBani && p.compareAtPriceBani > p.priceBani) {
-      const history = await prisma.priceHistory.findMany({
-        where: { productId: p.id },
-        orderBy: { effectiveFrom: 'asc' },
-      });
-      lowestPriorBani = lowestPriorPrice(history, now);
+    if (compareAtBani && compareAtBani > priceBani) {
+      const [history, rules] = await Promise.all([
+        prisma.priceHistory.findMany({
+          where: { productId: p.id },
+          orderBy: { effectiveFrom: 'asc' },
+        }),
+        applicableRules(p.id, locale),
+      ]);
+      lowestPriorBani = lowestPriorPrice(effectivePriceHistory(history, rules, now), now);
     }
 
     // Delivery window from the default shipping method
@@ -299,8 +309,14 @@ export const getProductView = cache(
       descriptionLong: t.descriptionLong,
       seoTitle: t.seoTitle,
       seoDescription: t.seoDescription,
-      priceBani: p.priceBani,
-      compareAtBani: p.compareAtPriceBani,
+      priceBani,
+      compareAtBani,
+      promotion: sale
+        ? {
+            badgeText: sale.badgeText,
+            countdownEndsAt: sale.countdownEndsAt ? sale.countdownEndsAt.toISOString() : null,
+          }
+        : null,
       lowestPriorBani,
       isNew: !!p.isNewUntil && p.isNewUntil.getTime() > now.getTime(),
       images: p.images.map((i) => ({

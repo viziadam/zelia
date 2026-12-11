@@ -1,3 +1,4 @@
+import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
 import { priceCart, clampQuantity, MAX_CART_LINES, type CartTotals } from '@/domain/cart';
 import { availableQuantity } from '@/domain/stock';
@@ -153,6 +154,7 @@ export async function defaultShipping(locale: AppLocale) {
 export async function getCartView(
   token: string | null,
   locale: AppLocale,
+  now = new Date(),
 ): Promise<CartView | null> {
   const cart = token
     ? await prisma.cart.findUnique({
@@ -201,8 +203,15 @@ export async function getCartView(
     getSettings(['vat.mode', 'vat.rateBps', 'vat.note.' + locale]),
   ]);
 
+  // Active promotions are resolved now: the cart always shows (and the order takes) the current price.
+  const sales = await resolveSalePrices(
+    cart.items.map((it) => it.product.id),
+    locale,
+    now,
+  );
   const items = cart.items.map((it) => {
     const p = it.product;
+    const sale = sales.get(p.id);
     const t = pick(p.translations, locale);
     const variant = [...p.attributeValues]
       .sort((a, b) => a.attribute.position - b.attribute.position)
@@ -220,8 +229,8 @@ export async function getCartView(
       imageAlt: img ? (pick(img.translations, locale)?.alt ?? '') : '',
       variant,
       quantity: it.quantity,
-      unitPriceBani: p.priceBani,
-      compareAtBani: p.compareAtPriceBani,
+      unitPriceBani: sale?.priceBani ?? p.priceBani,
+      compareAtBani: sale ? sale.compareAtBani : p.compareAtPriceBani,
       available: p.status === 'ACTIVE' ? availableQuantity(p.supplierStock, p.stockBuffer) : 0,
     };
   });

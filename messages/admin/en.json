@@ -917,7 +917,12 @@
       "duplicate": "This address already has a redirect.",
       "reserved": "This address cannot be redirected.",
       "self": "The new address is the same as the old one.",
-      "loop": "This would create a redirect loop."
+      "loop": "This would create a redirect loop.",
+      "end_before_start": "The end must be after the start.",
+      "no_targets": "Add at least one product, category or variant group.",
+      "unknown_sku": "Unknown SKU in the list.",
+      "unknown_category": "Unknown category.",
+      "unknown_group": "Unknown variant group code."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1029,5 +1034,48 @@
     "hits": "Hits",
     "delete": "Delete",
     "empty": "No redirects yet."
+  },
+  "promotions": {
+    "title": "Promotions",
+    "new": "New promotion",
+    "edit": "Edit promotion",
+    "back": "Back to the list",
+    "intro": "Scheduled, automatic sale prices for products, categories or variant groups. Start and end take effect by themselves.",
+    "empty": "No promotions yet.",
+    "name": "Name",
+    "badge": "Badge",
+    "texts": "Names and badge",
+    "textsHint": "The Romanian name is required; a missing Hungarian or English text falls back to Romanian. The badge (e.g. \"Black Friday\") appears next to the percentage on the product.",
+    "discount": "Discount",
+    "discountHint": "A percentage or a fixed sale price. The shop shows the old price struck through and works out the \"lowest price in the last 30 days\" note from the price history.",
+    "type": "Type",
+    "typePercent": "Percentage",
+    "typeFixed": "Fixed sale price",
+    "valuePercent": "Discount (%)",
+    "valueLei": "Sale price (lei)",
+    "startsAt": "Start (Romanian time)",
+    "endsAt": "End (Romanian time)",
+    "endsAtHint": "Leave empty for no end.",
+    "showCountdown": "Show a countdown on the product",
+    "enabled": "Enabled",
+    "targetsTitle": "What it applies to",
+    "targetsHint": "Any match is enough: the listed products, the categories (with their subcategories) or the variant groups.",
+    "skus": "SKUs",
+    "skusHint": "Separated by spaces, commas or new lines.",
+    "categories": "Categories",
+    "groups": "Variant group codes",
+    "groupsHint": "E.g. PPB088 – every variant of the group.",
+    "statusLabel": "Status",
+    "status": {
+      "scheduled": "Scheduled",
+      "active": "Active",
+      "ended": "Ended",
+      "disabled": "Disabled"
+    },
+    "window": "Period",
+    "noEnd": "→ no end",
+    "targets": "{count} target(s)",
+    "delete": "Delete",
+    "confirmDelete": "Delete {name}?"
   }
 }

@@ -917,7 +917,12 @@
       "duplicate": "Ehhez a címhez már van átirányítás.",
       "reserved": "Ez a cím nem irányítható át.",
       "self": "Az új cím megegyezik a régivel.",
-      "loop": "Ez átirányítási hurkot okozna."
+      "loop": "Ez átirányítási hurkot okozna.",
+      "end_before_start": "A vége legyen a kezdés után.",
+      "no_targets": "Adj meg legalább egy terméket, kategóriát vagy variánscsoportot.",
+      "unknown_sku": "Ismeretlen cikkszám a listában.",
+      "unknown_category": "Ismeretlen kategória.",
+      "unknown_group": "Ismeretlen variánscsoport-kód."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1029,5 +1034,48 @@
     "hits": "Találat",
     "delete": "Törlés",
     "empty": "Még nincs átirányítás."
+  },
+  "promotions": {
+    "title": "Akciók",
+    "new": "Új akció",
+    "edit": "Akció szerkesztése",
+    "back": "Vissza a listához",
+    "intro": "Időzített, automatikus akciós árak termékekre, kategóriákra vagy variánscsoportokra. A kezdés és a vége magától érvényesül, nincs teendő.",
+    "empty": "Még nincs akció.",
+    "name": "Név",
+    "badge": "Jelvény",
+    "texts": "Nevek és jelvény",
+    "textsHint": "A román név kötelező; a hiányzó magyar vagy angol szöveg helyett a román jelenik meg. A jelvény (pl. „Black Friday”) a terméken a százalék mellett látszik.",
+    "discount": "Kedvezmény",
+    "discountHint": "Százalék vagy fix akciós ár. A bolt a régi árat áthúzva mutatja, a „legalacsonyabb ár az elmúlt 30 napban” megjegyzést pedig az ártörténetből számolja.",
+    "type": "Típus",
+    "typePercent": "Százalék",
+    "typeFixed": "Fix akciós ár",
+    "valuePercent": "Kedvezmény (%)",
+    "valueLei": "Akciós ár (lej)",
+    "startsAt": "Kezdés (román idő)",
+    "endsAt": "Vége (román idő)",
+    "endsAtHint": "Üresen hagyva határozatlan ideig tart.",
+    "showCountdown": "Visszaszámláló mutatása a terméken",
+    "enabled": "Bekapcsolva",
+    "targetsTitle": "Mire vonatkozik",
+    "targetsHint": "Bármelyik találat elég: a felsorolt termékek, a kategóriák (az alkategóriákkal együtt) vagy a variánscsoportok.",
+    "skus": "Cikkszámok",
+    "skusHint": "Szóközzel, vesszővel vagy új sorral elválasztva.",
+    "categories": "Kategóriák",
+    "groups": "Variánscsoport-kódok",
+    "groupsHint": "Pl. PPB088 – a csoport minden változatára.",
+    "statusLabel": "Állapot",
+    "status": {
+      "scheduled": "Ütemezett",
+      "active": "Aktív",
+      "ended": "Lejárt",
+      "disabled": "Kikapcsolva"
+    },
+    "window": "Időszak",
+    "noEnd": "→ határozatlan ideig",
+    "targets": "{count} cél",
+    "delete": "Törlés",
+    "confirmDelete": "Biztosan törlöd: {name}?"
   }
 }

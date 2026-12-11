@@ -1,3 +1,4 @@
+import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
 import { priceCart } from '@/domain/cart';
 import { checkoutTotals, type CheckoutData } from '@/domain/checkout';
@@ -74,11 +75,19 @@ export async function placeOrder(args: {
       });
       if (!cart || cart.items.length === 0) throw new Failure('empty_cart');
 
+      // Same resolution as the cart view: the order is charged the promotion price in force right now.
+      const sales = await resolveSalePrices(
+        cart.items.map((it) => it.productId),
+        locale,
+        now,
+      );
       const lines = cart.items.map((it) => ({
         productId: it.productId,
         quantity: it.quantity,
-        unitPriceBani: it.product.priceBani,
-        compareAtBani: it.product.compareAtPriceBani,
+        unitPriceBani: sales.get(it.productId)?.priceBani ?? it.product.priceBani,
+        compareAtBani: sales.has(it.productId)
+          ? sales.get(it.productId)!.compareAtBani
+          : it.product.compareAtPriceBani,
         available:
           it.product.status === 'ACTIVE'
             ? availableQuantity(it.product.supplierStock, it.product.stockBuffer)
@@ -169,8 +178,10 @@ export async function placeOrder(args: {
                 variantLabel: variant || null,
                 imageUrl: p.images[0]?.url ?? null,
                 quantity: line.effectiveQuantity,
-                unitPriceBani: p.priceBani,
-                unitCompareAtBani: p.compareAtPriceBani,
+                unitPriceBani: sales.get(p.id)?.priceBani ?? p.priceBani,
+                unitCompareAtBani: sales.has(p.id)
+                  ? sales.get(p.id)!.compareAtBani
+                  : p.compareAtPriceBani,
                 lineTotalBani: line.lineTotalBani,
                 supplierPriceHuf: p.supplierPriceNetHuf,
                 packagingSnapshot: p.packaging.map((x) => ({

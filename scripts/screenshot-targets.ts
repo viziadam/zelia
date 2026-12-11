@@ -215,3 +215,10 @@ SCREENSHOT_TARGETS['S1.17'] = [
 SCREENSHOT_TARGETS['S1.18'] = [
   { path: '/admin/settings/backup', name: 'admin-backup', auth: 'admin' },
 ];
+
+SCREENSHOT_TARGETS['S2.1'] = [
+  { path: '/admin/promotions', name: 'admin-promotions', auth: 'admin' },
+  { path: '/admin/promotions/new', name: 'admin-promotion-new', auth: 'admin' },
+  { path: '/p/geanta-sport-weekend-45-l-negru-wknd45-neg', name: 'product-on-promotion' },
+  { path: '/genti-sport', name: 'category-with-promotion' },
+];

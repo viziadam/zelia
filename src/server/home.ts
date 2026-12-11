@@ -1,3 +1,4 @@
+import { productsOnPromotion } from '@/server/promotions';
 import type { ComponentProps } from 'react';
 import type { PlaceholderKind } from '@/components/shop/placeholder-image';
 import type { ProductCardData } from '@/components/shop/product-card';
@@ -120,9 +121,21 @@ async function pickCards(
     available: availableQuantity(r.supplierStock, r.stockBuffer),
     rating: null,
   });
+  // "Promoții": products with an old price above the price, or under an active promotion.
+  const onPromotion =
+    source === 'sale'
+      ? await productsOnPromotion(
+          rows.map((r) => r.id),
+          locale,
+          now,
+        )
+      : new Set<string>();
   const pool =
     source === 'sale'
-      ? rows.filter((r) => r.compareAtPriceBani && r.compareAtPriceBani > r.priceBani)
+      ? rows.filter(
+          (r) =>
+            onPromotion.has(r.id) || (r.compareAtPriceBani && r.compareAtPriceBani > r.priceBani),
+        )
       : rows;
   const ordered = buildListing(pool.map(toCandidate), source === 'new' ? 'newest' : 'recommended');
   // "New" shows products flagged as new first, then the most recent ones.

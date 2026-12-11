@@ -42,7 +42,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S2.1 | Akciók | todo |
+| S2.1 | Akciók | kész |
 | S2.2 | Kuponok | todo |
 | S2.3 | Mennyiségi kedvezmény | todo |
 | S2.4 | Főoldal-szerkesztő és bannerek | todo |
@@ -273,3 +273,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Docker/Caddy: `backups` kötet az app/worker alatt, a Dockerfile `postgresql-client-16`-ot telepít (PGDG), az app portja csak `127.0.0.1`-re kötve (különben megkerülné a Caddyt), Caddy: `X-Forwarded-For` felülírása a valódi kliens-IP-vel, biztonsági fejlécek; `pnpm check:env` + `scripts/deploy.sh` futtatja; README: új VPS-re telepítés lépésről lépésre, frissítés, mentés/visszaállítás.
 - Minőség: `@axe-core/playwright` e2e (főoldal, kategória, termék, kosár, pénztár, belépés – nincs kritikus/súlyos hiba), Lighthouse mobil kör az éles buildre (≥ 85), eredmény a PROGRESS-ben.
 - Teszt: unit (backup, env-check), DB (mentés–visszaállítás), e2e (admin mentés fül: kézi mentés; a11y).
+
+### S2.1 – Akciók
+Állapot: kész
+- Domain (teszt előbb): `src/domain/promotion.ts` – aktív-e (kezdés bezárólag, vége kizárólag), akciós ár (% bázisponttal vagy fix ár, egész számok, csak ha tényleg olcsóbb), a legjobb akció kiválasztása, `saleState` (ár + áthúzott ár + jelvény + visszaszámláló vége), célzás (termék / kategória és alkategóriái / variánscsoport), `effectivePriceHistory` (alapár-előzmény + akcióablakok → a ténylegesen érvényes ár története, egymás utáni azonos árak összevonva) az Omnibus „legalacsonyabb ár az elmúlt 30 napban” számításhoz (a meglévő `lowestPriorPrice`-szal).
+- Szerver: `src/server/promotions.ts` (`resolveSalePrices`: az aktív akciók egy lekérdezéssel, kategória-szülők, variánscsoport-kód); bekötés: kártyák (`loadCards`: ár, áthúzott ár, % és akciós jelvény), főoldali „Promoții” blokk (az akciós termékek kerülnek be), termékoldal (ár, jelvény, visszaszámláló, Omnibus), kosár és rendelés (az érvényes akciós ár kerül a pillanatképbe). Az ár szerinti szűrés/rendezés a törzsárat használja (TODO, ld. Nyitott).
+- Admin: `/admin/promotions` – lista (állapot: ütemezett / aktív / lejárt), új/szerkesztés/törlés (név és jelvényszöveg nyelvenként, % vagy fix ár, kezdés/vége, visszaszámláló be/ki, célzás: SKU-k, kategóriák, variánscsoport-kódok), validátor `src/domain/promotion-form.ts`, audit.
+- Seed: egy ütemezett és egy aktív demó akció. Teszt: unit (promotion, promotion-form), DB (feloldás, kosár/rendelés ára, akció magától indul és lejár az idővel, Omnibus), e2e (admin létrehoz → bolt kártyán/termékoldalon megjelenik jelvénnyel, visszaszámlálóval, áthúzott árral).

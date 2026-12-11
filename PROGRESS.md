@@ -201,3 +201,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 
 **Döntésre vár** (részletek a lista elején): márka/logó/domain · ág-stratégia és GitHub App a pushhoz (a commitok helyben vannak, a push 403) · staging szerver · GPSR gyártói adatok, eladó adatai, kabinméretek · Stripe- és SMTP-adatok · utánvét díja, ingyenes szállítás küszöbe · árrés-alap · árfolyam-forrás (BNR/MNB) · ünnepnapok · beszállítói mód (Kézi/E-mail; Feed/Shoprenter az R2-ben) · jogi szövegek (jogász) és az elállási értesítések e-mail címe · éles indítás demo adatok nélkül · átirányítások kezelése (csak kézi).
 **Nem kipróbált itt:** Docker image build, Caddy és `restore.sh` éles VPS-en (a környezetben nincs Docker); valódi Stripe-hívások és SMTP (mock/fake klienssel tesztelt).
+
+## S2.1 – Akciók (2026-12-11)
+- Kész: időzített akciók (százalék vagy fix akciós ár; termék / kategória alkategóriákkal / variánscsoport célzás), olvasáskor érvényesülő ár (kezdés/vége magától), áthúzott régi ár + akciós jelvény + visszaszámláló a terméken, kártyákon, főoldalon, kosárban és a rendelés pillanatképében; az Omnibus „legalacsonyabb ár” az akciós ártörténetből számol; admin: Marketing → Akciók (lista állapottal, szerkesztő, törlés, napló)
+- Tesztek: 29 új unit (promotion, promotion-form), 4 új DB teszt (ár időablakban, kosár/rendelés ár, fix ár sosem emel, cél-validáció), 2 új e2e; teljes gate zöld
+- Megnézhető: docs/progress/S2.1/ (admin lista + űrlap, akciós termékoldal, kategória)
+- Nyitott: az ár szerinti szűrő/rendezés és a keresés még az alapárat használja (nem akciósat); a főoldali „Promoții” visszaszámláló a blokk kézi beállítása marad

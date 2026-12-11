@@ -3360,4 +3360,137 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+
+  describe('promotions (S2.1)', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [promo, admin, cart, order] = await Promise.all([
+        import('../../src/server/promotions'),
+        import('../../src/server/admin/promotions'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+      ]);
+      return { ...promo, ...admin, ...cart, ...order };
+    };
+    const form = (over: Record<string, unknown> = {}) => ({
+      nameRo: 'Test',
+      nameHu: '',
+      nameEn: '',
+      badgeRo: 'Test',
+      badgeHu: '',
+      badgeEn: '',
+      type: 'PERCENT' as const,
+      value: '20',
+      startsAt: '2030-03-04T10:00',
+      endsAt: '2030-03-05T10:00',
+      showCountdown: true,
+      enabled: true,
+      skus: 'COSM1-NEG',
+      categories: [] as string[],
+      groups: '',
+      ...over,
+    });
+    const created: string[] = [];
+    afterAll(async () => {
+      await prisma.promotion.deleteMany({ where: { id: { in: created } } });
+    });
+
+    it('seeds one active and one scheduled demo promotion', async () => {
+      const m = await load();
+      const rows = await m.listPromotions(new Date());
+      expect(rows.map((r) => r.status).sort()).toEqual(['active', 'scheduled']);
+    });
+
+    it('rejects unknown targets and empty target lists', async () => {
+      const m = await load();
+      const admin = await prisma.adminUser.findFirstOrThrow();
+      const bad = await m.savePromotion(admin.id, null, form({ skus: 'NOPE-1' }));
+      expect(bad).toMatchObject({ ok: false, errors: { skus: 'unknown_sku' } });
+      const none = await m.savePromotion(admin.id, null, form({ skus: '' }));
+      expect(none.ok).toBe(false);
+    });
+
+    it('a promotion starts and ends by time: price, cart and order follow, Omnibus uses the base price', async () => {
+      const m = await load();
+      const admin = await prisma.adminUser.findFirstOrThrow();
+      // 2030-03-04 10:00 in Bucharest (UTC+2) = 08:00 UTC
+      const saved = await m.savePromotion(admin.id, null, form());
+      expect(saved.ok).toBe(true);
+      if (!saved.ok) return;
+      created.push(saved.id);
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } });
+      const before = new Date('2030-03-04T07:59:00Z');
+      const during = new Date('2030-03-04T12:00:00Z');
+      const after = new Date('2030-03-05T08:00:00Z');
+
+      expect((await m.resolveSalePrices([p.id], 'ro', before)).size).toBe(0);
+      const sale = (await m.resolveSalePrices([p.id], 'ro', during)).get(p.id)!;
+      expect(sale.priceBani).toBe(Math.round(p.priceBani * 0.8));
+      expect(sale.compareAtBani).toBe(p.priceBani);
+      expect(sale.badgeText).toBe('Test');
+      expect(sale.countdownEndsAt?.toISOString()).toBe('2030-03-05T08:00:00.000Z');
+      expect((await m.resolveSalePrices([p.id], 'ro', after)).size).toBe(0);
+
+      const rules = await m.applicableRules(p.id, 'ro');
+      expect(rules).toHaveLength(1);
+
+      const token = m.newCartToken();
+      await m.addToCart(token, 'ro', p.id, 1);
+      const view = (await m.getCartView(token, 'ro', during))!;
+      expect(view.lines[0]!.unitPriceBani).toBe(sale.priceBani);
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        data: {
+          firstName: 'Ana',
+          lastName: 'Popescu',
+          phone: '+40721234567',
+          email: 'promo@example.ro',
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Memorandumului 10',
+          details: '',
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD' as const,
+          termsAccepted: true,
+          newsletter: false,
+        },
+        vatNote: '',
+        now: during,
+      });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const o = await prisma.order.findUniqueOrThrow({
+        where: { publicId: r.publicId },
+        include: { items: true },
+      });
+      expect(o.items[0]!.unitPriceBani).toBe(sale.priceBani);
+      expect(o.subtotalBani).toBe(sale.priceBani);
+    });
+
+    it('a FIXED_PRICE promotion never raises the price and deletion cascades', async () => {
+      const m = await load();
+      const admin = await prisma.adminUser.findFirstOrThrow();
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-BEJ' } });
+      const high = await m.savePromotion(
+        admin.id,
+        null,
+        form({
+          skus: 'COSM1-BEJ',
+          type: 'FIXED_PRICE',
+          value: '9999',
+          startsAt: '2030-01-01T00:00',
+          endsAt: '',
+        }),
+      );
+      expect(high.ok).toBe(true);
+      if (!high.ok) return;
+      expect((await m.resolveSalePrices([p.id], 'ro', new Date('2030-06-01T00:00:00Z'))).size).toBe(
+        0,
+      );
+      expect(await m.deletePromotion(admin.id, high.id)).toBe(true);
+      expect(await prisma.promotionTarget.count({ where: { promotionId: high.id } })).toBe(0);
+    });
+  });
 });
