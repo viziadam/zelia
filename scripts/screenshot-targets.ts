@@ -176,3 +176,20 @@ SCREENSHOT_TARGETS['S1.15'] = [
   { path: '/admin/orders/{{orderId:cod}}', name: 'admin-order-supplier', auth: 'admin' },
   { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
 ];
+
+SCREENSHOT_TARGETS['S1.16'] = [
+  { path: '/pagini/formular-de-retragere', name: 'withdrawal-form' },
+  { path: '/pagini/politica-cookies', name: 'cookies-page' },
+  { path: '/pagini/contact', name: 'contact' },
+  { path: '/admin/settings/store', name: 'admin-tracking', auth: 'admin' },
+  {
+    // Last: drops the consent cookie so the banner shows with its settings expanded.
+    path: '/',
+    name: 'cookie-banner',
+    steps: async (page) => {
+      await page.context().clearCookies();
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Setări', exact: false }).first().click();
+    },
+  },
+];

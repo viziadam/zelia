@@ -9,6 +9,7 @@ import {
   validateShippingMethodForm,
   validateStoreForm,
   validateStripeForm,
+  validateTrackingForm,
   validateVatForm,
   type Validated,
 } from '@/domain/settings-form';
@@ -24,6 +25,7 @@ import {
   saveShippingMethod,
   saveStore,
   saveStripe,
+  saveTracking,
   saveVat,
 } from '@/server/admin/settings';
 import { requireAdmin } from '@/server/admin-guard';
@@ -156,6 +158,12 @@ export async function saveMiscAction(fd: FormData): Promise<SettingsState> {
   const admin = await requireAdmin(area);
   const input = read(fd, ['holidays', 'limitedThreshold'] as const);
   return run(validateMiscForm(input), (d) => saveMisc(admin.id, d));
+}
+
+export async function saveTrackingAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const input = read(fd, ['ga4Id', 'metaPixelId'] as const);
+  return run(validateTrackingForm(input), (d) => saveTracking(admin.id, d));
 }
 
 export async function saveCabinAction(id: string | null, fd: FormData): Promise<SettingsState> {

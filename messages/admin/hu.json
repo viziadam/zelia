@@ -673,7 +673,8 @@
       "admin": "Admin",
       "system": "Rendszer",
       "customer": "Vásárló",
-      "forwardFailed": "A beszállítónak továbbítás nem sikerült ({attempt}/{max}. próba)"
+      "forwardFailed": "A beszállítónak továbbítás nem sikerült ({attempt}/{max}. próba)",
+      "withdrawalRequested": "Az ügyfél elállást jelzett az űrlapon"
     },
     "emailKind": {
       "order_confirmation": "visszaigazolás",
@@ -918,6 +919,14 @@
       "invalid": "Érvénytelen kérés.",
       "unavailable": "A BNR szervere most nem érhető el.",
       "invalid_file": "A letöltött fájl nem használható BNR árfolyamfájl."
+    },
+    "tracking": {
+      "title": "Követőkódok",
+      "hint": "A kódok csak akkor töltődnek be a látogatónál, ha a cookie-bannerben hozzájárult (statisztika: GA4, marketing: Meta Pixel). Üresen hagyva az adott követő ki van kapcsolva.",
+      "ga4": "Google Analytics 4 azonosító",
+      "ga4Hint": "Például G-ABC1234XYZ – statisztikai hozzájárulás után tölt be.",
+      "meta": "Meta Pixel azonosító",
+      "metaHint": "Csak számjegyek – marketing hozzájárulás után tölt be."
     }
   },
   "integrations": {

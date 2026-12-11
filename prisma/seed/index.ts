@@ -451,11 +451,6 @@ async function seedPages(prisma: PrismaClient) {
     contact: { ro: 'Contact', hu: 'Kapcsolat', en: 'Contact' },
     about: { ro: 'Despre noi', hu: 'Rólunk', en: 'About us' },
   };
-  const notice: Record<Loc, string> = {
-    ro: '',
-    hu: '<p><em>A román nyelvű változat az irányadó.</em></p>',
-    en: '<p><em>The Romanian version prevails.</em></p>',
-  };
   for (const key of STATIC_PAGE_KEYS) {
     const page = await prisma.page.create({ data: { key } });
     await prisma.pageTranslation.createMany({
@@ -465,7 +460,7 @@ async function seedPages(prisma: PrismaClient) {
         slug: STATIC_PAGE_SLUGS[key][locale],
         title: titles[key]![locale],
         // Legal text is never generated: placeholder only (AGENTS.md).
-        body: `${notice[locale]}<p>[JOGÁSZ TÖLTI KI]</p>`,
+        body: '<p>[JOGÁSZ TÖLTI KI]</p>',
       })),
     });
   }

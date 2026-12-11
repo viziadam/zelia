@@ -87,14 +87,27 @@
     "payments": "Plată securizată: card bancar sau ramburs",
     "shipping": "Livrare prin curier în toată România",
     "anpc": "ANPC – Soluționarea alternativă a litigiilor",
-    "copyright": "© {year} {brand}. Toate drepturile rezervate."
+    "copyright": "© {year} {brand}. Toate drepturile rezervate.",
+    "taxIdLine": "Cod fiscal: {value}",
+    "vatIdLine": "Cod TVA UE: {value}",
+    "exIdLine": "ID scutire (EX): {value}",
+    "cookieSettings": "Setări cookie-uri"
   },
   "cookie": {
     "title": "Folosim cookie-uri",
     "text": "Folosim cookie-uri necesare pentru funcționarea magazinului. Cu acordul tău, folosim și cookie-uri de statistică și marketing.",
     "acceptAll": "Acceptă toate",
     "necessaryOnly": "Doar necesare",
-    "policy": "Politica cookies"
+    "policy": "Politica cookies",
+    "settings": "Setări",
+    "save": "Salvează alegerea",
+    "necessary": "Necesare",
+    "necessaryText": "Fac magazinul să funcționeze (coș, cont, securitate). Sunt mereu active.",
+    "statistics": "Statistică",
+    "statisticsText": "Ne arată cum este folosit magazinul, în mod agregat.",
+    "marketing": "Marketing",
+    "marketingText": "Măsoară reclamele și personalizează ofertele.",
+    "reopen": "Setări cookie-uri"
   },
   "home": {
     "slidesLabel": "Bannere principale",
@@ -629,5 +642,40 @@
       "too_long": "Textul este prea lung."
     },
     "logoutDone": "Ai ieșit din cont."
+  },
+  "pages": {
+    "romanianPrevails": "Versiunea în limba română prevalează.",
+    "sellerTitle": "Date vânzător",
+    "name": "Vânzător",
+    "address": "Adresă",
+    "taxId": "Cod fiscal",
+    "vatId": "Cod TVA UE",
+    "exId": "ID scutire (EX)",
+    "contactEmail": "E-mail",
+    "contactPhone": "Telefon",
+    "notSet": "[de completat]"
+  },
+  "withdrawal": {
+    "title": "Anunță retragerea din contract",
+    "intro": "Completează datele comenzii. Primești o copie pe e-mail, iar noi revenim cu pașii următori.",
+    "name": "Nume și prenume",
+    "email": "E-mail folosit la comandă",
+    "orderNumber": "Număr comandă",
+    "orderNumberHint": "Îl găsești în e-mailul de confirmare, de exemplu 1042.",
+    "items": "Produse (opțional)",
+    "itemsHint": "Dacă lași gol, ne referim la întreaga comandă.",
+    "reason": "Motiv (opțional)",
+    "submit": "Trimite",
+    "submitting": "Se trimite…",
+    "success": "Am primit anunțul tău. Ți-am trimis o copie pe e-mail.",
+    "sendFailed": "Nu am putut trimite anunțul acum. Încearcă din nou sau scrie-ne la adresa de contact.",
+    "rateLimited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
+    "download": "Descarcă formularul-model (.txt)",
+    "sampleTitle": "Formular de retragere",
+    "errors": {
+      "required": "Câmp obligatoriu.",
+      "invalid": "Valoare invalidă.",
+      "too_long": "Text prea lung."
+    }
   }
 }

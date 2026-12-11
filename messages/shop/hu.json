@@ -87,14 +87,27 @@
     "payments": "Biztonságos fizetés: bankkártya vagy utánvét",
     "shipping": "Futárszolgálattal egész Romániában",
     "anpc": "ANPC – Alternatív vitarendezés",
-    "copyright": "© {year} {brand}. Minden jog fenntartva."
+    "copyright": "© {year} {brand}. Minden jog fenntartva.",
+    "taxIdLine": "Adószám: {value}",
+    "vatIdLine": "Közösségi adószám: {value}",
+    "exIdLine": "EX azonosító: {value}",
+    "cookieSettings": "Cookie-beállítások"
   },
   "cookie": {
     "title": "Sütiket használunk",
     "text": "A bolt működéséhez szükséges sütiket használunk. Hozzájárulásoddal statisztikai és marketing sütiket is.",
     "acceptAll": "Mind elfogadom",
     "necessaryOnly": "Csak a szükségesek",
-    "policy": "Cookie-szabályzat"
+    "policy": "Cookie-szabályzat",
+    "settings": "Beállítások",
+    "save": "Választás mentése",
+    "necessary": "Szükséges",
+    "necessaryText": "A bolt működéséhez kellenek (kosár, fiók, biztonság). Mindig aktívak.",
+    "statistics": "Statisztika",
+    "statisticsText": "Összesítve megmutatják, hogyan használják a boltot.",
+    "marketing": "Marketing",
+    "marketingText": "A hirdetések mérésére és az ajánlatok személyre szabására szolgálnak.",
+    "reopen": "Cookie-beállítások"
   },
   "home": {
     "slidesLabel": "Főbb bannerek",
@@ -629,5 +642,40 @@
       "too_long": "A szöveg túl hosszú."
     },
     "logoutDone": "Kijelentkeztél."
+  },
+  "pages": {
+    "romanianPrevails": "A román nyelvű változat az irányadó.",
+    "sellerTitle": "Az eladó adatai",
+    "name": "Eladó",
+    "address": "Cím",
+    "taxId": "Adószám",
+    "vatId": "Közösségi adószám",
+    "exId": "EX azonosító",
+    "contactEmail": "E-mail",
+    "contactPhone": "Telefon",
+    "notSet": "[kitöltendő]"
+  },
+  "withdrawal": {
+    "title": "Elállási szándék bejelentése",
+    "intro": "Add meg a rendelés adatait. Másolatot kapsz e-mailben, és jelentkezünk a további lépésekkel.",
+    "name": "Teljes név",
+    "email": "A rendeléskor megadott e-mail",
+    "orderNumber": "Rendelésszám",
+    "orderNumberHint": "A visszaigazoló e-mailben találod, például 1042.",
+    "items": "Termékek (nem kötelező)",
+    "itemsHint": "Ha üresen hagyod, a teljes rendelésre vonatkozik.",
+    "reason": "Indok (nem kötelező)",
+    "submit": "Küldés",
+    "submitting": "Küldés…",
+    "success": "Megkaptuk a bejelentésedet. Másolatot küldtünk e-mailben.",
+    "sendFailed": "A bejelentést most nem sikerült elküldeni. Próbáld újra, vagy írj a kapcsolati címre.",
+    "rateLimited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
+    "download": "Mintanyilatkozat letöltése (.txt)",
+    "sampleTitle": "Elállási nyilatkozat",
+    "errors": {
+      "required": "Kötelező mező.",
+      "invalid": "Érvénytelen érték.",
+      "too_long": "Túl hosszú szöveg."
+    }
   }
 }

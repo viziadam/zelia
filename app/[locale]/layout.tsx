@@ -4,13 +4,18 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { CookieBanner } from '@/components/layout/cookie-banner';
+import { Tracking } from '@/components/legal/tracking';
 import { LocaleSuggestion } from '@/components/layout/locale-suggestion';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { Topbar } from '@/components/layout/topbar';
 import { RootHtml } from '@/components/root-html';
 import { routing } from '@/i18n/routing';
-import { getFreeShippingThresholdBani, getStoreInfo } from '@/server/store-settings';
+import {
+  getFreeShippingThresholdBani,
+  getStoreInfo,
+  getTrackingIds,
+} from '@/server/store-settings';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -49,6 +54,7 @@ const CLIENT_NAMESPACES = [
   'checkout',
   'payment',
   'account',
+  'withdrawal',
 ] as const;
 
 export default async function LocaleLayout({
@@ -69,6 +75,7 @@ export default async function LocaleLayout({
   const tTop = await getTranslations('topbar');
   const tc = await getTranslations('common');
   const threshold = Math.round((await getFreeShippingThresholdBani()) / 100);
+  const tracking = await getTrackingIds();
   const topbarMessages = [tTop('freeShipping', { threshold }), tTop('returns')];
 
   return (
@@ -86,6 +93,7 @@ export default async function LocaleLayout({
         <main id="content">{children}</main>
         <SiteFooter />
         <CookieBanner />
+        <Tracking ga4Id={tracking.ga4Id} metaPixelId={tracking.metaPixelId} />
       </NextIntlClientProvider>
     </RootHtml>
   );

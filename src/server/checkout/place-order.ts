@@ -7,6 +7,7 @@ import { isVatMode, vatIncludedBani } from '@/domain/vat';
 import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { prisma } from '@/server/db';
+import { consentTexts } from '@/server/legal/consent';
 import { asInt, getSettings } from '@/server/settings';
 import { getHolidays } from '@/server/store-settings';
 
@@ -191,6 +192,15 @@ export async function placeOrder(args: {
           },
         },
         select: { publicId: true, number: true },
+      });
+      // The consent log keeps what the customer agreed to and the exact wording they saw (SPEC 8.1).
+      const texts = consentTexts(locale);
+      await tx.consentLog.createMany({
+        data: [
+          { kind: 'TERMS' as const, text: texts.terms },
+          { kind: 'PRIVACY' as const, text: texts.terms },
+          ...(data.newsletter ? [{ kind: 'NEWSLETTER' as const, text: texts.newsletter }] : []),
+        ].map((c) => ({ subject: data.email, granted: true, locale, ...c })),
       });
       return { ok: true as const, publicId: order.publicId, number: order.number };
     });

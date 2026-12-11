@@ -251,8 +251,13 @@ test.describe('customer account (ro)', () => {
     // cart → favorites
     await addToCart(page);
     await page.goto('/cos');
-    await page.getByRole('button', { name: 'Mută la favorite' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Coșul tău este gol' })).toBeVisible();
+    const empty = page.getByRole('heading', { level: 1, name: 'Coșul tău este gol' });
+    await expect(async () => {
+      if (!(await empty.isVisible())) {
+        await page.getByRole('button', { name: 'Mută la favorite' }).click({ timeout: 2000 });
+      }
+      await expect(empty).toBeVisible({ timeout: 3000 });
+    }).toPass();
     await page.goto('/cont/favorite');
     await expect(page.getByTestId('favorites-grid')).toContainText('Geantă cosmetică de călătorie');
   });

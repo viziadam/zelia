@@ -8,6 +8,7 @@ import type {
   ShippingMethodData,
   StoreData,
   StripeData,
+  TrackingData,
   VatData,
 } from '@/domain/settings-form';
 import { formatBaniInput } from '@/domain/product-form';
@@ -103,6 +104,10 @@ export async function getSettingsView() {
       sellerVatId: str(plain(K.sellerVatId)),
       sellerExId: str(plain(K.sellerExId)),
       sellerEprNumber: str(plain(K.sellerEprNumber)),
+    },
+    tracking: {
+      ga4Id: str(plain(K.trackingGa4)),
+      metaPixelId: str(plain(K.trackingMeta)),
     },
     vat: {
       mode: str(plain(K.vatMode)) || 'HU_SUBJECT_EXEMPT',
@@ -388,6 +393,13 @@ export async function saveMisc(adminId: string, d: MiscData): Promise<void> {
   await writeSettings(adminId, 'settings.misc', [
     { key: K.holidays, value: d.holidays.length ? d.holidays : null },
     { key: K.limitedThreshold, value: d.limitedThreshold },
+  ]);
+}
+
+export async function saveTracking(adminId: string, d: TrackingData): Promise<void> {
+  await writeSettings(adminId, 'settings.tracking', [
+    { key: K.trackingGa4, value: d.ga4Id },
+    { key: K.trackingMeta, value: d.metaPixelId },
   ]);
 }
 

@@ -69,6 +69,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           });
         return e.message === 'refund_failed' ? t('orders.event.refundFailed') : e.message;
       case 'NOTE':
+        if (e.message === 'withdrawal_requested') return t('orders.event.withdrawalRequested');
         return e.message === 'tracking_updated'
           ? t('orders.event.trackingUpdated', { number: String(data.trackingNumber ?? '') })
           : e.message;

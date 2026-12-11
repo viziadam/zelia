@@ -673,7 +673,8 @@
       "admin": "Admin",
       "system": "System",
       "customer": "Customer",
-      "forwardFailed": "Forwarding to the supplier failed (attempt {attempt} of {max})"
+      "forwardFailed": "Forwarding to the supplier failed (attempt {attempt} of {max})",
+      "withdrawalRequested": "The customer sent a withdrawal notice through the form"
     },
     "emailKind": {
       "order_confirmation": "confirmation",
@@ -918,6 +919,14 @@
       "invalid": "Invalid request.",
       "unavailable": "The BNR server is not reachable right now.",
       "invalid_file": "The downloaded file is not a usable BNR rates file."
+    },
+    "tracking": {
+      "title": "Tracking codes",
+      "hint": "The codes only load for a visitor who agreed in the cookie banner (statistics: GA4, marketing: Meta Pixel). Leave empty to switch that tracker off.",
+      "ga4": "Google Analytics 4 ID",
+      "ga4Hint": "For example G-ABC1234XYZ – loads after statistics consent.",
+      "meta": "Meta Pixel ID",
+      "metaHint": "Digits only – loads after marketing consent."
     }
   },
   "integrations": {

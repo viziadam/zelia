@@ -37,6 +37,8 @@ export const SETTING_KEYS = {
   stripeWebhookSecret: 'stripe.webhookSecret',
   holidays: 'delivery.holidays',
   limitedThreshold: 'stock.limitedThreshold',
+  trackingGa4: 'tracking.ga4Id',
+  trackingMeta: 'tracking.metaPixelId',
 } as const;
 const K = SETTING_KEYS;
 
@@ -117,3 +119,9 @@ export async function getSecret(key: string): Promise<string | null> {
     return null;
   }
 }
+
+/** The tracking IDs from the admin settings; empty string = that tracker is off. Not secret (they are public in the page). */
+export const getTrackingIds = cache(async (): Promise<{ ga4Id: string; metaPixelId: string }> => {
+  const s = await getSettings([K.trackingGa4, K.trackingMeta]);
+  return { ga4Id: asString(s[K.trackingGa4]), metaPixelId: asString(s[K.trackingMeta]) };
+});

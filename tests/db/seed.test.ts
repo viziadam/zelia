@@ -2904,4 +2904,270 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+
+  describe('legal minimum', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [pages, consent, withdrawal, mail, cart, place, store] = await Promise.all([
+        import('../../src/server/legal/pages'),
+        import('../../src/server/legal/consent'),
+        import('../../src/server/legal/withdrawal'),
+        import('../../src/server/email/transport'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/store-settings'),
+      ]);
+      return { ...pages, ...consent, ...withdrawal, ...mail, ...cart, ...place, ...store };
+    };
+    const created: string[] = [];
+    const subjects: string[] = [];
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: created } } });
+      await prisma.consentLog.deleteMany({ where: { subject: { in: subjects } } });
+    });
+
+    it('serves every static page in three languages with the placeholder and linked slugs', async () => {
+      const m = await load();
+      const { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS } = await import('../../src/data/static-pages');
+      for (const key of STATIC_PAGE_KEYS)
+        for (const locale of ['ro', 'hu', 'en'] as const) {
+          const page = await m.getStaticPage(locale, STATIC_PAGE_SLUGS[key][locale]);
+          expect(page, `${key}/${locale}`).not.toBeNull();
+          expect(page!.bodyHtml).toContain('[JOGÁSZ TÖLTI KI]');
+          expect(page!.slugs).toEqual({
+            ro: STATIC_PAGE_SLUGS[key].ro,
+            hu: STATIC_PAGE_SLUGS[key].hu,
+            en: STATIC_PAGE_SLUGS[key].en,
+          });
+        }
+      // a slug of another language, an unknown slug and an unpublished page are not found
+      expect(await m.getStaticPage('hu', 'termeni-si-conditii')).toBeNull();
+      expect(await m.getStaticPage('ro', 'nope')).toBeNull();
+      await prisma.page.update({ where: { key: 'about' }, data: { published: false } });
+      try {
+        expect(await m.getStaticPage('ro', 'despre-noi')).toBeNull();
+      } finally {
+        await prisma.page.update({ where: { key: 'about' }, data: { published: true } });
+      }
+    });
+
+    it('sanitises stored page HTML before it is served', async () => {
+      const m = await load();
+      const tr = await prisma.pageTranslation.findFirstOrThrow({
+        where: { locale: 'ro', slug: 'despre-noi' },
+      });
+      await prisma.pageTranslation.update({
+        where: { id: tr.id },
+        data: {
+          body: '<p onclick="x()">ok</p><script>alert(1)</script><a href="javascript:x">l</a>',
+        },
+      });
+      try {
+        expect((await m.getStaticPage('ro', 'despre-noi'))!.bodyHtml).toBe('<p>ok</p><a>l</a>');
+      } finally {
+        await prisma.pageTranslation.update({ where: { id: tr.id }, data: { body: tr.body } });
+      }
+    });
+
+    it('logs a cookie decision as one row per category with the banner wording and language', async () => {
+      const m = await load();
+      const subject = `visitor:${RUN}`;
+      subjects.push(subject);
+      await m.logCookieConsent({
+        subject,
+        choice: { statistics: true, marketing: false },
+        locale: 'hu',
+      });
+      const rows = await prisma.consentLog.findMany({
+        where: { subject },
+        orderBy: { kind: 'asc' },
+      });
+      expect(rows.map((r) => [r.kind, r.granted, r.locale])).toEqual([
+        ['COOKIES_STATISTICS', true, 'hu'],
+        ['COOKIES_MARKETING', false, 'hu'],
+      ]);
+      expect(rows[0]!.text).toBe(m.consentTexts('hu').cookies);
+      expect(rows[0]!.text).toContain('Sütiket');
+    });
+
+    it('the checkout logs the terms (and an opted-in newsletter) with their wording', async () => {
+      const m = await load();
+      const place = async (tag: string, newsletter: boolean) => {
+        const token = m.newCartToken();
+        await m.addToCart(
+          token,
+          'ro',
+          (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+          1,
+        );
+        const email = `legal-${RUN}-${tag}@example.ro`;
+        subjects.push(email);
+        const r = await m.placeOrder({
+          token,
+          locale: 'ro',
+          vatNote: '',
+          data: {
+            firstName: 'Ioana',
+            lastName: `Legal${RUN}${tag}`,
+            phone: '+40723000111',
+            email,
+            county: 'Cluj',
+            city: 'Cluj-Napoca',
+            street: 'Strada Test 1',
+            details: null,
+            postalCode: '400114',
+            shippingMethod: 'courier',
+            paymentMethod: 'COD',
+            termsAccepted: true,
+            newsletter,
+          },
+          cardEnabled: true,
+        });
+        if (!r.ok) throw new Error(r.code);
+        created.push(
+          (await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } })).id,
+        );
+        return email;
+      };
+      const plain = await place('plain', false);
+      const withNews = await place('news', true);
+      const kinds = async (subject: string) =>
+        (await prisma.consentLog.findMany({ where: { subject }, orderBy: { kind: 'asc' } })).map(
+          (r) => r.kind,
+        );
+      expect(await kinds(plain)).toEqual(['TERMS', 'PRIVACY']);
+      expect(await kinds(withNews)).toEqual(['TERMS', 'PRIVACY', 'NEWSLETTER']);
+      const row = await prisma.consentLog.findFirstOrThrow({
+        where: { subject: plain, kind: 'TERMS' },
+      });
+      expect(row).toMatchObject({ granted: true, locale: 'ro' });
+      expect(row.text).toBe(m.consentTexts('ro').terms);
+      expect(row.text).not.toMatch(/<\/?terms>/);
+    });
+
+    it('a withdrawal notice reaches the shop and the customer, and marks a matching order', async () => {
+      const m = await load();
+      const order = await prisma.order.findFirstOrThrow({ orderBy: { number: 'asc' } });
+      const sent: { to: string; subject: string; text: string }[] = [];
+      m.setEmailTransportForTests({
+        kind: 'mock',
+        send: async (mail) => {
+          sent.push(mail);
+          return { messageId: 'x' };
+        },
+      });
+      const settingsBefore = await prisma.setting.findUnique({
+        where: { key: 'store.contactEmail' },
+      });
+      await prisma.setting.upsert({
+        where: { key: 'store.contactEmail' },
+        create: { key: 'store.contactEmail', value: 'shop@example.ro' },
+        update: { value: 'shop@example.ro' },
+      });
+      try {
+        const ok = await m.submitWithdrawal(
+          {
+            name: 'Ana Popa',
+            email: order.email.toUpperCase(),
+            orderNumber: `#${order.number}`,
+            items: 'Geantă',
+            reason: '',
+          },
+          'ro',
+        );
+        expect(ok).toEqual({ ok: true });
+        expect(sent.map((x) => x.to)).toEqual(['shop@example.ro', order.email.toUpperCase()]);
+        expect(sent[0]!.subject).toContain(`#${order.number}`);
+        expect(sent[0]!.text).toContain('Items: Geantă');
+        expect(sent[0]!.text).not.toContain('no order with this number');
+        const events = await prisma.orderEvent.findMany({
+          where: { orderId: order.id, message: 'withdrawal_requested' },
+        });
+        expect(events).toHaveLength(1);
+        expect(events[0]).toMatchObject({ type: 'NOTE', actorType: 'customer' });
+        await prisma.orderEvent.deleteMany({ where: { id: events[0]!.id } });
+
+        // an unknown order number looks the same to the visitor but does not touch any order
+        sent.length = 0;
+        expect(
+          await m.submitWithdrawal(
+            {
+              name: 'X Y',
+              email: 'nobody@example.ro',
+              orderNumber: '999999',
+              items: '',
+              reason: '',
+            },
+            'en',
+          ),
+        ).toEqual({ ok: true });
+        expect(sent[0]!.text).toContain('no order with this number');
+        expect(await prisma.orderEvent.count({ where: { message: 'withdrawal_requested' } })).toBe(
+          0,
+        );
+
+        // invalid input is refused before anything is sent
+        sent.length = 0;
+        expect(
+          await m.submitWithdrawal(
+            { name: '', email: 'x', orderNumber: '', items: '', reason: '' },
+            'ro',
+          ),
+        ).toMatchObject({ ok: false, code: 'invalid' });
+        expect(sent).toHaveLength(0);
+
+        // a mail failure is reported, nothing is recorded
+        m.setEmailTransportForTests({
+          kind: 'smtp',
+          send: async () => {
+            throw new Error('down');
+          },
+        });
+        expect(
+          await m.submitWithdrawal(
+            {
+              name: 'Ana',
+              email: order.email,
+              orderNumber: String(order.number),
+              items: '',
+              reason: '',
+            },
+            'ro',
+          ),
+        ).toEqual({ ok: false, code: 'send_failed' });
+        expect(
+          await prisma.orderEvent.count({
+            where: { orderId: order.id, message: 'withdrawal_requested' },
+          }),
+        ).toBe(0);
+      } finally {
+        m.setEmailTransportForTests(undefined);
+        if (settingsBefore)
+          await prisma.setting.update({
+            where: { key: 'store.contactEmail' },
+            data: { value: settingsBefore.value as string },
+          });
+        else await prisma.setting.deleteMany({ where: { key: 'store.contactEmail' } });
+      }
+    });
+
+    it('reads the tracking IDs from the settings and treats unset as off', async () => {
+      const m = await load();
+      const keys = ['tracking.ga4Id', 'tracking.metaPixelId'];
+      const before = await prisma.setting.findMany({ where: { key: { in: keys } } });
+      await prisma.setting.deleteMany({ where: { key: { in: keys } } });
+      try {
+        expect(await m.getTrackingIds()).toEqual({ ga4Id: '', metaPixelId: '' });
+        await prisma.setting.create({ data: { key: 'tracking.ga4Id', value: 'G-ABC1234XYZ' } });
+        expect(await m.getTrackingIds()).toEqual({ ga4Id: 'G-ABC1234XYZ', metaPixelId: '' });
+      } finally {
+        await prisma.setting.deleteMany({ where: { key: { in: keys } } });
+        for (const r of before)
+          await prisma.setting.create({
+            data: { key: r.key, value: r.value as string, encrypted: r.encrypted },
+          });
+      }
+    });
+  });
 });

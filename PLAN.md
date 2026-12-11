@@ -34,7 +34,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.13 | Admin rendelések | kész |
 | S1.14 | Admin beállítások | kész |
 | S1.15 | Beszállítói továbbítás (Manual + Email adapter) | kész |
-| S1.16 | Jogi minimum | todo |
+| S1.16 | Jogi minimum | kész |
 | S1.17 | SEO | todo |
 | S1.18 | Élesítés | todo |
 
@@ -249,3 +249,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Worker: `pg-boss` helyett (nincs extra függőség, a Postgres a sor) DB-alapú ütemező `src/worker/`: percenként lekéri a továbbítható rendeléseket (ha az automatikus mód be van kapcsolva), napi BNR-frissítés; a döntés a PROGRESS-ben.
 - UI: `/admin/integrations` (csak Tulajdonos): Beszállító kártya (mód: Kézi/E-mail, beszállítói e-mail, automatikus továbbítás be/ki, kapcsolat tesztelése, készlet CSV feltöltés, utolsó futások + hibák); a rendelés oldalán „Továbbítás a beszállítónak” gomb, rendelőlap letöltése, hiba-jelzés; irányítópult jelzés a sikertelen továbbításokról. HU/EN üzenetek.
 - Teszt: unit (payload, CSV, backoff, készlet-CSV), DB (fizetett rendelés → e-mail a beszállítónak → FORWARDED; dupla/párhuzamos továbbítás egyszer fut; hibánál újrapróbálás ütemezése, 5. hiba után leáll; kártyás kifizetetlen nem továbbítható; CSV-import), e2e (tulajdonos beállítja az e-mail módot, operátor továbbít egy rendelést, rendelőlap letölthető; operátor nem éri el az Integrációkat).
+
+### S1.16 – Jogi minimum
+Állapot: kész
+- Domain (teszt előbb): `src/domain/legal.ts` – oldaltörzs-tisztító (csak p/em/strong/br/h2/h3/ul/ol/li/a, biztonságos hivatkozás), hozzájárulás-szabályok (`trackingAllowed`, Consent Mode v2 `consentModeUpdate`, a naplóba kerülő hozzájárulások), elállási űrlap ellenőrzése, letölthető elállási minta; `validateTrackingForm` (GA4 `G-…`, Meta Pixel szám) a `settings-form.ts`-ben.
+- Statikus oldalak: `/pagini/[slug]` (hu: `/oldalak`, en: `/pages`) az adatbázisból (`Page`/`PageTranslation`), nyelvenként lefordított slug, hu/en tetején „A román változat az irányadó.”, törzs csak tisztítva jelenik meg; jogi szöveg csak helyőrző („[JOGÁSZ TÖLTI KI]”); kapcsolat-oldal az eladó/kapcsolati adataival; `formular-de-retragere`: online elállási űrlap + letölthető minta.
+- Cookie-consent: teljes banner (szükséges / statisztika / marketing, „Beállítások”), a lábléc és a cookie-oldal újranyitja; a döntés cookie-ba és a naplóba (`ConsentLog`: mikor, mire, a banner pontos szövege, nyelv) kerül `/api/consent`-en át; Consent Mode v2 (alapból minden `denied`); GA4 és Meta Pixel csak hozzájárulással és csak ha az admin (Beállítások → Bolt) megadta az azonosítót.
+- Hozzájárulás-napló: a pénztár a feltételek elfogadását (és a hírlevelet) is naplózza; lábléc: eladó adatai az adminból (név, cím, adószám, EU/EX azonosító), ANPC-helyőrző.
+- Teszt: unit (tisztító, hozzájárulás-szabályok, elállási űrlap, tracking-ID), DB (consent-napló, elállás: e-mail + rendelés-esemény, pénztár-napló), e2e (banner → döntés → napló; **hozzájárulás nélkül nem töltődik követőkód**, elfogadás után igen; statikus oldal 3 nyelven helyőrzővel; elállási űrlap beküldése).

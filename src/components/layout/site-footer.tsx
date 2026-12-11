@@ -4,6 +4,7 @@ import { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS } from '@/data/static-pages';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { getStoreInfo } from '@/server/store-settings';
+import { CookieSettingsButton } from '@/components/legal/cookie-settings-button';
 import { CategoryLink } from './category-link';
 
 const linkClass =
@@ -13,7 +14,7 @@ export async function SiteFooter() {
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations('footer');
   const tn = await getTranslations('nav');
-  const { brandName: brand } = await getStoreInfo();
+  const { brandName: brand, seller, contactEmail, contactPhone } = await getStoreInfo();
   const tree = buildCategoryTree(locale);
   const year = new Date().getFullYear();
   const infoKeys = STATIC_PAGE_KEYS.filter((k) => k !== 'contact');
@@ -54,9 +55,21 @@ export async function SiteFooter() {
         </nav>
         <div className="flex flex-col gap-1 text-body-sm text-surface/80">
           <h2 className="mb-2 text-eyebrow text-surface/70">{t('contact')}</h2>
-          {/* Seller details come from the admin settings (S1.14); placeholders until then. */}
-          <p>{t('sellerPlaceholder')}</p>
-          <p>{t('taxIdPlaceholder')}</p>
+          {/* Seller details come from the admin settings; the placeholder shows until they are filled in. */}
+          <p>
+            {seller.name || seller.address
+              ? [seller.name, seller.address].filter(Boolean).join(', ')
+              : t('sellerPlaceholder')}
+          </p>
+          <p>{seller.taxId ? t('taxIdLine', { value: seller.taxId }) : t('taxIdPlaceholder')}</p>
+          {seller.vatId ? <p>{t('vatIdLine', { value: seller.vatId })}</p> : null}
+          {seller.exId ? <p>{t('exIdLine', { value: seller.exId })}</p> : null}
+          {contactEmail ? (
+            <a href={`mailto:${contactEmail}`} className={linkClass}>
+              {contactEmail}
+            </a>
+          ) : null}
+          {contactPhone ? <p>{contactPhone}</p> : null}
           <Link
             href={{
               pathname: '/pages/[slug]',
@@ -75,6 +88,7 @@ export async function SiteFooter() {
           {/* TODO(owner-decision): ANPC SAL pictogram and link, to be verified by the lawyer (S1.16) */}
           <p>{t('anpc')}</p>
           <p>{t('copyright', { year, brand })}</p>
+          <CookieSettingsButton className="text-left underline underline-offset-2 hover:text-surface" />
         </div>
       </div>
     </footer>

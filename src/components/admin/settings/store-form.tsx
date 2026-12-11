@@ -3,7 +3,7 @@
 import { useAdminT } from '@/admin/i18n-client';
 import { Input } from '@/components/ui';
 import type { SettingsView } from '@/server/admin/settings';
-import { saveStoreAction } from '@/server/admin/settings-actions';
+import { saveStoreAction, saveTrackingAction } from '@/server/admin/settings-actions';
 import { FormStatus, SaveButton, SettingsCard, useSettingsForm } from './form-kit';
 
 export function StoreForm({ values }: { values: SettingsView['store'] }) {
@@ -100,6 +100,39 @@ export function StoreForm({ values }: { values: SettingsView['store'] }) {
         </div>
       </SettingsCard>
       <SaveButton pending={pending} />
+    </form>
+  );
+}
+
+export function TrackingForm({ values }: { values: SettingsView['tracking'] }) {
+  const t = useAdminT();
+  const { onSubmit, pending, message, err } = useSettingsForm(saveTrackingAction);
+  return (
+    <form onSubmit={onSubmit} aria-label={t('settings.tracking.title')}>
+      <SettingsCard title={t('settings.tracking.title')} hint={t('settings.tracking.hint')}>
+        <FormStatus message={message} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Input
+            label={t('settings.tracking.ga4')}
+            name="ga4Id"
+            defaultValue={values.ga4Id}
+            error={err('ga4Id')}
+            hint={t('settings.tracking.ga4Hint')}
+            placeholder="G-XXXXXXXXXX"
+            maxLength={20}
+          />
+          <Input
+            label={t('settings.tracking.meta')}
+            name="metaPixelId"
+            defaultValue={values.metaPixelId}
+            error={err('metaPixelId')}
+            hint={t('settings.tracking.metaHint')}
+            inputMode="numeric"
+            maxLength={20}
+          />
+        </div>
+        <SaveButton pending={pending} />
+      </SettingsCard>
     </form>
   );
 }

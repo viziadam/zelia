@@ -10,7 +10,7 @@ import {
   ShippingMethodForm,
   StripeForm,
 } from '@/components/admin/settings/shipping-forms';
-import { StoreForm } from '@/components/admin/settings/store-form';
+import { StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
 import { VatForm } from '@/components/admin/settings/vat-form';
 import { getSettingsView } from '@/server/admin/settings';
 import { requireAdmin } from '@/server/admin-guard';
@@ -49,7 +49,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
         ))}
       </nav>
 
-      {current === 'store' ? <StoreForm values={view.store} /> : null}
+      {current === 'store' ? (
+        <>
+          <StoreForm values={view.store} />
+          <TrackingForm values={view.tracking} />
+        </>
+      ) : null}
       {current === 'vat' ? <VatForm values={view.vat} /> : null}
       {current === 'shipping' ? (
         <div className="flex flex-col gap-4">

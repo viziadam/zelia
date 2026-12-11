@@ -87,14 +87,27 @@
     "payments": "Secure payment: bank card or cash on delivery",
     "shipping": "Courier delivery across Romania",
     "anpc": "ANPC – Alternative dispute resolution",
-    "copyright": "© {year} {brand}. All rights reserved."
+    "copyright": "© {year} {brand}. All rights reserved.",
+    "taxIdLine": "Tax number: {value}",
+    "vatIdLine": "EU VAT number: {value}",
+    "exIdLine": "Exemption ID (EX): {value}",
+    "cookieSettings": "Cookie settings"
   },
   "cookie": {
     "title": "We use cookies",
     "text": "We use cookies that are necessary for the shop to work. With your consent we also use statistics and marketing cookies.",
     "acceptAll": "Accept all",
     "necessaryOnly": "Necessary only",
-    "policy": "Cookie policy"
+    "policy": "Cookie policy",
+    "settings": "Settings",
+    "save": "Save choice",
+    "necessary": "Necessary",
+    "necessaryText": "They make the shop work (cart, account, security). Always on.",
+    "statistics": "Statistics",
+    "statisticsText": "Show in aggregate how the shop is used.",
+    "marketing": "Marketing",
+    "marketingText": "Measure ads and personalise offers.",
+    "reopen": "Cookie settings"
   },
   "home": {
     "slidesLabel": "Main banners",
@@ -629,5 +642,40 @@
       "too_long": "The text is too long."
     },
     "logoutDone": "You have signed out."
+  },
+  "pages": {
+    "romanianPrevails": "The Romanian version prevails.",
+    "sellerTitle": "Seller details",
+    "name": "Seller",
+    "address": "Address",
+    "taxId": "Tax number",
+    "vatId": "EU VAT number",
+    "exId": "Exemption ID (EX)",
+    "contactEmail": "E-mail",
+    "contactPhone": "Phone",
+    "notSet": "[to be completed]"
+  },
+  "withdrawal": {
+    "title": "Notify your withdrawal",
+    "intro": "Enter the order details. You get a copy by e-mail and we come back with the next steps.",
+    "name": "Full name",
+    "email": "E-mail used for the order",
+    "orderNumber": "Order number",
+    "orderNumberHint": "You find it in the confirmation e-mail, for example 1042.",
+    "items": "Items (optional)",
+    "itemsHint": "Leave empty to refer to the whole order.",
+    "reason": "Reason (optional)",
+    "submit": "Send",
+    "submitting": "Sending…",
+    "success": "We received your notice. A copy was sent to your e-mail.",
+    "sendFailed": "The notice could not be sent right now. Try again or write to the contact address.",
+    "rateLimited": "Too many attempts. Try again in a few minutes.",
+    "download": "Download the model form (.txt)",
+    "sampleTitle": "Withdrawal form",
+    "errors": {
+      "required": "Required.",
+      "invalid": "Invalid value.",
+      "too_long": "Text is too long."
+    }
   }
 }

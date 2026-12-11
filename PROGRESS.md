@@ -16,6 +16,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Árfolyam-forrás – ideiglenesen BNR napi árfolyam (kézi érték is választható: Beállítások → Árazás és árfolyam); MNB nincs bekötve
 - Ünnepnapok listája – üres; a román/magyar munkaszüneti napokat az admin Beállítások → Szállítás és fizetés alatt kell megadni
 - Beszállítói összekötés végleges módja – ideiglenesen Kézi (alap) és E-mail adapter, Integrációk oldalon váltható; rendelőlap CSV-ben (PDF nincs); háttérfeladatok pg-boss helyett DB-alapú ütemezővel
+- Jogi minimum – a jogi szövegek helyőrzők („[JOGÁSZ TÖLTI KI]”), a jogász tölti ki; az elállási értesítések a bolt kapcsolati e-mail címére mennek (Beállítások → Bolt; tartalék: `CONTACT_EMAIL` env); GA4/Meta Pixel azonosító ugyanott (Követőkódok kártya), üresen nincs követő; ANPC-hivatkozás helyőrző
 
 ## Napló
 
@@ -163,3 +164,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 554 unit/DB (supplier 14 új, DB 7 új: kézi/e-mail mód, 3 párhuzamos hívás = 1 levél, ütemezett újrapróbálás és leállás az 5. hibánál, kifizetetlen kártyás/lemondott rendelés, worker automata mód, kapcsolat mentése/teszt, készlet-CSV), e2e: admin-supplier 1 új – zöld; teljes csomag 91 e2e zöld
 - Megnézhető: docs/progress/S1.15/ (Integrációk, rendelés beszállító-panellel, irányítópult – hu admin, 390 és 1440 px)
 - Nyitott: TODO(owner-decision) a beszállítói összekötés végleges módja (Manual/E-mail kész; Feed és Shoprenter az R2-ben); a beszállítói visszaigazolás és a követőszám kézzel rögzítendő (állapotváltás a rendelés oldalán); PDF rendelőlap nincs (CSV) → Döntésre vár
+
+## S1.16 – Jogi minimum (2026-12-11)
+- Kész: háromnyelvű statikus oldalak (csak „[JOGÁSZ TÖLTI KI]” helyőrző; hu/en alján „a román változat az irányadó”), cookie-banner (csak szükséges / mind / beállítások kategóriánként, újranyitás a láblécből és a cookie-oldalról), Consent Mode v2 + GA4/Meta Pixel csak hozzájárulás után (azonosítók: Beállítások → Bolt), hozzájárulás-napló (cookie és pénztár: ÁSZF + adatkezelés + hírlevél), elállási nyilatkozat űrlap + letölthető minta (.txt), eladói adatok a láblécben és a kapcsolat oldalon
+- Tesztek: 13 unit (domain/legal), 6 DB, 3 e2e (legal.spec) – zöld; teljes unit/DB 573 zöld
+- Megnézhető: docs/progress/S1.16/
+- Nyitott: TODO(owner-decision) bolt kapcsolati e-mail az elállási értesítésekhez (CONTACT_EMAIL tartalék) → Döntésre vár; jogi szövegeket a jogász tölti ki

@@ -433,6 +433,21 @@ export function validateStripeForm(i: StripeInput): Validated<StripeInput, Strip
   return done(e, { secretKey: secretKey || null, webhookSecret: webhookSecret || null });
 }
 
+// ───────────── Tracking codes ─────────────
+
+export type TrackingInput = { ga4Id: string; metaPixelId: string };
+export type TrackingData = { ga4Id: string | null; metaPixelId: string | null };
+
+/** Google Analytics 4 measurement ID (`G-XXXX`) and Meta Pixel ID (digits); empty = off. */
+export function validateTrackingForm(i: TrackingInput): Validated<TrackingInput, TrackingData> {
+  const e: Errors<TrackingInput> = {};
+  const ga4Id = i.ga4Id.trim().toUpperCase();
+  const metaPixelId = i.metaPixelId.trim();
+  if (ga4Id && !/^G-[A-Z0-9]{4,14}$/.test(ga4Id)) e.ga4Id = 'invalid';
+  if (metaPixelId && !/^\d{8,20}$/.test(metaPixelId)) e.metaPixelId = 'invalid';
+  return done(e, { ga4Id: ga4Id || null, metaPixelId: metaPixelId || null });
+}
+
 // ───────────── Holidays and stock hint ─────────────
 
 export type MiscInput = { holidays: string; limitedThreshold: string };
