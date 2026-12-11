@@ -29,3 +29,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 10 unit, 3 e2e – zöld; `pnpm build` zöld, `/dev/ui` éles módban 404
 - Megnézhető: docs/progress/S0.3/ (dev-ui-390.png, dev-ui-1440.png) – a PDF 6. oldalával egyezik; az ékezetek (ș, ț) vesszősek
 - Nyitott: a ProductCard jelenleg sima `<a>`-t használ, S0.4-ben nyelvfüggő Linkre cserélem
+
+## S0.4 – i18n és keret (2026-12-11)
+- Kész: háromnyelvű keret (RO előtag nélkül, `/hu`, `/en`), lefordított útvonalak (`/cos`, `/hu/kosar`, `/en/cart`…), fejléc + megamenü + mobilmenü + nyelvváltó + felső sáv + lábléc + cookie-banner váz + nyelvajánló sáv
+- Tesztek: 21 unit (köztük kulcsteljesség), 10 e2e – zöld; `pnpm build` zöld
+- Megnézhető: docs/progress/S0.4/ (home-{ro,hu,en}-{390,1440}.png) – a PDF 7. oldal fejléc/lábléc részével egyezik
+- Nyitott: a `/cos`, `/promotii` stb. oldalak a saját szeletükben készülnek (most 404 a keretben); a lábléc cégadatai és az ANPC link helyőrző → S1.14/S1.16; hírlevél űrlap a láblécben S2.6-ban

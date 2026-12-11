@@ -71,7 +71,9 @@ docker compose up   # teljes stack
 ```
 
 ## Tanulságok
-(Ide kerülnek a menet közben felvett szabályok.)
+- Tailwind: ne tegyél ugyanarra az elemre alap `display` utilityt (pl. `inline-flex`) és `hidden`-t; a CSS-sorrend határozza meg a nyertest. Az alap kerüljön a feltételes osztályba (`inline-flex lg:hidden`, `hidden lg:inline-flex`).
+- Böngészős (hover/kattintás) e2e tesztben a hidratálás előtti eseményt `expect(...).toPass()`-szal próbáld újra, ne `sleep`-pel.
+- A projekt gyökerében lévő Bash-parancsot ne szerkeszd úgy, hogy `rm -rf` jellegű szöveget tartalmazó fájlt heredoc-ból írsz; fájlt az Írás eszközzel hozz létre.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

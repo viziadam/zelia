@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "title": "{brand} – bags and travel gear",
+    "description": "Bags, suitcases and backpacks delivered in 2–4 working days across Romania."
+  },
+  "common": {
+    "close": "Close",
+    "loading": "Loading…",
+    "seeAll": "See all",
+    "skipToContent": "Skip to content"
+  },
+  "topbar": {
+    "freeShipping": "Free delivery across Romania on orders over {threshold} lei",
+    "returns": "14-day returns",
+    "region": "Announcements"
+  },
+  "header": {
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "search": "Search",
+    "searchPlaceholder": "Search bags, suitcases...",
+    "account": "My account",
+    "wishlist": "Wishlist",
+    "cart": "Cart",
+    "cartCount": "Cart, {count, plural, one {# item} other {# items}}",
+    "home": "{brand} – home page",
+    "mobileMenuTitle": "Main menu"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "bags": "Bags",
+    "travel": "Travel",
+    "promotions": "Sale",
+    "toggleSubmenu": "Open {name} submenu"
+  },
+  "menu": {
+    "seeAll": "See all: {name}",
+    "featuredEyebrow": "Autumn–winter collection",
+    "featuredTitle": "New in the collection",
+    "deliveryAndReturns": "Delivery and returns",
+    "language": "Language"
+  },
+  "language": {
+    "label": "Language",
+    "change": "Change language",
+    "ro": "Română",
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "localeSuggestion": {
+    "hu": {
+      "text": "Magyarul is elérhető",
+      "action": "átváltás",
+      "dismiss": "Bezárás"
+    },
+    "en": {
+      "text": "Also available in English",
+      "action": "switch",
+      "dismiss": "Dismiss"
+    }
+  },
+  "footer": {
+    "tagline": "Bags and travel gear, delivered straight to you.",
+    "shop": "Shop",
+    "info": "Information",
+    "contact": "Contact",
+    "links": {
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie policy",
+      "delivery": "Delivery and payment",
+      "returns": "Returns and refunds",
+      "withdrawal": "Withdrawal form",
+      "contact": "Contact",
+      "about": "About us"
+    },
+    "sellerPlaceholder": "[Seller name, address]",
+    "taxIdPlaceholder": "[Tax ID]",
+    "payments": "Secure payment: bank card or cash on delivery",
+    "shipping": "Courier delivery across Romania",
+    "anpc": "ANPC – Alternative dispute resolution",
+    "copyright": "© {year} {brand}. All rights reserved."
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "text": "We use cookies that are necessary for the shop to work. With your consent we also use statistics and marketing cookies.",
+    "acceptAll": "Accept all",
+    "necessaryOnly": "Necessary only",
+    "policy": "Cookie policy"
+  },
+  "home": {
+    "eyebrow": "Autumn–winter collection",
+    "title": "Bags for every day and every journey",
+    "text": "New bags and suitcases, delivered in 2–4 working days, with cash on delivery."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address does not exist or has been moved.",
+    "cta": "Back to the home page"
+  }
+}

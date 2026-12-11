@@ -11,7 +11,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S0.1 | Projektváz | kész |
 | S0.2 | CI/CD | kész |
 | S0.3 | Design rendszer | kész |
-| S0.4 | i18n és keret | todo |
+| S0.4 | i18n és keret | kész |
 | S0.5 | Adatmodell és seed | todo |
 | S0.6 | Admin váz | todo |
 
@@ -107,3 +107,14 @@ Terv:
 - `/dev/ui` katalógus (production-ban 404), `scripts/screenshots.ts` Playwrighttal
 Érintett fájlok: src/design, src/styles, src/components, src/domain/money*, app/dev/ui, scripts/screenshots.ts
 Tesztelés: unit (pénzformázás, tokenek frissessége, nyers szín tiltása), e2e (katalógus, accordion, sheet), képernyőképek 390/1440
+
+### S0.4 – i18n és keret
+Állapot: kész
+Terv:
+- next-intl 4: `routing.ts` (ro alap, előtag nélkül; hu/en előtaggal; lefordított útvonalak a `pathnames`-ben), `proxy.ts` (Next 16), `request.ts`, `messages/shop/{ro,hu,en}.json`
+- `app/[locale]/layout.tsx` (html lang, NextIntlClientProvider csak a kliens-névterekkel), főoldal váz, `[...path]` catch-all (kategóriák S1.1-től), lefordított 404
+- Keret: felső sáv (forgó üzenetek), ragadós fejléc (72 → 56 px), megamenü (hover/fókusz/Esc), mobil teljes képernyős fiók harmonikával, nyelvváltó (ugyanarra az oldalra visz), lábléc, cookie-banner váz, nyelvajánló sáv
+- Kategóriafa és statikus oldal slugok adatfájlban (`src/data`), az S0.5 seed ezt használja
+- Kulcsteljességi teszt (kulcsok, placeholderek, ș/ț vesszővel)
+Érintett fájlok: proxy.ts, src/i18n/*, app/[locale]/*, src/components/layout/*, messages/shop/*, src/data/*
+Tesztelés: unit (üzenetkulcsok, consent süti), e2e (3 nyelv, nyelvváltás, megamenü, cookie, mobilmenü)

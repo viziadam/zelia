@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "title": "{brand} – genți și articole de călătorie",
+    "description": "Genți, trolere și rucsacuri livrate în 2–4 zile lucrătoare în toată România."
+  },
+  "common": {
+    "close": "Închide",
+    "loading": "Se încarcă…",
+    "seeAll": "Vezi toate",
+    "skipToContent": "Sari la conținut"
+  },
+  "topbar": {
+    "freeShipping": "Livrare gratuită în toată România pentru comenzi peste {threshold} lei",
+    "returns": "Retur în 14 zile",
+    "region": "Anunțuri"
+  },
+  "header": {
+    "menu": "Meniu",
+    "closeMenu": "Închide meniul",
+    "search": "Caută",
+    "searchPlaceholder": "Caută genți, trolere...",
+    "account": "Contul meu",
+    "wishlist": "Favorite",
+    "cart": "Coș",
+    "cartCount": "Coș, {count, plural, one {# produs} other {# produse}}",
+    "home": "{brand} – pagina principală",
+    "mobileMenuTitle": "Meniu principal"
+  },
+  "nav": {
+    "main": "Navigare principală",
+    "bags": "Genți",
+    "travel": "Călătorie",
+    "promotions": "Promoții",
+    "toggleSubmenu": "Deschide submeniul {name}"
+  },
+  "menu": {
+    "seeAll": "Vezi toate: {name}",
+    "featuredEyebrow": "Colecția toamnă–iarnă",
+    "featuredTitle": "Noutăți în colecție",
+    "deliveryAndReturns": "Livrare și retur",
+    "language": "Limba"
+  },
+  "language": {
+    "label": "Limba",
+    "change": "Schimbă limba",
+    "ro": "Română",
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "localeSuggestion": {
+    "hu": {
+      "text": "Magyarul is elérhető",
+      "action": "átváltás",
+      "dismiss": "Bezárás"
+    },
+    "en": {
+      "text": "Also available in English",
+      "action": "switch",
+      "dismiss": "Dismiss"
+    }
+  },
+  "footer": {
+    "tagline": "Genți și articole de călătorie, livrate direct la tine.",
+    "shop": "Cumpărături",
+    "info": "Informații",
+    "contact": "Contact",
+    "links": {
+      "terms": "Termeni și condiții",
+      "privacy": "Politica de confidențialitate",
+      "cookies": "Politica cookies",
+      "delivery": "Livrare și plată",
+      "returns": "Retur și rambursare",
+      "withdrawal": "Formular de retragere",
+      "contact": "Contact",
+      "about": "Despre noi"
+    },
+    "sellerPlaceholder": "[Numele vânzătorului, adresa]",
+    "taxIdPlaceholder": "[Cod fiscal]",
+    "payments": "Plată securizată: card bancar sau ramburs",
+    "shipping": "Livrare prin curier în toată România",
+    "anpc": "ANPC – Soluționarea alternativă a litigiilor",
+    "copyright": "© {year} {brand}. Toate drepturile rezervate."
+  },
+  "cookie": {
+    "title": "Folosim cookie-uri",
+    "text": "Folosim cookie-uri necesare pentru funcționarea magazinului. Cu acordul tău, folosim și cookie-uri de statistică și marketing.",
+    "acceptAll": "Acceptă toate",
+    "necessaryOnly": "Doar necesare",
+    "policy": "Politica cookies"
+  },
+  "home": {
+    "eyebrow": "Colecția toamnă–iarnă",
+    "title": "Genți pentru fiecare zi și fiecare drum",
+    "text": "Modele noi de genți și trolere, livrate în 2–4 zile lucrătoare, cu plata la livrare."
+  },
+  "notFound": {
+    "title": "Pagina nu a fost găsită",
+    "text": "Adresa nu există sau a fost mutată.",
+    "cta": "Înapoi la prima pagină"
+  }
+}

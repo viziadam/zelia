@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "title": "{brand} – táskák és utazási kellékek",
+    "description": "Táskák, bőröndök és hátizsákok 2–4 munkanapos szállítással egész Romániában."
+  },
+  "common": {
+    "close": "Bezárás",
+    "loading": "Betöltés…",
+    "seeAll": "Mind",
+    "skipToContent": "Ugrás a tartalomra"
+  },
+  "topbar": {
+    "freeShipping": "Ingyenes szállítás egész Romániában {threshold} lej felett",
+    "returns": "14 napos visszaküldés",
+    "region": "Közlemények"
+  },
+  "header": {
+    "menu": "Menü",
+    "closeMenu": "Menü bezárása",
+    "search": "Keresés",
+    "searchPlaceholder": "Táskát, bőröndöt keresek...",
+    "account": "Fiókom",
+    "wishlist": "Kívánságlista",
+    "cart": "Kosár",
+    "cartCount": "Kosár, {count, plural, one {# termék} other {# termék}}",
+    "home": "{brand} – főoldal",
+    "mobileMenuTitle": "Főmenü"
+  },
+  "nav": {
+    "main": "Főnavigáció",
+    "bags": "Táskák",
+    "travel": "Utazás",
+    "promotions": "Akciók",
+    "toggleSubmenu": "{name} almenü megnyitása"
+  },
+  "menu": {
+    "seeAll": "Mind: {name}",
+    "featuredEyebrow": "Ősz–téli kollekció",
+    "featuredTitle": "Újdonságok a kollekcióban",
+    "deliveryAndReturns": "Szállítás és visszaküldés",
+    "language": "Nyelv"
+  },
+  "language": {
+    "label": "Nyelv",
+    "change": "Nyelv váltása",
+    "ro": "Română",
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "localeSuggestion": {
+    "hu": {
+      "text": "Magyarul is elérhető",
+      "action": "átváltás",
+      "dismiss": "Bezárás"
+    },
+    "en": {
+      "text": "Also available in English",
+      "action": "switch",
+      "dismiss": "Dismiss"
+    }
+  },
+  "footer": {
+    "tagline": "Táskák és utazási kellékek, közvetlenül hozzád szállítva.",
+    "shop": "Vásárlás",
+    "info": "Információk",
+    "contact": "Kapcsolat",
+    "links": {
+      "terms": "Általános szerződési feltételek",
+      "privacy": "Adatkezelési tájékoztató",
+      "cookies": "Cookie-szabályzat",
+      "delivery": "Szállítás és fizetés",
+      "returns": "Visszaküldés és visszatérítés",
+      "withdrawal": "Elállási nyilatkozat",
+      "contact": "Kapcsolat",
+      "about": "Rólunk"
+    },
+    "sellerPlaceholder": "[Eladó neve, címe]",
+    "taxIdPlaceholder": "[Adószám]",
+    "payments": "Biztonságos fizetés: bankkártya vagy utánvét",
+    "shipping": "Futárszolgálattal egész Romániában",
+    "anpc": "ANPC – Alternatív vitarendezés",
+    "copyright": "© {year} {brand}. Minden jog fenntartva."
+  },
+  "cookie": {
+    "title": "Sütiket használunk",
+    "text": "A bolt működéséhez szükséges sütiket használunk. Hozzájárulásoddal statisztikai és marketing sütiket is.",
+    "acceptAll": "Mind elfogadom",
+    "necessaryOnly": "Csak a szükségesek",
+    "policy": "Cookie-szabályzat"
+  },
+  "home": {
+    "eyebrow": "Ősz–téli kollekció",
+    "title": "Táskák minden napra és minden útra",
+    "text": "Új táska- és bőröndmodellek, 2–4 munkanapos szállítással, utánvétes fizetéssel."
+  },
+  "notFound": {
+    "title": "Az oldal nem található",
+    "text": "A cím nem létezik, vagy át lett helyezve.",
+    "cta": "Vissza a főoldalra"
+  }
+}

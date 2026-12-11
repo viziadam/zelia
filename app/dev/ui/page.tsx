@@ -134,7 +134,7 @@ export default function UiCatalog() {
                 wishlistLabel="Adaugă la favorite"
                 product={{
                   id: '1',
-                  href: '#',
+                  href: '/',
                   name: 'Geantă de umăr Lina, piele ecologică',
                   brand: 'Zellia',
                   priceBani: 21999,
@@ -152,7 +152,7 @@ export default function UiCatalog() {
                 wishlistLabel="Adaugă la favorite"
                 product={{
                   id: '2',
-                  href: '#',
+                  href: '/',
                   name: 'Geantă cosmetică de călătorie',
                   brand: 'Zellia',
                   priceBani: 7999,

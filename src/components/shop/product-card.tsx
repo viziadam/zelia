@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { Heart } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Price } from '@/components/ui/price';
 import type { Bani, Locale } from '@/domain/money';
@@ -10,7 +11,7 @@ import { Swatch } from './swatch';
 
 export type ProductCardData = {
   id: string;
-  href: string;
+  href: ComponentProps<typeof Link>['href'];
   name: string;
   brand: string;
   priceBani: Bani;
@@ -96,9 +97,9 @@ export function ProductCard({
       <div className="mt-3 flex flex-1 flex-col gap-1">
         <p className="text-eyebrow text-text-muted">{p.brand}</p>
         <h3 className="line-clamp-2 text-body-sm font-normal">
-          <a href={p.href} className="after:absolute after:inset-0 after:content-['']">
+          <Link href={p.href} className="after:absolute after:inset-0 after:content-['']">
             {p.name}
-          </a>
+          </Link>
         </h3>
         <Price amount={p.priceBani} compareAt={p.compareAtBani} locale={locale} />
         {p.swatches?.length ? (

@@ -1,0 +1,82 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import type { ReactNode } from 'react';
+import { CookieBanner } from '@/components/layout/cookie-banner';
+import { LocaleSuggestion } from '@/components/layout/locale-suggestion';
+import { SiteFooter } from '@/components/layout/site-footer';
+import { SiteHeader } from '@/components/layout/site-header';
+import { Topbar } from '@/components/layout/topbar';
+import { RootHtml } from '@/components/root-html';
+import { routing } from '@/i18n/routing';
+import { getBrandName, getFreeShippingThreshold } from '@/lib/shop-settings';
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  return {
+    title: { default: t('title', { brand: getBrandName() }), template: `%s | ${getBrandName()}` },
+    description: t('description'),
+  };
+}
+
+// Only the namespaces client components need are sent to the browser.
+const CLIENT_NAMESPACES = [
+  'header',
+  'nav',
+  'menu',
+  'language',
+  'localeSuggestion',
+  'cookie',
+  'common',
+] as const;
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  const messages = await getMessages();
+  const clientMessages = Object.fromEntries(
+    CLIENT_NAMESPACES.map((ns) => [ns, (messages as Record<string, unknown>)[ns]]),
+  );
+  const tTop = await getTranslations('topbar');
+  const tc = await getTranslations('common');
+  const threshold = Math.round(getFreeShippingThreshold() / 100);
+  const topbarMessages = [tTop('freeShipping', { threshold }), tTop('returns')];
+
+  return (
+    <RootHtml lang={locale}>
+      <NextIntlClientProvider locale={locale} messages={clientMessages}>
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
+        >
+          {tc('skipToContent')}
+        </a>
+        <Topbar messages={topbarMessages} label={tTop('region')} />
+        <LocaleSuggestion />
+        <SiteHeader />
+        <main id="content">{children}</main>
+        <SiteFooter />
+        <CookieBanner />
+      </NextIntlClientProvider>
+    </RootHtml>
+  );
+}
