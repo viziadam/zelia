@@ -60,7 +60,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.2 | Shoprenter API adapter | kész |
 | S3.3 | Számlázó adapter | kész |
 | S3.4 | Irányítópult | kész |
-| S3.5 | Riportok | todo |
+| S3.5 | Riportok | kész |
 | S3.6 | Admin angolul és fordításkezelés | todo |
 | S3.7 | Végső minőségi kör | todo |
 
@@ -362,3 +362,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/dashboard.ts` (rendelések az időszakra, árfolyam a beállított forrásból – BNR vagy kézi –, teendők: megerősített/új, továbbításra váró, sikertelen továbbítás és szinkron-futás, alacsony készlet, moderálásra váró értékelés); határértékek beállításként (`tax.*` kulcsok, alapértékekkel) – nincs beégetve.
 - Admin: Irányítópult (KPI-kártyák időszakonként, SVG oszlopdiagram, teendők hivatkozásokkal, határfigyelő sávokkal), Beállítások → Áfa fül: „Adózási határértékek” kártya.
 - Tesztek: unit (időszakok DST-nél, KPI, grafikon, határfigyelő százalék és színek), DB (összesítés ismert tesztadatokkal), e2e (irányítópult + határérték mentése); képernyőkép S3.4.
+
+### S3.5 – Riportok
+Állapot: kész
+- Terv: domain (`src/domain/reports.ts`, teszt előbb): hónap/időszak a bolt időzónájában, **EPR csomagolási riport** (anyagonként gramm → kg, egész számokkal, termékenkénti részletezéssel, a hiányzó csomagolási adat jelzésével), értékesítés termékenként és kategóriánként, árrés (eladás nettó RON vs. beszállítói költség HUF átváltva), hűségpont-kötelezettség, kuponhasználat, havi forgalom halmozva a határokhoz.
+- Szerver: `src/server/admin/reports.ts` (betöltők a rendelések pillanatképeiből – az EPR a rendelési tétel csomagolási pillanatképéből, így visszamenőleg is helyes), CSV útvonal `/api/admin/reports/[report]` (owner, auditnapló).
+- Admin: Riportok oldal (`/admin/reports`, owner): fülek (Értékesítés, Árrés, EPR, Hűségpontok, Kuponok, Adóhatár havonta), hónap- vagy dátum-szűrő, táblázatok, CSV letöltés.
+- Tesztek: unit (EPR kg ismert adathalmazon, kerekítés, hónaphatárok óraátállításnál, értékesítés, árrés, kötelezettség, kuponok), DB (ismert tesztadat → EPR CSV kg-ok), e2e (riportok megnyitása, EPR CSV letöltés, operátor tiltva); képernyőkép S3.5.

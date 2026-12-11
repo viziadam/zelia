@@ -38,6 +38,14 @@ export async function getTaxLimits(): Promise<TaxLimits> {
   };
 }
 
+/** The newest EUR/RON and HUF/RON rates of the chosen source (BNR or manual), else of any source. */
+export async function getMonitorRates() {
+  const fx =
+    asString((await getSettings([K.fxSource]))[K.fxSource]) === 'MANUAL' ? 'manual' : 'bnr';
+  const rates = await latestRates(fx);
+  return rates.eurRon && rates.hufRon ? rates : await latestRates();
+}
+
 export type Todos = {
   newOrders: number;
   waitingForward: number;
@@ -74,10 +82,7 @@ export async function getDashboard(now = new Date()): Promise<DashboardData> {
     },
   });
 
-  const fx =
-    asString((await getSettings([K.fxSource]))[K.fxSource]) === 'MANUAL' ? 'manual' : 'bnr';
-  const rates = await latestRates(fx);
-  const fallback = rates.eurRon && rates.hufRon ? rates : await latestRates();
+  const fallback = await getMonitorRates();
   const yearTurnover = orders.filter(countsAsSale).reduce((sum, o) => sum + turnoverBani(o), 0);
 
   const dayAgo = new Date(now.getTime() - 24 * 3600_000);

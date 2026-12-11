@@ -6661,4 +6661,343 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(after.failedSyncs - before.failedSyncs).toBe(1);
     });
   });
+
+  describe('reports (S3.5)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      const [rep, params] = await Promise.all([
+        import('../../src/server/admin/reports'),
+        import('../../src/server/admin/report-params'),
+      ]);
+      return { ...rep, ...params };
+    };
+    const orderIds: string[] = [];
+    let couponId = '';
+    let products: { id: string }[] = [];
+    let fxBefore: unknown;
+    let hadFx = false;
+
+    async function order(o: {
+      tag: string;
+      created: string;
+      shipped: string | null;
+      status: string;
+      total: number;
+      items: {
+        product: number;
+        sku: string;
+        name: string;
+        qty: number;
+        line: number;
+        hufCost: number | null;
+        packaging: { material: string; grams: number }[];
+      }[];
+    }) {
+      const id = `rpt-${RUN}-${o.tag}`;
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty",
+           "shipCity", "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+           "shippingMethodCode", "shippingMethodName", "termsAcceptedAt", "shippedAt", "createdAt", "updatedAt")
+         VALUES ($1, $1, $2::"OrderStatus", 'ro', $3, '+40721000111', 'Ana', 'Rpt', 'Cluj', 'Cluj-Napoca', 'Strada 1', '400114',
+           'HU_SUBJECT_EXEMPT', $4, $4, 'COD', 'COD', 'courier', 'Curier', now(), $5::timestamptz, $6::timestamptz, now())`,
+        id,
+        o.status,
+        `rpt-${RUN}-${o.tag}@example.ro`,
+        o.total,
+        o.shipped,
+        o.created,
+      );
+      let n = 0;
+      for (const it of o.items)
+        await prisma.$executeRawUnsafe(
+          `INSERT INTO "OrderItem" (id, "orderId", "productId", sku, name, quantity, "unitPriceBani", "lineTotalBani",
+             "supplierPriceHuf", "packagingSnapshot")
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)`,
+          `${id}-i${n++}`,
+          id,
+          products[it.product]!.id,
+          it.sku,
+          it.name,
+          it.qty,
+          Math.round(it.line / it.qty),
+          it.line,
+          it.hufCost,
+          JSON.stringify(it.packaging),
+        );
+      orderIds.push(id);
+      return id;
+    }
+
+    beforeAll(async () => {
+      products = await prisma.product.findMany({
+        take: 2,
+        orderBy: { sku: 'asc' },
+        select: { id: true },
+      });
+      const row = await prisma.setting.findUnique({ where: { key: 'fx.source' } });
+      hadFx = !!row;
+      fxBefore = row?.value;
+      await prisma.setting.upsert({
+        where: { key: 'fx.source' },
+        create: { key: 'fx.source', value: 'BNR' },
+        update: { value: 'BNR' },
+      });
+      // 80 HUF per RON = 12 500 micro-RON per HUF, newest rate of all
+      await prisma.exchangeRate.upsert({
+        where: {
+          date_pair_source: { date: new Date('2032-05-01'), pair: 'HUF_RON', source: 'bnr' },
+        },
+        create: { date: new Date('2032-05-01'), pair: 'HUF_RON', rate: 0.0125, source: 'bnr' },
+        update: { rate: 0.0125 },
+      });
+      await prisma.exchangeRate.upsert({
+        where: {
+          date_pair_source: { date: new Date('2032-05-01'), pair: 'EUR_RON', source: 'bnr' },
+        },
+        create: { date: new Date('2032-05-01'), pair: 'EUR_RON', rate: 5, source: 'bnr' },
+        update: { rate: 5 },
+      });
+      const packA = [
+        { material: 'Carton', grams: 300 },
+        { material: 'plastic', grams: 20 },
+      ];
+      const packB = [
+        { material: ' carton ', grams: 150 },
+        { material: 'Plastic', grams: 5 },
+      ];
+      await order({
+        tag: 'o1',
+        created: '2032-05-09T10:00:00Z',
+        shipped: '2032-05-10T10:00:00Z',
+        status: 'SHIPPED',
+        total: 35_000,
+        items: [
+          {
+            product: 0,
+            sku: 'RPT-A',
+            name: 'Troler A',
+            qty: 2,
+            line: 20_000,
+            hufCost: 4000,
+            packaging: packA,
+          },
+          {
+            product: 1,
+            sku: 'RPT-B',
+            name: 'Rucsac B',
+            qty: 3,
+            line: 15_000,
+            hufCost: null,
+            packaging: packB,
+          },
+        ],
+      });
+      await order({
+        tag: 'o2',
+        created: '2032-05-19T10:00:00Z',
+        shipped: '2032-05-20T10:00:00Z',
+        status: 'DELIVERED',
+        total: 10_000,
+        items: [
+          {
+            product: 0,
+            sku: 'RPT-A',
+            name: 'Troler A',
+            qty: 1,
+            line: 10_000,
+            hufCost: 4000,
+            packaging: packA,
+          },
+        ],
+      });
+      // placed in May, shipped in June: sales of May, packaging of June
+      await order({
+        tag: 'o3',
+        created: '2032-05-30T10:00:00Z',
+        shipped: '2032-06-02T10:00:00Z',
+        status: 'SHIPPED',
+        total: 10_000,
+        items: [
+          {
+            product: 0,
+            sku: 'RPT-A',
+            name: 'Troler A',
+            qty: 1,
+            line: 10_000,
+            hufCost: 4000,
+            packaging: packA,
+          },
+        ],
+      });
+      await order({
+        tag: 'o4',
+        created: '2032-05-12T10:00:00Z',
+        shipped: '2032-05-13T10:00:00Z',
+        status: 'CANCELLED',
+        total: 99_999,
+        items: [
+          {
+            product: 0,
+            sku: 'RPT-A',
+            name: 'Troler A',
+            qty: 5,
+            line: 50_000,
+            hufCost: 4000,
+            packaging: packA,
+          },
+        ],
+      });
+      const coupon = await prisma.coupon.create({
+        data: { code: `RPT${RUN}`.toUpperCase(), type: 'FIXED', value: 1000 },
+      });
+      couponId = coupon.id;
+      for (const [tag, at, amount] of [
+        ['o1', '2032-05-09T10:00:00Z', 1000],
+        ['o2', '2032-05-19T10:00:00Z', 500],
+        ['o3', '2032-06-01T10:00:00Z', 700],
+      ] as const)
+        await prisma.couponRedemption.create({
+          data: {
+            couponId,
+            orderId: `rpt-${RUN}-${tag}`,
+            email: `rpt-${RUN}-${tag}@example.ro`,
+            amountBani: amount,
+            createdAt: new Date(at),
+          },
+        });
+    });
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
+      await prisma.coupon.deleteMany({ where: { id: couponId } });
+      await prisma.exchangeRate.deleteMany({
+        where: { date: new Date('2032-05-01'), source: 'bnr' },
+      });
+      if (hadFx)
+        await prisma.setting.update({
+          where: { key: 'fx.source' },
+          data: { value: fxBefore as never },
+        });
+      else await prisma.setting.deleteMany({ where: { key: 'fx.source' } });
+    });
+
+    const may = async () => {
+      const m = await load();
+      const p = m.readReportParams({ month: '2032-05' });
+      expect(p.range).not.toBeNull();
+      return { m, range: p.range! };
+    };
+
+    it('the EPR report gives the right kilograms per material for the shipping month (and only for it)', async () => {
+      const { m, range } = await may();
+      const rows = await m.reportCsvRows('epr', range, 'hu', 'x');
+      const norm = rows.map((r) => [r[0]!.toLowerCase(), r[1], r[2]]);
+      // A: 3 units x (300 carton, 20 plastic), B: 3 units x (150 carton, 5 plastic); the cancelled and the June shipment are out
+      expect(norm).toEqual([
+        ['material', 'grams', 'kg'],
+        ['carton', '1350', '1.350'],
+        ['plastic', '75', '0.075'],
+        ['total', '1425', '1.425'],
+      ]);
+      const detail = await m.reportCsvRows('epr-detail', range, 'hu', 'x');
+      expect(detail.length).toBe(1 + 4);
+      const june = await m.getEprReport(m.readReportParams({ month: '2032-06' }).range!);
+      expect(june.byMaterial.map((x) => x.grams).sort((a, b) => a - b)).toEqual([20, 300]);
+      expect(june.unitsWithoutData).toBe(0);
+    });
+
+    it('sales are grouped by product and category from the placed orders, without cancelled ones', async () => {
+      const { m, range } = await may();
+      const s = await m.getSalesReport(range, 'hu', 'Nincs');
+      const a = s.byProduct.find((x) => x.sku === 'RPT-A')!;
+      const b = s.byProduct.find((x) => x.sku === 'RPT-B')!;
+      expect(a).toMatchObject({ units: 4, orders: 3, netBani: 40_000 });
+      expect(b).toMatchObject({ units: 3, orders: 1, netBani: 15_000 });
+      expect(s.totals.orders).toBeGreaterThanOrEqual(3);
+      const csv = await m.reportCsvRows('sales', range, 'hu', 'Nincs');
+      expect(csv[0]).toEqual(['sku', 'product', 'units', 'orders', 'net_revenue_ron']);
+      expect(csv.find((r) => r[0] === 'RPT-A')).toEqual(['RPT-A', 'Troler A', '4', '3', '400.00']);
+      expect((await m.reportCsvRows('sales-categories', range, 'hu', 'Nincs'))[0]).toEqual([
+        'category',
+        'units',
+        'orders',
+        'net_revenue_ron',
+      ]);
+    });
+
+    it('the margin uses the saved supplier price and the current rate; unknown costs stay out', async () => {
+      const { m, range } = await may();
+      const r = await m.getMarginReport(range, 'hu');
+      expect(r.rateMicro).toBe(12_500);
+      // 4000 HUF at 0.0125 = 50 RON = 5000 bani per unit; 4 units cost 20 000 against 40 000 net
+      expect(r.rows.find((x) => x.sku === 'RPT-A')).toMatchObject({
+        units: 4,
+        netBani: 40_000,
+        costBani: 20_000,
+        marginBani: 20_000,
+        marginPercent: 50,
+      });
+      expect(r.rows.find((x) => x.sku === 'RPT-B')).toMatchObject({
+        units: 0,
+        unitsWithoutCost: 3,
+      });
+      const csv = await m.reportCsvRows('margin', range, 'hu', 'x');
+      expect(csv.find((x) => x[0] === 'RPT-A')).toEqual([
+        'RPT-A',
+        'Troler A',
+        '4',
+        '400.00',
+        '200.00',
+        '200.00',
+        '50.0',
+        '0',
+      ]);
+    });
+
+    it('coupon usage follows the redemption date', async () => {
+      const { m, range } = await may();
+      const rows = await m.getCouponReport(range);
+      expect(rows.find((x) => x.couponId === couponId)).toMatchObject({
+        uses: 2,
+        discountBani: 1500,
+        orderTotalBani: 45_000,
+      });
+      const june = await m.getCouponReport(m.readReportParams({ month: '2032-06' }).range!);
+      expect(june.find((x) => x.couponId === couponId)).toMatchObject({
+        uses: 1,
+        discountBani: 700,
+      });
+    });
+
+    it('the monthly tax report adds the months up and converts the running total', async () => {
+      const m = await load();
+      const r = await m.getTaxMonthlyReport(2032);
+      expect(r.rows).toHaveLength(12);
+      expect(r.rateDate).toBe('2032-05-01');
+      const may = r.rows[4]!;
+      // 35 000 + 10 000 + 10 000 bani (the cancelled order is no sale)
+      expect(may).toMatchObject({ month: '2032-05', turnoverBani: 55_000, cumulativeBani: 55_000 });
+      expect(r.rows[3]!.cumulativeBani).toBe(0);
+      expect(may.items.find((i) => i.key === 'euDistance')).toMatchObject({ amount: 11_000 });
+      expect(r.rows[11]!.cumulativeBani).toBe(55_000);
+    });
+
+    it('the loyalty liability is the redeemable points times the point value', async () => {
+      const m = await load();
+      const l = await m.getLoyaltyReport();
+      expect(l.availableBani).toBe(l.availablePoints * l.pointValueBani);
+      expect(l.pendingBani).toBe(l.pendingPoints * l.pointValueBani);
+      expect(l.accounts).toBeGreaterThanOrEqual(l.accountsWithBalance);
+    });
+
+    it('rejects malformed periods and lets dates win over the month', async () => {
+      const m = await load();
+      expect(m.readReportParams({ month: '2032-13' }).range).toBeNull();
+      expect(m.readReportParams({ from: '2032-05-10', to: '2032-05-09' }).range).toBeNull();
+      const p = m.readReportParams({ month: '2032-01', from: '2032-05-01', to: '2032-05-31' });
+      expect(p.slug).toBe('2032-05-01_2032-05-31');
+      expect(p.range!.from.toISOString()).toBe('2032-04-30T21:00:00.000Z');
+    });
+  });
 });

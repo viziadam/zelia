@@ -1883,5 +1883,110 @@
       "tags_too_long": "Egy címke legfeljebb 30 karakter lehet.",
       "already_anonymized": "A fiók már anonimizálva van."
     }
+  },
+  "reports": {
+    "title": "Riportok",
+    "intro": "Üzleti riportok a rendelések mentett adataiból. Az időszak a bolt időzónájában (Románia) értendő.",
+    "tabs": {
+      "sales": "Értékesítés",
+      "margin": "Árrés",
+      "epr": "EPR csomagolás",
+      "loyalty": "Hűségpontok",
+      "coupons": "Kuponok",
+      "tax": "Adóhatár havonta"
+    },
+    "filter": {
+      "title": "Időszak",
+      "month": "Hónap",
+      "from": "Időszak kezdete",
+      "to": "Időszak vége",
+      "apply": "Mutatás",
+      "hint": "Hónap vagy dátumtól–dátumig; ha mindkét dátum meg van adva, az számít.",
+      "year": "Év"
+    },
+    "download": "CSV letöltése",
+    "downloadDetail": "Részletes CSV",
+    "empty": "Nincs adat a kiválasztott időszakban.",
+    "total": "Összesen",
+    "invalid": "Érvénytelen időszak.",
+    "period": "Időszak: {from} – {to}",
+    "sales": {
+      "byProduct": "Termékenként",
+      "byCategory": "Kategóriánként",
+      "categoryNote": "Több kategóriában lévő termék mindegyikben megjelenik, ezért a kategóriasorok összege nagyobb lehet az összesnél.",
+      "uncategorised": "Kategória nélkül",
+      "totals": "{orders} rendelés, {units} db, nettó {net}",
+      "col": {
+        "product": "Termék",
+        "sku": "Cikkszám",
+        "category": "Kategória",
+        "units": "Db",
+        "orders": "Rendelés",
+        "net": "Nettó bevétel"
+      },
+      "hint": "Csak valódi eladások (nem fizetett, lemondott vagy teljesen visszatérített rendelés nélkül), a rendelés leadásának napja szerint."
+    },
+    "margin": {
+      "hint": "Az eladás nettó RON-ban, a költség a rendeléskor mentett beszállítói nettó HUF ár, a jelenlegi {rate} RON/HUF árfolyammal átváltva (nem a rendelés napi árfolyamával). Ismeretlen költségű darabok nem számítanak bele.",
+      "col": {
+        "product": "Termék",
+        "sku": "Cikkszám",
+        "units": "Db",
+        "net": "Nettó bevétel",
+        "cost": "Beszállítói költség",
+        "margin": "Árrés",
+        "percent": "Árrés %",
+        "noCost": "Költség nélkül (db)"
+      }
+    },
+    "epr": {
+      "hint": "A kiválasztott időszakban feladott rendelések csomagolása anyagonként, a rendelési tételen a rendeléskor mentett csomagolási adatokból, ezért visszamenőleg is pontos.",
+      "byMaterial": "Anyagonként",
+      "detail": "Termékenkénti részletezés",
+      "noData": "{count} feladott darab terméknél nincs csomagolási adat, ezek hiányoznak az összegekből.",
+      "units": "{units} feladott darab",
+      "col": {
+        "material": "Anyag",
+        "grams": "Gramm",
+        "kg": "kg",
+        "product": "Termék",
+        "sku": "Cikkszám",
+        "units": "Db"
+      }
+    },
+    "loyalty": {
+      "hint": "A kötelezettség a beváltható pontok értéke a jelenlegi pontértéken. A függő pontok a kézbesítés és a várakozási idő után válnak beváltható.",
+      "disabled": "A hűségprogram jelenleg ki van kapcsolva; a meglévő egyenlegek így is kötelezettségek.",
+      "accounts": "Hűségszámlák",
+      "withBalance": "Egyenleggel rendelkező számla",
+      "available": "Beváltható pont",
+      "availableValue": "Beváltható pontok értéke",
+      "pending": "Függő pont",
+      "pendingValue": "Függő pontok értéke",
+      "expired": "Lejárt, még nem könyvelt pont",
+      "pointValue": "Egy pont értéke"
+    },
+    "coupons": {
+      "col": {
+        "code": "Kód",
+        "uses": "Használat",
+        "discount": "Adott kedvezmény",
+        "orderTotal": "Rendelések összege"
+      },
+      "hint": "A kuponbeváltások a rendelés leadásának napja szerint."
+    },
+    "tax": {
+      "hint": "Havi forgalom (áfa nélkül, visszatérítések levonva) és a halmozott érték a határokhoz képest. Az átváltás a legfrissebb árfolyammal történik ({date}).",
+      "col": {
+        "month": "Hónap",
+        "turnover": "Havi forgalom",
+        "cumulative": "Halmozott",
+        "euDistance": "Uniós távért.",
+        "roSme": "Román SME",
+        "euSme": "Uniós SME",
+        "hufFlat": "Átalányadó"
+      },
+      "noRate": "Nincs elmentett árfolyam, ezért az átváltott határok százaléka nem számolható."
+    }
   }
 }

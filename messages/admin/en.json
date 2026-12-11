@@ -1883,5 +1883,110 @@
       "tags_too_long": "A tag can be at most 30 characters.",
       "already_anonymized": "The account is already anonymised."
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "intro": "Business reports from the saved data of the orders. Periods are in the shop's time zone (Romania).",
+    "tabs": {
+      "sales": "Sales",
+      "margin": "Margin",
+      "epr": "EPR packaging",
+      "loyalty": "Loyalty points",
+      "coupons": "Coupons",
+      "tax": "Tax limits by month"
+    },
+    "filter": {
+      "title": "Period",
+      "month": "Month",
+      "from": "Period start",
+      "to": "Period end",
+      "apply": "Show",
+      "hint": "A month, or from–to dates; when both dates are given they win.",
+      "year": "Year"
+    },
+    "download": "Download CSV",
+    "downloadDetail": "Detailed CSV",
+    "empty": "No data in the selected period.",
+    "total": "Total",
+    "invalid": "Invalid period.",
+    "period": "Period: {from} – {to}",
+    "sales": {
+      "byProduct": "By product",
+      "byCategory": "By category",
+      "categoryNote": "A product in several categories appears in each, so the category rows can add up to more than the total.",
+      "uncategorised": "No category",
+      "totals": "{orders} orders, {units} units, net {net}",
+      "col": {
+        "product": "Product",
+        "sku": "SKU",
+        "category": "Category",
+        "units": "Units",
+        "orders": "Orders",
+        "net": "Net revenue"
+      },
+      "hint": "Real sales only (unpaid, cancelled and fully refunded orders are left out), by the day the order was placed."
+    },
+    "margin": {
+      "hint": "Sales in net RON; the cost is the supplier net HUF price saved on the order, converted at today's {rate} RON/HUF (not the rate of the order day). Units with an unknown cost are left out.",
+      "col": {
+        "product": "Product",
+        "sku": "SKU",
+        "units": "Units",
+        "net": "Net revenue",
+        "cost": "Supplier cost",
+        "margin": "Margin",
+        "percent": "Margin %",
+        "noCost": "Without cost (units)"
+      }
+    },
+    "epr": {
+      "hint": "Packaging of the orders shipped in the selected period, per material, from the packaging data saved on the order item at order time, so it is exact retroactively too.",
+      "byMaterial": "By material",
+      "detail": "By product",
+      "noData": "{count} shipped units belong to products with no packaging data; they are missing from the totals.",
+      "units": "{units} shipped units",
+      "col": {
+        "material": "Material",
+        "grams": "Grams",
+        "kg": "kg",
+        "product": "Product",
+        "sku": "SKU",
+        "units": "Units"
+      }
+    },
+    "loyalty": {
+      "hint": "The liability is the value of the redeemable points at the current point value. Pending points become redeemable after delivery and the hold period.",
+      "disabled": "The loyalty programme is switched off; existing balances are still liabilities.",
+      "accounts": "Loyalty accounts",
+      "withBalance": "Accounts with a balance",
+      "available": "Redeemable points",
+      "availableValue": "Value of redeemable points",
+      "pending": "Pending points",
+      "pendingValue": "Value of pending points",
+      "expired": "Expired, not yet booked points",
+      "pointValue": "Value of one point"
+    },
+    "coupons": {
+      "col": {
+        "code": "Code",
+        "uses": "Uses",
+        "discount": "Discount given",
+        "orderTotal": "Order totals"
+      },
+      "hint": "Coupon redemptions by the day the order was placed."
+    },
+    "tax": {
+      "hint": "Monthly turnover (without VAT, refunds deducted) and the running total against the limits. Converted at the latest rate ({date}).",
+      "col": {
+        "month": "Month",
+        "turnover": "Monthly turnover",
+        "cumulative": "Running total",
+        "euDistance": "EU distance",
+        "roSme": "Romanian SME",
+        "euSme": "EU SME",
+        "hufFlat": "Flat-rate tax"
+      },
+      "noRate": "No exchange rate is saved, so the percentages of the converted limits cannot be calculated."
+    }
   }
 }

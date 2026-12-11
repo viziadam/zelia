@@ -846,3 +846,52 @@ SCREENSHOT_TARGETS['S3.4'] = [
   { path: '/admin', name: 'admin-dashboard', auth: 'admin' },
   { path: '/admin/settings/vat', name: 'admin-tax-limits', auth: 'admin' },
 ];
+
+// ───────────── S3.5: reports ─────────────
+
+const s35: { orderId?: string } = {};
+
+const s35Seed = async () => {
+  const db = await s27Db();
+  const { seedOrder } = await import('../e2e/support/orders');
+  const o = await seedOrder('shot', 'rpt', {
+    method: 'COD',
+    status: 'SHIPPED',
+    paymentStatus: 'COD',
+  });
+  s35.orderId = o.id;
+  await db.query(
+    `UPDATE "Order" SET "createdAt" = '2033-03-09T10:00:00Z', "shippedAt" = '2033-03-10T10:00:00Z' WHERE id = $1`,
+    [o.id],
+  );
+  await db.query(
+    `UPDATE "OrderItem" SET quantity = 3, "unitPriceBani" = 6000, "lineTotalBani" = 18000, "supplierPriceHuf" = 4000,
+       "packagingSnapshot" = '[{"material":"Carton","grams":300},{"material":"plastic","grams":20}]'::jsonb
+     WHERE "orderId" = $1`,
+    [o.id],
+  );
+};
+
+const s35Cleanup = async () => {
+  const db = await s27Db();
+  if (s35.orderId) await db.query(`DELETE FROM "Order" WHERE id = $1`, [s35.orderId]);
+  s35.orderId = undefined;
+};
+
+SCREENSHOT_TARGETS['S3.5'] = [
+  {
+    path: '/admin/reports?tab=epr&month=2033-03',
+    name: 'admin-report-epr',
+    auth: 'admin',
+    before: s35Seed,
+  },
+  { path: '/admin/reports?tab=sales&month=2033-03', name: 'admin-report-sales', auth: 'admin' },
+  { path: '/admin/reports?tab=margin&month=2033-03', name: 'admin-report-margin', auth: 'admin' },
+  { path: '/admin/reports?tab=tax', name: 'admin-report-tax', auth: 'admin' },
+  {
+    path: '/admin/reports?tab=loyalty',
+    name: 'admin-report-loyalty',
+    auth: 'admin',
+    after: s35Cleanup,
+  },
+];
