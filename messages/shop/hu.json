@@ -330,5 +330,91 @@
     "blocked": "A folytatáshoz oldd meg a kosárban jelzett problémákat.",
     "updating": "A kosár frissül…",
     "stickyLabel": "Kosár összesen"
+  },
+  "checkout": {
+    "metaTitle": "Pénztár",
+    "title": "Rendelés véglegesítése",
+    "sections": {
+      "contact": "Kapcsolattartási adatok",
+      "address": "Szállítási cím",
+      "shipping": "Szállítási mód",
+      "payment": "Fizetési mód"
+    },
+    "fields": {
+      "firstName": "Keresztnév",
+      "lastName": "Vezetéknév",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "phoneHint": "Pl.: 0721 234 567 vagy +40 721 234 567",
+      "county": "Megye (Județ)",
+      "countyPlaceholder": "Válassz megyét",
+      "city": "Település",
+      "street": "Utca és házszám",
+      "details": "Épület / Lépcsőház / Lakás (nem kötelező)",
+      "postalCode": "Irányítószám",
+      "postalHint": "6 számjegy"
+    },
+    "errors": {
+      "required": "Töltsd ki ezt a mezőt.",
+      "invalid": "Ellenőrizd a megadott értéket.",
+      "too_long": "A szöveg túl hosszú.",
+      "terms": "A folytatáshoz el kell fogadnod az ÁSZF-et és az adatkezelési tájékoztatót."
+    },
+    "shippingEta": "{min}–{max} munkanap",
+    "shippingFree": "Ingyenes",
+    "payment": {
+      "COD": "Utánvét (fizetés átvételkor)",
+      "CARD": "Bankkártya",
+      "codFee": "Utánvétdíj: {amount}",
+      "codNote": "A csomag átvételekor fizetsz a futárnak."
+    },
+    "terms": "Elolvastam és elfogadom az <terms>Általános szerződési feltételeket</terms> és az <privacy>Adatkezelési tájékoztatót</privacy>.",
+    "newsletter": "Szeretnék ajánlatokat és híreket kapni e-mailben (nem kötelező).",
+    "submit": "Megrendelés fizetési kötelezettséggel",
+    "submitting": "Rendelés küldése…",
+    "summary": {
+      "title": "Rendelésed",
+      "codFee": "Utánvétdíj",
+      "quantity": "Mennyiség: {count}",
+      "edit": "Kosár módosítása",
+      "subtotalLabel": "Részösszeg",
+      "shippingLabel": "Szállítás",
+      "totalLabel": "Összesen"
+    },
+    "failures": {
+      "empty_cart": "A kosarad üres vagy lejárt.",
+      "cart_issues": "Néhány termék már nem érhető el a kiválasztott mennyiségben. Ellenőrizd a kosarat.",
+      "invalid_shipping": "A kiválasztott szállítási mód már nem érhető el.",
+      "invalid_payment": "A kiválasztott fizetési mód már nem érhető el.",
+      "conflict": "A rendelést már elküldtük, vagy a kosár megváltozott. Ellenőrizd a kosarat.",
+      "rate_limited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
+      "generic": "Nem sikerült leadni a rendelést. Próbáld újra."
+    },
+    "errorSummary": "Ellenőrizd a megjelölt mezőket."
+  },
+  "confirmation": {
+    "metaTitle": "A rendelés leadva",
+    "title": "Köszönjük a rendelésedet!",
+    "orderNumber": "Rendelésszám: {number}",
+    "emailNote": "A visszaigazolást e-mailben küldjük a(z) {email} címre.",
+    "deliveryEta": "Várható kézbesítés legkésőbb: {date}",
+    "paymentCod": "Fizetés átvételkor: {amount}. A csomag átvételekor fizetsz a futárnak.",
+    "paymentCard": "Bankkártyával kifizetve.",
+    "paymentPending": "A fizetés megerősítésére várunk.",
+    "items": "Termékek",
+    "address": "Szállítási cím",
+    "totals": "Összegzés",
+    "subtotal": "Részösszeg",
+    "shipping": "Szállítás",
+    "codFee": "Utánvétdíj",
+    "total": "Összesen",
+    "free": "Ingyenes",
+    "quantity": "Mennyiség: {count}",
+    "withdrawalTitle": "Elállás és visszaküldés",
+    "withdrawalText": "Tudnivalók a visszaküldésről és az elállási nyilatkozat:",
+    "withdrawalForm": "Elállási nyilatkozat",
+    "returnsInfo": "Visszaküldés és visszatérítés",
+    "continue": "Vásárlás folytatása",
+    "notFound": "A rendelés nem található."
   }
 }

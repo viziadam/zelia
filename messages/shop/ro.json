@@ -330,5 +330,91 @@
     "blocked": "Rezolvă problemele din coș pentru a continua.",
     "updating": "Se actualizează coșul…",
     "stickyLabel": "Total coș"
+  },
+  "checkout": {
+    "metaTitle": "Finalizare comandă",
+    "title": "Finalizează comanda",
+    "sections": {
+      "contact": "Date de contact",
+      "address": "Adresa de livrare",
+      "shipping": "Metoda de livrare",
+      "payment": "Metoda de plată"
+    },
+    "fields": {
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "phoneHint": "Ex.: 0721 234 567 sau +40 721 234 567",
+      "county": "Județ",
+      "countyPlaceholder": "Alege județul",
+      "city": "Localitate",
+      "street": "Stradă și număr",
+      "details": "Bloc / Scară / Apartament (opțional)",
+      "postalCode": "Cod poștal",
+      "postalHint": "6 cifre"
+    },
+    "errors": {
+      "required": "Completează acest câmp.",
+      "invalid": "Verifică valoarea introdusă.",
+      "too_long": "Textul este prea lung.",
+      "terms": "Pentru a continua trebuie să accepți termenii și politica de confidențialitate."
+    },
+    "shippingEta": "{min}–{max} zile lucrătoare",
+    "shippingFree": "Gratuit",
+    "payment": {
+      "COD": "Plată la livrare (ramburs)",
+      "CARD": "Card bancar",
+      "codFee": "Taxă ramburs: {amount}",
+      "codNote": "Plătești curierului când primești coletul."
+    },
+    "terms": "Am citit și accept <terms>Termenii și condițiile</terms> și <privacy>Politica de confidențialitate</privacy>.",
+    "newsletter": "Vreau să primesc oferte și noutăți pe e-mail (opțional).",
+    "submit": "Plasează comanda cu obligație de plată",
+    "submitting": "Se trimite comanda…",
+    "summary": {
+      "title": "Comanda ta",
+      "codFee": "Taxă ramburs",
+      "quantity": "Cantitate: {count}",
+      "edit": "Modifică coșul",
+      "subtotalLabel": "Subtotal",
+      "shippingLabel": "Livrare",
+      "totalLabel": "Total"
+    },
+    "failures": {
+      "empty_cart": "Coșul tău este gol sau a expirat.",
+      "cart_issues": "Unele produse din coș nu mai sunt disponibile în cantitatea aleasă. Verifică coșul.",
+      "invalid_shipping": "Metoda de livrare aleasă nu mai este disponibilă.",
+      "invalid_payment": "Metoda de plată aleasă nu mai este disponibilă.",
+      "conflict": "Comanda a fost deja trimisă sau coșul s-a schimbat. Verifică coșul.",
+      "rate_limited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
+      "generic": "Nu am putut plasa comanda. Încearcă din nou."
+    },
+    "errorSummary": "Verifică câmpurile marcate."
+  },
+  "confirmation": {
+    "metaTitle": "Comanda a fost plasată",
+    "title": "Mulțumim pentru comandă!",
+    "orderNumber": "Comanda nr. {number}",
+    "emailNote": "Vei primi confirmarea pe e-mail la {email}.",
+    "deliveryEta": "Livrare estimată până la {date}",
+    "paymentCod": "Plată la livrare: {amount}. Plătești curierului când primești coletul.",
+    "paymentCard": "Plătit cu cardul.",
+    "paymentPending": "Așteptăm confirmarea plății.",
+    "items": "Produse",
+    "address": "Adresa de livrare",
+    "totals": "Sumar",
+    "subtotal": "Subtotal",
+    "shipping": "Livrare",
+    "codFee": "Taxă ramburs",
+    "total": "Total",
+    "free": "Gratuit",
+    "quantity": "Cantitate: {count}",
+    "withdrawalTitle": "Retragere din contract și retur",
+    "withdrawalText": "Informații despre retur și formularul de retragere:",
+    "withdrawalForm": "Formular de retragere",
+    "returnsInfo": "Retur și rambursare",
+    "continue": "Continuă cumpărăturile",
+    "notFound": "Comanda nu a fost găsită."
   }
 }

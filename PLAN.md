@@ -24,7 +24,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.3 | Főoldal | kész |
 | S1.4 | Keresés | kész |
 | S1.5 | Kosár | kész |
-| S1.6 | Pénztár utánvéttel | todo |
+| S1.6 | Pénztár utánvéttel | kész |
 | S1.7 | Kártyás fizetés | todo |
 | S1.8 | Tranzakciós e-mailek | todo |
 | S1.9 | Vásárlói fiók | todo |
@@ -174,3 +174,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - UI: `/cart` oldal (tételek, stepper, törlés, ingyenes szállítás sáv, összesítő áfa-megjegyzéssel, üres állapot), fejléc-jelvény, a termékoldal „Adaugă în coș” gombja bekötve, visszajelzés hozzáadás után.
 - Teszt: unit (domain), DB teszt (kosár-műveletek), e2e (hozzáadás, frissítés utáni megmaradás, mennyiség, törlés, ingyenes szállítás sáv, 3 nyelv).
 - Későbbre: kupon és hűségpont (S2.x), kívánságlistára mentés (S1.9), gyors hozzáadás a kártyán (TODO), vendég→fiók kosár-összefésülés (S1.9).
+
+### S1.6 – Pénztár utánvéttel
+Állapot: kész
+- Domain: `src/domain/romania.ts` (42 megye, +40 telefon-normalizálás, irányítószám), `src/domain/checkout.ts` (validáció – nincs céges/CUI mező –, szállítás + utánvét-díj + végösszeg), `vatIncludedBani` az áfa-pillanatképhez; unit teszt előbb.
+- Szerver: `src/server/checkout/place-order.ts` – egy tranzakcióban újraellenőrzi a kosarat és a készletet, kiszámolja az összegeket, elmenti a rendelést (tételek, ár- és áfa-pillanatkép, EPR-csomagolás, várható kézbesítés, idővonal-esemény), törli a kosarat; dupla beküldés ellen a kosár törlése zár. Akció: IP+token szerinti rate limit, süti törlése.
+- UI: `/finalizare-comanda` egyoldalas űrlap (kapcsolat, cím megyelistával, szállítás, fizetés – csak utánvét, amíg a Stripe (S1.7) nincs, kötelező ÁSZF-jelölő, opcionális hírlevél, egyértelmű gomb), összesítő oldalsáv; `/comanda/[publicId]/confirmare` visszaigazoló oldal.
+- Teszt: unit, DB (rendelés létrehozása, pillanatkép, dupla beküldés, készlethiány), e2e 3 nyelven (utánvétes rendelés; nincs céges mező).
+- Később: e-mail (S1.8), kártya (S1.7), vásárlói fiók-összekötés (S1.9), beszállítói továbbítás (S1.15), hozzájárulás-napló (S1.16).

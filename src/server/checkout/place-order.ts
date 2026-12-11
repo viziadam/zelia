@@ -1,0 +1,196 @@
+import { randomBytes } from 'node:crypto';
+import { priceCart } from '@/domain/cart';
+import { checkoutTotals, type CheckoutData } from '@/domain/checkout';
+import { estimateDelivery } from '@/domain/delivery';
+import { availableQuantity } from '@/domain/stock';
+import { isVatMode, vatIncludedBani } from '@/domain/vat';
+import type { AppLocale } from '@/i18n/routing';
+import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
+import { prisma } from '@/server/db';
+import { asInt, getSettings } from '@/server/settings';
+
+export type PlaceOrderFailure =
+  'empty_cart' | 'cart_issues' | 'invalid_shipping' | 'invalid_payment' | 'conflict';
+
+export type PlaceOrderResult =
+  { ok: true; publicId: string; number: number } | { ok: false; code: PlaceOrderFailure };
+
+class Failure extends Error {
+  constructor(readonly code: PlaceOrderFailure) {
+    super(code);
+  }
+}
+
+const pick = <T extends { locale: string }>(rows: T[], locale: AppLocale): T | undefined =>
+  rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === 'ro');
+
+export const newPublicId = (): string => randomBytes(12).toString('base64url');
+
+/**
+ * Turns the cart behind `token` into an order, in one transaction. Prices, stock, shipping and the
+ * VAT mode are read again here – nothing the browser sent is trusted. The cart is deleted inside the
+ * same transaction, so a double submit can create at most one order.
+ */
+export async function placeOrder(args: {
+  token: string;
+  locale: AppLocale;
+  data: CheckoutData;
+  /** Translated VAT note for the order's language (snapshot). */
+  vatNote: string;
+  /** Card payments are enabled by the card slice once Stripe is configured. */
+  cardEnabled?: boolean;
+  now?: Date;
+}): Promise<PlaceOrderResult> {
+  const { token, locale, data, vatNote, now = new Date() } = args;
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.findUnique({
+        where: { token },
+        include: {
+          items: {
+            orderBy: { id: 'asc' },
+            include: {
+              product: {
+                include: {
+                  translations: true,
+                  images: { orderBy: { position: 'asc' }, take: 1 },
+                  packaging: true,
+                  attributeValues: {
+                    where: { attribute: { key: { in: ['color', 'size'] } } },
+                    include: {
+                      attribute: { select: { position: true } },
+                      option: { include: { translations: true } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+      if (!cart || cart.items.length === 0) throw new Failure('empty_cart');
+
+      const lines = cart.items.map((it) => ({
+        productId: it.productId,
+        quantity: it.quantity,
+        unitPriceBani: it.product.priceBani,
+        compareAtBani: it.product.compareAtPriceBani,
+        available:
+          it.product.status === 'ACTIVE'
+            ? availableQuantity(it.product.supplierStock, it.product.stockBuffer)
+            : 0,
+      }));
+
+      const method = await tx.shippingMethod.findFirst({
+        where: { code: data.shippingMethod, enabled: true },
+        include: { translations: true },
+      });
+      if (!method) throw new Failure('invalid_shipping');
+      const payment = await tx.paymentOption.findUnique({ where: { method: data.paymentMethod } });
+      if (!payment?.enabled || (data.paymentMethod === 'CARD' && !args.cardEnabled))
+        throw new Failure('invalid_payment');
+
+      const priced = priceCart(lines, null);
+      if (priced.hasIssues) throw new Failure('cart_issues');
+      if (priced.itemCount === 0) throw new Failure('empty_cart');
+      const totals = checkoutTotals(priced.subtotalBani, method, data.paymentMethod);
+
+      const settings = await getSettings(['vat.mode', 'vat.rateBps']);
+      const vatMode = isVatMode(settings['vat.mode']) ? settings['vat.mode'] : 'HU_SUBJECT_EXEMPT';
+      const vatRateBps = asInt(settings['vat.rateBps'], 2100);
+
+      const delivery = estimateDelivery({
+        now,
+        timeZone: SHOP_TIME_ZONE,
+        cutoffTime: method.cutoffTime,
+        handlingDays: method.handlingDays,
+        minDays: method.minDays,
+        maxDays: method.maxDays,
+      });
+
+      // Claim the cart: a concurrent submit of the same cart finds it gone and fails.
+      const claimed = await tx.cart.deleteMany({ where: { id: cart.id } });
+      if (claimed.count === 0) throw new Failure('conflict');
+
+      const isCod = data.paymentMethod === 'COD';
+      const order = await tx.order.create({
+        data: {
+          publicId: newPublicId(),
+          // Cash on delivery needs no payment step: the order is confirmed at once.
+          status: isCod ? 'CONFIRMED' : 'AWAITING_PAYMENT',
+          locale,
+          currency: 'RON',
+          email: data.email,
+          phone: data.phone,
+          shipFirstName: data.firstName,
+          shipLastName: data.lastName,
+          shipCounty: data.county,
+          shipCity: data.city,
+          shipStreet: data.street,
+          shipDetails: data.details,
+          shipPostalCode: data.postalCode,
+          vatMode,
+          vatRateBps: vatMode === 'OSS_RO_21' ? vatRateBps : 0,
+          vatNote,
+          vatIncludedBani: vatIncludedBani(vatMode, vatRateBps, totals.totalBani),
+          subtotalBani: priced.subtotalBani,
+          shippingBani: totals.shippingBani,
+          codFeeBani: totals.codFeeBani,
+          totalBani: totals.totalBani,
+          paymentMethod: data.paymentMethod,
+          paymentStatus: isCod ? 'COD' : 'PENDING',
+          shippingMethodCode: method.code,
+          shippingMethodName: pick(method.translations, locale)?.name ?? method.code,
+          expectedDeliveryDate: new Date(`${delivery.to}T12:00:00Z`),
+          termsAcceptedAt: now,
+          newsletterOptIn: data.newsletter,
+          placedAt: now,
+          items: {
+            create: cart.items.map((it, i) => {
+              const p = it.product;
+              const t = pick(p.translations, locale);
+              const variant = [...p.attributeValues]
+                .sort((a, b) => a.attribute.position - b.attribute.position)
+                .map((v) => (v.option ? (pick(v.option.translations, locale)?.name ?? '') : ''))
+                .filter(Boolean)
+                .join(' · ');
+              const line = priced.lines[i]!;
+              return {
+                productId: p.id,
+                sku: p.sku,
+                supplierSku: p.supplierSku,
+                name: t?.name ?? p.sku,
+                variantLabel: variant || null,
+                imageUrl: p.images[0]?.url ?? null,
+                quantity: line.effectiveQuantity,
+                unitPriceBani: p.priceBani,
+                unitCompareAtBani: p.compareAtPriceBani,
+                lineTotalBani: line.lineTotalBani,
+                supplierPriceHuf: p.supplierPriceNetHuf,
+                packagingSnapshot: p.packaging.map((x) => ({
+                  material: x.material,
+                  grams: x.grams,
+                })),
+              };
+            }),
+          },
+          events: {
+            create: {
+              type: 'STATUS_CHANGE',
+              toStatus: isCod ? 'CONFIRMED' : 'AWAITING_PAYMENT',
+              message: isCod
+                ? 'Order placed – cash on delivery, confirmed'
+                : 'Order placed – awaiting card payment',
+              actorType: 'customer',
+            },
+          },
+        },
+        select: { publicId: true, number: true },
+      });
+      return { ok: true as const, publicId: order.publicId, number: order.number };
+    });
+  } catch (e) {
+    if (e instanceof Failure) return { ok: false, code: e.code };
+    throw e;
+  }
+}

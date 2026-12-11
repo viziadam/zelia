@@ -68,3 +68,13 @@ SCREENSHOT_TARGETS['S1.5'] = [
     addProducts: [CART_ITEMS[0]!],
   },
 ];
+
+SCREENSHOT_TARGETS['S1.6'] = [
+  {
+    path: '/finalizare-comanda',
+    name: 'checkout-ro',
+    addProducts: [CART_ITEMS[0]!, CART_ITEMS[1]!],
+  },
+  { path: '/hu/penztar', name: 'checkout-hu' },
+  { path: '/en/checkout', name: 'checkout-en' },
+];

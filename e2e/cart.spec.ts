@@ -42,7 +42,11 @@ test.describe('cart (ro)', () => {
   test('the cart survives a reload and merges repeated adds into one line', async ({ page }) => {
     await page.goto(TROLLEY);
     await addToCart(page);
-    await addToCart(page);
+    // The confirmation from the first add is still showing, so wait for the badge instead.
+    await page.getByRole('button', { name: 'Adaugă în coș', exact: true }).first().click();
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'Coș, 2 produse' }),
+    ).toBeVisible();
     await page.goto('/cos');
     await expect(page.getByRole('heading', { level: 1, name: 'Coșul tău (2)' })).toBeVisible();
     await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);

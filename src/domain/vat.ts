@@ -34,3 +34,13 @@ export function baniToDecimalString(bani: Bani): string {
   const abs = Math.abs(bani);
   return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
 }
+
+/**
+ * VAT contained in a gross amount, in bani. Only OSS mode shows VAT-inclusive prices; in the other
+ * modes the seller charges no VAT. Integer math, rounded half up: gross × rate / (10000 + rate).
+ */
+export function vatIncludedBani(mode: VatMode, rateBps: number, grossBani: Bani): Bani {
+  if (mode !== 'OSS_RO_21' || grossBani <= 0 || rateBps <= 0) return 0;
+  const denominator = 10_000 + rateBps;
+  return Math.floor((grossBani * rateBps * 2 + denominator) / (denominator * 2));
+}

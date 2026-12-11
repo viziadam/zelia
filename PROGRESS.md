@@ -93,3 +93,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 175 unit/DB (domain/cart 10, DB kosár 5 új), 64 e2e (cart 9 új) – zöld
 - Megnézhető: docs/progress/S1.5/ (üres, ro/hu/en, termékoldal visszajelzéssel; 390 és 1440 px)
 - Nyitott: kupon + hűségpont (S2.x), „Mută la favorite” (S1.9), vendég→fiók kosár-összefésülés (S1.9), gyors hozzáadás a kártyán, régi vendégkosarak takarítása (worker, S1.18)
+
+## S1.6 – Pénztár utánvéttel (2026-12-11)
+- Kész: egyoldalas pénztár (kapcsolat, román cím 42 megyés legördülővel, +40 telefon-normalizálás, 6 jegyű irányítószám, szállítási mód, utánvét díjjal, kötelező ÁSZF/adatkezelési jelölő, opcionális hírlevél, egyértelmű fizetési kötelezettséget jelző gomb), tranzakciós rendelésleadás (ár/készlet/szállítás/áfa újraellenőrzés, pillanatképek, EPR-csomagolás, várható kézbesítés, idővonal), dupla beküldés ellen védett, visszaigazoló oldal; nincs céges/CUI mező
+- Tesztek: 198 unit/DB (romania, checkout, vatIncludedBani, DB rendelés 4 új), 70 e2e (checkout 6 új: ro/hu/en utánvétes rendelés, validáció, nincs céges mező) – zöld
+- Megnézhető: docs/progress/S1.6/ (pénztár ro/hu/en, visszaigazolás; 390 és 1440 px)
+- Nyitott: kártya (S1.7), e-mail (S1.8), fiókhoz kötés (S1.9), továbbítás (S1.15), hozzájárulás-napló (S1.16); a `/pagini/…` jogi oldalak S1.16-ban készülnek el

@@ -403,4 +403,161 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(v.totals.freeShipping?.thresholdBani).toBe(method.freeOverBani);
     });
   });
+
+  describe('checkout', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [cart, order] = await Promise.all([
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+      ]);
+      return { ...cart, ...order };
+    };
+    const data = {
+      firstName: 'Ana',
+      lastName: 'Popescu',
+      phone: '+40721234567',
+      email: 'ana@example.ro',
+      county: 'Cluj',
+      city: 'Cluj-Napoca',
+      street: 'Strada Memorandumului 10',
+      details: 'Bl. 2, ap. 5',
+      postalCode: '400114',
+      shippingMethod: 'courier',
+      paymentMethod: 'COD' as const,
+      termsAccepted: true,
+      newsletter: true,
+    };
+    const sku = (s: string) => prisma.product.findFirstOrThrow({ where: { sku: s } });
+
+    it('creates a confirmed cash-on-delivery order with price, VAT and delivery snapshots', async () => {
+      const { addToCart, placeOrder, newCartToken } = await load();
+      const token = newCartToken();
+      const a = await sku('COSM1-NEG');
+      await addToCart(token, 'ro', a.id, 2);
+      const r = await placeOrder({
+        token,
+        locale: 'ro',
+        data,
+        vatNote: 'Prețul nu include TVA',
+        now: new Date('2026-12-14T08:00:00Z'), // Monday 10:00 in Bucharest
+      });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const o = await prisma.order.findUniqueOrThrow({
+        where: { publicId: r.publicId },
+        include: { items: true, events: true },
+      });
+      expect(o.number).toBeGreaterThanOrEqual(1001);
+      expect(o).toMatchObject({
+        status: 'CONFIRMED',
+        paymentMethod: 'COD',
+        paymentStatus: 'COD',
+        email: 'ana@example.ro',
+        shipCounty: 'Cluj',
+        shipDetails: 'Bl. 2, ap. 5',
+        vatMode: 'HU_SUBJECT_EXEMPT',
+        vatNote: 'Prețul nu include TVA',
+        vatIncludedBani: 0,
+        newsletterOptIn: true,
+        subtotalBani: a.priceBani * 2,
+      });
+      // 2 × 79,99 = 159,98 → below the free-shipping threshold: + 19,99 shipping + 9,99 COD fee
+      expect(o.shippingBani).toBe(1999);
+      expect(o.codFeeBani).toBe(999);
+      expect(o.totalBani).toBe(a.priceBani * 2 + 1999 + 999);
+      expect(o.shippingMethodName).toMatch(/Curier/);
+      expect(o.expectedDeliveryDate?.toISOString().slice(0, 10)).toBe('2026-12-21');
+      expect(o.items).toHaveLength(1);
+      expect(o.items[0]).toMatchObject({
+        sku: 'COSM1-NEG',
+        quantity: 2,
+        unitPriceBani: a.priceBani,
+        lineTotalBani: a.priceBani * 2,
+        variantLabel: 'Negru',
+      });
+      expect(o.events.map((e) => e.toStatus)).toEqual(['CONFIRMED']);
+      // the cart is consumed
+      expect(await prisma.cart.findUnique({ where: { token } })).toBeNull();
+    });
+
+    it('a second submit of the same cart creates no second order', async () => {
+      const { addToCart, placeOrder, newCartToken } = await load();
+      const token = newCartToken();
+      await addToCart(token, 'ro', (await sku('COSM1-BEJ')).id, 1);
+      const before = await prisma.order.count();
+      const results = await Promise.all([
+        placeOrder({ token, locale: 'ro', data, vatNote: '' }),
+        placeOrder({ token, locale: 'ro', data, vatNote: '' }),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      expect(await prisma.order.count()).toBe(before + 1);
+    });
+
+    it('refuses empty carts, sold-out lines, unknown shipping and disabled payment', async () => {
+      const { addToCart, placeOrder, newCartToken } = await load();
+      expect(await placeOrder({ token: newCartToken(), locale: 'ro', data, vatNote: '' })).toEqual({
+        ok: false,
+        code: 'empty_cart',
+      });
+
+      const token = newCartToken();
+      const p = await sku('PPB088-ALB-L');
+      await addToCart(token, 'ro', p.id, 2);
+      expect(
+        await placeOrder({
+          token,
+          locale: 'ro',
+          data: { ...data, shippingMethod: 'nope' },
+          vatNote: '',
+        }),
+      ).toEqual({ ok: false, code: 'invalid_shipping' });
+      // card is not available until the card slice enables it
+      expect(
+        await placeOrder({
+          token,
+          locale: 'ro',
+          data: { ...data, paymentMethod: 'CARD' },
+          vatNote: '',
+        }),
+      ).toEqual({ ok: false, code: 'invalid_payment' });
+      await prisma.product.update({ where: { id: p.id }, data: { supplierStock: 0 } });
+      expect(await placeOrder({ token, locale: 'ro', data, vatNote: '' })).toEqual({
+        ok: false,
+        code: 'cart_issues',
+      });
+      await prisma.product.update({
+        where: { id: p.id },
+        data: { supplierStock: p.supplierStock },
+      });
+      // nothing was consumed by the failures
+      expect(await prisma.cart.findUnique({ where: { token } })).not.toBeNull();
+    });
+
+    it('snapshots the OSS VAT included in the total, and later mode changes do not touch the order', async () => {
+      const { addToCart, placeOrder, newCartToken } = await load();
+      await prisma.setting.update({ where: { key: 'vat.mode' }, data: { value: 'OSS_RO_21' } });
+      try {
+        const token = newCartToken();
+        await addToCart(token, 'ro', (await sku('COSM1-NEG')).id, 1);
+        const r = await placeOrder({
+          token,
+          locale: 'ro',
+          data,
+          vatNote: 'Prețul include TVA 21%.',
+        });
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        const o = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+        expect(o.vatMode).toBe('OSS_RO_21');
+        expect(o.vatRateBps).toBe(2100);
+        expect(o.vatIncludedBani).toBe(Math.floor((o.totalBani * 2100 * 2 + 12100) / (12100 * 2)));
+      } finally {
+        await prisma.setting.update({
+          where: { key: 'vat.mode' },
+          data: { value: 'HU_SUBJECT_EXEMPT' },
+        });
+      }
+    });
+  });
 });

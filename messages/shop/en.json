@@ -330,5 +330,91 @@
     "blocked": "Fix the issues in your cart to continue.",
     "updating": "Updating your cart…",
     "stickyLabel": "Cart total"
+  },
+  "checkout": {
+    "metaTitle": "Checkout",
+    "title": "Checkout",
+    "sections": {
+      "contact": "Contact details",
+      "address": "Delivery address",
+      "shipping": "Delivery method",
+      "payment": "Payment method"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "phoneHint": "E.g. 0721 234 567 or +40 721 234 567",
+      "county": "County (Județ)",
+      "countyPlaceholder": "Choose a county",
+      "city": "City / town",
+      "street": "Street and number",
+      "details": "Block / Staircase / Apartment (optional)",
+      "postalCode": "Postal code",
+      "postalHint": "6 digits"
+    },
+    "errors": {
+      "required": "Please fill in this field.",
+      "invalid": "Please check the value.",
+      "too_long": "The text is too long.",
+      "terms": "You need to accept the terms and the privacy policy to continue."
+    },
+    "shippingEta": "{min}–{max} working days",
+    "shippingFree": "Free",
+    "payment": {
+      "COD": "Cash on delivery",
+      "CARD": "Bank card",
+      "codFee": "Cash-on-delivery fee: {amount}",
+      "codNote": "You pay the courier when you receive the parcel."
+    },
+    "terms": "I have read and accept the <terms>Terms and conditions</terms> and the <privacy>Privacy policy</privacy>.",
+    "newsletter": "I would like to receive offers and news by e-mail (optional).",
+    "submit": "Place order with obligation to pay",
+    "submitting": "Placing your order…",
+    "summary": {
+      "title": "Your order",
+      "codFee": "Cash-on-delivery fee",
+      "quantity": "Quantity: {count}",
+      "edit": "Edit cart",
+      "subtotalLabel": "Subtotal",
+      "shippingLabel": "Shipping",
+      "totalLabel": "Total"
+    },
+    "failures": {
+      "empty_cart": "Your cart is empty or has expired.",
+      "cart_issues": "Some products are no longer available in the chosen quantity. Please check your cart.",
+      "invalid_shipping": "The chosen delivery method is no longer available.",
+      "invalid_payment": "The chosen payment method is no longer available.",
+      "conflict": "The order was already placed or your cart changed. Please check your cart.",
+      "rate_limited": "Too many attempts. Please try again in a few minutes.",
+      "generic": "We could not place your order. Please try again."
+    },
+    "errorSummary": "Please check the highlighted fields."
+  },
+  "confirmation": {
+    "metaTitle": "Order placed",
+    "title": "Thank you for your order!",
+    "orderNumber": "Order no. {number}",
+    "emailNote": "You will receive the confirmation by e-mail at {email}.",
+    "deliveryEta": "Estimated delivery by {date}",
+    "paymentCod": "Pay on delivery: {amount}. You pay the courier when you receive the parcel.",
+    "paymentCard": "Paid by card.",
+    "paymentPending": "We are waiting for the payment confirmation.",
+    "items": "Items",
+    "address": "Delivery address",
+    "totals": "Summary",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "codFee": "Cash-on-delivery fee",
+    "total": "Total",
+    "free": "Free",
+    "quantity": "Quantity: {count}",
+    "withdrawalTitle": "Withdrawal and returns",
+    "withdrawalText": "Information about returns and the withdrawal form:",
+    "withdrawalForm": "Withdrawal form",
+    "returnsInfo": "Returns and refunds",
+    "continue": "Continue shopping",
+    "notFound": "Order not found."
   }
 }
