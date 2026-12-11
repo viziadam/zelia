@@ -15,6 +15,7 @@ export async function getCheckoutOptions(locale: AppLocale): Promise<{
   shippingOptions: CheckoutShippingOption[];
   paymentOptions: CheckoutPaymentOption[];
 }> {
+  const cardEnabled = await isCardPaymentEnabled();
   const [methods, payments] = await Promise.all([
     prisma.shippingMethod.findMany({
       where: { enabled: true },
@@ -39,7 +40,7 @@ export async function getCheckoutOptions(locale: AppLocale): Promise<{
       maxDays: m.maxDays,
     })),
     paymentOptions: payments
-      .filter((p) => p.method === 'COD' || (p.method === 'CARD' && isCardPaymentEnabled()))
+      .filter((p) => p.method === 'COD' || (p.method === 'CARD' && cardEnabled))
       .map((p) => ({
         method: p.method as PaymentMethodCode,
         name: pick(p.translations, locale)?.name ?? p.method,

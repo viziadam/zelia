@@ -67,7 +67,7 @@ export async function handlePaymentWebhook(
   rawBody: string,
   signature: string | null,
 ): Promise<WebhookOutcome> {
-  const provider = getPaymentProvider();
+  const provider = await getPaymentProvider();
   if (!provider) return 'unavailable';
   let event;
   try {
@@ -96,7 +96,7 @@ export type PreparedPayment =
 
 /** Creates (once) or re-uses the provider's payment intent for a card order awaiting payment. */
 export async function preparePayment(publicId: string): Promise<PreparedPayment> {
-  const provider = getPaymentProvider();
+  const provider = await getPaymentProvider();
   const order = await prisma.order.findUnique({ where: { publicId } });
   if (!provider || !order || order.paymentMethod !== 'CARD') return { state: 'unavailable' };
   if (order.paymentStatus === 'PAID') return { state: 'paid' };
@@ -142,7 +142,7 @@ export async function payWithMock(
   publicId: string,
   cardNumber: string,
 ): Promise<'paid' | 'declined' | 'unavailable'> {
-  const provider = getPaymentProvider();
+  const provider = await getPaymentProvider();
   if (provider?.kind !== 'mock') return 'unavailable';
   const order = await prisma.order.findUnique({ where: { publicId } });
   if (!order?.stripePaymentIntentId || order.paymentMethod !== 'CARD') return 'unavailable';

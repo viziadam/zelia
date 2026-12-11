@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { CategoryLink } from '@/components/layout/category-link';
 import { Link, getPathname } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
-import { getSiteUrl } from '@/lib/shop-settings';
+import { getStoreInfo } from '@/server/store-settings';
 import type { CategoryView } from '@/server/catalog/categories';
 
 /** Breadcrumb trail with BreadcrumbList structured data (SPEC 4.3, 4.4). */
@@ -19,7 +19,7 @@ export async function Breadcrumbs({
   leaf?: { name: string; url: string };
 }) {
   const t = await getTranslations('catalog');
-  const base = getSiteUrl();
+  const base = (await getStoreInfo()).siteUrl;
   const items = [
     {
       name: t('home'),

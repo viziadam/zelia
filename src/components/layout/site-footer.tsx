@@ -3,7 +3,7 @@ import { buildCategoryTree } from '@/data/categories';
 import { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS } from '@/data/static-pages';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
-import { getBrandName } from '@/lib/shop-settings';
+import { getStoreInfo } from '@/server/store-settings';
 import { CategoryLink } from './category-link';
 
 const linkClass =
@@ -13,7 +13,7 @@ export async function SiteFooter() {
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations('footer');
   const tn = await getTranslations('nav');
-  const brand = getBrandName();
+  const { brandName: brand } = await getStoreInfo();
   const tree = buildCategoryTree(locale);
   const year = new Date().getFullYear();
   const infoKeys = STATIC_PAGE_KEYS.filter((k) => k !== 'contact');

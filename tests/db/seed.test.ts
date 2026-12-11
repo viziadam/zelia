@@ -2152,4 +2152,425 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       }
     });
   });
+  describe('admin settings', () => {
+    const RUN = Date.now().toString(36);
+    // secrets are encrypted with the app key; tests use a throw-away one
+    process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [settings, form, store, fx, pricing, payments, mail, cart, place, options] =
+        await Promise.all([
+          import('../../src/server/admin/settings'),
+          import('../../src/domain/settings-form'),
+          import('../../src/server/store-settings'),
+          import('../../src/server/fx'),
+          import('../../src/server/admin/pricing-settings'),
+          import('../../src/server/payments'),
+          import('../../src/server/email/transport'),
+          import('../../src/server/cart/cart'),
+          import('../../src/server/checkout/place-order'),
+          import('../../src/server/checkout/options'),
+        ]);
+      return { ...settings, form, store, fx, pricing, payments, mail, cart, place, options };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const rowsOf = (keys: string[]) => prisma.setting.findMany({ where: { key: { in: keys } } });
+    const createdOrders: string[] = [];
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: createdOrders } } });
+    });
+
+    /** Puts settings rows back exactly as they were, whatever the test changed. */
+    async function snapshot(prefixes: string[]) {
+      const rows = await prisma.setting.findMany({
+        where: { OR: prefixes.map((p) => ({ key: { startsWith: p } })) },
+      });
+      return async () => {
+        await prisma.setting.deleteMany({
+          where: { OR: prefixes.map((p) => ({ key: { startsWith: p } })) },
+        });
+        for (const r of rows)
+          await prisma.setting.create({
+            data: { key: r.key, value: r.value as never, encrypted: r.encrypted },
+          });
+      };
+    }
+
+    async function placeOrder(
+      m: Awaited<ReturnType<typeof load>>,
+      tag: string,
+      now = new Date('2026-12-14T08:00:00Z'),
+    ) {
+      const token = m.cart.newCartToken();
+      await m.cart.addToCart(
+        token,
+        'ro',
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+        1,
+      );
+      const r = await m.place.placeOrder({
+        token,
+        locale: 'ro',
+        vatNote: '',
+        now,
+        data: {
+          firstName: 'Set',
+          lastName: `Tings${RUN}${tag}`,
+          phone: '+40723000222',
+          email: `set-${RUN}-${tag}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Test 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+      });
+      if (!r.ok) throw new Error(r.code);
+      const o = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      createdOrders.push(o.id);
+      return o;
+    }
+
+    it('stores the store and seller data, reads them back with fallbacks, and audits the change', async () => {
+      const m = await load();
+      const restore = await snapshot(['store.', 'seller.']);
+      try {
+        const admin = await adminId();
+        const { data } = m.form.validateStoreForm({
+          brandName: `Zelia ${RUN}`,
+          siteUrl: 'https://shop.example.ro/',
+          contactEmail: 'Info@Example.ro',
+          contactPhone: '+40 721 000 111',
+          sellerName: 'Nagy Zsolt EV',
+          sellerAddress: 'H-1011 Budapest, Fő utca 1.',
+          sellerTaxId: 'HU12345678',
+          sellerVatId: '',
+          sellerExId: 'EX1234',
+          sellerEprNumber: '',
+        });
+        await m.saveStore(admin, data!);
+        const info = await m.store.getStoreInfo();
+        expect(info).toMatchObject({
+          brandName: `Zelia ${RUN}`,
+          siteUrl: 'https://shop.example.ro',
+          contactEmail: 'info@example.ro',
+          seller: { name: 'Nagy Zsolt EV', exId: 'EX1234', vatId: '' },
+        });
+        // an empty optional field removes the row instead of storing ""
+        expect(await rowsOf(['seller.vatId', 'seller.eprNumber'])).toEqual([]);
+        const audit = await prisma.auditLog.findFirstOrThrow({
+          where: { action: 'settings.store', adminUserId: admin },
+          orderBy: { createdAt: 'desc' },
+        });
+        expect(JSON.stringify(audit.after)).toContain(`Zelia ${RUN}`);
+        const view = await m.getSettingsView();
+        expect(view.store.sellerName).toBe('Nagy Zsolt EV');
+      } finally {
+        await restore();
+      }
+    });
+
+    it('a VAT mode change only affects new orders: placed orders keep their snapshot', async () => {
+      const m = await load();
+      const restore = await snapshot(['vat.']);
+      try {
+        const admin = await adminId();
+        const before = await placeOrder(m, 'vat-a');
+        expect(before).toMatchObject({ vatMode: 'HU_SUBJECT_EXEMPT', vatIncludedBani: 0 });
+
+        const { data } = m.form.validateVatForm({
+          mode: 'OSS_RO_21',
+          ratePercent: '21',
+          noteRo: 'Prețul include TVA 21%.',
+          noteHu: '',
+          noteEn: '',
+        });
+        await m.saveVat(admin, data!);
+        const after = await placeOrder(m, 'vat-b');
+        expect(after).toMatchObject({ vatMode: 'OSS_RO_21', vatRateBps: 2100 });
+        expect(after.vatIncludedBani).toBeGreaterThan(0);
+
+        const reread = await prisma.order.findUniqueOrThrow({ where: { id: before.id } });
+        expect(reread).toMatchObject({
+          vatMode: 'HU_SUBJECT_EXEMPT',
+          vatIncludedBani: 0,
+          vatRateBps: before.vatRateBps,
+          vatNote: before.vatNote,
+          totalBani: before.totalBani,
+        });
+      } finally {
+        await restore();
+      }
+    });
+
+    it('encrypts the secrets: never in clear text in the database or in the form view; Stripe and SMTP follow them', async () => {
+      const m = await load();
+      const restore = await snapshot(['stripe.', 'mail.']);
+      try {
+        const admin = await adminId();
+        const secretKey = 'sk_test_' + 'A1b2C3d4'.repeat(4);
+        await m.saveStripe(admin, { secretKey, webhookSecret: 'whsec_' + 'z9Y8x7W6'.repeat(4) });
+        const [row] = await rowsOf(['stripe.secretKey']);
+        expect(row?.encrypted).toBe(true);
+        expect(JSON.stringify(row?.value)).not.toContain('A1b2C3d4');
+        expect(await m.store.getSecret('stripe.secretKey')).toBe(secretKey);
+        const view = await m.getSettingsView();
+        expect(view.stripe).toEqual({ secretKeySet: true, webhookSecretSet: true });
+        expect(JSON.stringify(view)).not.toContain('A1b2C3d4');
+        // the audit log shows that a secret changed, not what it is
+        const audit = await prisma.auditLog.findFirstOrThrow({
+          where: { action: 'settings.stripe' },
+          orderBy: { createdAt: 'desc' },
+        });
+        expect(JSON.stringify(audit)).not.toContain('A1b2C3d4');
+        // the payment adapter is now the real Stripe one
+        expect((await m.payments.getPaymentProvider())?.kind).toBe('stripe');
+        // an empty field keeps the key; clearing removes it, and the mock (non-production) returns
+        await m.saveStripe(admin, { secretKey: null, webhookSecret: null });
+        expect(await m.store.getSecret('stripe.secretKey')).toBe(secretKey);
+        expect(await m.clearSecret(admin, 'stripe.secretKey')).toBe(true);
+        expect(await m.clearSecret(admin, 'store.brandName')).toBe(false);
+        expect((await m.payments.getPaymentProvider())?.kind).toBe('mock');
+
+        // SMTP: with a host the transport is SMTP, with the sender and the silent copy from the settings
+        const { data } = m.form.validateEmailForm({
+          host: 'smtp.example.ro',
+          port: '587',
+          user: 'mailer',
+          password: 'smtp-pass-123',
+          from: 'Zelia <shop@example.ro>',
+          bcc: 'owner@example.ro',
+        });
+        await m.saveEmail(admin, data!);
+        const setup = await m.mail.resolveMail('Zelia');
+        expect(setup.transport?.kind).toBe('smtp');
+        expect(setup).toMatchObject({ from: 'Zelia <shop@example.ro>', bcc: 'owner@example.ro' });
+        expect((await rowsOf(['mail.password']))[0]?.encrypted).toBe(true);
+        expect(JSON.stringify(await rowsOf(['mail.password']))).not.toContain('smtp-pass-123');
+        expect((await m.getSettingsView()).email).toMatchObject({
+          host: 'smtp.example.ro',
+          passwordSet: true,
+        });
+      } finally {
+        await restore();
+      }
+      expect((await (await load()).mail.resolveMail('Zelia')).transport?.kind).toBe('mock');
+    });
+
+    it('shipping and payment methods: edits reach the checkout; the last enabled method cannot be switched off', async () => {
+      const m = await load();
+      const ship = await prisma.shippingMethod.findFirstOrThrow({
+        where: { code: 'courier' },
+        include: { translations: true },
+      });
+      const original = (await m.getSettingsView()).shipping.find((x) => x.id === ship.id)!.input;
+      try {
+        const admin = await adminId();
+        const input = {
+          ...original,
+          price: '24,50',
+          freeOver: '250',
+          cutoffTime: '14:30',
+          nameHu: '',
+          enabled: true,
+        };
+        const { data } = m.form.validateShippingMethodForm(input);
+        expect(await m.saveShippingMethod(admin, ship.id, data!)).toEqual({ ok: true });
+        const checkout = await m.options.getCheckoutOptions('hu');
+        const opt = checkout.shippingOptions.find((o) => o.code === 'courier')!;
+        expect(opt).toMatchObject({ priceBani: 2450, freeOverBani: 25000 });
+        // no Hungarian name any more → the Romanian one is shown
+        expect(opt.name).toBe(original.nameRo);
+        expect(
+          (await prisma.shippingMethod.findUniqueOrThrow({ where: { id: ship.id } })).cutoffTime,
+        ).toBe('14:30');
+        expect(await m.store.getFreeShippingThresholdBani()).toBe(25000);
+
+        const off = m.form.validateShippingMethodForm({ ...input, enabled: false }).data!;
+        expect(await m.saveShippingMethod(admin, ship.id, off)).toEqual({
+          ok: false,
+          code: 'last_enabled',
+        });
+        expect(await m.saveShippingMethod(admin, 'nope', data!)).toEqual({
+          ok: false,
+          code: 'not_found',
+        });
+
+        // payment options: the card can be switched off while cash on delivery stays; both off is refused
+        const view = await m.getSettingsView();
+        const card = view.payments.find((p) => p.method === 'CARD')!;
+        const cod = view.payments.find((p) => p.method === 'COD')!;
+        const toggle = (p: typeof card, enabled: boolean) =>
+          m.form.validatePaymentOptionForm({ ...p.input, enabled }).data!;
+        expect(await m.savePaymentOption(admin, card.id, toggle(card, false))).toEqual({
+          ok: true,
+        });
+        expect(
+          (await m.options.getCheckoutOptions('ro')).paymentOptions.map((p) => p.method),
+        ).toEqual(['COD']);
+        expect(await m.savePaymentOption(admin, cod.id, toggle(cod, false))).toEqual({
+          ok: false,
+          code: 'last_enabled',
+        });
+        expect(await m.savePaymentOption(admin, card.id, toggle(card, true))).toEqual({ ok: true });
+      } finally {
+        await prisma.shippingMethod.update({
+          where: { id: ship.id },
+          data: {
+            priceBani: ship.priceBani,
+            freeOverBani: ship.freeOverBani,
+            cutoffTime: ship.cutoffTime,
+            enabled: true,
+          },
+        });
+        for (const t of ship.translations)
+          await prisma.shippingMethodTranslation.upsert({
+            where: { methodId_locale: { methodId: ship.id, locale: t.locale } },
+            create: t,
+            update: { name: t.name, description: t.description },
+          });
+        await prisma.paymentOption.updateMany({ data: { enabled: true } });
+      }
+    });
+
+    it('holidays move the delivery date; the limited-stock threshold is a setting', async () => {
+      const m = await load();
+      const restore = await snapshot(['delivery.', 'stock.']);
+      try {
+        const admin = await adminId();
+        const normal = await placeOrder(m, 'hol-a');
+        const { data } = m.form.validateMiscForm({
+          holidays: '2026-12-15\n2026-12-16',
+          limitedThreshold: '7',
+        });
+        await m.saveMisc(admin, data!);
+        expect(await m.store.getHolidays()).toEqual(['2026-12-15', '2026-12-16']);
+        expect(await m.store.getLimitedStockThreshold()).toBe(7);
+        const shifted = await placeOrder(m, 'hol-b');
+        expect(shifted.expectedDeliveryDate!.getTime()).toBeGreaterThan(
+          normal.expectedDeliveryDate!.getTime(),
+        );
+      } finally {
+        await restore();
+      }
+      expect(await (await load()).store.getLimitedStockThreshold()).toBe(3);
+    });
+
+    it('exchange rates: BNR file is stored, a broken file changes nothing, a manual rate drives the margin', async () => {
+      const m = await load();
+      const restore = await snapshot(['fx.', 'pricing.']);
+      const day = '2031-03-07';
+      const xml = `<DataSet><Body><Cube date="${day}"><Rate currency="EUR">5.1000</Rate><Rate currency="HUF" multiplier="100">1.3000</Rate></Cube></Body></DataSet>`;
+      const ok = async () => ({ ok: true, status: 200, text: async () => xml });
+      try {
+        const admin = await adminId();
+        const r = await m.refreshRates(admin, ok);
+        expect(r).toMatchObject({ ok: true });
+        const stored = await prisma.exchangeRate.findMany({
+          where: { date: new Date(`${day}T00:00:00Z`), source: 'bnr' },
+        });
+        expect(stored.map((x) => x.pair).sort()).toEqual(['EUR_HUF', 'EUR_RON', 'HUF_RON']);
+        // idempotent per day
+        await m.refreshRates(admin, ok);
+        expect(
+          await prisma.exchangeRate.count({
+            where: { date: new Date(`${day}T00:00:00Z`), source: 'bnr' },
+          }),
+        ).toBe(3);
+        // with the BNR source the newest BNR rate (0.013 RON/HUF) is the price basis
+        expect((await m.pricing.getPricingSettings()).rateMicro).toBe(13000);
+
+        const broken = async () => ({
+          ok: true,
+          status: 200,
+          text: async () => '<html>oops</html>',
+        });
+        expect(await m.refreshRates(admin, broken)).toEqual({ ok: false, reason: 'invalid_file' });
+        const down = async () => {
+          throw new Error('ECONNREFUSED');
+        };
+        expect(await m.refreshRates(admin, down)).toEqual({ ok: false, reason: 'unavailable' });
+        const notOk = async () => ({ ok: false, status: 503, text: async () => '' });
+        expect(await m.refreshRates(admin, notOk)).toEqual({ ok: false, reason: 'unavailable' });
+
+        const { data } = m.form.validatePricingForm({
+          marginPercent: '50',
+          minMarginPercent: '25',
+          rounding: '00',
+          costBasis: 'net',
+          fxSource: 'MANUAL',
+          manualHufRon: '0,02',
+          manualEurRon: '5,2',
+        });
+        await m.savePricing(admin, data!);
+        expect(await m.pricing.getPricingSettings()).toMatchObject({
+          marginPercent: 50,
+          minMarginPercent: 25,
+          rounding: '00',
+          costBasis: 'net',
+          rateMicro: 20000,
+        });
+        expect((await m.getSettingsView()).pricing).toMatchObject({
+          fxSource: 'MANUAL',
+          manualHufRon: '0,02',
+        });
+      } finally {
+        await prisma.exchangeRate.deleteMany({ where: { date: new Date(`${day}T00:00:00Z`) } });
+        await prisma.exchangeRate.deleteMany({
+          where: {
+            source: 'manual',
+            date: new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z'),
+            rate: { in: [0.02, 5.2, 5.2 / 0.02] },
+          },
+        });
+        await restore();
+      }
+    });
+
+    it('cabin sizes can be created, edited and deleted', async () => {
+      const m = await load();
+      const admin = await adminId();
+      const input = {
+        airline: `Test Air ${RUN}`,
+        bagType: 'cabină',
+        heightCm: '55',
+        widthCm: '40',
+        depthCm: '20',
+        weightKg: '',
+        enabled: true,
+      };
+      const created = await m.saveCabin(admin, null, m.form.validateCabinForm(input).data!);
+      expect(created.ok).toBe(true);
+      const id = (created as { id: string }).id;
+      try {
+        expect(await prisma.airlineCabinSize.findUniqueOrThrow({ where: { id } })).toMatchObject({
+          airline: `Test Air ${RUN}`,
+          maxHeightCm: 55,
+          maxWeightKg: null,
+        });
+        await m.saveCabin(
+          admin,
+          id,
+          m.form.validateCabinForm({ ...input, heightCm: '56,5', weightKg: '8', enabled: false })
+            .data!,
+        );
+        expect(await prisma.airlineCabinSize.findUniqueOrThrow({ where: { id } })).toMatchObject({
+          maxHeightCm: 56.5,
+          maxWeightKg: 8,
+          enabled: false,
+        });
+        expect(await m.saveCabin(admin, 'missing', m.form.validateCabinForm(input).data!)).toEqual({
+          ok: false,
+          code: 'not_found',
+        });
+      } finally {
+        expect(await m.deleteCabin(admin, id)).toEqual({ ok: true });
+      }
+      expect(await m.deleteCabin(admin, id)).toEqual({ ok: false, code: 'not_found' });
+    });
+  });
 });

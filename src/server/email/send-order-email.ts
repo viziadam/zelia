@@ -1,19 +1,19 @@
 import type { Prisma } from '@/generated/prisma/client';
 import { renderOrderEmail, type OrderEmailData, type OrderEmailKind } from '@/domain/order-email';
 import { DEFAULT_LOCALE, routing, type AppLocale } from '@/i18n/routing';
-import { getBrandName, getSiteUrl } from '@/lib/shop-settings';
+import { getStoreInfo } from '@/server/store-settings';
 import { prisma } from '@/server/db';
 import { STATIC_PAGE_SLUGS } from '@/data/static-pages';
 import { emailColors, emailTranslator } from './shared';
-import { getEmailTransport, getMailFrom } from './transport';
+import { resolveMail } from './transport';
 
 /** Absolute URL of a static page (framework-free, so it also works outside a request, e.g. in the worker). */
-const pageUrl = (locale: AppLocale, key: 'withdrawal' | 'returns'): string => {
+const pageUrl = (base: string, locale: AppLocale, key: 'withdrawal' | 'returns'): string => {
   const segment = routing.pathnames['/pages/[slug]'][locale].replace(
     '[slug]',
     STATIC_PAGE_SLUGS[key][locale],
   );
-  return getSiteUrl() + (locale === DEFAULT_LOCALE ? '' : `/${locale}`) + segment;
+  return base + (locale === DEFAULT_LOCALE ? '' : `/${locale}`) + segment;
 };
 
 export type SendResult = 'sent' | 'skipped' | 'failed';
@@ -89,11 +89,11 @@ export async function sendOrderEmail(
       trackingNumber: order.trackingNumber,
       trackingUrl: order.trackingUrl,
     };
-    const brand = getBrandName();
+    const { brandName: brand, siteUrl } = await getStoreInfo();
     const mail = renderOrderEmail(kind, data, {
       brand,
-      withdrawalFormUrl: pageUrl(locale, 'withdrawal'),
-      returnsUrl: pageUrl(locale, 'returns'),
+      withdrawalFormUrl: pageUrl(siteUrl, locale, 'withdrawal'),
+      returnsUrl: pageUrl(siteUrl, locale, 'returns'),
       t: emailTranslator(locale),
       formatDate: (iso) =>
         new Intl.DateTimeFormat(locale, {
@@ -105,7 +105,7 @@ export async function sendOrderEmail(
       colors: emailColors,
     });
 
-    const transport = getEmailTransport();
+    const { transport, from, bcc } = await resolveMail(brand);
     let status: 'sent' | 'failed' = 'sent';
     let detail: string | null = null;
     if (!transport) {
@@ -115,7 +115,8 @@ export async function sendOrderEmail(
       try {
         await transport.send({
           to: order.email,
-          from: getMailFrom(brand),
+          from,
+          ...(bcc ? { bcc } : {}),
           subject: mail.subject,
           html: mail.html,
           text: mail.text,

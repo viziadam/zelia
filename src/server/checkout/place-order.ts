@@ -8,6 +8,7 @@ import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { prisma } from '@/server/db';
 import { asInt, getSettings } from '@/server/settings';
+import { getHolidays } from '@/server/store-settings';
 
 export type PlaceOrderFailure =
   'empty_cart' | 'cart_issues' | 'invalid_shipping' | 'invalid_payment' | 'conflict';
@@ -108,6 +109,7 @@ export async function placeOrder(args: {
         handlingDays: method.handlingDays,
         minDays: method.minDays,
         maxDays: method.maxDays,
+        holidays: await getHolidays(),
       });
 
       // Claim the cart: a concurrent submit of the same cart finds it gone and fails.

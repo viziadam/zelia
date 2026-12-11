@@ -162,3 +162,11 @@ SCREENSHOT_TARGETS['S1.13'] = [
   { path: '/admin/orders?q=shot', name: 'admin-orders', auth: 'admin' },
   { path: '/admin/search?q=Popa', name: 'admin-search', auth: 'admin' },
 ];
+
+SCREENSHOT_TARGETS['S1.14'] = ['store', 'vat', 'shipping', 'pricing', 'cabin', 'email'].map(
+  (tab) => ({
+    path: `/admin/settings/${tab}`,
+    name: `admin-settings-${tab}`,
+    auth: 'admin' as const,
+  }),
+);

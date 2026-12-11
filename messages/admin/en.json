@@ -715,5 +715,178 @@
     "customers": "Customers",
     "limited": "At most {count} results are shown; narrow the search.",
     "customerOrders": "{count, plural, one {# order} other {# orders}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "saved": "Settings saved.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "hasErrors": "Please fix the highlighted fields.",
+    "secretSet": "Set – type a new value to replace it.",
+    "secretNotSet": "Not set.",
+    "secretClear": "Remove",
+    "secretCleared": "The secret value was removed.",
+    "tabs": {
+      "store": "Store and seller",
+      "vat": "VAT",
+      "shipping": "Shipping and payment",
+      "pricing": "Pricing and exchange rate",
+      "cabin": "Cabin sizes",
+      "email": "E-mail"
+    },
+    "store": {
+      "shop": "Store",
+      "shopHint": "The name and domain appear in the shop, in e-mails and in search-engine data.",
+      "brandName": "Store name",
+      "siteUrl": "Domain (full address)",
+      "siteUrlHint": "For example https://www.example.ro – without a path.",
+      "contactEmail": "Contact e-mail",
+      "contactPhone": "Contact phone",
+      "seller": "Seller details",
+      "sellerHint": "Shown in the footer and on invoices.",
+      "sellerName": "Seller name",
+      "sellerAddress": "Seller address",
+      "sellerTaxId": "Tax number",
+      "sellerVatId": "EU VAT number",
+      "sellerVatIdHint": "If any.",
+      "sellerExId": "EX identifier",
+      "sellerExIdHint": "Romanian SME-exemption identifier, if any.",
+      "sellerEprNumber": "EPR registration number"
+    },
+    "vat": {
+      "title": "VAT mode",
+      "onlyNewOrders": "A change only affects new orders: placed orders keep their own VAT mode and rate.",
+      "mode": "VAT mode",
+      "rate": "VAT rate (%)",
+      "rateHint": "Only used in the “prices include VAT” mode.",
+      "modes": {
+        "HU_SUBJECT_EXEMPT": "Small-business exempt (HU)",
+        "EU_SME_CROSS_BORDER": "EU SME exemption (EX)",
+        "OSS_RO_21": "OSS – Romanian VAT"
+      },
+      "modeHelp": {
+        "HU_SUBJECT_EXEMPT": "prices without VAT; up to EUR 10,000 of EU distance sales a year.",
+        "EU_SME_CROSS_BORDER": "prices without VAT, with the text below and the EX identifier.",
+        "OSS_RO_21": "prices include Romanian VAT; VAT per line on the invoice."
+      },
+      "notes": "Product page and invoice note",
+      "notesHint": "Leave empty to show the default text.",
+      "noteRo": "Note – Romanian",
+      "noteHu": "Note – Hungarian",
+      "noteEn": "Note – English"
+    },
+    "pricing": {
+      "title": "Pricing rules",
+      "hint": "The price of new products is calculated from the supplier price and the margin.",
+      "margin": "Default margin (%)",
+      "minMargin": "Minimum margin (%)",
+      "rounding": "Rounding",
+      "rounding99": "to …,99",
+      "rounding00": "to whole lei",
+      "roundingNone": "none",
+      "costBasis": "Cost basis",
+      "costBasisHint": "Gross: the supplier price with VAT is the cost (a VAT-exempt seller cannot deduct VAT).",
+      "costGross": "Gross supplier price",
+      "costNet": "Net supplier price"
+    },
+    "fx": {
+      "title": "Exchange rate",
+      "hint": "Supplier prices are in forints; this converts them to lei for the margin calculation.",
+      "source": "Rate source",
+      "bnr": "BNR daily rate",
+      "manual": "Manual value",
+      "manualHuf": "1 HUF = … RON",
+      "manualHufHint": "For example 0.0128",
+      "manualEur": "1 EUR = … RON",
+      "latest": "Latest BNR rate ({date}): 1 EUR = {eur} RON, 100 HUF = {huf} RON.",
+      "noBnr": "No BNR rate has been downloaded yet.",
+      "refresh": "Download BNR rate now",
+      "refreshed": "BNR rate downloaded ({date})."
+    },
+    "shipping": {
+      "method": "Shipping method",
+      "hint": "If the Hungarian/English name is left empty, the Romanian one is shown.",
+      "nameRo": "Name – Romanian",
+      "nameHu": "Name – Hungarian",
+      "nameEn": "Name – English",
+      "descriptionRo": "Description – Romanian",
+      "descriptionHu": "Description – Hungarian",
+      "descriptionEn": "Description – English",
+      "price": "Price (lei)",
+      "freeOver": "Free from (lei)",
+      "freeOverHint": "Empty: no free shipping.",
+      "codFee": "Cash-on-delivery fee (lei)",
+      "minDays": "Fewest working days",
+      "maxDays": "Most working days",
+      "handlingDays": "Handling working days",
+      "handlingHint": "Time needed before dispatch.",
+      "cutoff": "Cut-off time",
+      "cutoffHint": "HH:MM – orders after it count from the next working day.",
+      "enabled": "Available at checkout"
+    },
+    "payment": {
+      "method": "Payment method",
+      "fee": "Fee (lei)",
+      "feeHint": "The cash-on-delivery surcharge.",
+      "enabled": "Available at checkout"
+    },
+    "stripe": {
+      "title": "Stripe keys",
+      "hint": "Stored encrypted and never sent to the browser. Without a key, card payment is unavailable.",
+      "secretKey": "Secret key (sk_…)",
+      "webhookSecret": "Webhook signing secret (whsec_…)"
+    },
+    "misc": {
+      "title": "Holidays and stock hint",
+      "hint": "Holidays do not count as working days in delivery estimates.",
+      "holidays": "Holidays",
+      "holidaysHint": "One date per line, as YYYY-MM-DD.",
+      "limited": "“Limited stock” threshold (pcs)",
+      "limitedHint": "At or below this many pieces a product shows “limited stock”."
+    },
+    "cabin": {
+      "title": "Airline cabin sizes",
+      "hint": "The product-page cabin checker uses these to say whether a suitcase fits.",
+      "airline": "Airline",
+      "bagType": "Bag type",
+      "height": "Height (cm)",
+      "width": "Width (cm)",
+      "depth": "Depth (cm)",
+      "weight": "Max. weight (kg)",
+      "enabled": "Active",
+      "add": "Add",
+      "addTitle": "New row",
+      "delete": "Delete",
+      "confirmDelete": "Delete this row?",
+      "deleted": "The row was deleted."
+    },
+    "email": {
+      "title": "Sending e-mail",
+      "hint": "With no SMTP host here, the environment setting applies.",
+      "host": "SMTP server",
+      "port": "Port",
+      "portHint": "465 = encrypted connection, 587 = STARTTLS",
+      "user": "Username",
+      "password": "Password",
+      "from": "Sender",
+      "fromHint": "For example: Shop <orders@example.ro>",
+      "bcc": "Copy recipient",
+      "bccHint": "A silent copy of every customer e-mail goes here."
+    },
+    "fieldError": {
+      "required": "Required.",
+      "too_long": "Too long.",
+      "invalid": "Invalid value.",
+      "out_of_range": "The value is outside the allowed range.",
+      "min_above_margin": "The minimum cannot be higher than the default margin.",
+      "min_above_max": "The fewest cannot be more than the most."
+    },
+    "error": {
+      "not_found": "The item was not found.",
+      "last_enabled": "At least one method must stay enabled.",
+      "invalid": "Invalid request.",
+      "unavailable": "The BNR server is not reachable right now.",
+      "invalid_file": "The downloaded file is not a usable BNR rates file."
+    }
   }
 }

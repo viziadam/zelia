@@ -50,7 +50,7 @@ export async function placeOrderAction(
     locale,
     data,
     vatNote,
-    cardEnabled: isCardPaymentEnabled(),
+    cardEnabled: await isCardPaymentEnabled(),
     customerId: (await getCurrentCustomer())?.id ?? null,
   });
   if (!result.ok) return { ok: false, errors: {}, failure: result.code };

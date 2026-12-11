@@ -388,7 +388,7 @@ export async function refundOrder(
   const state = toState(order);
   const decision = decideRefund(state, amountBani);
   if (!decision.ok) return { ok: false, code: 'refund_invalid', reason: decision.reason };
-  const provider = getPaymentProvider();
+  const provider = await getPaymentProvider();
   if (!provider || !order.stripePaymentIntentId) return { ok: false, code: 'provider_unavailable' };
 
   let refundId: string;

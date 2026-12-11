@@ -715,5 +715,178 @@
     "customers": "Vásárlók",
     "limited": "Legfeljebb {count} találat jelenik meg; szűkítsd a keresést.",
     "customerOrders": "{count, plural, one {# rendelés} other {# rendelés}}"
+  },
+  "settings": {
+    "title": "Beállítások",
+    "saved": "A beállítások mentve.",
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "hasErrors": "Javítsd a jelölt mezőket.",
+    "secretSet": "Beállítva – új érték beírásával lecserélhető.",
+    "secretNotSet": "Nincs beállítva.",
+    "secretClear": "Törlés",
+    "secretCleared": "A titkos érték törölve.",
+    "tabs": {
+      "store": "Bolt és eladó",
+      "vat": "Áfa",
+      "shipping": "Szállítás és fizetés",
+      "pricing": "Árazás és árfolyam",
+      "cabin": "Kabinméretek",
+      "email": "E-mail"
+    },
+    "store": {
+      "shop": "Bolt",
+      "shopHint": "A név és a domain a webshopban, az e-mailekben és a keresőknek szánt adatokban jelenik meg.",
+      "brandName": "Bolt neve",
+      "siteUrl": "Domain (teljes cím)",
+      "siteUrlHint": "Például https://www.pelda.ro – útvonal nélkül.",
+      "contactEmail": "Kapcsolati e-mail",
+      "contactPhone": "Kapcsolati telefon",
+      "seller": "Az eladó adatai",
+      "sellerHint": "A láblécben és a számlán jelennek meg.",
+      "sellerName": "Az eladó neve",
+      "sellerAddress": "Az eladó címe",
+      "sellerTaxId": "Adószám",
+      "sellerVatId": "Közösségi adószám",
+      "sellerVatIdHint": "Ha van.",
+      "sellerExId": "EX azonosító",
+      "sellerExIdHint": "Román SME-mentességi azonosító, ha van.",
+      "sellerEprNumber": "EPR-regisztrációs szám"
+    },
+    "vat": {
+      "title": "Áfa-mód",
+      "onlyNewOrders": "A módosítás csak az új rendelésekre hat: a leadott rendelések megőrzik a saját áfa-módjukat és kulcsukat.",
+      "mode": "Áfa-mód",
+      "rate": "Áfakulcs (%)",
+      "rateHint": "Csak az „Árak 21% áfát tartalmaznak” módban számít.",
+      "modes": {
+        "HU_SUBJECT_EXEMPT": "Alanyi adómentes (HU)",
+        "EU_SME_CROSS_BORDER": "Uniós SME-mentesség (EX)",
+        "OSS_RO_21": "OSS – román áfa"
+      },
+      "modeHelp": {
+        "HU_SUBJECT_EXEMPT": "áfa nélküli árak; évi 10 000 EUR uniós távértékesítésig.",
+        "EU_SME_CROSS_BORDER": "áfa nélküli árak, a lent megadott szöveggel és az EX azonosítóval.",
+        "OSS_RO_21": "az ár tartalmazza a román áfát; a számlán soronkénti áfa."
+      },
+      "notes": "Termékoldali és számlamegjegyzés",
+      "notesHint": "Üresen hagyva az alapértelmezett szöveg jelenik meg.",
+      "noteRo": "Megjegyzés – román",
+      "noteHu": "Megjegyzés – magyar",
+      "noteEn": "Megjegyzés – angol"
+    },
+    "pricing": {
+      "title": "Árazási szabályok",
+      "hint": "Az új termékek ára a beszállítói árból és az árrésből számolódik.",
+      "margin": "Alap árrés (%)",
+      "minMargin": "Minimális árrés (%)",
+      "rounding": "Kerekítés",
+      "rounding99": "…,99-re",
+      "rounding00": "egész lejre",
+      "roundingNone": "nincs",
+      "costBasis": "Költségalap",
+      "costBasisHint": "Bruttó: az áfás beszállítói ár a költség (alanyi adómentes eladó nem vonhat le áfát).",
+      "costGross": "Bruttó beszállítói ár",
+      "costNet": "Nettó beszállítói ár"
+    },
+    "fx": {
+      "title": "Árfolyam",
+      "hint": "A beszállítói árak forintban vannak, az árrés számolása ezt váltja lejre.",
+      "source": "Árfolyamforrás",
+      "bnr": "BNR napi árfolyam",
+      "manual": "Kézi érték",
+      "manualHuf": "1 HUF = … RON",
+      "manualHufHint": "Például 0,0128",
+      "manualEur": "1 EUR = … RON",
+      "latest": "Legutóbbi BNR árfolyam ({date}): 1 EUR = {eur} RON, 100 HUF = {huf} RON.",
+      "noBnr": "Még nincs letöltött BNR árfolyam.",
+      "refresh": "BNR árfolyam letöltése most",
+      "refreshed": "A BNR árfolyam letöltve ({date})."
+    },
+    "shipping": {
+      "method": "Szállítási mód",
+      "hint": "A név üresen hagyott magyar/angol változat helyett a román jelenik meg.",
+      "nameRo": "Név – román",
+      "nameHu": "Név – magyar",
+      "nameEn": "Név – angol",
+      "descriptionRo": "Leírás – román",
+      "descriptionHu": "Leírás – magyar",
+      "descriptionEn": "Leírás – angol",
+      "price": "Díj (lei)",
+      "freeOver": "Ingyenes ettől (lei)",
+      "freeOverHint": "Üresen: nincs ingyenes szállítás.",
+      "codFee": "Utánvét díja (lei)",
+      "minDays": "Legkevesebb munkanap",
+      "maxDays": "Legtöbb munkanap",
+      "handlingDays": "Előkészítési munkanap",
+      "handlingHint": "A feladásig szükséges idő.",
+      "cutoff": "Zárási időpont",
+      "cutoffHint": "ÓÓ:PP – ennek leadása után egy munkanappal későbbről számol.",
+      "enabled": "Engedélyezve a pénztárban"
+    },
+    "payment": {
+      "method": "Fizetési mód",
+      "fee": "Díj (lei)",
+      "feeHint": "Az utánvét felára.",
+      "enabled": "Engedélyezve a pénztárban"
+    },
+    "stripe": {
+      "title": "Stripe kulcsok",
+      "hint": "Titkosítva tárolódnak, a kliensnek soha nem jutnak el. Kulcs nélkül a kártyás fizetés nem érhető el.",
+      "secretKey": "Titkos kulcs (sk_…)",
+      "webhookSecret": "Webhook aláírási kulcs (whsec_…)"
+    },
+    "misc": {
+      "title": "Ünnepnapok és készletjelzés",
+      "hint": "Az ünnepnapok nem számítanak munkanapnak a kézbesítési becslésben.",
+      "holidays": "Ünnepnapok",
+      "holidaysHint": "Egy sorban egy dátum, ÉÉÉÉ-HH-NN formában.",
+      "limited": "„Korlátozott készlet” küszöb (db)",
+      "limitedHint": "Ennyi vagy kevesebb darabnál a termék „korlátozott készlet” jelzést kap."
+    },
+    "cabin": {
+      "title": "Légitársasági kabinméretek",
+      "hint": "A termékoldali kabin-ellenőrző ezek alapján mondja meg, hogy a bőrönd felvihető-e.",
+      "airline": "Légitársaság",
+      "bagType": "Csomag típusa",
+      "height": "Magasság (cm)",
+      "width": "Szélesség (cm)",
+      "depth": "Mélység (cm)",
+      "weight": "Max. súly (kg)",
+      "enabled": "Aktív",
+      "add": "Hozzáadás",
+      "addTitle": "Új sor",
+      "delete": "Törlés",
+      "confirmDelete": "Biztosan törlöd?",
+      "deleted": "A sor törölve."
+    },
+    "email": {
+      "title": "E-mail küldés",
+      "hint": "Üresen hagyott SMTP-kiszolgálónál a környezeti beállítás érvényes.",
+      "host": "SMTP-kiszolgáló",
+      "port": "Port",
+      "portHint": "465 = titkosított kapcsolat, 587 = STARTTLS",
+      "user": "Felhasználónév",
+      "password": "Jelszó",
+      "from": "Feladó",
+      "fromHint": "Például: Bolt <rendeles@pelda.ro>",
+      "bcc": "Másolat címzett",
+      "bccHint": "Minden vásárlói levélről rejtett másolat megy ide."
+    },
+    "fieldError": {
+      "required": "Kötelező.",
+      "too_long": "Túl hosszú.",
+      "invalid": "Érvénytelen érték.",
+      "out_of_range": "Az érték a megengedett tartományon kívül van.",
+      "min_above_margin": "A minimum nem lehet nagyobb az alap árrésnél.",
+      "min_above_max": "A legkevesebb nem lehet több a legtöbbnél."
+    },
+    "error": {
+      "not_found": "A tétel nem található.",
+      "last_enabled": "Legalább egy módnak engedélyezve kell maradnia.",
+      "invalid": "Érvénytelen kérés.",
+      "unavailable": "A BNR szervere most nem érhető el.",
+      "invalid_file": "A letöltött fájl nem használható BNR árfolyamfájl."
+    }
   }
 }

@@ -13,6 +13,8 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Feladó e-mail cím/domain (`MAIL_FROM`) és SMTP-szolgáltató – ideiglenesen `no-reply@localhost` és offline mock küldő (csak nem éles módban); élesben `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM` kell (SPF/DKIM a domainen; S1.14-től adminból)
 - Utánvét díja és ingyenes szállítás küszöbe – ideiglenesen 9,99 lei és 300 lei (szállítási mód a seedben; adminból: S1.14)
 - Árrés-számoló költségalapja – ideiglenesen a bruttó beszállítói ár (az egyéni vállalkozó nem vonhat le áfát); a nettóra váltás a `pricing.costBasis` beállítással (S1.14 admin), alapérték 45% árrés / 20% minimum / …,99 kerekítés
+- Árfolyam-forrás – ideiglenesen BNR napi árfolyam (kézi érték is választható: Beállítások → Árazás és árfolyam); MNB nincs bekötve
+- Ünnepnapok listája – üres; a román/magyar munkaszüneti napokat az admin Beállítások → Szállítás és fizetés alatt kell megadni
 
 ## Napló
 
@@ -146,3 +148,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 500 unit/DB (állapotgép 137, lista-szűrők 6, követési adatok 4, Stripe refund 3, DB 10: teljes folyamat, tiltott átmenetek, verseny, követőszám, megjegyzés, kártya-visszatérítés, lista/CSV/keresés), e2e: admin-orders 2 új – zöld; teljes csomag 89 e2e zöld
 - Megnézhető: docs/progress/S1.13/ (rendeléslista, utánvétes és feladott kártyás rendelés részletei, keresés – hu admin, 390 és 1440 px)
 - Nyitott: továbbítás a beszállítónak (S1.15), számla (R3), visszaküldések (RMA) és vásárlói adatlap (S2.9), pontok/kupon visszavonása lemondáskor (S2.x); tömeges rendelésművelet nincs; a lemondás nem szakítja meg a függő Stripe-fizetést (a késői befizetés „visszatérítés szükséges” jelzést kap) – nincs döntésre váró kérdés
+
+## S1.14 – Admin beállítások (2026-12-11)
+- Kész: admin beállítások (6 fül, csak OWNER): bolt és eladó adatai, áfa-mód/kulcs és megjegyzések (csak új rendelésekre hat, a rendelés pillanatképet őriz), szállítási és fizetési módok (díj, ingyenes határ, utánvét-díj, napok, zárási idő, nyelvenkénti név; az utolsó engedélyezett mód nem kapcsolható ki), Stripe-kulcsok és SMTP titkosítva (a böngészőnek csak „beállítva” jelzés megy, törölhető), árrés/kerekítés/költségalap, árfolyam (BNR napi XML letöltés vagy kézi érték), ünnepnapok és „korlátozott készlet” küszöb, légitársasági kabinméretek CRUD; minden mentés auditnaplózott, a titkok `[secret]`-ként
+- Bekötve: fejléc/lábléc/e-mailek/breadcrumb márkanév és domain, ingyenes szállítási sáv, kézbesítési becslés ünnepnapokkal, e-mail és Stripe adapter (beállítás → környezeti változó → mock), BNR-árfolyam az árazásban
+- Tesztek: 533 unit/DB (settings-form 22, BNR 4, DB 7 új), e2e: admin-settings 1 új (szállítási díj, validáció, Stripe-titok nem kerül vissza, áfa-mód + audit) – zöld; teljes csomag 90 e2e zöld
+- Megnézhető: docs/progress/S1.14/ (6 fül, hu admin, 390 és 1440 px)
+- Nyitott: logó/favicon feltöltés még nincs (helyőrző); MNB-árfolyam nincs (BNR + kézi) – TODO(owner-decision) → Döntésre vár; napi BNR-frissítés a háttérfeladattal jön (S1.15)

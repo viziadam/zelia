@@ -144,7 +144,7 @@ export async function forgotPasswordAction(locale: string, email: string): Promi
       to: address,
       locale: lang,
       firstName: reset.customer.firstName,
-      url: absoluteUrl(`${path}?token=${encodeURIComponent(reset.token)}`),
+      url: await absoluteUrl(`${path}?token=${encodeURIComponent(reset.token)}`),
     });
   }
   return { ok: true };

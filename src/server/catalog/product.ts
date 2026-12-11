@@ -10,6 +10,7 @@ import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { prisma } from '@/server/db';
 import { asInt, getSettings } from '@/server/settings';
+import { getHolidays, getLimitedStockThreshold } from '@/server/store-settings';
 import { descendantIds, findTrailById, getCategoryTree, type CategoryView } from './categories';
 import { loadCards, type CardLabels } from './listing';
 
@@ -234,6 +235,7 @@ export const getProductView = cache(
       where: { enabled: true },
       orderBy: { position: 'asc' },
     });
+    const holidays = await getHolidays();
     const delivery =
       ship && available > 0
         ? (() => {
@@ -244,6 +246,7 @@ export const getProductView = cache(
               handlingDays: ship.handlingDays,
               minDays: ship.minDays,
               maxDays: ship.maxDays,
+              holidays,
             });
             return { from: e.from, to: e.to };
           })()
@@ -303,7 +306,7 @@ export const getProductView = cache(
           )?.alt ?? t.name,
       })),
       available,
-      stock: stockStatus(available),
+      stock: stockStatus(available, await getLimitedStockThreshold()),
       delivery,
       colors,
       sizes,

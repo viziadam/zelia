@@ -10,7 +10,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { Topbar } from '@/components/layout/topbar';
 import { RootHtml } from '@/components/root-html';
 import { routing } from '@/i18n/routing';
-import { getBrandName, getFreeShippingThreshold, getSiteUrl } from '@/lib/shop-settings';
+import { getFreeShippingThresholdBani, getStoreInfo } from '@/server/store-settings';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -24,9 +24,10 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const { siteUrl, brandName } = await getStoreInfo();
   return {
-    metadataBase: new URL(getSiteUrl()),
-    title: { default: t('title', { brand: getBrandName() }), template: `%s | ${getBrandName()}` },
+    metadataBase: new URL(siteUrl),
+    title: { default: t('title', { brand: brandName }), template: `%s | ${brandName}` },
     description: t('description'),
   };
 }
@@ -67,7 +68,7 @@ export default async function LocaleLayout({
   );
   const tTop = await getTranslations('topbar');
   const tc = await getTranslations('common');
-  const threshold = Math.round(getFreeShippingThreshold() / 100);
+  const threshold = Math.round((await getFreeShippingThresholdBani()) / 100);
   const topbarMessages = [tTop('freeShipping', { threshold }), tTop('returns')];
 
   return (

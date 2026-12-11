@@ -32,7 +32,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.11 | Admin CSV import/export | kész |
 | S1.12 | Admin kategóriák | kész |
 | S1.13 | Admin rendelések | kész |
-| S1.14 | Admin beállítások | todo |
+| S1.14 | Admin beállítások | kész |
 | S1.15 | Beszállítói továbbítás (Manual + Email adapter) | todo |
 | S1.16 | Jogi minimum | todo |
 | S1.17 | SEO | todo |
@@ -234,3 +234,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/admin/orders.ts` – lista (szűrés/rendezés/lapozás, a rendelés számára, e-mailre, névre, telefonra keres), részletek időréteggel, `changeOrderStatus` (versenyhelyzet ellen `updateMany where status = régi`, `OrderEvent` + `AuditLog`, időbélyegek), követőszám rögzítése (→ `SHIPPED` + `order_shipped` e-mail, későbbi módosításnál újraküldés), lemondás (`order_cancelled` e-mail), belső megjegyzés, visszatérítés (Stripe adapteren át, részleges is), e-mail újraküldése, CSV export; `src/server/admin/search.ts` – globális keresés (rendelések, termékek, vásárlók).
 - UI: `/admin/orders` (szűrősáv, táblázat, lapozás, CSV), `/admin/orders/[id]` (tételek, összegek, címek, fizetés, műveleti panel az engedélyezett átmenetekkel, követőszám űrlap, visszatérítés, megjegyzés, idővonal), felső sáv keresője → `/admin/search`; HU/EN üzenetek. A beszállítónak továbbítás az S1.15, a számla az R3, a visszaküldések/vásárlók az S2.9 része.
 - Teszt: unit (állapotgép minden átmenetre, tiltottak; visszatérítés; szűrők; Stripe refund), DB (átmenet + esemény + e-mail, versenyhelyzet, tiltott átmenet nem ír, követőszám, lemondás, visszatérítés mockkal, keresés), e2e (operátor: rendelés megnyitása, igazolás → követőszám → kézbesítve; lemondás; kártyás visszatérítés; keresés).
+
+### S1.14 – Admin beállítások
+Állapot: kész
+- Domain (teszt előbb): `src/domain/settings-form.ts` – szakaszonkénti ellenőrzés és átalakítás: bolt + eladó adatai (márka, domain, kapcsolat, adószám, EU adószám/EX, EPR), áfa (mód, kulcs %→bps, nyelvenkénti megjegyzés), árazás + árfolyam (árrés, minimum, kerekítés, költségalap, BNR/kézi), szállítási mód (ár, ingyenes küszöb, utánvétdíj, napok, zárási idő, nyelvenkénti név), fizetési mód (be/ki, díj), kabinméret-sor, e-mail (SMTP, feladó, másolat), Stripe-kulcsok, ünnepnapok és „korlátozott készlet” küszöb; `src/domain/bnr.ts` – a BNR napi XML értelmezése (fixture-rel tesztelve).
+- Szerver: `src/server/admin/settings.ts` (olvasás/írás, minden írás `AuditLog`, a titkok AES-GCM-mel titkosítva és soha nem mennek vissza a kliensre), `src/server/fx.ts` (BNR-lekérés adapteren át + kézi árfolyam, `getPricingSettings` ezt használja), `src/server/store-settings.ts` (márka/domain/kapcsolat az adminból, env tartalék); az e-mail- és fizetési adapter a beállításokból (adminban megadott SMTP/Stripe) építkezik, env tartalékkal; ünnepnapok és küszöb a szállítási becslésben / készletjelzésben.
+- UI: `/admin/settings` (csak Tulajdonos) fülekkel: Bolt és eladó, Áfa, Szállítás és fizetés, Árazás és árfolyam, Kabinméretek, E-mail; HU/EN üzenetek; a titkos mezők „beállítva / csere” jelzéssel.
+- Teszt: unit (minden validátor, BNR XML), DB (mentés + audit, titkosítás: nyers érték nincs az adatbázisban és a kliensnek szánt nézetben, **áfa-mód váltása csak az új rendelésekre hat**, ünnepnap eltolja a kézbesítést, kézi árfolyam hat az árrésre, kabinméret CRUD), e2e (tulajdonos módosítja az eladó adatait és a szállítási díjat → látszik a boltban; az operátor nem éri el).

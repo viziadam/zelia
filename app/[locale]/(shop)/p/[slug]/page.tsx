@@ -18,7 +18,7 @@ import { baniToDecimalString, formatRatePercent } from '@/domain/vat';
 import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
-import { getSiteUrl } from '@/lib/shop-settings';
+import { getStoreInfo } from '@/server/store-settings';
 import { getCardLabels } from '@/server/catalog/actions';
 import { findProductBySlug, getProductView, getRelatedCards } from '@/server/catalog/product';
 
@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations('product');
-  const base = getSiteUrl();
+  const base = (await getStoreInfo()).siteUrl;
   const url = `${base}${productPath(locale, p.slug)}`;
   const related = await getRelatedCards(p.id, p.trail, locale, await getCardLabels(locale));
   const pct = p.compareAtBani ? discountPercent(p.compareAtBani, p.priceBani) : 0;

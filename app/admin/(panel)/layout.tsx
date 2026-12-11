@@ -4,7 +4,7 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { canAccess } from '@/domain/admin-permissions';
 import { requireAdmin } from '@/server/admin-guard';
 import { prisma } from '@/server/db';
-import { getBrandName } from '@/lib/shop-settings';
+import { getStoreInfo } from '@/server/store-settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const ordersBadge = await prisma.order.count({ where: { status: { in: ['NEW', 'CONFIRMED'] } } });
   return (
     <AdminShell
-      brand={getBrandName()}
+      brand={(await getStoreInfo()).brandName}
       groups={groups}
       ordersBadge={ordersBadge}
       user={{ name: me.name, email: me.email, role: me.role }}

@@ -1,27 +1,31 @@
+import { sha256Hex } from '@/server/crypto';
+import { SETTING_KEYS as K, getSecret } from '@/server/store-settings';
 import { createMockProvider } from './mock-provider';
 import type { PaymentProvider } from './provider';
 import { createRealStripeClient, createStripeProvider } from './stripe-provider';
 
-let cached: PaymentProvider | null | undefined;
+let cached: { key: string; provider: PaymentProvider } | undefined;
 
 /**
- * Stripe when STRIPE_SECRET_KEY is set; the offline mock outside production; otherwise none, and the
- * checkout offers cash on delivery only. Keys come from the environment (admin settings: S1.14).
+ * Stripe when a secret key is set (admin settings first, then STRIPE_SECRET_KEY); the offline mock
+ * outside production; otherwise none, and the checkout offers cash on delivery only.
  */
-export function getPaymentProvider(): PaymentProvider | null {
-  if (cached !== undefined) return cached;
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (key) {
-    cached = createStripeProvider(
-      createRealStripeClient(key),
-      process.env.STRIPE_WEBHOOK_SECRET ?? '',
-    );
+export async function getPaymentProvider(): Promise<PaymentProvider | null> {
+  const secretKey = (await getSecret(K.stripeSecretKey)) || process.env.STRIPE_SECRET_KEY || '';
+  const webhookSecret =
+    (await getSecret(K.stripeWebhookSecret)) || process.env.STRIPE_WEBHOOK_SECRET || '';
+  const key = sha256Hex(secretKey ? `stripe|${secretKey}|${webhookSecret}` : 'mock');
+  if (cached?.key === key) return cached.provider;
+  let provider: PaymentProvider | null = null;
+  if (secretKey) {
+    provider = createStripeProvider(createRealStripeClient(secretKey), webhookSecret);
   } else if (process.env.NODE_ENV !== 'production') {
-    cached = createMockProvider();
-  } else {
-    cached = null;
+    provider = createMockProvider();
   }
-  return cached;
+  if (!provider) return null;
+  cached = { key, provider };
+  return provider;
 }
 
-export const isCardPaymentEnabled = (): boolean => getPaymentProvider() !== null;
+export const isCardPaymentEnabled = async (): Promise<boolean> =>
+  (await getPaymentProvider()) !== null;

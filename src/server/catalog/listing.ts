@@ -1,3 +1,4 @@
+import { getLimitedStockThreshold } from '@/server/store-settings';
 import { cache, type ComponentProps } from 'react';
 import type { BadgeVariant } from '@/components/ui/badge';
 import type { ProductCardData } from '@/components/shop/product-card';
@@ -291,6 +292,7 @@ export async function loadCards(
   }
 
   const now = Date.now();
+  const limitedThreshold = await getLimitedStockThreshold();
   const byId = new Map(products.map((p) => [p.id, p]));
   return ids.flatMap((id) => {
     const p = byId.get(id);
@@ -304,7 +306,9 @@ export async function loadCards(
     if (pct > 0) badges.push({ variant: 'sale', label: labels.discount(pct) });
     if (p.isNewUntil && p.isNewUntil.getTime() > now)
       badges.push({ variant: 'new', label: labels.isNew });
-    if (stockStatus(availableQuantity(p.supplierStock, p.stockBuffer)) === 'limited')
+    if (
+      stockStatus(availableQuantity(p.supplierStock, p.stockBuffer), limitedThreshold) === 'limited'
+    )
       badges.push({ variant: 'low-stock', label: labels.limitedStock });
     const [first, second] = p.images;
     const swatches = p.variantGroupId

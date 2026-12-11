@@ -1,11 +1,12 @@
 import { renderAccountEmail, type AccountEmailKind } from '@/domain/account-email';
 import type { AppLocale } from '@/i18n/routing';
-import { getBrandName, getSiteUrl } from '@/lib/shop-settings';
+import { getStoreInfo } from '@/server/store-settings';
 import { emailColors, emailTranslator } from './shared';
-import { getEmailTransport, getMailFrom } from './transport';
+import { resolveMail } from './transport';
 
 /** Absolute URL for a locale-prefixed path built by the caller (relative to the site root). */
-export const absoluteUrl = (path: string): string => getSiteUrl() + path;
+export const absoluteUrl = async (path: string): Promise<string> =>
+  (await getStoreInfo()).siteUrl + path;
 
 /**
  * Sends an account e-mail (password reset). Never throws and never logs the link or the address:
@@ -15,13 +16,13 @@ export async function sendAccountEmail(
   kind: AccountEmailKind,
   args: { to: string; locale: AppLocale; firstName: string | null; url: string },
 ): Promise<boolean> {
-  const transport = getEmailTransport();
+  const brand = (await getStoreInfo()).brandName;
+  const { transport, from, bcc } = await resolveMail(brand);
   if (!transport) {
     console.error(`[email] ${kind} not sent: no e-mail transport configured`);
     return false;
   }
   try {
-    const brand = getBrandName();
     const mail = renderAccountEmail(kind, {
       locale: args.locale,
       brand,
@@ -32,7 +33,8 @@ export async function sendAccountEmail(
     });
     await transport.send({
       to: args.to,
-      from: getMailFrom(brand),
+      from,
+      ...(bcc ? { bcc } : {}),
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
