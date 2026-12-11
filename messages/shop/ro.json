@@ -164,5 +164,78 @@
     "meta": {
       "fallbackDescription": "{name} – cumpără online de la {brand}. Livrare în toată România."
     }
+  },
+  "product": {
+    "code": "Cod produs: {sku}",
+    "color": "Culoare",
+    "size": "Mărime",
+    "colorValue": "Culoare: {name}",
+    "sizeValue": "Mărime: {name}",
+    "soldOutVariant": "{name} (stoc epuizat)",
+    "omnibus": "Cel mai mic preț din ultimele 30 de zile: {price}",
+    "vat": {
+      "exempt": "Prețul nu include TVA – vânzător scutit de TVA (regim de scutire pentru întreprinderi mici, Ungaria).",
+      "smeCrossBorder": "Prețul nu include TVA – vânzător scutit de TVA (regim de scutire pentru întreprinderi mici).",
+      "ossIncluded": "Prețul include TVA {rate}%."
+    },
+    "stock": {
+      "in": "În stoc",
+      "low": "Stoc limitat",
+      "out": "Stoc epuizat",
+      "lowDetail": "doar {count} buc."
+    },
+    "delivery": {
+      "range": "Livrare estimată: {from} – {to}",
+      "single": "Livrare estimată: {date}",
+      "unavailable": "Momentan indisponibil. Revino în curând."
+    },
+    "quantity": {
+      "label": "Cantitate",
+      "decrease": "Scade cantitatea",
+      "increase": "Crește cantitatea"
+    },
+    "addToCart": "Adaugă în coș",
+    "soldOut": "Stoc epuizat",
+    "wishlist": "Adaugă la favorite",
+    "gallery": {
+      "label": "Galeria produsului",
+      "slide": "Imaginea {n} din {total}",
+      "thumbnails": "Imagini produs",
+      "showImage": "Arată imaginea {n}",
+      "zoom": "Mărește imaginea",
+      "close": "Închide",
+      "previous": "Imaginea anterioară",
+      "next": "Imaginea următoare",
+      "fullscreen": "Imagine mărită"
+    },
+    "cabin": {
+      "title": "Încape în bagajul de cabină?",
+      "yes": "Da",
+      "no": "Nu",
+      "footnote": "Dimensiunile sunt orientative. Verifică regulile actuale ale companiei aeriene înainte de zbor."
+    },
+    "sections": {
+      "description": "Descriere",
+      "specs": "Specificații",
+      "shipping": "Livrare și retur",
+      "safety": "Siguranța produsului",
+      "reviews": "Recenzii"
+    },
+    "shipping": {
+      "text": "Livrare prin curier în toată România. Ai dreptul să te răzgândești în 14 zile de la primirea coletului.",
+      "deliveryLink": "Livrare și plată",
+      "returnLink": "Retur și rambursare"
+    },
+    "safety": {
+      "manufacturer": "Producător",
+      "address": "Adresă",
+      "email": "Contact",
+      "warnings": "Avertismente",
+      "missing": "[Datele producătorului – de completat]"
+    },
+    "reviewsNone": "Încă nu există recenzii pentru acest produs.",
+    "related": "Produse similare",
+    "recent": "Văzute recent",
+    "stickyLabel": "Comandă rapidă"
   }
 }

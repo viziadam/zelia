@@ -16,6 +16,11 @@ SCREENSHOT_TARGETS['S0.6'] = [
   { path: '/admin/orders', name: 'admin-section-stub', auth: 'admin' },
 ];
 
+SCREENSHOT_TARGETS['S1.2'] = [
+  { path: '/p/troler-polipropilena-albastru-s-ppb088-alb-s', name: 'product-suitcase' },
+  { path: '/hu/p/troler-polipropilena-albastru-s-ppb088-alb-s', name: 'product-suitcase-hu' },
+];
+
 SCREENSHOT_TARGETS['S1.1'] = [
   { path: '/genti', name: 'category-genti' },
   { path: '/calatorie/trolere', name: 'category-trolere' },

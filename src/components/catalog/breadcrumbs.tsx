@@ -8,7 +8,16 @@ import { getSiteUrl } from '@/lib/shop-settings';
 import type { CategoryView } from '@/server/catalog/categories';
 
 /** Breadcrumb trail with BreadcrumbList structured data (SPEC 4.3, 4.4). */
-export async function Breadcrumbs({ trail, locale }: { trail: CategoryView[]; locale: AppLocale }) {
+export async function Breadcrumbs({
+  trail,
+  locale,
+  leaf,
+}: {
+  trail: CategoryView[];
+  locale: AppLocale;
+  /** Current page (e.g. the product) when it is not itself a category. */
+  leaf?: { name: string; url: string };
+}) {
   const t = await getTranslations('catalog');
   const base = getSiteUrl();
   const items = [
@@ -20,6 +29,7 @@ export async function Breadcrumbs({ trail, locale }: { trail: CategoryView[]; lo
       name: c.name,
       url: `${base}${getPathname({ locale, href: { pathname: '/[...path]', params: { path: c.path } } as never })}`,
     })),
+    ...(leaf ? [leaf] : []),
   ];
   return (
     <>
@@ -32,7 +42,7 @@ export async function Breadcrumbs({ trail, locale }: { trail: CategoryView[]; lo
             <ChevronRight aria-hidden strokeWidth={1.5} className="size-3.5" />
           </li>
           {trail.map((c, i) => {
-            const last = i === trail.length - 1;
+            const last = !leaf && i === trail.length - 1;
             return (
               <li key={c.key} className="flex items-center gap-1.5">
                 {last ? (
@@ -48,6 +58,13 @@ export async function Breadcrumbs({ trail, locale }: { trail: CategoryView[]; lo
               </li>
             );
           })}
+          {leaf ? (
+            <li>
+              <span aria-current="page" className="text-text">
+                {leaf.name}
+              </span>
+            </li>
+          ) : null}
         </ol>
       </nav>
       <JsonLd

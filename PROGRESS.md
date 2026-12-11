@@ -69,3 +69,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 105 unit/integrációs (köztük DB-lekérdezések a seeden), 28 e2e – zöld
 - Megnézhető: docs/progress/S1.1/ (category-genti, category-trolere, category-filtered, category-empty – 390/1440) – a PDF 8. oldalával egyezik
 - Nyitott: a kártyák linkje a `/p/…` termékoldalra S1.2-ben él; gyorsvásárlás gomb és kívánságlista-szív S1.5/S1.9-ben; a facet-darabszámok és az SQL-alapú rendezés (nagy katalógushoz) TODO; a „Nou/Stoc limitat” küszöb beállítása S1.14
+
+## S1.2 – Termékoldal (2026-12-11)
+- Kész: termékoldal `/p/{slug}` (nyelvenként saját slug, román tartalék): galéria (bélyegképek, hover-nagyítás, teljes képernyő, mobilon görgethető), ár + Omnibus „cel mai mic preț” + áfa-megjegyzés az áfa-mód szerint, szín/méret választó (külön URL, méret megtartása színváltáskor), készlet + várható kézbesítés, mennyiség, kabin-ellenőrző, lenyílók (Descriere, Specificații, Livrare și retur, GPSR, Recenzii), mobil ragadós sáv, kapcsolódó és utoljára megtekintett termékek, JSON-LD Product + BreadcrumbList, OG, hreflang, nyelvváltó a másik nyelv slugjára
+- Tesztek: 134 unit/integrációs (várható kézbesítés, Omnibus, variánsok, áfa, termék-betöltő a seeden), 38 e2e – zöld
+- Megnézhető: docs/progress/S1.2/ (product-suitcase[-hu], 390/1440) – a PDF 9. oldalával egyezik
+- Nyitott: „Adaugă în coș” és kívánságlista bekötése S1.5/S1.9; hűségpont-sor és mennyiségi kedvezmény táblázat S2.x; értékelések S2.7; ünnepnapok és az áfa-megjegyzés szövegei (EU_SME) beállításból TODO(owner-decision) S1.14

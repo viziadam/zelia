@@ -164,5 +164,78 @@
     "meta": {
       "fallbackDescription": "{name} – vásárolj online, {brand}. Szállítás egész Romániában."
     }
+  },
+  "product": {
+    "code": "Cikkszám: {sku}",
+    "color": "Szín",
+    "size": "Méret",
+    "colorValue": "Szín: {name}",
+    "sizeValue": "Méret: {name}",
+    "soldOutVariant": "{name} (elfogyott)",
+    "omnibus": "Az elmúlt 30 nap legalacsonyabb ára: {price}",
+    "vat": {
+      "exempt": "Az ár nem tartalmaz áfát – alanyi adómentes eladó (kisvállalkozói mentesség, Magyarország).",
+      "smeCrossBorder": "Az ár nem tartalmaz áfát – adómentes eladó (kisvállalkozói mentesség).",
+      "ossIncluded": "Az ár tartalmazza a {rate}% áfát."
+    },
+    "stock": {
+      "in": "Raktáron",
+      "low": "Korlátozott készlet",
+      "out": "Elfogyott",
+      "lowDetail": "mindössze {count} db"
+    },
+    "delivery": {
+      "range": "Várható kézbesítés: {from} – {to}",
+      "single": "Várható kézbesítés: {date}",
+      "unavailable": "Jelenleg nem elérhető. Nézz vissza hamarosan."
+    },
+    "quantity": {
+      "label": "Mennyiség",
+      "decrease": "Mennyiség csökkentése",
+      "increase": "Mennyiség növelése"
+    },
+    "addToCart": "Kosárba",
+    "soldOut": "Elfogyott",
+    "wishlist": "Hozzáadás a kívánságlistához",
+    "gallery": {
+      "label": "Termékgaléria",
+      "slide": "{n}. kép, összesen {total}",
+      "thumbnails": "Termékképek",
+      "showImage": "{n}. kép megjelenítése",
+      "zoom": "Kép nagyítása",
+      "close": "Bezárás",
+      "previous": "Előző kép",
+      "next": "Következő kép",
+      "fullscreen": "Nagyított kép"
+    },
+    "cabin": {
+      "title": "Elfér a kabinbőröndként?",
+      "yes": "Igen",
+      "no": "Nem",
+      "footnote": "A méretek tájékoztató jellegűek. Utazás előtt ellenőrizd a légitársaság aktuális szabályait."
+    },
+    "sections": {
+      "description": "Leírás",
+      "specs": "Specifikáció",
+      "shipping": "Szállítás és visszaküldés",
+      "safety": "Termékbiztonság",
+      "reviews": "Értékelések"
+    },
+    "shipping": {
+      "text": "Futárszolgálattal szállítunk egész Romániában. A csomag átvételétől számított 14 napig elállhatsz a vásárlástól.",
+      "deliveryLink": "Szállítás és fizetés",
+      "returnLink": "Visszaküldés és visszatérítés"
+    },
+    "safety": {
+      "manufacturer": "Gyártó",
+      "address": "Cím",
+      "email": "Elérhetőség",
+      "warnings": "Figyelmeztetések",
+      "missing": "[A gyártó adatai – kitöltendő]"
+    },
+    "reviewsNone": "Ehhez a termékhez még nincs értékelés.",
+    "related": "Hasonló termékek",
+    "recent": "Utoljára megtekintett",
+    "stickyLabel": "Gyors rendelés"
   }
 }

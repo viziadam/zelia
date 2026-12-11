@@ -164,5 +164,78 @@
     "meta": {
       "fallbackDescription": "{name} – buy online from {brand}. Delivery across Romania."
     }
+  },
+  "product": {
+    "code": "Product code: {sku}",
+    "color": "Color",
+    "size": "Size",
+    "colorValue": "Color: {name}",
+    "sizeValue": "Size: {name}",
+    "soldOutVariant": "{name} (sold out)",
+    "omnibus": "Lowest price in the last 30 days: {price}",
+    "vat": {
+      "exempt": "Price excludes VAT – seller exempt from VAT (small business exemption, Hungary).",
+      "smeCrossBorder": "Price excludes VAT – seller exempt from VAT (small business exemption).",
+      "ossIncluded": "Price includes {rate}% VAT."
+    },
+    "stock": {
+      "in": "In stock",
+      "low": "Low stock",
+      "out": "Sold out",
+      "lowDetail": "only {count} left"
+    },
+    "delivery": {
+      "range": "Estimated delivery: {from} – {to}",
+      "single": "Estimated delivery: {date}",
+      "unavailable": "Currently unavailable. Please check back soon."
+    },
+    "quantity": {
+      "label": "Quantity",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity"
+    },
+    "addToCart": "Add to cart",
+    "soldOut": "Sold out",
+    "wishlist": "Add to wishlist",
+    "gallery": {
+      "label": "Product gallery",
+      "slide": "Image {n} of {total}",
+      "thumbnails": "Product images",
+      "showImage": "Show image {n}",
+      "zoom": "Zoom image",
+      "close": "Close",
+      "previous": "Previous image",
+      "next": "Next image",
+      "fullscreen": "Enlarged image"
+    },
+    "cabin": {
+      "title": "Does it fit as cabin luggage?",
+      "yes": "Yes",
+      "no": "No",
+      "footnote": "Dimensions are indicative. Check the airline's current rules before you fly."
+    },
+    "sections": {
+      "description": "Description",
+      "specs": "Specifications",
+      "shipping": "Delivery and returns",
+      "safety": "Product safety",
+      "reviews": "Reviews"
+    },
+    "shipping": {
+      "text": "We deliver by courier across Romania. You may withdraw from the purchase within 14 days of receiving the parcel.",
+      "deliveryLink": "Delivery and payment",
+      "returnLink": "Returns and refunds"
+    },
+    "safety": {
+      "manufacturer": "Manufacturer",
+      "address": "Address",
+      "email": "Contact",
+      "warnings": "Warnings",
+      "missing": "[Manufacturer details – to be completed]"
+    },
+    "reviewsNone": "There are no reviews for this product yet.",
+    "related": "Similar products",
+    "recent": "Recently viewed",
+    "stickyLabel": "Quick order"
   }
 }

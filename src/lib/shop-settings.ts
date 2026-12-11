@@ -17,3 +17,6 @@ export function getFreeShippingThreshold(): Bani {
 export function getSiteUrl(): string {
   return (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
 }
+
+/** Calendar used for delivery dates and order cut-off. */
+export const SHOP_TIME_ZONE = 'Europe/Bucharest';

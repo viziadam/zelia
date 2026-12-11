@@ -153,3 +153,18 @@ export function findTrailByKey(
   }
   return null;
 }
+
+/** Root → category trail for a category id, or null (e.g. the category is disabled). */
+export function findTrailById(
+  nodes: CategoryView[],
+  id: string,
+  trail: CategoryView[] = [],
+): CategoryView[] | null {
+  for (const n of nodes) {
+    const here = [...trail, n];
+    if (n.id === id) return here;
+    const deeper = findTrailById(n.children, id, here);
+    if (deeper) return deeper;
+  }
+  return null;
+}

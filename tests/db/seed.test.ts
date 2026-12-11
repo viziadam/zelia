@@ -181,4 +181,50 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
         );
     });
   });
+
+  describe('product view', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      return import('../../src/server/catalog/product');
+    };
+
+    it('builds the view of a discounted suitcase variant', async () => {
+      const { findProductBySlug, getProductView } = await load();
+      const t = await prisma.productTranslation.findFirstOrThrow({
+        where: { locale: 'ro', product: { sku: 'PPB088-ALB-S' } },
+      });
+      const id = await findProductBySlug('ro', t.slug);
+      expect(id).toBe(t.productId);
+      const now = new Date('2026-12-14T08:00:00Z'); // Monday 10:00 in Bucharest
+      const v = (await getProductView('ro', id!, now))!;
+      expect(v.priceBani).toBeLessThan(v.compareAtBani!);
+      expect(v.lowestPriorBani).toBe(v.compareAtBani); // regular price before the discount
+      expect(v.colors.length).toBeGreaterThan(1);
+      expect(v.sizes.map((s) => s.key)).toEqual(['S', 'M', 'L']);
+      expect(v.colors.find((c) => c.active)!.key).toBe('albastru');
+      expect(v.delivery).toEqual({ from: '2026-12-17', to: '2026-12-21' });
+      expect(v.cabin?.length).toBeGreaterThan(0);
+      expect(v.images).toHaveLength(3);
+      expect(v.slugs.hu).not.toBe('');
+      expect(v.vat.noteKey).toBe('exempt');
+    });
+
+    it('does not resolve unknown or draft products, and falls back to Romanian slugs', async () => {
+      const { findProductBySlug } = await load();
+      expect(await findProductBySlug('ro', 'nu-exista')).toBeNull();
+      const t = await prisma.productTranslation.findFirstOrThrow({ where: { locale: 'ro' } });
+      expect(await findProductBySlug('en', t.slug)).toBe(t.productId);
+      await prisma.product.update({ where: { id: t.productId }, data: { status: 'DRAFT' } });
+      expect(await findProductBySlug('ro', t.slug)).toBeNull();
+      await prisma.product.update({ where: { id: t.productId }, data: { status: 'ACTIVE' } });
+    });
+
+    it('a sold-out product has no delivery estimate', async () => {
+      const { getProductView } = await load();
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: 'ELARA-NEG' } });
+      const v = (await getProductView('ro', p.id))!;
+      expect(v.stock).toBe('out_of_stock');
+      expect(v.delivery).toBeNull();
+    });
+  });
 });

@@ -20,7 +20,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S1.1 | Kategóriaoldal | kész |
-| S1.2 | Termékoldal | todo |
+| S1.2 | Termékoldal | kész |
 | S1.3 | Főoldal | todo |
 | S1.4 | Keresés | todo |
 | S1.5 | Kosár | todo |
@@ -143,3 +143,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - UI: `[...path]` oldal (morzsamenü + JSON-LD, H1, „mai mult”, alkategória-chipek, szűrő oldalsáv / mobil alsó lap, aktív szűrő-chipek, rendezés, rács, lapozás + „Încarcă mai multe” szerver-akcióval), üres állapot
 - Fordítások: `catalog` névtér ro/hu/en; a fejléc menüje is az adatbázisból jön
 - Tesztek: unit a domainre, e2e: szűrés URL-be, rendezés, lapozás, load more, mobil lap
+
+### S1.2 – Termékoldal
+Állapot: kész
+- Domain (tesztek előbb): `delivery` (várható kézbesítés: feladási idő + szállítási napok munkanapokkal, zárási idő, időzóna, ünnepnapok), `omnibus` (legalacsonyabb korábbi ár 30 napra), `variants` (szín/méret váltás megtartott mérettel), `vat` (áfa-megjegyzés módonként, tizedes-string a JSON-LD-hez)
+- Szerver: `src/server/settings.ts`, `src/server/catalog/product.ts` (termék slug szerint nyelvi tartalékkal, variánsok, képek, tulajdonságok, kapcsolódó termékek, kabinméretek, szállítási mód)
+- UI: `/p/[slug]` – galéria (bélyegképek, hover-nagyítás, teljes képernyős nézet, mobilon görgethető), fejléc, ár + Omnibus + áfa-megjegyzés, variánsválasztó (külön URL), készlet + kézbesítés, mennyiség + „Adaugă în coș” (a kosár S1.5-ben köt be), mobil ragadós sáv, kabin-ellenőrző, lenyílók (Descriere, Specificații, Livrare și retur, Siguranța produsului/GPSR, Recenzii), kapcsolódó és utoljára megnézett termékek, JSON-LD Product + BreadcrumbList, OG, hreflang
+- Fordítások: `product` névtér ro/hu/en; nyelvváltó a másik nyelv slugjára visz
+- Tesztek: unit a domainre + DB-teszt a betöltőre; e2e: variánsváltás URL-t vált, JSON-LD, kabin-ellenőrző, mobil
