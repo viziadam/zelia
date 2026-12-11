@@ -48,3 +48,18 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 51 unit, 6 admin e2e (+ a korábbiak) – zöld
 - Megnézhető: docs/progress/S0.6/ (admin-login, admin-dashboard, admin-section-stub); helyben: `.env`-ben `AUTH_SECRET` és `APP_ENCRYPTION_KEY` (`openssl rand -base64 32`), `pnpm db:seed`, belépés admin@example.com / ChangeMe!2026 → 2FA beállítás
 - Nyitott: az admin szekciók helyőrzők (saját szeletükben készülnek); globális admin keresés S1.13-ban
+
+## R0 – Alapok: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás**
+- Next.js 16 + TypeScript + Tailwind v4 váz, a téma a `design-tokens.json`-ból generálódik (`pnpm tokens`); egységes komponenskönyvtár (`/dev/ui`, élesben 404).
+- Háromnyelvű bolti keret (RO előtag nélkül, `/hu`, `/en`): fejléc, megamenü, mobilmenü, nyelvváltó, lábléc, cookie-banner váz. Fordítási kulcsteljesség és ș/ț-ellenőrzés tesztelve.
+- Teljes adatmodell (68 tábla, minden pénz egész szám), migrációk, seed (17 kategória × 3 nyelv, 24 termék, 6 rendelés, admin).
+- Admin váz: belépés jelszóval + kötelező TOTP 2FA (helyreállító kódok, zárolás), Owner/Operator szerepkör, HU/EN admin, AuditLog.
+- `GET /api/health` (DB-ellenőrzéssel), Dockerfile, docker-compose (postgres, migrate, app, worker, caddy), CI (lint, typecheck, test, e2e, staging-kapu).
+
+**Indítás helyben**
+1. `cp .env.example .env`, majd `AUTH_SECRET` és `APP_ENCRYPTION_KEY` kitöltése (`openssl rand -base64 32`), `DATABASE_URL` beállítása.
+2. `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev` (admin: `/admin`, admin@example.com / `SEED_ADMIN_PASSWORD`, alap: ChangeMe!2026 – első belépéskor 2FA-beállítás).
+3. Teljes stack: `docker compose up` (a `proxy` profil a Caddy-t is indítja éles doménnel). Telepítés: `scripts/deploy.sh` + CI `deploy-staging` job (`STAGING_*` titkok).
+
+**Döntésre vár** (részletek feljebb): márka/logó/domain, branch-stratégia (`main` vs. fejlesztői ág), staging szerver és titkok, GPSR gyártói adatok, eladó adatai, kabinméretek, GitHub App telepítése a push-hoz.
