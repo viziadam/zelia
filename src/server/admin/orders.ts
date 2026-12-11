@@ -277,6 +277,8 @@ export async function changeOrderStatus(
       },
     });
     if (res.count === 0) return false;
+    // A cancelled order gives its coupon use back (it no longer counts against the limits).
+    if (to === 'CANCELLED') await tx.couponRedemption.deleteMany({ where: { orderId: id } });
     await tx.orderEvent.create({
       data: {
         orderId: id,

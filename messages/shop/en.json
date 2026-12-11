@@ -344,7 +344,30 @@
     "continue": "Continue shopping",
     "blocked": "Fix the issues in your cart to continue.",
     "updating": "Updating your cart…",
-    "stickyLabel": "Cart total"
+    "stickyLabel": "Cart total",
+    "coupon": {
+      "title": "Discount code",
+      "label": "Discount code",
+      "apply": "Apply",
+      "remove": "Remove code",
+      "applied": "Code applied: {code}",
+      "problem": "The code {code} no longer applies to this cart.",
+      "summary": "Coupon {code}",
+      "freeShipping": "Free shipping",
+      "reason": {
+        "not_found": "This code does not exist.",
+        "disabled": "This code is not active.",
+        "not_started": "This code is not valid yet.",
+        "expired": "This code has expired.",
+        "min_cart": "The minimum cart value is {amount}.",
+        "limit_reached": "This code has been used too many times.",
+        "customer_limit": "You have already used this code the maximum number of times.",
+        "no_eligible": "This code does not apply to the products in your cart.",
+        "not_combinable": "This code cannot be combined with sale items or the volume discount.",
+        "rate_limited": "Too many attempts. Try again in a minute.",
+        "empty": "Add products to your cart first."
+      }
+    }
   },
   "checkout": {
     "metaTitle": "Checkout",
@@ -394,7 +417,9 @@
       "edit": "Edit cart",
       "subtotalLabel": "Subtotal",
       "shippingLabel": "Shipping",
-      "totalLabel": "Total"
+      "totalLabel": "Total",
+      "couponLabel": "Coupon {code}",
+      "couponFreeShipping": "Free shipping"
     },
     "failures": {
       "empty_cart": "Your cart is empty or has expired.",
@@ -403,7 +428,8 @@
       "invalid_payment": "The chosen payment method is no longer available.",
       "conflict": "The order was already placed or your cart changed. Please check your cart.",
       "rate_limited": "Too many attempts. Please try again in a few minutes.",
-      "generic": "We could not place your order. Please try again."
+      "generic": "We could not place your order. Please try again.",
+      "coupon_invalid": "The discount code is no longer valid for this cart. Check your cart."
     },
     "errorSummary": "Please check the highlighted fields."
   },

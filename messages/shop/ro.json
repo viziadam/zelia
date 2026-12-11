@@ -344,7 +344,30 @@
     "continue": "Continuă cumpărăturile",
     "blocked": "Rezolvă problemele din coș pentru a continua.",
     "updating": "Se actualizează coșul…",
-    "stickyLabel": "Total coș"
+    "stickyLabel": "Total coș",
+    "coupon": {
+      "title": "Cod de reducere",
+      "label": "Cod de reducere",
+      "apply": "Aplică",
+      "remove": "Elimină codul",
+      "applied": "Cod aplicat: {code}",
+      "problem": "Codul {code} nu se mai aplică acestui coș.",
+      "summary": "Cupon {code}",
+      "freeShipping": "Livrare gratuită",
+      "reason": {
+        "not_found": "Codul nu există.",
+        "disabled": "Codul nu este activ.",
+        "not_started": "Codul nu este încă valabil.",
+        "expired": "Codul a expirat.",
+        "min_cart": "Valoarea minimă a coșului este {amount}.",
+        "limit_reached": "Codul a fost folosit de prea multe ori.",
+        "customer_limit": "Ai folosit deja acest cod de numărul maxim de ori.",
+        "no_eligible": "Codul nu se aplică produselor din coș.",
+        "not_combinable": "Codul nu se poate combina cu produsele la ofertă sau cu reducerea de volum.",
+        "rate_limited": "Prea multe încercări. Încearcă din nou peste un minut.",
+        "empty": "Adaugă mai întâi produse în coș."
+      }
+    }
   },
   "checkout": {
     "metaTitle": "Finalizare comandă",
@@ -394,7 +417,9 @@
       "edit": "Modifică coșul",
       "subtotalLabel": "Subtotal",
       "shippingLabel": "Livrare",
-      "totalLabel": "Total"
+      "totalLabel": "Total",
+      "couponLabel": "Cupon {code}",
+      "couponFreeShipping": "Livrare gratuită"
     },
     "failures": {
       "empty_cart": "Coșul tău este gol sau a expirat.",
@@ -403,7 +428,8 @@
       "invalid_payment": "Metoda de plată aleasă nu mai este disponibilă.",
       "conflict": "Comanda a fost deja trimisă sau coșul s-a schimbat. Verifică coșul.",
       "rate_limited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
-      "generic": "Nu am putut plasa comanda. Încearcă din nou."
+      "generic": "Nu am putut plasa comanda. Încearcă din nou.",
+      "coupon_invalid": "Codul de reducere nu mai este valabil pentru acest coș. Verifică coșul."
     },
     "errorSummary": "Verifică câmpurile marcate."
   },

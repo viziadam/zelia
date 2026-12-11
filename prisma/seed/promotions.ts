@@ -42,3 +42,40 @@ export async function seedPromotions(prisma: PrismaClient, now: Date): Promise<v
     },
   });
 }
+
+/** Demo coupons for the cart: a welcome percentage and a free-shipping code. */
+export async function seedCoupons(prisma: PrismaClient, now: Date): Promise<void> {
+  await prisma.coupon.create({
+    data: {
+      code: 'WELCOME10',
+      type: 'PERCENT',
+      value: 1000,
+      minCartBani: 10_000,
+      maxPerCustomer: 1,
+      combinable: false,
+      translations: {
+        create: [
+          { locale: 'ro', description: '10% reducere la prima comandă' },
+          { locale: 'hu', description: '10% kedvezmény az első rendelésre' },
+          { locale: 'en', description: '10% off your first order' },
+        ],
+      },
+    },
+  });
+  await prisma.coupon.create({
+    data: {
+      code: 'LIVRARE0',
+      type: 'FREE_SHIPPING',
+      value: 0,
+      endsAt: new Date(now.getTime() + 60 * DAY),
+      combinable: true,
+      translations: {
+        create: [
+          { locale: 'ro', description: 'Livrare gratuită' },
+          { locale: 'hu', description: 'Ingyenes szállítás' },
+          { locale: 'en', description: 'Free shipping' },
+        ],
+      },
+    },
+  });
+}

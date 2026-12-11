@@ -1,5 +1,6 @@
 import { isCounty, isPostalCode, normalizeRoPhone } from './romania';
-import { shippingCost, type ShippingRule } from './cart';
+import type { ShippingRule } from './cart';
+import { discountedTotals, type DiscountInput } from './pricing';
 import type { Bani } from './money';
 
 /**
@@ -103,13 +104,36 @@ export function validateCheckout(input: CheckoutInput): {
 
 export type CheckoutShipping = ShippingRule & { codFeeBani: Bani };
 
-/** Shipping, cash-on-delivery fee and grand total for a goods subtotal (integer bani). */
+export type CheckoutDiscounts = Omit<DiscountInput, 'subtotalBani'>;
+
+/**
+ * Discounts, shipping, cash-on-delivery fee and grand total for a goods subtotal (integer bani).
+ * The discount order is `discountedTotals`'s (SPEC 5.7).
+ */
 export function checkoutTotals(
   subtotalBani: Bani,
   shipping: CheckoutShipping,
   payment: PaymentMethodCode,
-): { shippingBani: Bani; codFeeBani: Bani; totalBani: Bani } {
-  const shippingBani = shippingCost(shipping, subtotalBani);
-  const codFeeBani = payment === 'COD' && subtotalBani > 0 ? shipping.codFeeBani : 0;
-  return { shippingBani, codFeeBani, totalBani: subtotalBani + shippingBani + codFeeBani };
+  discounts: CheckoutDiscounts = {},
+): {
+  couponDiscountBani: Bani;
+  volumeDiscountBani: Bani;
+  pointsDiscountBani: Bani;
+  shippingBani: Bani;
+  codFeeBani: Bani;
+  totalBani: Bani;
+} {
+  const t = discountedTotals(
+    { subtotalBani, ...discounts },
+    shipping,
+    payment === 'COD' ? shipping.codFeeBani : 0,
+  );
+  return {
+    couponDiscountBani: t.couponDiscountBani,
+    volumeDiscountBani: t.volumeDiscountBani,
+    pointsDiscountBani: t.pointsDiscountBani,
+    shippingBani: t.shippingBani,
+    codFeeBani: t.codFeeBani,
+    totalBani: t.totalBani,
+  };
 }

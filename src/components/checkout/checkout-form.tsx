@@ -48,6 +48,8 @@ type Props = {
   paymentOptions: CheckoutPaymentOption[];
   lines: CheckoutSummaryLine[];
   subtotalBani: number;
+  /** The coupon already applied in the cart (its discount is judged again when the order is placed). */
+  coupon: { code: string; discountBani: number; freeShipping: boolean } | null;
   vatNote: string;
   termsHref: React.ComponentProps<typeof Link>['href'];
   privacyHref: React.ComponentProps<typeof Link>['href'];
@@ -75,6 +77,7 @@ export function CheckoutForm({
   paymentOptions,
   lines,
   subtotalBani,
+  coupon,
   vatNote,
   termsHref,
   privacyHref,
@@ -106,9 +109,18 @@ export function CheckoutForm({
   };
 
   const shipping = shippingOptions.find((s) => s.code === values.shippingMethod);
+  const discounts = {
+    couponDiscountBani: coupon?.discountBani ?? 0,
+    freeShippingCoupon: coupon?.freeShipping ?? false,
+  };
   const totals = shipping
-    ? checkoutTotals(subtotalBani, shipping, values.paymentMethod)
-    : { shippingBani: 0, codFeeBani: 0, totalBani: subtotalBani };
+    ? checkoutTotals(subtotalBani, shipping, values.paymentMethod, discounts)
+    : {
+        couponDiscountBani: discounts.couponDiscountBani,
+        shippingBani: 0,
+        codFeeBani: 0,
+        totalBani: subtotalBani - discounts.couponDiscountBani,
+      };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -227,7 +239,12 @@ export function CheckoutForm({
           </h2>
           <div role="radiogroup" aria-labelledby="co-shipping" className="flex flex-col gap-3">
             {shippingOptions.map((s) => {
-              const cost = checkoutTotals(subtotalBani, s, values.paymentMethod).shippingBani;
+              const cost = checkoutTotals(
+                subtotalBani,
+                s,
+                values.paymentMethod,
+                discounts,
+              ).shippingBani;
               return (
                 <RadioCard
                   key={s.code}
@@ -343,6 +360,19 @@ export function CheckoutForm({
             <dt>{t('summary.subtotalLabel')}</dt>
             <dd className="tabular-nums">{money(subtotalBani)}</dd>
           </div>
+          {coupon ? (
+            <div
+              className="flex justify-between gap-4 text-accent-clay"
+              data-testid="checkout-coupon"
+            >
+              <dt>{t('summary.couponLabel', { code: coupon.code })}</dt>
+              <dd className="tabular-nums">
+                {coupon.freeShipping
+                  ? t('summary.couponFreeShipping')
+                  : `−${money(totals.couponDiscountBani)}`}
+              </dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4">
             <dt>{t('summary.shippingLabel')}</dt>
             <dd className="tabular-nums">

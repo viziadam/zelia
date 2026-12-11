@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CartLines } from '@/components/cart/cart-lines';
+import { CouponBox } from '@/components/cart/coupon-box';
 import { AlternateLocales } from '@/components/layout/alternate-locales';
 import { FreeShippingBar } from '@/components/shop/commerce-bits';
 import { buttonClasses } from '@/components/ui/button';
@@ -27,6 +28,7 @@ export default async function CartPage({ params }: Props) {
   const locale = l;
   setRequestLocale(locale);
   const t = await getTranslations('cart');
+  const tc = await getTranslations('cart.coupon');
   const tv = await getTranslations('product.vat');
   const token = (await cookies()).get(CART_COOKIE)?.value;
   const cart = await getCartView(isCartToken(token) ? token : null, locale);
@@ -94,11 +96,36 @@ export default async function CartPage({ params }: Props) {
                 }
               />
             ) : null}
+            <CouponBox
+              coupon={
+                cart.coupon
+                  ? {
+                      code: cart.coupon.code,
+                      description: cart.coupon.description,
+                      freeShipping: cart.coupon.freeShipping,
+                    }
+                  : null
+              }
+              problem={cart.couponProblem}
+            />
             <dl className="flex flex-col gap-2 text-body-sm">
               <div className="flex justify-between gap-4">
                 <dt>{t('summary.subtotal')}</dt>
                 <dd className="tabular-nums">{money(totals.subtotalBani)}</dd>
               </div>
+              {cart.coupon ? (
+                <div
+                  className="flex justify-between gap-4 text-accent-clay"
+                  data-testid="cart-coupon-line"
+                >
+                  <dt>{tc('summary', { code: cart.coupon.code })}</dt>
+                  <dd className="tabular-nums">
+                    {cart.coupon.freeShipping
+                      ? tc('freeShipping')
+                      : `−${money(totals.couponDiscountBani)}`}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-4">
                 <dt>
                   {t('summary.shipping')}

@@ -3493,4 +3493,228 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(await prisma.promotionTarget.count({ where: { promotionId: high.id } })).toBe(0);
     });
   });
+
+  describe('coupons (S2.2)', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [admin, cart, order, orders] = await Promise.all([
+        import('../../src/server/admin/coupons'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/admin/orders'),
+      ]);
+      return { ...admin, ...cart, ...order, ...orders };
+    };
+    const form = (over: Record<string, unknown> = {}) => ({
+      code: 'T-PCT20',
+      type: 'PERCENT' as const,
+      value: '20',
+      minCart: '',
+      startsAt: '',
+      endsAt: '',
+      maxRedemptions: '',
+      maxPerCustomer: '',
+      combinable: true,
+      enabled: true,
+      descriptionRo: 'Test',
+      descriptionHu: '',
+      descriptionEn: '',
+      skus: '',
+      categories: [] as string[],
+      ...over,
+    });
+    const checkout = (email: string) => ({
+      firstName: 'Ana',
+      lastName: 'Popescu',
+      phone: '+40721234567',
+      email,
+      county: 'Cluj',
+      city: 'Cluj-Napoca',
+      street: 'Strada Memorandumului 10',
+      details: null,
+      postalCode: '400114',
+      shippingMethod: 'courier',
+      paymentMethod: 'COD' as const,
+      termsAccepted: true,
+      newsletter: false,
+    });
+    const sku = (s: string) => prisma.product.findFirstOrThrow({ where: { sku: s } });
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const codes: string[] = [];
+    const makeCoupon = async (over: Record<string, unknown> = {}) => {
+      const m = await load();
+      const r = await m.saveCoupon(await adminId(), null, form(over));
+      expect(r.ok).toBe(true);
+      codes.push(String(over.code ?? 'T-PCT20'));
+      return r.ok ? r.id : '';
+    };
+    const cartWith = async (skuCode: string, qty: number, couponCode: string | null) => {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(token, 'ro', (await sku(skuCode)).id, qty);
+      if (couponCode) await prisma.cart.update({ where: { token }, data: { couponCode } });
+      return token;
+    };
+    afterAll(async () => {
+      await prisma.couponRedemption.deleteMany({ where: { coupon: { code: { in: codes } } } });
+      await prisma.coupon.deleteMany({ where: { code: { in: codes } } });
+    });
+
+    it('seeds the demo coupons', async () => {
+      const m = await load();
+      const rows = await m.listCoupons();
+      expect(rows.map((r) => r.code).sort()).toEqual(
+        expect.arrayContaining(['LIVRARE0', 'WELCOME10']),
+      );
+    });
+
+    it('rejects a duplicate code and unknown targets', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-DUP' });
+      expect(await m.saveCoupon(await adminId(), null, form({ code: 't-dup' }))).toMatchObject({
+        ok: false,
+        errors: { code: 'code_taken' },
+      });
+      expect(
+        await m.saveCoupon(await adminId(), null, form({ code: 'T-BAD', skus: 'NOPE' })),
+      ).toMatchObject({ ok: false, errors: { skus: 'unknown_sku' } });
+    });
+
+    it('the cart view takes the coupon off the total, in the documented order', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-CART20' });
+      const p = await sku('COSM1-NEG');
+      const view = (await m.getCartView(await cartWith('COSM1-NEG', 2, 'T-CART20'), 'ro'))!;
+      const discount = Math.round(p.priceBani * 2 * 0.2);
+      expect(view.coupon).toMatchObject({ code: 'T-CART20', discountBani: discount });
+      expect(view.totals.couponDiscountBani).toBe(discount);
+      expect(view.totals.subtotalBani).toBe(p.priceBani * 2);
+      expect(view.totals.totalBani).toBe(p.priceBani * 2 - discount + view.totals.shippingBani);
+    });
+
+    it('explains why a stored code no longer applies', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-MIN', minCart: '5000' });
+      await makeCoupon({ code: 'T-OFF', enabled: false });
+      const small = (await m.getCartView(await cartWith('COSM1-NEG', 1, 'T-MIN'), 'ro'))!;
+      expect(small.coupon).toBeNull();
+      expect(small.couponProblem).toMatchObject({
+        code: 'T-MIN',
+        reason: 'min_cart',
+        minCartBani: 500_000,
+      });
+      expect(
+        (await m.getCartView(await cartWith('COSM1-NEG', 1, 'T-OFF'), 'ro'))!.couponProblem?.reason,
+      ).toBe('disabled');
+      expect(
+        (await m.getCartView(await cartWith('COSM1-NEG', 1, 'NOT-A-CODE'), 'ro'))!.couponProblem
+          ?.reason,
+      ).toBe('not_found');
+    });
+
+    it('a non-combinable coupon does not apply to a product that is on sale', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-NOCOMB', combinable: false });
+      // WKND45 is under the seeded weekend promotion
+      const view = (await m.getCartView(await cartWith('WKND45-NEG', 1, 'T-NOCOMB'), 'ro'))!;
+      expect(view.coupon).toBeNull();
+      expect(view.couponProblem?.reason).toBe('not_combinable');
+      await makeCoupon({ code: 'T-COMB', combinable: true });
+      const ok = (await m.getCartView(await cartWith('WKND45-NEG', 1, 'T-COMB'), 'ro'))!;
+      expect(ok.coupon?.discountBani).toBe(Math.round(ok.totals.subtotalBani * 0.2));
+    });
+
+    it('a free-shipping coupon waives the shipping', async () => {
+      const m = await load();
+      const view = (await m.getCartView(await cartWith('COSM1-NEG', 1, 'LIVRARE0'), 'ro'))!;
+      expect(view.coupon).toMatchObject({ freeShipping: true, discountBani: 0 });
+      expect(view.totals.shippingBani).toBe(0);
+    });
+
+    it('an order snapshots the coupon and records one redemption', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-ORDER', type: 'FIXED', value: '10' });
+      const p = await sku('COSM1-NEG');
+      const token = await cartWith('COSM1-NEG', 2, 't-order');
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        data: checkout('Coupon@Example.ro'.toLowerCase()),
+        vatNote: '',
+        now: new Date('2026-12-14T08:00:00Z'),
+      });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const o = await prisma.order.findUniqueOrThrow({
+        where: { publicId: r.publicId },
+        include: { items: true },
+      });
+      expect(o.couponCode).toBe('T-ORDER');
+      expect(o.couponDiscountBani).toBe(1000);
+      expect(o.subtotalBani).toBe(p.priceBani * 2);
+      expect(o.totalBani).toBe(p.priceBani * 2 - 1000 + o.shippingBani + o.codFeeBani);
+      const red = await prisma.couponRedemption.findMany({ where: { orderId: o.id } });
+      expect(red).toHaveLength(1);
+      expect(red[0]).toMatchObject({ amountBani: 1000, email: 'coupon@example.ro' });
+    });
+
+    it('the total and the per-customer limits hold at the moment the order is placed', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-ONCE', maxPerCustomer: '1' });
+      const place = async (email: string) =>
+        m.placeOrder({
+          token: await cartWith('COSM1-BEJ', 1, 'T-ONCE'),
+          locale: 'ro',
+          data: checkout(email),
+          vatNote: '',
+        });
+      expect((await place('one@example.ro')).ok).toBe(true);
+      expect(await place('one@example.ro')).toEqual({ ok: false, code: 'coupon_invalid' });
+      expect((await place('two@example.ro')).ok).toBe(true);
+
+      await makeCoupon({ code: 'T-TOTAL', maxRedemptions: '1' });
+      const placeTotal = async (email: string) =>
+        m.placeOrder({
+          token: await cartWith('COSM1-BEJ', 1, 'T-TOTAL'),
+          locale: 'ro',
+          data: checkout(email),
+          vatNote: '',
+        });
+      expect((await placeTotal('a@example.ro')).ok).toBe(true);
+      expect(await placeTotal('b@example.ro')).toEqual({ ok: false, code: 'coupon_invalid' });
+    });
+
+    it('two simultaneous orders cannot both use the last redemption', async () => {
+      const m = await load();
+      await makeCoupon({ code: 'T-RACE', maxRedemptions: '1' });
+      const t1 = await cartWith('COSM1-BEJ', 1, 'T-RACE');
+      const t2 = await cartWith('COSM1-BEJ', 1, 'T-RACE');
+      const results = await Promise.all([
+        m.placeOrder({ token: t1, locale: 'ro', data: checkout('r1@example.ro'), vatNote: '' }),
+        m.placeOrder({ token: t2, locale: 'ro', data: checkout('r2@example.ro'), vatNote: '' }),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+    });
+
+    it('cancelling an order gives the coupon use back; a used coupon cannot be deleted', async () => {
+      const m = await load();
+      const id = await makeCoupon({ code: 'T-CANCEL', maxRedemptions: '1' });
+      const placed = await m.placeOrder({
+        token: await cartWith('COSM1-BEJ', 1, 'T-CANCEL'),
+        locale: 'ro',
+        data: checkout('cancel@example.ro'),
+        vatNote: '',
+      });
+      expect(placed.ok).toBe(true);
+      if (!placed.ok) return;
+      expect(await m.deleteCoupon(await adminId(), id)).toBe('has_redemptions');
+      const order = await prisma.order.findUniqueOrThrow({ where: { publicId: placed.publicId } });
+      expect(await m.changeOrderStatus(await adminId(), order.id, 'CANCELLED')).toMatchObject({
+        ok: true,
+      });
+      expect(await prisma.couponRedemption.count({ where: { couponId: id } })).toBe(0);
+      expect(await m.deleteCoupon(await adminId(), id)).toBe('deleted');
+      codes.splice(codes.indexOf('T-CANCEL'), 1);
+    });
+  });
 });

@@ -43,6 +43,8 @@ export type CartTotals = {
   /** Units that are actually charged. */
   itemCount: number;
   subtotalBani: Bani;
+  /** Coupon discount (step 3 of the discount order); 0 until a coupon is applied. */
+  couponDiscountBani: Bani;
   /** Total saved against compare-at prices. */
   savingsBani: Bani;
   shippingBani: Bani;
@@ -68,6 +70,19 @@ export function shippingCost(rule: ShippingRule, subtotalBani: Bani): Bani {
   return rule.priceBani;
 }
 
+export function freeShippingProgress(
+  goodsBani: Bani,
+  threshold: Bani | null,
+): FreeShippingProgress | null {
+  if (threshold == null || threshold <= 0 || goodsBani <= 0) return null;
+  return {
+    thresholdBani: threshold,
+    remainingBani: Math.max(0, threshold - goodsBani),
+    percent: Math.min(100, Math.floor((goodsBani * 100) / threshold)),
+    reached: goodsBani >= threshold,
+  };
+}
+
 export function priceCart(lines: CartLineInput[], shipping: ShippingRule | null): CartTotals {
   const priced = lines.map((l): PricedLine => {
     assertInt(l.unitPriceBani, 'unit price');
@@ -90,20 +105,12 @@ export function priceCart(lines: CartLineInput[], shipping: ShippingRule | null)
   const subtotalBani = priced.reduce((s, l) => s + l.lineTotalBani, 0);
   const itemCount = priced.reduce((s, l) => s + l.effectiveQuantity, 0);
   const shippingBani = shipping ? shippingCost(shipping, subtotalBani) : 0;
-  const threshold = shipping?.freeOverBani ?? null;
-  const freeShipping: FreeShippingProgress | null =
-    threshold != null && threshold > 0 && subtotalBani > 0
-      ? {
-          thresholdBani: threshold,
-          remainingBani: Math.max(0, threshold - subtotalBani),
-          percent: Math.min(100, Math.floor((subtotalBani * 100) / threshold)),
-          reached: subtotalBani >= threshold,
-        }
-      : null;
+  const freeShipping = freeShippingProgress(subtotalBani, shipping?.freeOverBani ?? null);
   return {
     lines: priced,
     itemCount,
     subtotalBani,
+    couponDiscountBani: 0,
     savingsBani: priced.reduce((s, l) => s + l.lineSavingsBani, 0),
     shippingBani,
     freeShipping,

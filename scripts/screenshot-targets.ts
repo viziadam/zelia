@@ -222,3 +222,28 @@ SCREENSHOT_TARGETS['S2.1'] = [
   { path: '/p/geanta-sport-weekend-45-l-negru-wknd45-neg', name: 'product-on-promotion' },
   { path: '/genti-sport', name: 'category-with-promotion' },
 ];
+
+SCREENSHOT_TARGETS['S2.2'] = [
+  { path: '/admin/coupons', name: 'admin-coupons', auth: 'admin' },
+  { path: '/admin/coupons/new', name: 'admin-coupon-new', auth: 'admin' },
+  {
+    path: '/cos',
+    name: 'cart-coupon-refused',
+    addProducts: [CART_ITEMS[1]!],
+    steps: async (page) => {
+      await page.getByRole('textbox', { name: 'Cod de reducere' }).fill('welcome10');
+      await page.getByRole('button', { name: 'Aplică' }).click();
+      await page.getByTestId('coupon-error').waitFor();
+    },
+  },
+  {
+    path: '/cos',
+    name: 'cart-with-coupon',
+    addProducts: [CART_ITEMS[0]!],
+    steps: async (page) => {
+      await page.getByRole('textbox', { name: 'Cod de reducere' }).fill('welcome10');
+      await page.getByRole('button', { name: 'Aplică' }).click();
+      await page.getByTestId('coupon-applied').waitFor();
+    },
+  },
+];

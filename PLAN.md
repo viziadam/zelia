@@ -43,7 +43,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S2.1 | Akciók | kész |
-| S2.2 | Kuponok | todo |
+| S2.2 | Kuponok | kész |
 | S2.3 | Mennyiségi kedvezmény | todo |
 | S2.4 | Főoldal-szerkesztő és bannerek | todo |
 | S2.5 | Hűségprogram | todo |
@@ -280,3 +280,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/promotions.ts` (`resolveSalePrices`: az aktív akciók egy lekérdezéssel, kategória-szülők, variánscsoport-kód); bekötés: kártyák (`loadCards`: ár, áthúzott ár, % és akciós jelvény), főoldali „Promoții” blokk (az akciós termékek kerülnek be), termékoldal (ár, jelvény, visszaszámláló, Omnibus), kosár és rendelés (az érvényes akciós ár kerül a pillanatképbe). Az ár szerinti szűrés/rendezés a törzsárat használja (TODO, ld. Nyitott).
 - Admin: `/admin/promotions` – lista (állapot: ütemezett / aktív / lejárt), új/szerkesztés/törlés (név és jelvényszöveg nyelvenként, % vagy fix ár, kezdés/vége, visszaszámláló be/ki, célzás: SKU-k, kategóriák, variánscsoport-kódok), validátor `src/domain/promotion-form.ts`, audit.
 - Seed: egy ütemezett és egy aktív demó akció. Teszt: unit (promotion, promotion-form), DB (feloldás, kosár/rendelés ára, akció magától indul és lejár az idővel, Omnibus), e2e (admin létrehoz → bolt kártyán/termékoldalon megjelenik jelvénnyel, visszaszámlálóval, áthúzott árral).
+
+- Mit: kuponok (%, fix RON, ingyenes szállítás; minimum kosárérték, érvényesség, összes/vásárlónkénti limit, termék/kategória szűkítés, kombinálhatóság). Sorrend: akciós ár → mennyiségi → kupon → hűségpont → szállítás/utánvét.
+- Domain (teszt előbb): `src/domain/coupon.ts` (kód normalizálás, `evaluateCoupon`), `src/domain/pricing.ts` (`discountedTotals`, a sorrend és a plafonok), `src/domain/coupon-form.ts` (admin űrlap-validáció); `checkoutTotals` a `discountedTotals`-ra épül.
+- Szerver: `src/server/coupons.ts` (betöltés, használat-számlálás, kosár-kiértékelés), kosár `couponCode` + alkalmazás/eltávolítás action (rate limit), `getCartView` kuponnal, `placeOrder`: újraellenőrzés zárolt kuponsorral, `CouponRedemption`, rendelés pillanatkép; lemondáskor a beváltás visszavonva.
+- Felület: kosár kuponmező + összegző sor, pénztár összegző; admin Marketing → Kuponok (lista, szerkesztő, használat); hu/en/ro szövegek.
+- Teszt: unit (coupon, pricing, coupon-form), DB (limitek, vásárlónkénti limit, rendelés pillanatkép, kombinálhatóság), e2e (kosár → pénztár kuponnal, admin létrehozás); képernyőképek.

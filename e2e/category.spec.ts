@@ -50,8 +50,12 @@ test.describe('category page (ro)', () => {
     // shareable: opening the URL directly gives the same active filter
     await page.reload();
     await expect(page.getByRole('button', { name: 'Elimină filtrul: Negru' })).toBeVisible();
-    await page.getByRole('button', { name: 'Elimină filtrul: Negru' }).click();
-    await expect(page).not.toHaveURL(/culoare/);
+    // a click before hydration is lost: repeat it until the filter is gone (removing is idempotent)
+    await expect(async () => {
+      if (page.url().includes('culoare'))
+        await page.getByRole('button', { name: 'Elimină filtrul: Negru' }).click({ timeout: 2000 });
+      expect(page.url()).not.toContain('culoare');
+    }).toPass();
   });
 
   test('sorting by price works in both directions', async ({ page }) => {

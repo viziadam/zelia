@@ -14,7 +14,7 @@ import {
   type VariantDef,
 } from './catalog-data';
 import { seedHomepage } from './homepage';
-import { seedPromotions } from './promotions';
+import { seedCoupons, seedPromotions } from './promotions';
 import { seedOrders } from './orders';
 
 const LOCALES = ['ro', 'hu', 'en'] as const;
@@ -44,6 +44,7 @@ export async function runSeed(
   await seedPages(prisma);
   await seedHomepage(prisma, now);
   await seedPromotions(prisma, now);
+  await seedCoupons(prisma, now);
   await seedOrders(prisma, now);
   await seedAdmin(prisma, opts.adminPassword ?? process.env.SEED_ADMIN_PASSWORD ?? 'ChangeMe!2026');
 }

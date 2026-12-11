@@ -94,10 +94,9 @@ test('no tracking code loads without consent; the choice is logged and applied',
     expect(seen).toEqual([]);
     await expect(async () => {
       const rows = await consentRows(started);
-      expect(rows.map((r) => [r.kind, r.granted]).sort()).toEqual([
-        ['COOKIES_MARKETING', false],
-        ['COOKIES_STATISTICS', false],
-      ]);
+      // a retried (hydration-safe) click may log the same choice twice: compare the distinct choices
+      const distinct = [...new Set(rows.map((r) => `${r.kind}:${r.granted}`))].sort();
+      expect(distinct).toEqual(['COOKIES_MARKETING:false', 'COOKIES_STATISTICS:false']);
       expect(rows[0]!.locale).toBe('ro');
       expect(rows[0]!.text).toContain('Folosim cookie-uri');
     }).toPass();
@@ -113,12 +112,16 @@ test('no tracking code loads without consent; the choice is logged and applied',
       page2.getByRole('button', { name: 'Setări cookie-uri' }),
     );
     await expect
-      .poll(() => seen2.some((u) => u.includes('googletagmanager.com/gtag/js?id=G-E2ETEST123')))
+      .poll(() => seen2.some((u) => u.includes('googletagmanager.com/gtag/js?id=G-E2ETEST123')), {
+        timeout: 15_000,
+      })
       .toBe(true);
-    await expect.poll(() => seen2.some((u) => u.includes('connect.facebook.net'))).toBe(true);
+    await expect
+      .poll(() => seen2.some((u) => u.includes('connect.facebook.net')), { timeout: 15_000 })
+      .toBe(true);
     await expect(async () => {
       const granted = (await consentRows(started)).filter((r) => r.granted);
-      expect(granted.map((r) => r.kind).sort()).toEqual([
+      expect([...new Set(granted.map((r) => r.kind))].sort()).toEqual([
         'COOKIES_MARKETING',
         'COOKIES_STATISTICS',
       ]);

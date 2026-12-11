@@ -98,7 +98,7 @@ describe('validateCheckout', () => {
 describe('checkoutTotals', () => {
   const courier = { priceBani: 1999, freeOverBani: 30_000, codFeeBani: 999 };
   it('adds shipping and the COD fee', () => {
-    expect(checkoutTotals(10_000, courier, 'COD')).toEqual({
+    expect(checkoutTotals(10_000, courier, 'COD')).toMatchObject({
       shippingBani: 1999,
       codFeeBani: 999,
       totalBani: 12_998,
@@ -106,10 +106,22 @@ describe('checkoutTotals', () => {
   });
   it('no COD fee for card; free shipping over the threshold, but COD still charged', () => {
     expect(checkoutTotals(10_000, courier, 'CARD').codFeeBani).toBe(0);
-    expect(checkoutTotals(30_000, courier, 'COD')).toEqual({
+    expect(checkoutTotals(30_000, courier, 'COD')).toMatchObject({
       shippingBani: 0,
       codFeeBani: 999,
       totalBani: 30_999,
+    });
+  });
+  it('takes the coupon off before the shipping threshold and the COD fee', () => {
+    expect(checkoutTotals(31_000, courier, 'COD', { couponDiscountBani: 3100 })).toMatchObject({
+      couponDiscountBani: 3100,
+      shippingBani: 1999,
+      codFeeBani: 999,
+      totalBani: 30_898,
+    });
+    expect(checkoutTotals(10_000, courier, 'CARD', { freeShippingCoupon: true })).toMatchObject({
+      shippingBani: 0,
+      totalBani: 10_000,
     });
   });
 });

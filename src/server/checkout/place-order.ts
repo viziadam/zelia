@@ -1,19 +1,26 @@
 import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
 import { priceCart } from '@/domain/cart';
+import { shippingCost } from '@/domain/cart';
 import { checkoutTotals, type CheckoutData } from '@/domain/checkout';
 import { estimateDelivery } from '@/domain/delivery';
 import { availableQuantity } from '@/domain/stock';
 import { isVatMode, vatIncludedBani } from '@/domain/vat';
 import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
+import { evaluateCartCoupon, type AppliedCoupon } from '@/server/coupons';
 import { prisma } from '@/server/db';
 import { consentTexts } from '@/server/legal/consent';
 import { asInt, getSettings } from '@/server/settings';
 import { getHolidays } from '@/server/store-settings';
 
 export type PlaceOrderFailure =
-  'empty_cart' | 'cart_issues' | 'invalid_shipping' | 'invalid_payment' | 'conflict';
+  | 'empty_cart'
+  | 'cart_issues'
+  | 'invalid_shipping'
+  | 'invalid_payment'
+  | 'coupon_invalid'
+  | 'conflict';
 
 export type PlaceOrderResult =
   { ok: true; publicId: string; number: number } | { ok: false; code: PlaceOrderFailure };
@@ -106,7 +113,32 @@ export async function placeOrder(args: {
       const priced = priceCart(lines, null);
       if (priced.hasIssues) throw new Failure('cart_issues');
       if (priced.itemCount === 0) throw new Failure('empty_cart');
-      const totals = checkoutTotals(priced.subtotalBani, method, data.paymentMethod);
+
+      // The coupon is judged again here, with the customer's e-mail and the coupon row locked, so the
+      // usage limits hold even when two orders are placed at the same moment.
+      let coupon: AppliedCoupon | null = null;
+      if (cart.couponCode) {
+        const r = await evaluateCartCoupon({
+          rawCode: cart.couponCode,
+          locale,
+          lines: priced.lines.map((l) => ({
+            productId: l.productId,
+            lineTotalBani: l.lineTotalBani,
+            onSale: sales.has(l.productId),
+          })),
+          email: data.email,
+          customerId: args.customerId ?? null,
+          now,
+          db: tx,
+          lock: true,
+        });
+        if (!r.ok) throw new Failure('coupon_invalid');
+        coupon = r.coupon;
+      }
+      const totals = checkoutTotals(priced.subtotalBani, method, data.paymentMethod, {
+        couponDiscountBani: coupon?.discountBani ?? 0,
+        freeShippingCoupon: coupon?.freeShipping ?? false,
+      });
 
       const settings = await getSettings(['vat.mode', 'vat.rateBps']);
       const vatMode = isVatMode(settings['vat.mode']) ? settings['vat.mode'] : 'HU_SUBJECT_EXEMPT';
@@ -150,6 +182,8 @@ export async function placeOrder(args: {
           vatIncludedBani: vatIncludedBani(vatMode, vatRateBps, totals.totalBani),
           subtotalBani: priced.subtotalBani,
           shippingBani: totals.shippingBani,
+          couponCode: coupon?.code ?? null,
+          couponDiscountBani: totals.couponDiscountBani,
           codFeeBani: totals.codFeeBani,
           totalBani: totals.totalBani,
           paymentMethod: data.paymentMethod,
@@ -202,8 +236,22 @@ export async function placeOrder(args: {
             },
           },
         },
-        select: { publicId: true, number: true },
+        select: { id: true, publicId: true, number: true },
       });
+      if (coupon) {
+        await tx.couponRedemption.create({
+          data: {
+            couponId: coupon.id,
+            orderId: order.id,
+            customerId: args.customerId ?? null,
+            email: data.email,
+            // A free-shipping coupon is worth the shipping it waived.
+            amountBani: coupon.freeShipping
+              ? shippingCost(method, priced.subtotalBani)
+              : totals.couponDiscountBani,
+          },
+        });
+      }
       // The consent log keeps what the customer agreed to and the exact wording they saw (SPEC 8.1).
       const texts = consentTexts(locale);
       await tx.consentLog.createMany({

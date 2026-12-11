@@ -79,6 +79,15 @@ export default async function CheckoutPage({ params }: Props) {
               lineTotalBani: x.lineTotalBani,
             }))}
           subtotalBani={cart!.totals.subtotalBani}
+          coupon={
+            cart!.coupon
+              ? {
+                  code: cart!.coupon.code,
+                  discountBani: cart!.coupon.discountBani,
+                  freeShipping: cart!.coupon.freeShipping,
+                }
+              : null
+          }
           vatNote={vatNote}
           termsHref={page('terms')}
           privacyHref={page('privacy')}

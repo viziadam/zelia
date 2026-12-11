@@ -1,9 +1,12 @@
 import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
 import { priceCart, clampQuantity, MAX_CART_LINES, type CartTotals } from '@/domain/cart';
+import type { CouponRejection } from '@/domain/coupon';
+import { applyCouponToTotals } from '@/domain/pricing';
 import { availableQuantity } from '@/domain/stock';
 import { isVatMode, vatDisplay, type VatDisplay } from '@/domain/vat';
 import type { AppLocale } from '@/i18n/routing';
+import { evaluateCartCoupon, type AppliedCoupon } from '@/server/coupons';
 import { prisma } from '@/server/db';
 import { asInt, getSettings } from '@/server/settings';
 
@@ -130,6 +133,10 @@ export type CartView = {
   shipping: { name: string; minDays: number; maxDays: number } | null;
   vat: VatDisplay;
   vatNoteOverride: string | null;
+  /** The coupon in force (its discount is already inside `totals`). */
+  coupon: AppliedCoupon | null;
+  /** Why the stored coupon code no longer applies (shown next to the coupon box). */
+  couponProblem: { code: string; reason: CouponRejection; minCartBani?: number } | null;
 };
 
 const pick = <T extends { locale: string }>(rows: T[], locale: AppLocale): T | undefined =>
@@ -160,6 +167,8 @@ export async function getCartView(
     ? await prisma.cart.findUnique({
         where: { token },
         select: {
+          couponCode: true,
+          customerId: true,
           items: {
             orderBy: { id: 'asc' },
             select: {
@@ -234,7 +243,25 @@ export async function getCartView(
       available: p.status === 'ACTIVE' ? availableQuantity(p.supplierStock, p.stockBuffer) : 0,
     };
   });
-  const totals = priceCart(items, shipping?.rule ?? null);
+  const priced = priceCart(items, shipping?.rule ?? null);
+  let coupon: AppliedCoupon | null = null;
+  let couponProblem: CartView['couponProblem'] = null;
+  if (cart.couponCode) {
+    const r = await evaluateCartCoupon({
+      rawCode: cart.couponCode,
+      locale,
+      lines: priced.lines.map((l) => ({
+        productId: l.productId,
+        lineTotalBani: l.lineTotalBani,
+        onSale: sales.has(l.productId),
+      })),
+      customerId: cart.customerId,
+      now,
+    });
+    if (r.ok) coupon = r.coupon;
+    else couponProblem = { code: cart.couponCode, reason: r.reason, minCartBani: r.minCartBani };
+  }
+  const totals = applyCouponToTotals(priced, shipping?.rule ?? null, coupon);
   const lines: CartViewLine[] = items.map((it, i) => {
     const l = totals.lines[i]!;
     return {
@@ -254,5 +281,7 @@ export async function getCartView(
       : null,
     vat: vatDisplay(mode, asInt(settings['vat.rateBps'], 2100)),
     vatNoteOverride: typeof override === 'string' && override ? override : null,
+    coupon,
+    couponProblem,
   };
 }

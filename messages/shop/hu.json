@@ -344,7 +344,30 @@
     "continue": "Vásárlás folytatása",
     "blocked": "A folytatáshoz oldd meg a kosárban jelzett problémákat.",
     "updating": "A kosár frissül…",
-    "stickyLabel": "Kosár összesen"
+    "stickyLabel": "Kosár összesen",
+    "coupon": {
+      "title": "Kuponkód",
+      "label": "Kuponkód",
+      "apply": "Beváltás",
+      "remove": "Kód eltávolítása",
+      "applied": "Kód alkalmazva: {code}",
+      "problem": "A(z) {code} kód már nem érvényes erre a kosárra.",
+      "summary": "Kupon {code}",
+      "freeShipping": "Ingyenes szállítás",
+      "reason": {
+        "not_found": "Ilyen kód nincs.",
+        "disabled": "A kód nem aktív.",
+        "not_started": "A kód még nem érvényes.",
+        "expired": "A kód lejárt.",
+        "min_cart": "A kosár minimális értéke {amount}.",
+        "limit_reached": "A kódot már túl sokszor használták.",
+        "customer_limit": "Ezt a kódot már a megengedett számú alkalommal használtad.",
+        "no_eligible": "A kód nem vonatkozik a kosárban lévő termékekre.",
+        "not_combinable": "A kód nem vonható össze akciós termékekkel vagy mennyiségi kedvezménnyel.",
+        "rate_limited": "Túl sok próbálkozás. Próbáld újra egy perc múlva.",
+        "empty": "Előbb tegyél termékeket a kosárba."
+      }
+    }
   },
   "checkout": {
     "metaTitle": "Pénztár",
@@ -394,7 +417,9 @@
       "edit": "Kosár módosítása",
       "subtotalLabel": "Részösszeg",
       "shippingLabel": "Szállítás",
-      "totalLabel": "Összesen"
+      "totalLabel": "Összesen",
+      "couponLabel": "Kupon {code}",
+      "couponFreeShipping": "Ingyenes szállítás"
     },
     "failures": {
       "empty_cart": "A kosarad üres vagy lejárt.",
@@ -403,7 +428,8 @@
       "invalid_payment": "A kiválasztott fizetési mód már nem érhető el.",
       "conflict": "A rendelést már elküldtük, vagy a kosár megváltozott. Ellenőrizd a kosarat.",
       "rate_limited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
-      "generic": "Nem sikerült leadni a rendelést. Próbáld újra."
+      "generic": "Nem sikerült leadni a rendelést. Próbáld újra.",
+      "coupon_invalid": "A kuponkód már nem érvényes erre a kosárra. Ellenőrizd a kosarat."
     },
     "errorSummary": "Ellenőrizd a megjelölt mezőket."
   },

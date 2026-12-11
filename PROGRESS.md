@@ -207,3 +207,11 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 29 új unit (promotion, promotion-form), 4 új DB teszt (ár időablakban, kosár/rendelés ár, fix ár sosem emel, cél-validáció), 2 új e2e; teljes gate zöld
 - Megnézhető: docs/progress/S2.1/ (admin lista + űrlap, akciós termékoldal, kategória)
 - Nyitott: az ár szerinti szűrő/rendezés és a keresés még az alapárat használja (nem akciósat); a főoldali „Promoții” visszaszámláló a blokk kézi beállítása marad
+
+## S2.2 – Kuponok (2026-12-11)
+- Kész: kuponok (%, fix lej, ingyenes szállítás; minimum kosárérték, érvényesség, összes és vásárlónkénti limit, termék/kategória szűkítés, kombinálhatóság); kosárban kuponmező (alkalmaz/eltávolít, ok szerinti hibaüzenet, rate limit), összegző sor a kosárban és a pénztárban; a rendelés újraellenőrzi a kupont zárolt kuponsorral (limit verseny ellen), pillanatképet és `CouponRedemption`-t ment; lemondáskor a felhasználás visszajár; admin Marketing → Kuponok (lista használattal, szerkesztő, törlés csak használatlan kuponra)
+- Sorrend (`src/domain/pricing.ts`): akciós ár → mennyiségi → kupon → hűségpont → szállítás/utánvét, minden kedvezmény a maradék áruértékre plafonozva; az ingyenes szállítási küszöb a kupon utáni áruértéken számol
+- Kombinálhatóság: a nem kombinálható kupon csak teljes árú (nem akciós) sorokra érvényes, és mennyiségi kedvezmény mellett nem használható
+- Tesztek: 28 új unit (coupon, pricing, coupon-form, checkout), 10 új DB (kosár, indoklás, kombinálhatóság, rendelés pillanatkép, limitek, verseny, lemondás), 3 új e2e; teljes gate zöld
+- Megnézhető: docs/progress/S2.2/ (admin lista + űrlap, kosár kuponnal, elutasított kupon)
+- Nyitott: kártyás, fizetésre váró rendelés is lefoglalja a kupont (automatikus lejárat-lemondás még nincs); a mennyiségi kedvezmény és a hűségpont a `discountedTotals`-ban előkészített, az S2.3 / S2.5 köti be

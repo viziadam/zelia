@@ -45,7 +45,7 @@ async function loadRules(locale: AppLocale, activeAt?: Date): Promise<LoadedRule
 }
 
 /** category id -> the category and all its ancestors (a promotion on "Bags" covers "Shoulder bags"). */
-async function ancestorIndex(): Promise<Map<string, string[]>> {
+export async function ancestorIndex(): Promise<Map<string, string[]>> {
   const cats = await prisma.category.findMany({ select: { id: true, parentId: true } });
   const parent = new Map(cats.map((c) => [c.id, c.parentId]));
   const out = new Map<string, string[]>();
