@@ -10,7 +10,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S0.1 | Projektváz | kész |
 | S0.2 | CI/CD | kész |
-| S0.3 | Design rendszer | todo |
+| S0.3 | Design rendszer | kész |
 | S0.4 | i18n és keret | todo |
 | S0.5 | Adatmodell és seed | todo |
 | S0.6 | Admin váz | todo |
@@ -96,3 +96,14 @@ Terv:
 - `scripts/deploy.sh`: szerveroldali build + migráció + újraindítás
 Érintett fájlok: .github/workflows/ci.yml, scripts/deploy.sh
 Tesztelés: YAML-szintaxis ellenőrzés és shell `-n`; a workflow GitHubon nem futtatható ebből a környezetből (push 403)
+
+### S0.3 – Design rendszer
+Állapot: kész
+Terv:
+- `src/design/tokens.ts` generálja a `src/styles/tokens.css`-t a `design-tokens.json`-ból (Tailwind v4 `@theme`, az alap paletta/sugár/árnyék kikapcsolva, tipográfiai `@utility`-k mobil/asztali mérettel); `pnpm tokens` + teszt, hogy a fájl naprakész
+- Betűk: Fraunces + Inter `next/font/local` (fontsource fájlok, latin + latin-ext), saját hosztolás
+- Komponensek `src/components/ui` (Button, Input, Select, Checkbox, Badge, Chip, Card, Price, Accordion, Sheet, Toast, Skeleton) és `src/components/shop` (ProductCard, Swatch, StockStatus, CountdownChips, FreeShippingBar, CabinCheck, QuantityStepper, PlaceholderImage)
+- `src/domain/money.ts`: bani → szöveg (ro/hu/en), kedvezmény %; unit tesztelt
+- `/dev/ui` katalógus (production-ban 404), `scripts/screenshots.ts` Playwrighttal
+Érintett fájlok: src/design, src/styles, src/components, src/domain/money*, app/dev/ui, scripts/screenshots.ts
+Tesztelés: unit (pénzformázás, tokenek frissessége, nyers szín tiltása), e2e (katalógus, accordion, sheet), képernyőképek 390/1440

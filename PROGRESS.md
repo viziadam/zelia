@@ -23,3 +23,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: workflow YAML parse és `sh -n` rendben; a tényleges futás GitHubon még nem ellenőrzött (a push a hiányzó GitHub-hozzáférés miatt 403)
 - Megnézhető: `.github/workflows/ci.yml`
 - Nyitott: GitHub App telepítése/újracsatlakozás a pushhoz; staging szerver és `STAGING_*` titkok → Döntésre vár (már fent)
+
+## S0.3 – Design rendszer (2026-12-11)
+- Kész: tokenekből generált Tailwind téma (nincs alap paletta), Fraunces/Inter latin-ext saját hosztolással, 12 UI + 8 bolti komponens, pénzformázó (1.249,99 lei / 1 249,99 lej / RON 1,249.99), `/dev/ui` katalógus, `pnpm screenshots <szelet>`
+- Tesztek: 10 unit, 3 e2e – zöld; `pnpm build` zöld, `/dev/ui` éles módban 404
+- Megnézhető: docs/progress/S0.3/ (dev-ui-390.png, dev-ui-1440.png) – a PDF 6. oldalával egyezik; az ékezetek (ș, ț) vesszősek
+- Nyitott: a ProductCard jelenleg sima `<a>`-t használ, S0.4-ben nyelvfüggő Linkre cserélem
