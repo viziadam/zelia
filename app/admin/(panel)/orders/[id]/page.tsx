@@ -76,6 +76,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             attempt: Number(data.attempt) || 0,
             max: FORWARD_MAX_ATTEMPTS,
           });
+        if (e.message === 'supplier_cancelled') return t('orders.event.supplierCancelled');
         return e.message === 'refund_failed' ? t('orders.event.refundFailed') : e.message;
       case 'NOTE':
         if (e.message === 'return_refunded')

@@ -682,7 +682,8 @@
       "return_approved": "Visszaküldés jóváhagyva",
       "return_received": "A visszaküldött csomag megérkezett",
       "return_rejected": "Visszaküldés elutasítva",
-      "return_refunded": "Visszaküldés visszatérítve: {amount}; visszavont pontok: {points}"
+      "return_refunded": "Visszaküldés visszatérítve: {amount}; visszavont pontok: {points}",
+      "supplierCancelled": "A beszállító a rendelést a saját boltjában törölte – kézi egyeztetés kell."
     },
     "emailKind": {
       "order_confirmation": "visszaigazolás",
@@ -726,7 +727,8 @@
       "mode": {
         "manual": "kézi",
         "email": "e-mail",
-        "feed": "feed"
+        "feed": "feed",
+        "shoprenter": "Shoprenter API"
       },
       "failed": "A továbbítás nem sikerült ({attempt}/{max}): {error}",
       "done": {
@@ -980,12 +982,14 @@
       "modes": {
         "manual": "Kézi (rendelőlap letöltése)",
         "email": "E-mail (rendelőlap küldése)",
-        "feed": "CSV/XML feed (cím alapján)"
+        "feed": "CSV/XML feed (cím alapján)",
+        "shoprenter": "Shoprenter API"
       },
       "modeHelp": {
         "manual": "A rendelőlap a rendelés oldaláról tölthető le, és te adod tovább a beszállítónak.",
         "email": "A rendelőlapot a rendszer elküldi a beszállító e-mail címére. A visszaigazolás és a követőszám kézzel kerül rögzítésre.",
-        "feed": "A rendszer a megadott címről rendszeresen letölti a készletet és a beszállítói árat. Rendelést nem küld: a rendelőlapot kézzel adod tovább."
+        "feed": "A rendszer a megadott címről rendszeresen letölti a készletet és a beszállítói árat. Rendelést nem küld: a rendelőlapot kézzel adod tovább.",
+        "shoprenter": "A rendelés a beszállító Shoprenter boltjába kerül, a készlet és az ár lekérdezéssel frissül, a feladás és a követőszám visszajön a rendelésre."
       },
       "email": "A beszállító e-mail címe",
       "emailHint": "E-mail módban kötelező.",
@@ -1052,9 +1056,36 @@
           "no_items": "Az útvonalon nem található termék.",
           "missing_columns": "A megadott oszlopok nem találhatók a fejlécben.",
           "too_many_rows": "A feed túl sok sort tartalmaz.",
-          "timeout": "A feed letöltése időtúllépés miatt nem sikerült."
+          "timeout": "A feed letöltése időtúllépés miatt nem sikerült.",
+          "not_configured": "Nincs megadva a bolt neve vagy az azonosítók.",
+          "auth_failed": "A Shoprenter elutasította az azonosítókat.",
+          "rate_limited": "A Shoprenter korlátozta a kéréseket, később újrapróbáljuk.",
+          "not_json": "A Shoprenter nem JSON választ adott.",
+          "bad_token_response": "A Shoprenter token válasza hibás.",
+          "not_active": "A Shoprenter mód nincs bekapcsolva.",
+          "no_mapped_products": "Egy terméknek sincs beszállítói cikkszáma.",
+          "no_order_id": "A Shoprenter nem adott vissza rendelésazonosítót.",
+          "invalid_id": "Érvénytelen rendelésazonosító."
         },
         "syncTitle": "Szinkron"
+      },
+      "shoprenter": {
+        "title": "Shoprenter API beállítása",
+        "hint": "A beszállító (Zellia) saját Shoprenter boltjában létrehozott API kliens adataival működik. Az azonosítók titkosítva tárolódnak, mentés után nem jelennek meg újra.",
+        "shopName": "Bolt neve",
+        "shopNameHint": "A bolt címének első tagja, pl. „zellia” (zellia.api2.myshoprenter.hu).",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "credentialsStored": "Mentett azonosítók vannak — üresen hagyva megmaradnak.",
+        "stockField": "Készlet mezője",
+        "priceField": "Ár mezője",
+        "fieldHint": "A Shoprenter termék mezője (pl. stock1).",
+        "shippedStatuses": "„Feladva” állapotok",
+        "cancelledStatuses": "„Törölve” állapotok",
+        "statusesHint": "A bolt rendelésállapot-azonosítói vagy nevei, vesszővel elválasztva. Feladottnak csak követőszámmal együtt számít.",
+        "regenerateKey": "Új webhook kulcs generálása",
+        "webhook": "Webhook cím (a Shoprenterben kell megadni)",
+        "webhookHint": "Eseményei: order_confirm, order_status_change. A cím kulcsot tartalmaz: ne oszd meg."
       }
     },
     "test": {
@@ -1099,7 +1130,10 @@
         "forward-order": "Rendelés továbbítása",
         "test-connection": "Kapcsolat tesztelése",
         "stock-csv": "Készlet CSV",
-        "feed-sync": "Feed szinkron"
+        "feed-sync": "Feed szinkron",
+        "shoprenter-sync": "Shoprenter szinkron",
+        "shoprenter-status": "Shoprenter állapotlekérdezés",
+        "shoprenter-webhook": "Shoprenter webhook"
       },
       "statuses": {
         "RUNNING": "Fut",

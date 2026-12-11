@@ -234,12 +234,12 @@ const TIMESTAMP: Partial<Record<OrderStatus, 'shippedAt' | 'deliveredAt' | 'canc
 };
 
 /**
- * Moves an order to a new status. The rules live in the domain state machine; the update is
+ * Moves an order to a new status (`adminId` null: the system, e.g. a supplier status feedback). The rules live in the domain state machine; the update is
  * conditional on the status the operator saw, so two operators (or a payment webhook) cannot both
  * win. Writes the timeline and the audit log, then sends the customer e-mail for shipping/cancel.
  */
 export async function changeOrderStatus(
-  adminId: string,
+  adminId: string | null,
   id: string,
   to: OrderStatus,
   tracking?: TrackingInput,
@@ -294,7 +294,7 @@ export async function changeOrderStatus(
         toStatus: to,
         message: `${order.status} → ${to}`,
         data: trackingData ? { trackingNumber: trackingData.trackingNumber } : undefined,
-        actorType: 'admin',
+        actorType: adminId ? 'admin' : 'system',
         actorId: adminId,
       },
     });

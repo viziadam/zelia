@@ -682,7 +682,8 @@
       "return_approved": "Return approved",
       "return_received": "Returned parcel received",
       "return_rejected": "Return rejected",
-      "return_refunded": "Return refunded: {amount}; points taken back: {points}"
+      "return_refunded": "Return refunded: {amount}; points taken back: {points}",
+      "supplierCancelled": "The supplier cancelled the order in their shop – manual follow-up needed."
     },
     "emailKind": {
       "order_confirmation": "confirmation",
@@ -726,7 +727,8 @@
       "mode": {
         "manual": "manual",
         "email": "e-mail",
-        "feed": "feed"
+        "feed": "feed",
+        "shoprenter": "Shoprenter API"
       },
       "failed": "Forwarding failed ({attempt}/{max}): {error}",
       "done": {
@@ -980,12 +982,14 @@
       "modes": {
         "manual": "Manual (download the order sheet)",
         "email": "E-mail (send the order sheet)",
-        "feed": "CSV/XML feed (by URL)"
+        "feed": "CSV/XML feed (by URL)",
+        "shoprenter": "Shoprenter API"
       },
       "modeHelp": {
         "manual": "The order sheet can be downloaded from the order page and you pass it on to the supplier.",
         "email": "The order sheet is sent to the supplier's e-mail address. Confirmation and tracking number are entered by hand.",
-        "feed": "The system regularly downloads stock and the supplier price from the address. It does not send orders: you pass the order sheet on by hand."
+        "feed": "The system regularly downloads stock and the supplier price from the address. It does not send orders: you pass the order sheet on by hand.",
+        "shoprenter": "The order goes to the supplier's Shoprenter shop, stock and price are polled, and the dispatch and tracking number come back onto the order."
       },
       "email": "Supplier e-mail address",
       "emailHint": "Required in e-mail mode.",
@@ -1052,9 +1056,36 @@
           "no_items": "No products found at that path.",
           "missing_columns": "The given columns are not in the header.",
           "too_many_rows": "The feed has too many rows.",
-          "timeout": "The feed download timed out."
+          "timeout": "The feed download timed out.",
+          "not_configured": "The shop name or the credentials are missing.",
+          "auth_failed": "Shoprenter rejected the credentials.",
+          "rate_limited": "Shoprenter throttled the requests; it will be retried later.",
+          "not_json": "Shoprenter did not answer JSON.",
+          "bad_token_response": "The Shoprenter token response is invalid.",
+          "not_active": "The Shoprenter mode is not on.",
+          "no_mapped_products": "No product has a supplier SKU.",
+          "no_order_id": "Shoprenter returned no order id.",
+          "invalid_id": "Invalid order id."
         },
         "syncTitle": "Sync"
+      },
+      "shoprenter": {
+        "title": "Shoprenter API settings",
+        "hint": "Works with an API client the supplier (Zellia) creates in their own Shoprenter shop. The credentials are stored encrypted and are not shown again after saving.",
+        "shopName": "Shop name",
+        "shopNameHint": "The first part of the shop address, e.g. \"zellia\" (zellia.api2.myshoprenter.hu).",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "credentialsStored": "Credentials are stored — left empty they are kept.",
+        "stockField": "Stock field",
+        "priceField": "Price field",
+        "fieldHint": "The Shoprenter product field (e.g. stock1).",
+        "shippedStatuses": "\"Shipped\" statuses",
+        "cancelledStatuses": "\"Cancelled\" statuses",
+        "statusesHint": "The shop's order status ids or names, comma separated. An order counts as shipped only together with a tracking number.",
+        "regenerateKey": "Generate a new webhook key",
+        "webhook": "Webhook address (to enter in Shoprenter)",
+        "webhookHint": "Events: order_confirm, order_status_change. The address contains a key: do not share it."
       }
     },
     "test": {
@@ -1099,7 +1130,10 @@
         "forward-order": "Order forwarding",
         "test-connection": "Connection test",
         "stock-csv": "Stock CSV",
-        "feed-sync": "Feed sync"
+        "feed-sync": "Feed sync",
+        "shoprenter-sync": "Shoprenter sync",
+        "shoprenter-status": "Shoprenter status check",
+        "shoprenter-webhook": "Shoprenter webhook"
       },
       "statuses": {
         "RUNNING": "Running",

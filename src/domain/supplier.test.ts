@@ -179,6 +179,12 @@ describe('supplier connection config', () => {
     expect(
       validateSupplierConfig({ adapterId: 'shoprenter', email: '', autoForward: false }),
     ).toEqual({
+      ok: true,
+      data: { adapterId: 'shoprenter', email: '', autoForward: false },
+    });
+    expect(
+      validateSupplierConfig({ adapterId: 'billingo', email: '', autoForward: false }),
+    ).toEqual({
       ok: false,
       errors: { adapterId: 'invalid' },
     });
@@ -192,6 +198,9 @@ describe('supplier connection config', () => {
     expect(
       readSupplierConfig({ adapterId: 'email', config: { email: 'a@b.hu', autoForward: true } }),
     ).toEqual({ adapterId: 'email', email: 'a@b.hu', autoForward: true });
-    expect(readSupplierConfig({ adapterId: 'shoprenter', config: {} }).adapterId).toBe('manual');
+    expect(readSupplierConfig({ adapterId: 'shoprenter', config: {} }).adapterId).toBe(
+      'shoprenter',
+    );
+    expect(readSupplierConfig({ adapterId: 'unknown', config: {} }).adapterId).toBe('manual');
   });
 });

@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { PASSWORD, createAdmin, currentCode, db, deleteAdmin } from './support/admin-users';
 import { clickUntil } from './support/hydration';
 import { seedOrder } from './support/orders';
+import { startShoprenterMock } from '../tests/mocks/shoprenter/server';
+import { randomUUID } from 'node:crypto';
 
 const RUN = Date.now().toString(36);
 const octet = () => Math.floor(Math.random() * 200) + 20;
@@ -214,6 +216,143 @@ test('owner sets the feed mode, syncs now and sees stock changes and the unmatch
         [before.adapterId, JSON.stringify(before.config), before.encryptedCredentials],
       );
     else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+    await deleteAdmin(owner.id);
+  }
+});
+
+test('owner sets the Shoprenter mode, tests it, syncs stock; the webhook ships a forwarded order', async ({
+  browser,
+  request,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const before = (
+    await db.query(
+      `SELECT "adapterId", config, "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`,
+    )
+  ).rows[0];
+  const product = (
+    await db.query<{
+      id: string;
+      supplierSku: string | null;
+      supplierStock: number;
+      supplierPriceNetHuf: number | null;
+    }>(
+      `SELECT id, "supplierSku", "supplierStock", "supplierPriceNetHuf" FROM "Product" ORDER BY sku LIMIT 1`,
+    )
+  ).rows[0]!;
+  const supplierSku = `SHOP-${RUN}`;
+  await db.query(`UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = 1 WHERE id = $1`, [
+    product.id,
+    supplierSku,
+  ]);
+  const mock = await startShoprenterMock({ rateLimitPerSec: 10_000 });
+  mock.setProducts([{ sku: supplierSku, stock1: 31, price: '4200.0000' }]);
+  const order = await seedOrder(RUN, 'shoprenter', {
+    method: 'COD',
+    status: 'FORWARDED',
+    paymentStatus: 'COD',
+  });
+  try {
+    const page = await (await browser.newContext()).newPage();
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/integrations');
+    await page.waitForLoadState('networkidle');
+    const form = page.getByRole('form', { name: 'Beszállító (Zellia)' });
+    await form.getByLabel('Mód').selectOption('shoprenter');
+    await form.getByLabel('Bolt neve').fill('zelia-test');
+    // credentials are required the first time
+    await clickUntil(
+      form.getByRole('button', { name: 'Mentés' }),
+      form.getByText('Kötelező.').first(),
+    );
+    await form.getByLabel('Client ID').fill(mock.clientId);
+    await form.getByLabel('Client secret').fill(mock.clientSecret);
+    await form.getByLabel('„Feladva” állapotok').fill('shipped');
+    await expect(async () => {
+      await form.getByRole('button', { name: 'Mentés' }).click({ timeout: 2000 });
+      await expect(form.getByText('A beállítások mentve.')).toBeVisible({ timeout: 2500 });
+    }).toPass();
+    // the test address is not part of the form: the harness points the saved settings at the mock
+    await db.query(
+      `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{shoprenter,testBaseUrl}', to_jsonb($1::text)) WHERE type = 'SUPPLIER'`,
+      [mock.baseUrl],
+    );
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    // stored credentials are not shown again
+    await expect(page.getByLabel('Client secret')).toHaveValue('');
+    await expect(page.getByText('Mentett azonosítók vannak')).toBeVisible();
+    expect(await page.content()).not.toContain(mock.clientSecret);
+
+    await clickUntil(
+      page.getByRole('button', { name: 'Kapcsolat tesztelése' }),
+      page.getByTestId('test-result'),
+    );
+    await expect(page.getByTestId('test-result')).toHaveText('A kapcsolat rendben van.');
+
+    await clickUntil(
+      page.getByRole('button', { name: 'Szinkron most' }),
+      page.getByTestId('feed-result'),
+    );
+    await expect(page.getByTestId('feed-result')).toContainText('1 készlet frissítve');
+    await expect(page.getByTestId('runs')).toContainText('Shoprenter szinkron');
+    const stock = await db.query<{ supplierStock: number; supplierPriceNetHuf: number }>(
+      `SELECT "supplierStock", "supplierPriceNetHuf" FROM "Product" WHERE id = $1`,
+      [product.id],
+    );
+    expect(stock.rows[0]).toMatchObject({ supplierStock: 31, supplierPriceNetHuf: 4200 });
+
+    // webhook: the address with its key is shown to the owner
+    const hookUrl = (await page.getByTestId('shoprenter-webhook').locator('code').textContent())!;
+    const key = new URL(hookUrl).searchParams.get('key')!;
+    expect(key.length).toBeGreaterThan(20);
+    const hook = (k: string) =>
+      request.post(`/api/webhooks/shoprenter?key=${k}`, {
+        data: { event: 'order_status_change', order: { id: 'ord-e2e' } },
+      });
+    expect((await hook('wrong')).status()).toBe(401);
+    // the order was forwarded through Shoprenter; the supplier then ships it with a tracking number
+    await db.query(
+      `UPDATE "Order" SET "supplierExternalId" = 'ord-e2e', "supplierForwardedAt" = now() WHERE id = $1`,
+      [order.id],
+    );
+    await db.query(
+      `INSERT INTO "OrderEvent" (id, "orderId", type, "toStatus", message, data, "actorType") VALUES ($1, $2, 'STATUS_CHANGE', 'FORWARDED', 'CONFIRMED → FORWARDED (shoprenter)', '{"adapter":"shoprenter"}', 'system')`,
+      [randomUUID(), order.id],
+    );
+    mock.state.orders.push({
+      id: 'ord-e2e',
+      innerId: `ZELIA-${order.number}`,
+      body: {},
+      status: 'shipped',
+      trackingCode: 'AWB-E2E-1',
+      shippingMethodName: 'GLS',
+    });
+    expect((await hook(key)).status()).toBe(200);
+    const shipped = await db.query<{ status: string; trackingNumber: string; carrier: string }>(
+      `SELECT status, "trackingNumber", carrier FROM "Order" WHERE id = $1`,
+      [order.id],
+    );
+    expect(shipped.rows[0]).toMatchObject({
+      status: 'SHIPPED',
+      trackingNumber: 'AWB-E2E-1',
+      carrier: 'GLS',
+    });
+    await page.goto(`/admin/orders/${order.id}`);
+    await expect(page.getByTestId('order-timeline')).toContainText('Állapotváltás');
+  } finally {
+    await mock.close();
+    await db.query(
+      `UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = $3, "supplierPriceNetHuf" = $4 WHERE id = $1`,
+      [product.id, product.supplierSku, product.supplierStock, product.supplierPriceNetHuf],
+    );
+    if (before)
+      await db.query(
+        `UPDATE "IntegrationConnection" SET "adapterId" = $1, config = $2, "encryptedCredentials" = $3 WHERE type = 'SUPPLIER'`,
+        [before.adapterId, JSON.stringify(before.config), before.encryptedCredentials],
+      );
+    else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+    await db.query(`DELETE FROM "Order" WHERE id = $1`, [order.id]);
     await deleteAdmin(owner.id);
   }
 });

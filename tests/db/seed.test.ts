@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { runSeed } from '../../prisma/seed/index';
 import { createPrismaClient } from '../../src/server/db';
 
@@ -5560,7 +5560,13 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       return m.saveSupplierConnection(
         await adminId(),
         { adapterId: 'feed', email: '', autoForward: false },
-        { ...csvForm, url: `http://127.0.0.1:${port}/feed.csv?token=secret-${RUN}`, ...patch },
+        {
+          feed: {
+            ...csvForm,
+            url: `http://127.0.0.1:${port}/feed.csv?token=secret-${RUN}`,
+            ...patch,
+          },
+        },
       );
     };
 
@@ -5750,6 +5756,366 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       const b = await prisma.product.findFirstOrThrow({ where: { supplierSku: `FT-${RUN}-1` } });
       expect(b.supplierStock).toBe(9);
       expect(b.supplierPriceGrossHuf).toBe(1270);
+    });
+  });
+
+  describe('Shoprenter supplier adapter (S3.2)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      const [intg, sync, idx, fwd, cart, place, sr, mockMod, feedSync] = await Promise.all([
+        import('../../src/server/admin/integrations'),
+        import('../../src/server/suppliers/shoprenter-sync'),
+        import('../../src/server/suppliers'),
+        import('../../src/server/suppliers/forward'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+        import('../../src/server/suppliers/shoprenter'),
+        import('../mocks/shoprenter/server'),
+        import('../../src/server/suppliers/feed-sync'),
+      ]);
+      return {
+        ...intg,
+        ...sync,
+        ...idx,
+        ...fwd,
+        ...cart,
+        ...place,
+        ...sr,
+        ...mockMod,
+        ...feedSync,
+      };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    let mock: Awaited<ReturnType<Awaited<ReturnType<typeof load>>['startShoprenterMock']>>;
+    const created: string[] = [];
+    let original: {
+      adapterId: string;
+      config: unknown;
+      encryptedCredentials: string | null;
+    } | null = null;
+    let products: { id: string; supplierSku: string | null; supplierStock: number }[] = [];
+    const form = (over: Record<string, string | boolean> = {}) => ({
+      shopName: 'zelia-test',
+      clientId: 'client-test',
+      clientSecret: 'secret-test',
+      regenerateKey: false,
+      intervalMinutes: '30',
+      priceKind: 'net',
+      stockField: '',
+      priceField: '',
+      shippedStatuses: 'shipped',
+      cancelledStatuses: 'cancelled',
+      ...over,
+    });
+    const save = async (over: Record<string, string | boolean> = {}) => {
+      const m = await load();
+      return m.saveSupplierConnection(
+        await adminId(),
+        { adapterId: 'shoprenter', email: '', autoForward: false },
+        { shoprenter: form(over) as never },
+      );
+    };
+    /** The mock lives on 127.0.0.1; the form cannot set the test address, only the harness can. */
+    const pointAtMock = async () => {
+      const row = await prisma.integrationConnection.findUniqueOrThrow({
+        where: { type: 'SUPPLIER' },
+      });
+      const config = row.config as { shoprenter?: object };
+      await prisma.integrationConnection.update({
+        where: { type: 'SUPPLIER' },
+        data: {
+          config: { ...config, shoprenter: { ...config.shoprenter, testBaseUrl: mock.baseUrl } },
+        },
+      });
+    };
+
+    beforeAll(async () => {
+      const m = await load();
+      mock = await m.startShoprenterMock({ rateLimitPerSec: 10_000 });
+      const row = await prisma.integrationConnection.findUnique({ where: { type: 'SUPPLIER' } });
+      original = row
+        ? {
+            adapterId: row.adapterId,
+            config: row.config,
+            encryptedCredentials: row.encryptedCredentials,
+          }
+        : null;
+      products = await prisma.product.findMany({
+        take: 4,
+        orderBy: { sku: 'asc' },
+        select: { id: true, supplierSku: true, supplierStock: true },
+      });
+      await Promise.all(
+        products.map((p, i) =>
+          prisma.product.update({
+            where: { id: p.id },
+            // The fourth product is the one the test orders buy, so it has plenty of stock.
+            data: { supplierSku: `SR-${RUN}-${i}`, supplierStock: i === 3 ? 50 : 1 },
+          }),
+        ),
+      );
+    });
+    afterAll(async () => {
+      await mock.close();
+      await prisma.order.deleteMany({ where: { id: { in: created } } });
+      for (const p of products)
+        await prisma.product.update({
+          where: { id: p.id },
+          data: { supplierSku: p.supplierSku, supplierStock: p.supplierStock },
+        });
+      if (original)
+        await prisma.integrationConnection.update({
+          where: { type: 'SUPPLIER' },
+          data: {
+            adapterId: original.adapterId,
+            config: original.config as object,
+            encryptedCredentials: original.encryptedCredentials,
+          },
+        });
+      else await prisma.integrationConnection.deleteMany({ where: { type: 'SUPPLIER' } });
+    });
+    beforeEach(async () => {
+      const m = await load();
+      m.resetShoprenterState();
+    });
+
+    async function placeAndForward(tag: string) {
+      const m = await load();
+      const token = m.newCartToken();
+      await m.addToCart(token, 'ro', products[3]!.id, 1);
+      const r = await m.placeOrder({
+        token,
+        locale: 'ro',
+        vatNote: '',
+        data: {
+          firstName: 'Ioana',
+          lastName: `Sr${RUN}${tag}`,
+          phone: '+40723000111',
+          email: `sr-${RUN}-${tag}@example.ro`,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada Test 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+        cardEnabled: true,
+      });
+      if (!r.ok) throw new Error(r.code);
+      const order = await prisma.order.findUniqueOrThrow({ where: { publicId: r.publicId } });
+      created.push(order.id);
+      const f = await m.forwardOrderToSupplier(order.id, { actorId: await adminId() });
+      return { m, order, forwarded: f };
+    }
+
+    it('saves the credentials sealed, validates the form and shows the webhook address to the owner', async () => {
+      const m = await load();
+      expect(await save({ clientId: '', clientSecret: '' })).toMatchObject({
+        ok: false,
+        errors: { shoprenterClientId: 'required', shoprenterClientSecret: 'required' },
+      });
+      expect(await save({ shopName: 'evil.example.com/x' })).toMatchObject({
+        ok: false,
+        errors: { shoprenterShopName: 'invalid' },
+      });
+      expect(await save({ intervalMinutes: '3' })).toMatchObject({
+        ok: false,
+        errors: { shoprenterIntervalMinutes: 'out_of_range' },
+      });
+      expect(await save()).toEqual({ ok: true });
+      await pointAtMock();
+      const row = await prisma.integrationConnection.findUniqueOrThrow({
+        where: { type: 'SUPPLIER' },
+      });
+      expect(row.adapterId).toBe('shoprenter');
+      expect(JSON.stringify(row)).not.toContain('secret-test');
+      expect(JSON.stringify(row)).not.toContain('client-test');
+      const view = await m.getIntegrationsView();
+      expect(view.shoprenter.hasCredentials).toBe(true);
+      expect(JSON.stringify(view)).not.toContain('secret-test');
+      const key = (await m.getShoprenterSetup()).creds!.webhookSecret;
+      expect(key.length).toBeGreaterThanOrEqual(30);
+      expect(view.shoprenter.webhookUrl).toContain(`/api/webhooks/shoprenter?key=${key}`);
+      // blank credentials on a later save keep the stored ones and the key
+      expect(await save({ clientId: '', clientSecret: '', shippedStatuses: 'shipped, 7' })).toEqual(
+        { ok: true },
+      );
+      const kept = await m.getShoprenterSetup();
+      expect(kept.creds).toMatchObject({ clientId: 'client-test', webhookSecret: key });
+      expect(kept.config.testBaseUrl).toBe(mock.baseUrl);
+      expect(kept.config.shippedStatuses).toEqual(['shipped', '7']);
+      expect(await save({ clientId: '', clientSecret: '', regenerateKey: true })).toEqual({
+        ok: true,
+      });
+      expect((await m.getShoprenterSetup()).creds!.webhookSecret).not.toBe(key);
+      const audits = JSON.stringify(
+        await prisma.auditLog.findMany({ where: { action: 'integration.supplier.save' } }),
+      );
+      expect(audits).not.toContain('secret-test');
+    });
+
+    it('tests the connection and reports wrong credentials by code', async () => {
+      const m = await load();
+      expect((await m.testSupplierConnection(await adminId())).ok).toBe(true);
+      expect(await save({ clientId: 'client-test', clientSecret: 'wrong' })).toEqual({ ok: true });
+      m.resetShoprenterState();
+      expect(await m.testSupplierConnection(await adminId())).toEqual({
+        ok: false,
+        detail: 'auth_failed',
+      });
+      expect(await save({ clientSecret: 'secret-test' })).toEqual({ ok: true });
+      m.resetShoprenterState();
+    });
+
+    it('syncs stock and the supplier price of mapped products; an unknown shop changes nothing', async () => {
+      const m = await load();
+      mock.setProducts([
+        { sku: `SR-${RUN}-0`, stock1: 14, price: '2500.0000' },
+        { sku: `SR-${RUN}-1`, stock1: 0, price: 1200 },
+        { sku: 'OTHER-1', stock1: 5, price: 10 },
+      ]);
+      const r = await m.runShoprenterSync();
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.stats.stockUpdated).toBeGreaterThanOrEqual(2);
+      expect(r.missing).toContain(`SR-${RUN}-2`);
+      const p = (i: number) =>
+        prisma.product.findFirstOrThrow({ where: { supplierSku: `SR-${RUN}-${i}` } });
+      expect((await p(0)).supplierStock).toBe(14);
+      expect((await p(0)).supplierPriceNetHuf).toBe(2500);
+      expect((await p(1)).supplierStock).toBe(0);
+      expect((await p(2)).supplierStock).toBe(1); // missing is listed, not zeroed
+      mock.setProducts([{ sku: 'NOBODY', stock1: 5, price: 1 }]);
+      expect(await m.runShoprenterSync()).toEqual({ ok: false, code: 'empty_feed' });
+      expect((await p(0)).supplierStock).toBe(14);
+      const report = await m.latestFeedReport('shoprenter-sync');
+      expect(report?.ok).toBe(false);
+    });
+
+    it('runs the sync only when the interval has passed', async () => {
+      const m = await load();
+      mock.setProducts([{ sku: `SR-${RUN}-0`, stock1: 20, price: 1 }]);
+      expect(await m.runShoprenterSyncIfDue()).toBeNull();
+      expect((await m.runShoprenterSyncIfDue(new Date(Date.now() + 31 * 60_000)))?.ok).toBe(true);
+    });
+
+    it('forwards an order once and the shipment (status + tracking number) comes back by polling', async () => {
+      const { m, order, forwarded } = await placeAndForward('poll');
+      expect(forwarded).toMatchObject({
+        ok: true,
+        externalId: expect.stringMatching(/^ord-/),
+        status: 'sent',
+      });
+      const sent = mock.state.orders.find(
+        (o) => o.id === (forwarded as { externalId: string }).externalId,
+      )!;
+      expect(sent.innerId).toBe(`ZELIA-${order.number}`);
+      expect(await m.forwardOrderToSupplier(order.id)).toEqual({
+        ok: false,
+        code: 'already_forwarded',
+      });
+      expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+        status: 'FORWARDED',
+        supplierExternalId: sent.id,
+      });
+      // not shipped yet: nothing changes
+      const first = await m.pollSupplierOrderStatuses(new Date(), { force: true });
+      expect(first?.shipped).toBe(0);
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+        'FORWARDED',
+      );
+      mock.setOrder(sent.id, {
+        status: 'shipped',
+        trackingCode: 'AWB-77',
+        shippingMethodName: 'GLS',
+      });
+      const second = await m.pollSupplierOrderStatuses(new Date(), { force: true });
+      expect(second?.shipped).toBe(1);
+      const done = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(done).toMatchObject({ status: 'SHIPPED', trackingNumber: 'AWB-77', carrier: 'GLS' });
+      expect(done.shippedAt).not.toBeNull();
+      const ev = await prisma.orderEvent.findFirstOrThrow({
+        where: { orderId: order.id, toStatus: 'SHIPPED' },
+      });
+      expect(ev.actorType).toBe('system');
+      // the shipped order is no longer asked about
+      expect(await m.pollSupplierOrderStatuses(new Date(), { force: true })).toBeNull();
+    });
+
+    it('webhook: refuses a wrong key, ignores unknown orders and ships through a state check', async () => {
+      const { m, order, forwarded } = await placeAndForward('hook');
+      const externalId = (forwarded as { externalId: string }).externalId;
+      const key = (await m.getShoprenterSetup()).creds!.webhookSecret;
+      const call = (k: string, body: unknown) =>
+        m.handleShoprenterWebhook(
+          new Request(`https://shop.example/api/webhooks/shoprenter?key=${k}`, {
+            method: 'POST',
+            body: JSON.stringify(body),
+          }),
+        );
+      const event = { event: 'order_status_change', order: { id: externalId } };
+      expect(await call('wrong', event)).toEqual({ ok: false, code: 'invalid_secret' });
+      // a forged "shipped" claim in the body is not believed: the state comes from the API
+      expect(
+        await call(key, {
+          ...event,
+          order: { id: externalId, orderStatus: 'shipped', trackingCode: 'FAKE' },
+        }),
+      ).toMatchObject({ ok: true, shipped: 0 });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+        'FORWARDED',
+      );
+      expect(
+        await call(key, { event: 'order_confirm', order: { id: 'unknown-order' } }),
+      ).toMatchObject({ ok: true, shipped: 0 });
+      mock.setOrder(externalId, {
+        status: 'shipped',
+        trackingCode: 'AWB-88',
+        shippingMethodName: 'DPD',
+      });
+      expect(await call(key, event)).toMatchObject({ ok: true, events: 1, shipped: 1 });
+      expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+        status: 'SHIPPED',
+        trackingNumber: 'AWB-88',
+      });
+      // replaying the event changes nothing
+      expect(await call(key, event)).toMatchObject({ ok: true, shipped: 0 });
+      expect(
+        await prisma.orderEvent.count({ where: { orderId: order.id, toStatus: 'SHIPPED' } }),
+      ).toBe(1);
+    });
+
+    it('flags an order the supplier cancelled, once, without cancelling it', async () => {
+      const { m, order, forwarded } = await placeAndForward('cancel');
+      mock.setOrder((forwarded as { externalId: string }).externalId, { status: 'cancelled' });
+      expect((await m.pollSupplierOrderStatuses(new Date(), { force: true }))?.flagged).toBe(1);
+      expect((await m.pollSupplierOrderStatuses(new Date(), { force: true }))?.flagged).toBe(0);
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+        'FORWARDED',
+      );
+      expect(
+        await prisma.orderEvent.count({
+          where: { orderId: order.id, message: 'supplier_cancelled' },
+        }),
+      ).toBe(1);
+    });
+
+    it('a failing supplier leaves the order for a retry with a recorded error', async () => {
+      const m = await load();
+      mock.state.failOrders = 1;
+      const { order, forwarded } = await placeAndForward('retry');
+      expect(forwarded).toMatchObject({ ok: false, code: 'adapter_failed' });
+      const failed = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(failed.status).toBe('CONFIRMED');
+      expect(failed.forwardError).toBe('http_500');
+      expect(
+        await m.forwardOrderToSupplier(order.id, { now: new Date(Date.now() + 3600_000) }),
+      ).toMatchObject({ ok: true });
     });
   });
 });

@@ -8,6 +8,7 @@ import {
   forwardingJob,
   loyaltyJob,
   ratesJob,
+  shoprenterJob,
   reviewRequestJob,
   type JobLog,
 } from './jobs';
@@ -33,6 +34,7 @@ async function tick() {
   try {
     await forwardingJob(log).catch((e) => fail('forwarding', e));
     await feedSyncJob(log).catch((e) => fail('feed-sync', e));
+    await shoprenterJob(log).catch((e) => fail('shoprenter', e));
     await ratesJob(log).catch((e) => fail('rates', e));
     await backupJob(log).catch((e) => fail('backup', e));
     await loyaltyJob(log).catch((e) => fail('loyalty', e));

@@ -664,3 +664,101 @@ SCREENSHOT_TARGETS['S3.1'] = [
     },
   },
 ];
+
+// ───────────── S3.2: Shoprenter API ─────────────
+
+const s32: {
+  mock?: Awaited<
+    ReturnType<(typeof import('../tests/mocks/shoprenter/server'))['startShoprenterMock']>
+  >;
+  product?: {
+    id: string;
+    supplierSku: string | null;
+    supplierStock: number;
+    supplierPriceNetHuf: number | null;
+  };
+  before?: { adapterId: string; config: unknown; encryptedCredentials: string | null } | null;
+} = {};
+
+const s32Seed = async () => {
+  const db = await s27Db();
+  const { startShoprenterMock } = await import('../tests/mocks/shoprenter/server');
+  s32.before =
+    (
+      await db.query(
+        `SELECT "adapterId", config, "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`,
+      )
+    ).rows[0] ?? null;
+  s32.product = (
+    await db.query(
+      `SELECT id, "supplierSku", "supplierStock", "supplierPriceNetHuf" FROM "Product" ORDER BY sku LIMIT 1`,
+    )
+  ).rows[0];
+  await db.query(
+    `UPDATE "Product" SET "supplierSku" = 'SHOP-DEMO-1', "supplierStock" = 2 WHERE id = $1`,
+    [s32.product!.id],
+  );
+  s32.mock = await startShoprenterMock({ rateLimitPerSec: 10_000 });
+  s32.mock.setProducts([
+    { sku: 'SHOP-DEMO-1', stock1: 27, price: '31900.0000' },
+    { sku: 'SHOP-DEMO-2', stock1: 4, price: '9900.0000' },
+  ]);
+};
+
+const s32Cleanup = async () => {
+  const db = await s27Db();
+  await s32.mock?.close();
+  s32.mock = undefined;
+  if (s32.product)
+    await db.query(
+      `UPDATE "Product" SET "supplierSku" = $2, "supplierStock" = $3, "supplierPriceNetHuf" = $4 WHERE id = $1`,
+      [
+        s32.product.id,
+        s32.product.supplierSku,
+        s32.product.supplierStock,
+        s32.product.supplierPriceNetHuf,
+      ],
+    );
+  if (s32.before)
+    await db.query(
+      `UPDATE "IntegrationConnection" SET "adapterId" = $1, config = $2, "encryptedCredentials" = $3 WHERE type = 'SUPPLIER'`,
+      [s32.before.adapterId, JSON.stringify(s32.before.config), s32.before.encryptedCredentials],
+    );
+  else await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'SUPPLIER'`);
+};
+
+SCREENSHOT_TARGETS['S3.2'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-supplier-shoprenter',
+    auth: 'admin',
+    before: s32Seed,
+    after: s32Cleanup,
+    steps: async (page) => {
+      await page.waitForLoadState('networkidle');
+      const mock = s32.mock!;
+      const form = page.getByRole('form', { name: 'Beszállító (Zellia)' });
+      await form.getByLabel('Mód').selectOption('shoprenter');
+      await form.getByLabel('Bolt neve').fill('zellia');
+      await form.getByLabel('Client ID').fill(mock.clientId);
+      await form.getByLabel('Client secret').fill(mock.clientSecret);
+      await form.getByLabel('„Feladva” állapotok').fill('shipped');
+      await form.getByRole('button', { name: 'Mentés' }).click();
+      await form.getByText('A beállítások mentve.').waitFor();
+      const db = await s27Db();
+      await db.query(
+        `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{shoprenter,testBaseUrl}', to_jsonb($1::text)) WHERE type = 'SUPPLIER'`,
+        [mock.baseUrl],
+      );
+      await db.query(
+        `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{shoprenter,shopName}', to_jsonb($1::text)) WHERE type = 'SUPPLIER'`,
+        [mock.shopName],
+      );
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Kapcsolat tesztelése' }).click();
+      await page.getByTestId('test-result').waitFor();
+      await page.getByRole('button', { name: 'Szinkron most' }).click();
+      await page.getByTestId('feed-result').waitFor();
+    },
+  },
+];

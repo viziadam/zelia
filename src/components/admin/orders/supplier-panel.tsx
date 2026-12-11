@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useAdminT } from '@/admin/i18n-client';
 import { Button } from '@/components/ui';
+import type { SupplierAdapterId } from '@/domain/supplier';
 import { forwardOrderAction } from '@/server/admin/integrations-actions';
 
 export type SupplierPanelProps = {
   id: string;
-  adapterId: 'manual' | 'email' | 'feed';
+  adapterId: SupplierAdapterId;
   /** ISO time the order went to the supplier, if it did. */
   forwardedAt: string | null;
   externalId: string | null;

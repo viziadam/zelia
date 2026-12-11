@@ -1,3 +1,4 @@
+import type { SupplierOrderState, WebhookEvent } from '@/domain/shoprenter';
 import type { ForwardOrderPayload, SupplierAdapterId } from '@/domain/supplier';
 
 export type HealthResult = { ok: boolean; detail: string };
@@ -24,4 +25,8 @@ export interface SupplierAdapter {
   fetchPrices?(skus: string[]): Promise<SupplierPrice[]>;
   /** Must be safe to call twice for the same `orderNumber` (the supplier de-duplicates on it). */
   forwardOrder(order: ForwardOrderPayload): Promise<ForwardResult>;
+  /** Optional: the supplier's view of a forwarded order (shipped + tracking number). */
+  fetchOrderStatus?(externalId: string): Promise<SupplierOrderState>;
+  /** Optional: checks and reads an inbound webhook request; throws `invalid_secret` when it is not ours. */
+  handleWebhook?(req: Request): Promise<WebhookEvent[]>;
 }

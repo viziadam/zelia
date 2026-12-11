@@ -4,11 +4,8 @@ import {
   type FeedConfig,
   type FeedParseResult,
 } from '@/domain/supplier-feed';
-import { decryptSecret, encryptSecret } from '@/server/crypto';
 import type { SupplierAdapter } from './adapter';
-
-/** What the feed needs to be fetched. The address may carry a secret token, so it is stored encrypted. */
-export type FeedCredentials = { url: string; headerName: string; headerValue: string };
+import type { FeedCredentials } from './secrets';
 
 export const FEED_TIMEOUT_MS = 20_000;
 export const FEED_MAX_BYTES = 15 * 1024 * 1024;
@@ -16,20 +13,6 @@ const MAX_REDIRECTS = 3;
 
 /** Production never fetches from the server's own network; development and tests may (a local test feed). */
 export const allowPrivateFeedHosts = (): boolean => process.env.NODE_ENV !== 'production';
-
-export const sealFeedCredentials = (c: FeedCredentials): string => encryptSecret(JSON.stringify(c));
-
-export function openFeedCredentials(sealed: string | null | undefined): FeedCredentials | null {
-  if (!sealed) return null;
-  try {
-    const c = JSON.parse(decryptSecret(sealed)) as Partial<FeedCredentials>;
-    return typeof c.url === 'string' && c.url
-      ? { url: c.url, headerName: c.headerName ?? '', headerValue: c.headerValue ?? '' }
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Only the host is ever shown or logged: the rest of the address may hold a token. */
 export const feedHost = (url: string): string => {

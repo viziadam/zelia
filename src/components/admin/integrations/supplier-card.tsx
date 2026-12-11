@@ -54,7 +54,9 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
           ? t('integrations.test.ok')
           : r.detail === 'no_supplier_email' || r.detail === 'no_transport'
             ? t(`integrations.test.${r.detail}`)
-            : t('integrations.test.failed'),
+            : r.detail
+              ? `${t('integrations.test.failed')} (${feedError(t, r.detail)})`
+              : t('integrations.test.failed'),
       });
       router.refresh();
     });
@@ -112,6 +114,7 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
               <option value="manual">{t('integrations.supplier.modes.manual')}</option>
               <option value="email">{t('integrations.supplier.modes.email')}</option>
               <option value="feed">{t('integrations.supplier.modes.feed')}</option>
+              <option value="shoprenter">{t('integrations.supplier.modes.shoprenter')}</option>
             </Select>
             <Input
               label={t('integrations.supplier.email')}
@@ -132,6 +135,7 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
             {t('integrations.supplier.autoForwardHint')}
           </p>
           {mode === 'feed' ? <FeedFields view={view} err={err} /> : null}
+          {mode === 'shoprenter' ? <ShoprenterFields view={view} err={err} /> : null}
           <div className="flex flex-wrap items-center gap-3">
             <SaveButton pending={pending} />
             <Button type="button" variant="secondary" loading={testing} onClick={test}>
@@ -164,9 +168,10 @@ export function SupplierCard({ view }: { view: IntegrationsView }) {
         </SettingsCard>
       </form>
 
-      {s.adapterId === 'feed' ? (
+      {s.adapterId === 'feed' || s.adapterId === 'shoprenter' ? (
         <FeedSyncCard
-          view={view}
+          report={s.adapterId === 'feed' ? view.feed.report : view.shoprenter.report}
+          webhookUrl={s.adapterId === 'shoprenter' ? view.shoprenter.webhookUrl : null}
           when={when}
           syncing={syncing}
           result={syncResult}
@@ -443,20 +448,21 @@ function SkuList({
 }
 
 function FeedSyncCard({
-  view,
+  report,
+  webhookUrl,
   when,
   syncing,
   result,
   onSync,
 }: {
-  view: IntegrationsView;
+  report: IntegrationsView['feed']['report'];
+  webhookUrl: string | null;
   when: (iso: string) => string;
   syncing: boolean;
   result: FeedSyncActionResult | null;
   onSync: () => void;
 }) {
   const t = useAdminT();
-  const report = view.feed.report;
   return (
     <SettingsCard title={t('integrations.supplier.feed.syncTitle')}>
       <div className="flex flex-wrap items-center gap-3">
@@ -469,6 +475,17 @@ function FeedSyncCard({
             : t('integrations.supplier.feed.noRun')}
         </span>
       </div>
+      {webhookUrl ? (
+        <div className="flex flex-col gap-1 text-body-sm" data-testid="shoprenter-webhook">
+          <span className="font-semibold">{t('integrations.supplier.shoprenter.webhook')}</span>
+          <code className="rounded-md bg-surface-sunken px-2 py-1 text-caption break-all">
+            {webhookUrl}
+          </code>
+          <span className="text-caption text-text-muted">
+            {t('integrations.supplier.shoprenter.webhookHint')}
+          </span>
+        </div>
+      ) : null}
       {result ? (
         result.ok ? (
           <p role="status" className="text-body-sm text-accent-pine" data-testid="feed-result">
@@ -505,5 +522,108 @@ function FeedSyncCard({
         />
       ) : null}
     </SettingsCard>
+  );
+}
+
+function ShoprenterFields({ view, err }: FeedFieldsProps) {
+  const t = useAdminT();
+  const f = view.shoprenter.config;
+  return (
+    <fieldset className="flex flex-col gap-4 rounded-md border border-border-subtle p-4">
+      <legend className="px-1 text-body-sm font-semibold">
+        {t('integrations.supplier.shoprenter.title')}
+      </legend>
+      <p className="text-caption text-text-muted">{t('integrations.supplier.shoprenter.hint')}</p>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Input
+          label={t('integrations.supplier.shoprenter.shopName')}
+          name="shoprenterShopName"
+          defaultValue={f.shopName}
+          error={err('shoprenterShopName')}
+          hint={t('integrations.supplier.shoprenter.shopNameHint')}
+          autoComplete="off"
+          maxLength={59}
+        />
+        <Input
+          label={t('integrations.supplier.shoprenter.clientId')}
+          name="shoprenterClientId"
+          autoComplete="off"
+          error={err('shoprenterClientId')}
+          hint={
+            view.shoprenter.hasCredentials
+              ? t('integrations.supplier.shoprenter.credentialsStored')
+              : undefined
+          }
+          maxLength={200}
+        />
+        <Input
+          label={t('integrations.supplier.shoprenter.clientSecret')}
+          name="shoprenterClientSecret"
+          type="password"
+          autoComplete="off"
+          error={err('shoprenterClientSecret')}
+          maxLength={200}
+        />
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Input
+          label={t('integrations.supplier.feed.interval')}
+          name="shoprenterIntervalMinutes"
+          type="number"
+          inputMode="numeric"
+          min={15}
+          defaultValue={f.intervalMinutes}
+          error={err('shoprenterIntervalMinutes')}
+          hint={t('integrations.supplier.feed.intervalHint')}
+        />
+        <Input
+          label={t('integrations.supplier.shoprenter.stockField')}
+          name="shoprenterStockField"
+          defaultValue={f.stockField}
+          error={err('shoprenterStockField')}
+          hint={t('integrations.supplier.shoprenter.fieldHint')}
+          maxLength={40}
+        />
+        <Input
+          label={t('integrations.supplier.shoprenter.priceField')}
+          name="shoprenterPriceField"
+          defaultValue={f.priceField}
+          error={err('shoprenterPriceField')}
+          maxLength={40}
+        />
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Select
+          label={t('integrations.supplier.feed.priceKind')}
+          name="shoprenterPriceKind"
+          defaultValue={f.priceKind}
+          error={err('shoprenterPriceKind')}
+        >
+          <option value="net">{t('integrations.supplier.feed.priceKinds.net')}</option>
+          <option value="gross">{t('integrations.supplier.feed.priceKinds.gross')}</option>
+        </Select>
+        <Input
+          label={t('integrations.supplier.shoprenter.shippedStatuses')}
+          name="shoprenterShippedStatuses"
+          defaultValue={f.shippedStatuses.join(', ')}
+          error={err('shoprenterShippedStatuses')}
+          hint={t('integrations.supplier.shoprenter.statusesHint')}
+          maxLength={300}
+        />
+        <Input
+          label={t('integrations.supplier.shoprenter.cancelledStatuses')}
+          name="shoprenterCancelledStatuses"
+          defaultValue={f.cancelledStatuses.join(', ')}
+          error={err('shoprenterCancelledStatuses')}
+          maxLength={300}
+        />
+      </div>
+      {view.shoprenter.hasCredentials ? (
+        <Checkbox
+          label={t('integrations.supplier.shoprenter.regenerateKey')}
+          name="shoprenterRegenerateKey"
+        />
+      ) : null}
+    </fieldset>
   );
 }

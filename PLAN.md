@@ -57,7 +57,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S3.1 | FeedAdapter | kész |
-| S3.2 | Shoprenter API adapter | todo |
+| S3.2 | Shoprenter API adapter | kész |
 | S3.3 | Számlázó adapter | todo |
 | S3.4 | Irányítópult | todo |
 | S3.5 | Riportok | todo |
@@ -338,3 +338,12 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/suppliers/feed.ts` (FeedAdapter: időkorlátos, méretkorlátos, kézi átirányításkezelésű letöltés; `testConnection`, `fetchStock`, `fetchPrices`; a rendelés-továbbítás a kézi lapra esik vissza), `feed-sync.ts` (letöltés → párosítás beszállítói vagy saját SKU szerint → készlet és beszállítói HUF ár frissítése → futásnapló, párosítatlan és hiányzó SKU-lista); az URL és az opcionális fejléc titkosítva tárolódik, sehol nem jelenik meg (csak a gazdagép).
 - UI: Integrációk → Beszállító: új „CSV/XML feed” mód, mezőleképezés, időköz, „Szinkron most” gomb, párosítatlan/hiányzó SKU-k listája; a worker időközönként szinkronizál; HU/EN üzenetek.
 - Teszt: unit (értelmezés, ellenőrzés), DB (helyi tesztszerverről: készlet frissül és az elérhetőség változik, ár frissül, párosítatlan lista, hiányzó = 0, hibás feed nem ront, titkosított URL), e2e (feed beállítása, szinkron, lista), képernyőképek.
+
+### S3.2 – Shoprenter API adapter
+Állapot: kész
+- Terv: domain (`src/domain/shoprenter.ts`, teszt előbb: shopName/konfig ellenőrzés, token-bucket 3/mp, 429 visszalépés, termék/rendelés/állapot/webhook leképezés, mezőleképezés konfigurálható; bizonytalan mezők `TODO(verify-shoprenter-field)`).
+- Szerver: `shoprenter.ts` (kliens: token lekérés + lejárat előtti megújítás, kliensoldali token-bucket, 429/401 kezelés; adapter: testConnection, fetchStock, fetchPrices, forwardOrder idempotensen, fetchOrderStatus, handleWebhook), `shoprenter-sync.ts` (készlet/ár szinkron a feed-szinkron párosításával, állapot-visszacsatolás lekérdezéssel + SHIPPED áttérés követőszámmal és e-maillel), `/api/webhooks/shoprenter` (titok ellenőrzése, idempotencia `ProcessedWebhookEvent`).
+- Titkok: `encryptedCredentials` egységes `{feed?, shoprenter?}` tároló (régi feed formátum olvasható marad).
+- Mock szerver: `test/mocks/shoprenter/server.ts` (token, termékek, rendelés, 429 és 401 injektálás, kérésnapló) – DB teszt, e2e és képernyőkép is ezt használja.
+- Admin: „Shoprenter API” mód (bolt neve, client id/secret írható-csak, webhook titok + URL, gyakoriság, mezőleképezés), Kapcsolat tesztelése, Szinkron most; worker: készletszinkron + állapotlekérdezés.
+- Tesztek: unit (domain, kliens token/429), DB (mock szerverrel: továbbítás, készlet, állapot→SHIPPED, webhook), e2e (mód mentése, teszt, szinkron); képernyőkép S3.2.

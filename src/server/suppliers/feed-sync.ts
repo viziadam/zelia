@@ -41,7 +41,7 @@ export type FeedSyncResult =
  */
 export async function applyFeedRows(
   rows: FeedRow[],
-  config: FeedConfig,
+  config: Pick<FeedConfig, 'priceKind' | 'missingAsZero'>,
   now = new Date(),
 ): Promise<{ stats: Omit<FeedSyncStats, 'errors'>; unmatched: string[]; missing: string[] }> {
   const skus = rows.map((r) => r.sku);
@@ -199,11 +199,11 @@ export type FeedReport = {
 } | null;
 
 /** The newest feed run with the SKU lists it found (for the Integrations page). */
-export async function latestFeedReport(): Promise<FeedReport> {
+export async function latestFeedReport(job: string = FEED_JOB): Promise<FeedReport> {
   const conn = await prisma.integrationConnection.findUnique({ where: { type: 'SUPPLIER' } });
   if (!conn) return null;
   const run = await prisma.integrationRun.findFirst({
-    where: { connectionId: conn.id, job: FEED_JOB },
+    where: { connectionId: conn.id, job },
     orderBy: { startedAt: 'desc' },
     include: { logs: true },
   });

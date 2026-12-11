@@ -246,7 +246,7 @@ export function parseStockCsv(text: string, delimiter?: Delimiter): StockCsvResu
 
 // ───────────── Supplier connection form ─────────────
 
-export const SUPPLIER_ADAPTER_IDS = ['manual', 'email', 'feed'] as const;
+export const SUPPLIER_ADAPTER_IDS = ['manual', 'email', 'feed', 'shoprenter'] as const;
 export type SupplierAdapterId = (typeof SUPPLIER_ADAPTER_IDS)[number];
 
 export type SupplierConfigInput = { adapterId: string; email: string; autoForward: boolean };

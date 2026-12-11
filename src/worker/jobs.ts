@@ -1,4 +1,8 @@
 import { runFeedSyncIfDue } from '@/server/suppliers/feed-sync';
+import {
+  pollSupplierOrderStatuses,
+  runShoprenterSyncIfDue,
+} from '@/server/suppliers/shoprenter-sync';
 import { isDue } from '@/domain/backup';
 import { listBackups, runBackup } from '@/server/backup';
 import { latestRates, refreshBnrRates } from '@/server/fx';
@@ -103,4 +107,20 @@ export async function feedSyncJob(log: JobLog, now = new Date()): Promise<void> 
     r.ok ? 'supplier feed synced' : 'supplier feed failed',
     r.ok ? { ...r.stats } : { error: r.code },
   );
+}
+
+/**
+ * Shoprenter mode: stock and prices are polled at the configured interval (the shop has no webhook
+ * for products), and forwarded orders are asked about every 10 minutes so a shipment reaches the
+ * customer even when a webhook was missed. Both are no-ops in any other mode.
+ */
+export async function shoprenterJob(log: JobLog, now = new Date()): Promise<void> {
+  const sync = await runShoprenterSyncIfDue(now);
+  if (sync)
+    log(
+      sync.ok ? 'shoprenter stock synced' : 'shoprenter sync failed',
+      sync.ok ? { ...sync.stats } : { error: sync.code },
+    );
+  const poll = await pollSupplierOrderStatuses(now);
+  if (poll) log('shoprenter order statuses checked', { ...poll });
 }
