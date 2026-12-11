@@ -80,8 +80,12 @@ test.describe('customer account (ro)', () => {
     await page.goto('/cont/inregistrare');
     await expect(page.getByRole('heading', { level: 1, name: 'Creează un cont' })).toBeVisible();
     // validation first
-    await page.getByRole('button', { name: 'Creează contul' }).click();
-    await expect(page.getByText('Completează acest câmp.').first()).toBeVisible();
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Creează contul' }).click();
+      await expect(page.getByText('Completează acest câmp.').first()).toBeVisible({
+        timeout: 2000,
+      });
+    }).toPass();
     await page.getByLabel('Prenume', { exact: true }).fill('Ana');
     await page.getByLabel('Nume', { exact: true }).fill('Popescu');
     await page.getByLabel('E-mail', { exact: true }).fill(email);

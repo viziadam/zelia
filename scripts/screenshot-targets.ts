@@ -6,6 +6,8 @@ export type ScreenshotTarget = {
   typeSearch?: string;
   /** Product pages (path after the locale prefix) whose "add to cart" is clicked first. */
   addProducts?: string[];
+  /** Clicks the tab/button with this accessible name before the shot. */
+  click?: string;
 };
 
 /** Pages to capture per slice (Romanian default locale has no URL prefix). */
@@ -89,4 +91,23 @@ SCREENSHOT_TARGETS['S1.9'] = [
   { path: '/cont/setari', name: 'settings-ro', auth: 'customer' },
   { path: '/hu/fiok/belepes', name: 'login-hu' },
   { path: '/en/account/register', name: 'register-en' },
+];
+
+// "{{firstProductId}}" is replaced with the id of the first seeded product.
+SCREENSHOT_TARGETS['S1.10'] = [
+  { path: '/admin/products', name: 'admin-products', auth: 'admin' },
+  { path: '/admin/products/new', name: 'admin-product-new', auth: 'admin' },
+  { path: '/admin/products/{{firstProductId}}', name: 'admin-product-basic', auth: 'admin' },
+  {
+    path: '/admin/products/{{firstProductId}}',
+    name: 'admin-product-pricing',
+    auth: 'admin',
+    click: 'Ár és árrés',
+  },
+  {
+    path: '/admin/products/{{firstProductId}}',
+    name: 'admin-product-images',
+    auth: 'admin',
+    click: 'Képek',
+  },
 ];

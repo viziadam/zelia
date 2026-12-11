@@ -49,3 +49,19 @@ export async function requireAdmin(
     mfa,
   };
 }
+
+/** Like requireAdmin, but for route handlers: returns null instead of redirecting. */
+export async function getAdminOrNull(area: AdminArea): Promise<AdminContext | null> {
+  const session = await auth();
+  if (!session?.adminId || session.mfa !== 'ok') return null;
+  const admin = await prisma.adminUser.findUnique({ where: { id: session.adminId } });
+  if (!admin || !admin.active || !canAccess(admin.role, area)) return null;
+  return {
+    id: admin.id,
+    email: admin.email,
+    name: admin.name,
+    role: admin.role,
+    locale: await getAdminLocale(admin.locale),
+    mfa: 'ok',
+  };
+}

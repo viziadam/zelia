@@ -28,7 +28,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.7 | Kártyás fizetés | kész |
 | S1.8 | Tranzakciós e-mailek | kész |
 | S1.9 | Vásárlói fiók | kész |
-| S1.10 | Admin termékek | todo |
+| S1.10 | Admin termékek | kész |
 | S1.11 | Admin CSV import/export | todo |
 | S1.12 | Admin kategóriák | todo |
 | S1.13 | Admin rendelések | todo |
@@ -204,3 +204,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fiók oldalak (`/cont/...`, `/hu/fiok/...`): áttekintés, rendelések (állapot, követési link, részletek), címek (felvétel/szerkesztés/törlés, alapértelmezett), kedvencek, beállítások (név, telefon, nyelv, hírlevél), GDPR-adatletöltés (JSON) és törlési kérelem. A kedvenc-szív a termékoldalon, „Mută la favorite” a kosárban.
 - Pénztár: bejelentkezve előtölti a nevet, telefont, alapértelmezett címet, és a rendelés a fiókhoz kötődik; vendégvásárlás változatlan.
 - Teszt: unit (domain), DB (regisztráció, duplikáció, visszaállítás lejárata/egyszeri használata, kosár-összefésülés, export, törlési kérelem), e2e (regisztráció → rendelés → megjelenik a fiókban; védett oldalak átirányítanak; kedvencek; jelszó-visszaállítás).
+
+### S1.10 – Admin termékek
+Állapot: kész
+- Domain (teszt előbb): `src/domain/margin.ts` – költség HUF-ból bani-ba egész számokkal (árfolyam mikro-RON/HUF), eladási ár az árrésből (,99 kerekítés), tényleges árrés, minimum árrés figyelmeztetés; `src/domain/product-form.ts` – az űrlap ellenőrzése (cikkszám, ár, régi ár > ár, 3 nyelvű név/slug, csomagolás-sorok, GPSR).
+- Szerver: `src/server/admin/products.ts` – lista (keresés, állapot, kategória, készlet, rendezés, lapozás), mentés egy tranzakcióban (termék + 3 fordítás + kategóriák + tulajdonságok + csomagolás + variánscsoport), ártörténet árváltozáskor, naplózás (AuditLog), tömeges műveletek (állapot, ár %, kategória, archiválás); a slug egyedisége nyelvenként.
+- Képek: feltöltés (jpg/png/webp, bájt-ellenőrzés, 5 MB), sorrend, RO alt-szöveg, törlés; a fájlok `UPLOAD_DIR`-ben, a `/files/...` útvonalon szolgálva.
+- UI: `/admin/products` (lista szűrőkkel, tömeges műveletekkel), `/admin/products/new` és `/admin/products/[id]` fülekkel (alap, leírás RO|HU|EN, tulajdonságok, képek, árazás + árrés-kalkulátor, készlet, SEO, beszállító, jogi/GPSR + EPR); HU/EN admin szövegek.
+- Teszt: unit (margin, űrlap), DB (mentés, slug-ütközés, ártörténet, tömeges műveletek, lista), e2e (termék felvitele adminból → megjelenik a boltban ro/hu/en nyelven; operátor is eléri).

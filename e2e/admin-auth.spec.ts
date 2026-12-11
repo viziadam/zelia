@@ -5,7 +5,6 @@ import {
   auditActions,
   createAdmin,
   currentCode,
-  db,
   deleteAdmin,
 } from './support/admin-users';
 

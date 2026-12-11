@@ -12,6 +12,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Stripe-hozzáférés – ideiglenesen offline mock (csak nem éles módban); élesben `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` kell (S1.14-től adminból)
 - Feladó e-mail cím/domain (`MAIL_FROM`) és SMTP-szolgáltató – ideiglenesen `no-reply@localhost` és offline mock küldő (csak nem éles módban); élesben `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM` kell (SPF/DKIM a domainen; S1.14-től adminból)
 - Utánvét díja és ingyenes szállítás küszöbe – ideiglenesen 9,99 lei és 300 lei (szállítási mód a seedben; adminból: S1.14)
+- Árrés-számoló költségalapja – ideiglenesen a bruttó beszállítói ár (az egyéni vállalkozó nem vonhat le áfát); a nettóra váltás a `pricing.costBasis` beállítással (S1.14 admin), alapérték 45% árrés / 20% minimum / …,99 kerekítés
 
 ## Napló
 
@@ -121,3 +122,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 267 unit/DB (domain, regisztráció, visszaállítás lejárata/egyszeri használata, kosár-összefésülés, címek, kedvencek, export, anonimizálás), 81 e2e – zöld (a teljes csomag) (regisztráció → cím → rendelés → megjelenik a fiókban; idegen rendelés 404; védett oldalak átirányítanak; visszaállítás; export)
 - Megnézhető: docs/progress/S1.9/ (login, register, account, orders, addresses, favorites, settings – ro 390/1440; login hu, register en)
 - Nyitott: TODO(owner-decision) a korábbi vendégrendelések fiókhoz kötése e-mail-megerősítés nélkül nem történik meg (csak a belépve leadott rendelések kötődnek); jelszócsere után a régi munkamenetek lejáratig érvényesek (JWT) – S1.18 előtt nézendő; a korlátozás az `x-forwarded-for`-ra épül → a Caddy-nek felül kell írnia (S1.18)
+
+## S1.10 – Admin termékek (2026-12-11)
+- Kész: admin termékek – lista (keresés név/SKU/márka szerint, állapot-, kategória-, készletszűrő, rendezés, lapozás), tömeges műveletek (állapot, ár ±% kerekítéssel, kategóriához adás), új/szerkesztő űrlap fülekkel (alapadatok + 3 nyelvű név/slug, leírás ro|hu|en, tulajdonságok és méretek, képek, ár + árrés-számoló, készlet, SEO, beszállító, GPSR + EPR csomagolás); mentés egy tranzakcióban, árváltozás → `PriceHistory`, minden írás az `AuditLog`-ba; képfeltöltés byte-ellenőrzéssel (jpg/png/webp, 5 MB, sorrend, ro alt, törlés) az `UPLOAD_DIR` alá, `/files/…` útvonalon kiszolgálva
+- Tesztek: 301 unit/DB (árrés 12, űrlap-validáció 11 + parser 3, admin üzenetek hu/en egyezése, DB: létrehozás, duplikált SKU/slug, ártörténet, lista, tömeges műveletek, képek), e2e: admin-products 2 új (operátor létrehoz → ro/hu/en boltban látszik, kép, hibás fájl, tömeges archiválás, anonim feltöltés 401) – zöld
+- Megnézhető: docs/progress/S1.10/ (lista, új termék, szerkesztés alapadatok/ár/képek – hu admin, 390 és 1440 px)
+- Nyitott: TODO(owner-decision) az árrés alapja (bruttó vagy nettó beszállítói ár; most bruttó, mert az eladó nem vonhat le áfát) → Döntésre vár; árfolyam/árrés/kerekítés beállítások az S1.14 adminban; kategória-/tulajdonságkezelés S1.12, CSV S1.11

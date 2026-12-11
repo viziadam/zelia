@@ -1040,4 +1040,275 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(await m.verifyCustomerLogin(gone.email, data.password)).toBeNull();
     });
   });
+  describe('admin products', () => {
+    const RUN = Date.now().toString(36);
+    const createdIds: string[] = [];
+    let uploadDir = '';
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const { mkdtempSync } = await import('node:fs');
+      const { tmpdir } = await import('node:os');
+      const { join } = await import('node:path');
+      uploadDir ||= mkdtempSync(join(tmpdir(), 'zelia-uploads-'));
+      process.env.UPLOAD_DIR = uploadDir;
+      const [products, form] = await Promise.all([
+        import('../../src/server/admin/products'),
+        import('../../src/domain/product-form'),
+      ]);
+      return { ...products, ...form };
+    };
+    const formFor = async (tag: string, patch: Record<string, unknown> = {}) => {
+      const m = await load();
+      const input = m.emptyProductForm();
+      Object.assign(input, {
+        sku: `T-${RUN}-${tag}`,
+        brand: 'Testbrand',
+        price: '129,99',
+        status: 'ACTIVE',
+        ...patch,
+      });
+      input.translations.ro.name = `Rucsac ${RUN} ${tag}`;
+      input.translations.hu.name = `Hátizsák ${RUN} ${tag}`;
+      const { data, errors } = m.validateProductForm(input);
+      if (!data) throw new Error(JSON.stringify(errors));
+      return { m, data };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0, 0]);
+
+    afterAll(async () => {
+      await prisma.product.deleteMany({ where: { id: { in: createdIds } } });
+      await prisma.variantGroup.deleteMany({ where: { code: { startsWith: `vg-${RUN}` } } });
+      if (uploadDir) {
+        const { rm } = await import('node:fs/promises');
+        await rm(uploadDir, { recursive: true, force: true });
+      }
+    });
+
+    it('creates a product with translations, categories, packaging and a price history entry', async () => {
+      const category = await prisma.category.findFirstOrThrow();
+      const { m, data } = await formFor('create', {
+        categoryIds: [category.id],
+        packaging: [{ material: 'carton', grams: '120' }],
+        variantGroupCode: `vg-${RUN}`,
+      });
+      const res = await m.saveProduct(await adminId(), null, data);
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+      createdIds.push(res.id);
+      const p = await prisma.product.findUniqueOrThrow({
+        where: { id: res.id },
+        include: { translations: true, categories: true, packaging: true, variantGroup: true },
+      });
+      expect(p.priceBani).toBe(12999);
+      expect(p.publishedAt).not.toBeNull();
+      expect(p.translations.map((t) => t.locale).sort()).toEqual(['hu', 'ro']);
+      expect(p.categories).toMatchObject([{ categoryId: category.id, isPrimary: true }]);
+      expect(p.packaging).toMatchObject([{ material: 'carton', grams: 120 }]);
+      expect(p.variantGroup?.code).toBe(`vg-${RUN}`);
+      expect(await prisma.priceHistory.count({ where: { productId: res.id } })).toBe(1);
+      expect(
+        await prisma.auditLog.count({ where: { action: 'product.create', entityId: res.id } }),
+      ).toBe(1);
+      // round-trip into the editor form
+      const edit = await m.getProductForEdit(res.id);
+      expect(edit?.form.price).toBe('129,99');
+      expect(edit?.form.translations.hu.name).toContain('Hátizsák');
+      expect(edit?.form.translations.en.name).toBe('');
+      expect(edit?.form.primaryCategoryId).toBe(category.id);
+    });
+
+    it('rejects a duplicate SKU or slug without writing anything', async () => {
+      const { m, data } = await formFor('dup');
+      const first = await m.saveProduct(await adminId(), null, data);
+      if (!first.ok) throw new Error('setup failed');
+      createdIds.push(first.id);
+      const before = await prisma.product.count();
+      expect(await m.saveProduct(await adminId(), null, data)).toEqual({
+        ok: false,
+        code: 'sku_taken',
+      });
+      const sameSlug = { ...data, sku: `T-${RUN}-dup2` };
+      expect(await m.saveProduct(await adminId(), null, sameSlug)).toEqual({
+        ok: false,
+        code: 'slug_taken',
+        locale: 'ro',
+      });
+      expect(await prisma.product.count()).toBe(before);
+      expect(
+        await m.saveProduct(await adminId(), null, { ...data, categoryIds: ['nope'] }),
+      ).toMatchObject({ ok: false });
+    });
+
+    it('records price history only when the price changes and can drop a translation', async () => {
+      const { m, data } = await formFor('hist');
+      const created = await m.saveProduct(await adminId(), null, data);
+      if (!created.ok) throw new Error('setup failed');
+      createdIds.push(created.id);
+      await m.saveProduct(await adminId(), created.id, { ...data, brand: 'Other' });
+      expect(await prisma.priceHistory.count({ where: { productId: created.id } })).toBe(1);
+      await m.saveProduct(await adminId(), created.id, {
+        ...data,
+        priceBani: 9999,
+        compareAtPriceBani: 14999,
+        translations: { ...data.translations, hu: null },
+      });
+      const rows = await prisma.priceHistory.findMany({
+        where: { productId: created.id },
+        orderBy: { effectiveFrom: 'asc' },
+      });
+      expect(rows.map((r) => r.priceBani)).toEqual([12999, 9999]);
+      expect(rows[1]?.compareAtPriceBani).toBe(14999);
+      expect(await prisma.productTranslation.count({ where: { productId: created.id } })).toBe(1);
+      expect(await m.saveProduct(await adminId(), 'missing', data)).toEqual({
+        ok: false,
+        code: 'not_found',
+      });
+    });
+
+    it('lists with search, status and stock filters and paging', async () => {
+      const { m, data } = await formFor('list');
+      const created = await m.saveProduct(await adminId(), null, {
+        ...data,
+        status: 'DRAFT',
+        brand: `Zzbrand${RUN}`,
+      });
+      if (!created.ok) throw new Error('setup failed');
+      createdIds.push(created.id);
+      const byBrand = await m.listProducts({ q: `zzbrand${RUN}` });
+      expect(byBrand.items.map((i) => i.id)).toEqual([created.id]);
+      expect(byBrand.items[0]?.name).toContain('Rucsac');
+      expect((await m.listProducts({ q: `zzbrand${RUN}`, status: 'ACTIVE' })).total).toBe(0);
+      expect((await m.listProducts({ q: `zzbrand${RUN}`, status: 'DRAFT' })).total).toBe(1);
+      expect((await m.listProducts({ q: `zzbrand${RUN}`, stock: 'in' })).total).toBe(0);
+      const paged = await m.listProducts({ pageSize: 5, page: 2, sort: 'sku' });
+      expect(paged.items).toHaveLength(5);
+      expect(paged.pageCount).toBeGreaterThan(2);
+    });
+
+    it('applies bulk status, price percent (with rounding and history) and category changes', async () => {
+      const a = await formFor('bulk-a', { price: '100' });
+      const b = await formFor('bulk-b', { price: '50', compareAtPrice: '60' });
+      const ra = await a.m.saveProduct(await adminId(), null, a.data);
+      const rb = await b.m.saveProduct(await adminId(), null, b.data);
+      if (!ra.ok || !rb.ok) throw new Error('setup failed');
+      createdIds.push(ra.id, rb.id);
+      const admin = await adminId();
+      const ids = [ra.id, rb.id];
+
+      expect(
+        await a.m.bulkUpdateProducts(admin, ids, { type: 'status', status: 'ARCHIVED' }),
+      ).toEqual({
+        ok: true,
+        changed: 2,
+      });
+      expect(await prisma.product.count({ where: { id: { in: ids }, status: 'ARCHIVED' } })).toBe(
+        2,
+      );
+
+      expect(
+        await a.m.bulkUpdateProducts(admin, ids, {
+          type: 'price_percent',
+          percent: 10,
+          rounding: '99',
+        }),
+      ).toEqual({ ok: true, changed: 2 });
+      const [pa, pb] = await Promise.all(
+        ids.map((id) => prisma.product.findUniqueOrThrow({ where: { id } })),
+      );
+      expect(pa?.priceBani).toBe(11099); // 110,00 -> next ,99 ending
+      expect(pb?.priceBani).toBe(5599); // 55,00 -> 55,99
+      expect(pb?.compareAtPriceBani).toBe(6000);
+      expect(await prisma.priceHistory.count({ where: { productId: ra.id } })).toBe(2);
+
+      // a compare-at price that is no longer above the new price is dropped
+      await a.m.bulkUpdateProducts(admin, [rb.id], {
+        type: 'price_percent',
+        percent: 20,
+        rounding: 'none',
+      });
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: rb.id } })).priceBani).toBe(
+        6719,
+      );
+      expect(
+        (await prisma.product.findUniqueOrThrow({ where: { id: rb.id } })).compareAtPriceBani,
+      ).toBeNull();
+
+      const category = await prisma.category.findFirstOrThrow();
+      expect(
+        await a.m.bulkUpdateProducts(admin, ids, { type: 'add_category', categoryId: category.id }),
+      ).toEqual({ ok: true, changed: 2 });
+      expect(
+        await a.m.bulkUpdateProducts(admin, ids, { type: 'add_category', categoryId: 'missing' }),
+      ).toEqual({ ok: false, code: 'invalid' });
+      expect(await a.m.bulkUpdateProducts(admin, [], { type: 'status', status: 'ACTIVE' })).toEqual(
+        {
+          ok: false,
+          code: 'invalid',
+        },
+      );
+      expect(
+        await a.m.bulkUpdateProducts(admin, ids, {
+          type: 'price_percent',
+          percent: 0,
+          rounding: '99',
+        }),
+      ).toEqual({ ok: false, code: 'invalid' });
+    });
+
+    it('stores, orders, describes and deletes product images, refusing non-images', async () => {
+      const { m, data } = await formFor('img');
+      const created = await m.saveProduct(await adminId(), null, data);
+      if (!created.ok) throw new Error('setup failed');
+      createdIds.push(created.id);
+      const admin = await adminId();
+      const { existsSync } = await import('node:fs');
+      const { join } = await import('node:path');
+
+      expect(
+        await m.addProductImage(
+          admin,
+          created.id,
+          new TextEncoder().encode('<svg onload=alert(1)>'),
+          '',
+        ),
+      ).toEqual({ ok: false, code: 'not_image' });
+      expect(await m.addProductImage(admin, 'missing', png, '')).toEqual({
+        ok: false,
+        code: 'not_found',
+      });
+      expect(await m.addProductImage(admin, created.id, png, 'Prima')).toEqual({ ok: true });
+      expect(await m.addProductImage(admin, created.id, png, '')).toEqual({ ok: true });
+
+      let images = await prisma.productImage.findMany({
+        where: { productId: created.id },
+        orderBy: { position: 'asc' },
+        include: { translations: true },
+      });
+      expect(images.map((i) => i.position)).toEqual([0, 1]);
+      expect(images[0]?.translations[0]?.alt).toBe('Prima');
+      expect(images[0]?.url).toMatch(/^\/files\/products\/[0-9a-f]{24}\.png$/);
+      expect(existsSync(join(uploadDir, images[0]!.url.replace('/files/', '')))).toBe(true);
+
+      expect(await m.reorderProductImages(admin, created.id, [images[1]!.id, images[0]!.id])).toBe(
+        true,
+      );
+      expect(await m.reorderProductImages(admin, created.id, [images[1]!.id])).toBe(false);
+      expect(await m.setImageAlt(images[1]!.id, '  Noua alt  ')).toBe(true);
+
+      images = await prisma.productImage.findMany({
+        where: { productId: created.id },
+        orderBy: { position: 'asc' },
+        include: { translations: true },
+      });
+      expect(images[0]?.translations[0]?.alt).toBe('Noua alt'); // the second upload is now first
+      const first = images[0]!;
+      expect(await m.removeProductImage(admin, first.id)).toBe(true);
+      expect(existsSync(join(uploadDir, first.url.replace('/files/', '')))).toBe(false);
+      const left = await prisma.productImage.findMany({ where: { productId: created.id } });
+      expect(left).toHaveLength(1);
+      expect(left[0]?.position).toBe(0);
+      expect(await prisma.productImageTranslation.count({ where: { imageId: first.id } })).toBe(0);
+    });
+  });
 });

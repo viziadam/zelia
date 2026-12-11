@@ -137,7 +137,18 @@ async function main() {
           await add.click();
           await page.getByRole('status').filter({ hasText: 'adăugat în coș' }).waitFor();
         }
-        await page.goto(`${baseURL}${t.path}`, { waitUntil: 'networkidle' });
+        let path = t.path;
+        if (path.includes('{{firstProductId}}')) {
+          const first = await db.query<{ id: string }>(
+            `SELECT p.id FROM "Product" p JOIN "ProductTranslation" t ON t."productId" = p.id AND t.locale = 'ro'
+             WHERE p.status = 'ACTIVE' ORDER BY p.sku LIMIT 1`,
+          );
+          path = path.replace('{{firstProductId}}', first.rows[0]!.id);
+        }
+        await page.goto(`${baseURL}${path}`, { waitUntil: 'networkidle' });
+        if (t.click) {
+          await page.getByRole('tab', { name: t.click }).click();
+        }
         if (t.typeSearch) {
           // Mobile keeps the search inside the menu drawer; desktop shows it in the header.
           const box = page.getByRole('combobox', { name: 'Caută' }).locator('visible=true').first();
