@@ -149,13 +149,15 @@ test('the owner corrects a customer’s points with a reason and sees the liabil
 
     const form = page.getByRole('form', { name: 'Kézi korrekció' });
     const status = form.getByRole('status').filter({ hasText: /mentve|rögzít/i });
-    await form.getByLabel('Pont (±)').fill('-5000');
-    await form.getByLabel('Indoklás').fill('Túl sok');
-    await clickUntil(
-      form.getByRole('button', { name: 'Korrekció rögzítése' }),
-      form.getByText('Nagyobb, mint a felhasználható egyenleg.'),
-      4000,
-    );
+    // Fill inside the retry: values typed before hydration can be reset by the first render.
+    await expect(async () => {
+      await form.getByLabel('Pont (±)').fill('-5000');
+      await form.getByLabel('Indoklás').fill('Túl sok');
+      await form.getByRole('button', { name: 'Korrekció rögzítése' }).click({ timeout: 2000 });
+      await expect(form.getByText('Nagyobb, mint a felhasználható egyenleg.')).toBeVisible({
+        timeout: 3000,
+      });
+    }).toPass();
 
     await form.getByLabel('Pont (±)').fill('+150');
     await form.getByLabel('Indoklás').fill(`E2E gesztus ${RUN}`);
