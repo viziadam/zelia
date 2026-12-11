@@ -2,12 +2,14 @@
   "subject": {
     "order_confirmation": "We received your order no. {number}",
     "order_shipped": "Your order no. {number} has been shipped",
-    "order_cancelled": "Your order no. {number} was cancelled"
+    "order_cancelled": "Your order no. {number} was cancelled",
+    "password_reset": "Reset your password"
   },
   "preheader": {
     "order_confirmation": "Thank you for your order! Here are the details.",
     "order_shipped": "Your parcel is on its way.",
-    "order_cancelled": "Your order was cancelled."
+    "order_cancelled": "Your order was cancelled.",
+    "password_reset": "A link to set a new password."
   },
   "greeting": "Hello {name},",
   "confirmation": {
@@ -44,5 +46,13 @@
     "withdrawalForm": "Withdrawal form",
     "returnsInfo": "Returns and refunds"
   },
-  "footer": "You are receiving this e-mail because you placed an order at {brand}."
+  "footer": "You are receiving this e-mail because you placed an order at {brand}.",
+  "greetingAnonymous": "Hello!",
+  "password_reset": {
+    "intro": "We received a request to reset the password of your account. Use the button below to choose a new one.",
+    "button": "Choose a new password",
+    "expiry": "The link is valid for 1 hour and can be used only once.",
+    "ignore": "If you did not ask for this, ignore this e-mail; your password stays the same."
+  },
+  "footerAccount": "You receive this e-mail because someone asked to reset the password of your {brand} account."
 }

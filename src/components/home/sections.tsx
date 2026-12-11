@@ -41,12 +41,10 @@ export async function ProductRow({
   block,
   locale,
   nowIso,
-  wishlistLabel,
 }: {
   block: Block<'new_products' | 'promotions'>;
   locale: Locale;
   nowIso: string;
-  wishlistLabel: string;
 }) {
   const headingId = `home-${block.id}`;
   return (
@@ -69,7 +67,7 @@ export async function ProductRow({
       <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4">
         {block.cards.map((c) => (
           <li key={c.id}>
-            <ProductCard product={c} locale={locale} wishlistLabel={wishlistLabel} />
+            <ProductCard product={c} locale={locale} />
           </li>
         ))}
       </ul>

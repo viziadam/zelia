@@ -1,9 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { Trash2 } from 'lucide-react';
+import { Heart, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { PlaceholderImage } from '@/components/shop/placeholder-image';
 import { QuantityStepper } from '@/components/shop/quantity-stepper';
 import { Price } from '@/components/ui/price';
@@ -11,19 +11,33 @@ import { formatMoney, type Locale } from '@/domain/money';
 import { Link, useRouter } from '@/i18n/navigation';
 import { announceCartChange } from '@/lib/cart-count';
 import { cn } from '@/lib/cn';
+import { moveToFavoritesAction } from '@/server/account/actions';
 import { setQuantityAction } from '@/server/cart/actions';
 import type { CartViewLine } from '@/server/cart/cart';
 
 /** The cart's line items: quantity stepper and remove; every change re-renders the server totals. */
 export function CartLines({ lines }: { lines: CartViewLine[] }) {
   const t = useTranslations('cart');
+  const tf = useTranslations('account.favorite');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [loginHint, setLoginHint] = useState<string | null>(null);
 
   const change = (productId: string, quantity: number) =>
     start(async () => {
       await setQuantityAction(productId, quantity);
+      announceCartChange();
+      router.refresh();
+    });
+
+  const moveToFavorites = (productId: string) =>
+    start(async () => {
+      const res = await moveToFavoritesAction(productId).catch(() => null);
+      if (res?.status === 'login_required') {
+        setLoginHint(productId);
+        return;
+      }
       announceCartChange();
       router.refresh();
     });
@@ -113,6 +127,22 @@ export function CartLines({ lines }: { lines: CartViewLine[] }) {
                   <Trash2 aria-hidden strokeWidth={1.5} className="size-4" />
                   {t('line.remove')}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => moveToFavorites(l.productId)}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-body-sm text-text-muted underline-offset-2 hover:text-text hover:underline"
+                >
+                  <Heart aria-hidden strokeWidth={1.5} className="size-4" />
+                  {t('line.moveToFavorites')}
+                </button>
+                {loginHint === l.productId ? (
+                  <p role="alert" className="basis-full text-body-sm text-text-muted">
+                    {tf('loginRequired')}{' '}
+                    <Link href="/account/login" className="underline">
+                      {tf('login')}
+                    </Link>
+                  </p>
+                ) : null}
               </div>
             </div>
           </li>

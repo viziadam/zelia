@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { listAddresses } from '@/server/account/customer';
+import { getCurrentCustomer } from '@/server/customer-auth';
 import { CheckoutForm } from '@/components/checkout/checkout-form';
 import { AlternateLocales } from '@/components/layout/alternate-locales';
 import { STATIC_PAGE_SLUGS } from '@/data/static-pages';
@@ -33,6 +35,23 @@ export default async function CheckoutPage({ params }: Props) {
     redirect({ href: '/cart', locale });
 
   const { shippingOptions, paymentOptions } = await getCheckoutOptions(locale);
+  // A signed-in customer gets name, phone and the default address filled in.
+  const customer = await getCurrentCustomer();
+  const address = customer ? (await listAddresses(customer.id))[0] : undefined;
+  const initial = customer
+    ? {
+        email: customer.email,
+        firstName: address?.firstName ?? customer.firstName ?? '',
+        lastName: address?.lastName ?? customer.lastName ?? '',
+        phone: address?.phone ?? customer.phone ?? '',
+        county: address?.county ?? '',
+        city: address?.city ?? '',
+        street: address?.street ?? '',
+        details: address?.details ?? '',
+        postalCode: address?.postalCode ?? '',
+        newsletter: customer.newsletterOptIn,
+      }
+    : undefined;
   const { vat } = cart!;
   const vatNote =
     cart!.vatNoteOverride ?? tv(vat.noteKey, { rate: formatRatePercent(vat.rateBps) });
@@ -63,6 +82,7 @@ export default async function CheckoutPage({ params }: Props) {
           vatNote={vatNote}
           termsHref={page('terms')}
           privacyHref={page('privacy')}
+          initial={initial}
         />
       </div>
     </>

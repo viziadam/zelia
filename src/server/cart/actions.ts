@@ -3,6 +3,8 @@
 import { cookies } from 'next/headers';
 import { isLocale } from '@/i18n/routing';
 import { CART_COUNT_COOKIE } from '@/lib/cart-count';
+import { attachCartToCustomer } from '@/server/account/customer';
+import { getCurrentCustomer } from '@/server/customer-auth';
 import { RateLimiter } from '@/server/rate-limit';
 import {
   addToCart,
@@ -40,7 +42,12 @@ export async function addToCartAction(
   const token = isCartToken(existing) ? existing : newCartToken();
   if (!limiter.allow(token)) return { status: 'rate_limited', count: 0 };
   const result = await addToCart(token, locale, productId, Number(quantity));
-  if (result.status !== 'invalid') await writeCookies(token, result.count);
+  if (result.status !== 'invalid') {
+    await writeCookies(token, result.count);
+    // A signed-in customer's cart follows them to other devices.
+    const customer = await getCurrentCustomer();
+    if (customer) await attachCartToCustomer(token, customer.id);
+  }
   return result;
 }
 

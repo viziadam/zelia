@@ -2,12 +2,14 @@
   "subject": {
     "order_confirmation": "Comanda ta nr. {number} a fost primită",
     "order_shipped": "Comanda ta nr. {number} a fost expediată",
-    "order_cancelled": "Comanda ta nr. {number} a fost anulată"
+    "order_cancelled": "Comanda ta nr. {number} a fost anulată",
+    "password_reset": "Resetează-ți parola"
   },
   "preheader": {
     "order_confirmation": "Îți mulțumim pentru comandă! Mai jos găsești detaliile.",
     "order_shipped": "Coletul tău este pe drum.",
-    "order_cancelled": "Comanda a fost anulată."
+    "order_cancelled": "Comanda a fost anulată.",
+    "password_reset": "Link pentru setarea unei parole noi."
   },
   "greeting": "Bună, {name}!",
   "confirmation": {
@@ -44,5 +46,13 @@
     "withdrawalForm": "Formular de retragere",
     "returnsInfo": "Retur și rambursare"
   },
-  "footer": "Primești acest e-mail pentru că ai plasat o comandă la {brand}."
+  "footer": "Primești acest e-mail pentru că ai plasat o comandă la {brand}.",
+  "greetingAnonymous": "Bună!",
+  "password_reset": {
+    "intro": "Am primit o cerere de resetare a parolei pentru contul tău. Apasă butonul de mai jos pentru a alege o parolă nouă.",
+    "button": "Alege o parolă nouă",
+    "expiry": "Linkul este valabil 1 oră și poate fi folosit o singură dată.",
+    "ignore": "Dacă nu tu ai cerut resetarea, ignoră acest e-mail; parola ta rămâne neschimbată."
+  },
+  "footerAccount": "Primești acest e-mail pentru că cineva a cerut resetarea parolei contului tău la {brand}."
 }

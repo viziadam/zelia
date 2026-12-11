@@ -136,11 +136,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4">
                   {popular.map((p) => (
                     <li key={p.id}>
-                      <ProductCard
-                        product={p}
-                        locale={locale as Locale}
-                        wishlistLabel={t('card.wishlist')}
-                      />
+                      <ProductCard product={p} locale={locale as Locale} />
                     </li>
                   ))}
                 </ul>

@@ -1,4 +1,8 @@
+import { emailShell, escapeHtml } from './email-layout';
+import type { EmailColors } from './email-layout';
 import { formatMoney, type Bani, type Locale } from './money';
+
+export { escapeHtml };
 
 export type OrderEmailKind = 'order_confirmation' | 'order_shipped' | 'order_cancelled';
 export const ORDER_EMAIL_KINDS: readonly OrderEmailKind[] = [
@@ -42,32 +46,15 @@ export type OrderEmailContext = {
   /** Formats an ISO calendar date for the language. */
   formatDate: (iso: string) => string;
   /** Design token colours (hex). */
-  colors: {
-    bg: string;
-    surface: string;
-    text: string;
-    muted: string;
-    border: string;
-    accent: string;
-  };
+  colors: EmailColors;
 };
 
 export type RenderedEmail = { subject: string; preheader: string; html: string; text: string };
-
-export const escapeHtml = (s: string): string =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 
 /** Only http(s) links are allowed in e-mails (tracking URLs come from a carrier / the admin). */
 const safeUrl = (u: string | null): string | null => (u && /^https?:\/\//i.test(u) ? u : null);
 
 type Block = { html: string; text: string };
-
-const FONT = "Inter,'Helvetica Neue',Arial,sans-serif";
 
 /** Builds subject, HTML and plain-text bodies. Pure: no I/O, no framework. */
 export function renderOrderEmail(
@@ -204,18 +191,15 @@ export function renderOrderEmail(
   const subject = t(`subject.${kind}`, { number: d.number });
   const preheader = t(`preheader.${kind}`);
   const footer = t('footer', { brand: ctx.brand });
-  const body = blocks.map((b) => b.html).join('');
-  const html =
-    `<!doctype html><html lang="${d.locale}"><head><meta charset="utf-8">` +
-    `<meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>` +
-    `<body style="margin:0;padding:0;background:${c.bg};font-family:${FONT};color:${c.text};">` +
-    `<span style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</span>` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:${c.surface};border:1px solid ${c.border};">` +
-    `<tr><td style="padding:24px 24px 8px;font-size:22px;font-weight:600;letter-spacing:0.02em;">${escapeHtml(ctx.brand)}</td></tr>` +
-    `<tr><td style="padding:8px 24px 24px;">${body}</td></tr></table>` +
-    `<p style="max-width:600px;margin:16px 0 0;font-size:12px;line-height:18px;color:${c.muted};">${escapeHtml(footer)}</p>` +
-    `</td></tr></table></body></html>`;
+  const html = emailShell({
+    locale: d.locale,
+    brand: ctx.brand,
+    subject,
+    preheader,
+    footer,
+    bodyHtml: blocks.map((b) => b.html).join(''),
+    colors: c,
+  });
   const text = `${blocks
     .map((b) => b.text)
     .filter(Boolean)

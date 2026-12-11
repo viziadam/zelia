@@ -45,7 +45,7 @@ export function RecentlyViewed({ currentId }: { currentId: string }) {
       <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4">
         {cards.map((p) => (
           <li key={p.id}>
-            <ProductCard product={p} locale={locale} wishlistLabel={t('wishlist')} />
+            <ProductCard product={p} locale={locale} />
           </li>
         ))}
       </ul>

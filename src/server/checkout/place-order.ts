@@ -39,6 +39,8 @@ export async function placeOrder(args: {
   vatNote: string;
   /** Card payments are enabled by the card slice once Stripe is configured. */
   cardEnabled?: boolean;
+  /** The signed-in customer, when there is one; guest orders have none. */
+  customerId?: string | null;
   now?: Date;
 }): Promise<PlaceOrderResult> {
   const { token, locale, data, vatNote, now = new Date() } = args;
@@ -119,6 +121,7 @@ export async function placeOrder(args: {
           // Cash on delivery needs no payment step: the order is confirmed at once.
           status: isCod ? 'CONFIRMED' : 'AWAITING_PAYMENT',
           locale,
+          customerId: args.customerId ?? null,
           currency: 'RON',
           email: data.email,
           phone: data.phone,

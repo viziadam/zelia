@@ -51,6 +51,8 @@ type Props = {
   vatNote: string;
   termsHref: React.ComponentProps<typeof Link>['href'];
   privacyHref: React.ComponentProps<typeof Link>['href'];
+  /** Pre-filled values for a signed-in customer (profile and default address). */
+  initial?: Partial<Omit<CheckoutInput, 'shippingMethod' | 'paymentMethod' | 'termsAccepted'>>;
 };
 
 const EMPTY: Omit<CheckoutInput, 'shippingMethod' | 'paymentMethod'> = {
@@ -76,12 +78,14 @@ export function CheckoutForm({
   vatNote,
   termsHref,
   privacyHref,
+  initial,
 }: Props) {
   const t = useTranslations('checkout');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [values, setValues] = useState<CheckoutInput>({
     ...EMPTY,
+    ...initial,
     shippingMethod: shippingOptions[0]?.code ?? '',
     paymentMethod: paymentOptions[0]?.method ?? 'COD',
   });

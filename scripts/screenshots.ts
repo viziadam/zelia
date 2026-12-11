@@ -10,6 +10,8 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { CONSENT_COOKIE, makeConsent } from '../src/lib/consent';
 import { SCREENSHOT_TARGETS, type ScreenshotTarget } from './screenshot-targets';
+import { randomUUID } from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import { PASSWORD, createAdmin, currentCode, deleteAdmin, db } from '../e2e/support/admin-users';
 
 const [sliceId, ...extraPaths] = process.argv.slice(2);
@@ -39,10 +41,41 @@ async function waitForServer(url: string, ms = 120_000) {
   throw new Error(`server did not start: ${url}`);
 }
 
+/** A throw-away customer with an address, two seeded orders and two favourites (removed afterwards). */
+async function seedScreenshotCustomer(linkedOrders: string[]) {
+  const id = randomUUID();
+  const email = `screenshots-${Date.now().toString(36)}@example.test`;
+  await db.query(
+    `INSERT INTO "Customer" (id, email, "passwordHash", "firstName", "lastName", phone, locale, tags, "newsletterOptIn", "updatedAt")
+     VALUES ($1, $2, $3, 'Ana', 'Popescu', '+40721234567', 'ro', '{}', false, now())`,
+    [id, email, await bcrypt.hash(PASSWORD, 4)],
+  );
+  await db.query(
+    `INSERT INTO "Address" (id, "customerId", "firstName", "lastName", phone, county, city, street, details, "postalCode", "isDefault")
+     VALUES ($1, $2, 'Ana', 'Popescu', '+40721234567', 'Cluj', 'Cluj-Napoca', 'Strada Memorandumului 10', 'Bl. 2, ap. 5', '400114', true)`,
+    [randomUUID(), id],
+  );
+  const orders = await db.query(
+    `SELECT id FROM "Order" WHERE "customerId" IS NULL ORDER BY number LIMIT 2`,
+  );
+  for (const row of orders.rows) linkedOrders.push(row.id);
+  await db.query(`UPDATE "Order" SET "customerId" = $1 WHERE id = ANY($2)`, [id, linkedOrders]);
+  const wishlistId = randomUUID();
+  await db.query(`INSERT INTO "Wishlist" (id, "customerId") VALUES ($1, $2)`, [wishlistId, id]);
+  await db.query(
+    `INSERT INTO "WishlistItem" ("wishlistId", "productId")
+     SELECT $1, id FROM "Product" WHERE status = 'ACTIVE' ORDER BY sku LIMIT 3`,
+    [wishlistId],
+  );
+  return { id, email };
+}
+
 async function main() {
   let server: ChildProcess | undefined;
   let adminId: string | undefined;
   let admin: Awaited<ReturnType<typeof createAdmin>> | undefined;
+  let customer: { id: string; email: string } | undefined;
+  const linkedOrders: string[] = [];
   if (!process.env.BASE_URL) {
     server = spawn('pnpm', ['exec', 'next', 'dev', '-p', String(port)], {
       stdio: 'ignore',
@@ -71,6 +104,7 @@ async function main() {
       ]);
       const page = await context.newPage();
       let loggedIn = false;
+      let signedIn = false;
       for (const t of targets) {
         if (t.auth === 'admin' && !loggedIn) {
           admin ??= await createAdmin('OWNER', { enrolled: true });
@@ -82,6 +116,17 @@ async function main() {
           await page.getByLabel(/2FA/).fill(currentCode(admin.secret, width === 390 ? 0 : 1));
           await page.getByRole('button', { name: 'Belépés' }).click();
           await page.waitForURL(`${baseURL}/admin`);
+        }
+        if (t.auth === 'customer' && !customer) {
+          customer = await seedScreenshotCustomer(linkedOrders);
+        }
+        if (t.auth === 'customer' && !signedIn) {
+          signedIn = true;
+          await page.goto(`${baseURL}/cont/autentificare`, { waitUntil: 'networkidle' });
+          await page.getByLabel('E-mail', { exact: true }).fill(customer!.email);
+          await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
+          await page.getByRole('button', { name: 'Intră în cont' }).click();
+          await page.waitForURL(`${baseURL}/cont`);
         }
         for (const product of t.addProducts ?? []) {
           await page.goto(`${baseURL}${product}`, { waitUntil: 'networkidle' });
@@ -113,6 +158,12 @@ async function main() {
     }
     await browser.close();
   } finally {
+    if (linkedOrders.length) {
+      await db.query(`UPDATE "Order" SET "customerId" = NULL WHERE id = ANY($1)`, [linkedOrders]);
+    }
+    if (customer) {
+      await db.query(`DELETE FROM "Customer" WHERE id = $1`, [customer.id]);
+    }
     if (adminId) await deleteAdmin(adminId);
     await db.end();
     server?.kill('SIGTERM');

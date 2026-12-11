@@ -47,6 +47,7 @@ const CLIENT_NAMESPACES = [
   'cart',
   'checkout',
   'payment',
+  'account',
 ] as const;
 
 export default async function LocaleLayout({

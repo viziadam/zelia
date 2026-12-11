@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Heart } from 'lucide-react';
+import { FavoriteButton } from '@/components/account/favorite-button';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
@@ -27,7 +27,6 @@ export type ProductCardData = {
 type Props = {
   product: ProductCardData;
   locale: Locale;
-  wishlistLabel: string;
   /** Slot for a quick-add button (single-variant products). */
   quickAdd?: ReactNode;
   /** `sizes` attribute for next/image; depends on the grid the card sits in. */
@@ -40,7 +39,6 @@ type Props = {
 export function ProductCard({
   product: p,
   locale,
-  wishlistLabel,
   quickAdd,
   sizes = '(min-width:1280px) 25vw, (min-width:1024px) 33vw, 50vw',
   priority,
@@ -84,15 +82,7 @@ export function ProductCard({
             ))}
           </div>
         ) : null}
-        <button
-          type="button"
-          aria-label={wishlistLabel}
-          className="absolute top-1 right-1 z-10 inline-flex size-11 items-center justify-center"
-        >
-          <span className="inline-flex size-8 items-center justify-center rounded-pill bg-surface shadow-sm">
-            <Heart aria-hidden strokeWidth={1.5} className="size-4" />
-          </span>
-        </button>
+        <FavoriteButton productId={p.id} variant="card" />
       </div>
       <div className="mt-3 flex flex-1 flex-col gap-1">
         <p className="text-eyebrow text-text-muted">{p.brand}</p>

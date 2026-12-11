@@ -802,4 +802,242 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(await m.sendOrderEmail({ publicId }, 'order_cancelled')).toBe('sent');
     });
   });
+  describe('customer accounts', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      const [acc, cart, order] = await Promise.all([
+        import('../../src/server/account/customer'),
+        import('../../src/server/cart/cart'),
+        import('../../src/server/checkout/place-order'),
+      ]);
+      return { ...acc, ...cart, ...order };
+    };
+    const RUN = Date.now().toString(36);
+    const reg = (tag: string) => ({
+      email: `acc-${RUN}-${tag}@example.ro`,
+      password: 'correct horse battery',
+      firstName: 'Ana',
+      lastName: 'Pop',
+    });
+    const create = async (tag: string) => {
+      const m = await load();
+      const data = reg(tag);
+      const r = await m.registerCustomer({ data, locale: 'ro', consentText: 'Accept termenii' });
+      if (!r.ok) throw new Error(r.code);
+      return { m, id: r.id, data };
+    };
+
+    it('registers once per e-mail, stores only a hash and logs the consent text', async () => {
+      const { m, id, data } = await create('reg');
+      const row = await prisma.customer.findUniqueOrThrow({ where: { id } });
+      expect(row.passwordHash).not.toBeNull();
+      expect(row.passwordHash).not.toContain(data.password);
+      const consents = await prisma.consentLog.findMany({ where: { subject: id } });
+      expect(consents.map((c) => c.kind).sort()).toEqual(['PRIVACY', 'TERMS']);
+      expect(consents[0]).toMatchObject({ granted: true, text: 'Accept termenii', locale: 'ro' });
+      expect(await m.registerCustomer({ data, locale: 'ro', consentText: 'x' })).toEqual({
+        ok: false,
+        code: 'email_taken',
+      });
+    });
+
+    it('signs in only with the right password', async () => {
+      const { m, data } = await create('login');
+      expect(await m.verifyCustomerLogin(data.email, data.password)).toMatchObject({
+        email: data.email,
+      });
+      expect(await m.verifyCustomerLogin(data.email, 'wrong password!')).toBeNull();
+      expect(await m.verifyCustomerLogin('nobody@example.ro', data.password)).toBeNull();
+    });
+
+    it('password reset: one-time, expiring, replaces older links, hides unknown addresses', async () => {
+      const { m, data } = await create('reset');
+      expect(await m.createPasswordReset('nobody@example.ro')).toBeNull();
+      const first = await m.createPasswordReset(data.email);
+      const second = await m.createPasswordReset(data.email);
+      expect(first && second).toBeTruthy();
+      expect(await m.isResetTokenValid(first!.token)).toBe(false); // replaced by the newer link
+      expect(await m.isResetTokenValid(second!.token)).toBe(true);
+      const stored = await prisma.passwordResetToken.findMany({
+        where: { customer: { email: data.email } },
+      });
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.tokenHash).not.toBe(second!.token); // only the hash is stored
+      expect(await m.resetPassword(second!.token, 'short')).toBe('too_short');
+      expect(await m.resetPassword(second!.token, 'a brand new password')).toBe('ok');
+      expect(await m.resetPassword(second!.token, 'another new password')).toBe('invalid_token');
+      expect(await m.verifyCustomerLogin(data.email, data.password)).toBeNull();
+      expect(await m.verifyCustomerLogin(data.email, 'a brand new password')).not.toBeNull();
+      // expiry
+      const late = await m.createPasswordReset(data.email, new Date(Date.now() - 2 * 3600_000));
+      expect(await m.resetPassword(late!.token, 'yet another password')).toBe('invalid_token');
+    });
+
+    it('merges the guest cart with the account cart on sign-in, within stock', async () => {
+      const { m, id } = await create('cart');
+      const prod = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } });
+      const other = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-BEJ' } });
+      const oldToken = m.newCartToken();
+      await m.addToCart(oldToken, 'ro', prod.id, 1);
+      await m.attachCartToCustomer(oldToken, id);
+      const guest = m.newCartToken();
+      await m.addToCart(guest, 'ro', prod.id, 1);
+      await m.addToCart(guest, 'ro', other.id, 2);
+      expect(await m.mergeCartsOnLogin(id, guest)).toBe(guest);
+      const items = await prisma.cartItem.findMany({
+        where: { cart: { token: guest } },
+        orderBy: { quantity: 'asc' },
+      });
+      expect(items.map((i) => [i.productId, i.quantity])).toEqual([
+        [prod.id, 2],
+        [other.id, 2],
+      ]);
+      expect(await prisma.cart.findUnique({ where: { token: oldToken } })).toBeNull();
+      expect((await prisma.cart.findUniqueOrThrow({ where: { token: guest } })).customerId).toBe(
+        id,
+      );
+      // a browser without a cart picks up the account's cart
+      expect(await m.mergeCartsOnLogin(id, null)).toBe(guest);
+    });
+
+    it('does not take over a cart that belongs to another customer', async () => {
+      const a = await create('cart-a');
+      const b = await create('cart-b');
+      const token = a.m.newCartToken();
+      await a.m.addToCart(
+        token,
+        'ro',
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+        1,
+      );
+      await a.m.attachCartToCustomer(token, a.id);
+      expect(await b.m.mergeCartsOnLogin(b.id, token)).toBeNull();
+      expect((await prisma.cart.findUniqueOrThrow({ where: { token } })).customerId).toBe(a.id);
+    });
+
+    it('keeps a default address, limits the count and never touches other customers', async () => {
+      const a = await create('addr-a');
+      const b = await create('addr-b');
+      const base = {
+        firstName: 'Ana',
+        lastName: 'Pop',
+        phone: '+40721234567',
+        county: 'Cluj',
+        city: 'Cluj-Napoca',
+        street: 'Strada 1',
+        details: null,
+        postalCode: '400114',
+        isDefault: false,
+      };
+      const first = await a.m.saveAddress(a.id, base);
+      const second = await a.m.saveAddress(a.id, { ...base, street: 'Strada 2', isDefault: true });
+      expect(first.ok && second.ok).toBe(true);
+      const list = await a.m.listAddresses(a.id);
+      expect(list.map((x) => [x.street, x.isDefault])).toEqual([
+        ['Strada 2', true],
+        ['Strada 1', false],
+      ]);
+      // another customer cannot edit or delete it
+      const foreign = list[0]!.id;
+      expect(await b.m.saveAddress(b.id, base, foreign)).toEqual({ ok: false, code: 'not_found' });
+      expect(await b.m.deleteAddress(b.id, foreign)).toBe(false);
+      // deleting the default promotes another one
+      expect(await a.m.deleteAddress(a.id, foreign)).toBe(true);
+      expect((await a.m.listAddresses(a.id)).map((x) => x.isDefault)).toEqual([true]);
+      for (let i = 0; i < 9; i++) await a.m.saveAddress(a.id, { ...base, street: `S${i}` });
+      expect(await a.m.saveAddress(a.id, base)).toEqual({ ok: false, code: 'too_many' });
+    });
+
+    it('wishlist toggles and skips unknown products', async () => {
+      const { m, id } = await create('wish');
+      const p = await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } });
+      expect(await m.toggleWishlist(id, p.id)).toBe(true);
+      expect(await m.toggleWishlist(id, p.id, true)).toBe(true);
+      expect(await m.wishlistProductIds(id)).toEqual([p.id]);
+      expect(await m.toggleWishlist(id, p.id)).toBe(false);
+      expect(await m.wishlistProductIds(id)).toEqual([]);
+      expect(await m.toggleWishlist(id, 'nope')).toBeNull();
+    });
+
+    it('lists only the customer’s own orders', async () => {
+      const a = await create('ord-a');
+      const b = await create('ord-b');
+      const token = a.m.newCartToken();
+      await a.m.addToCart(
+        token,
+        'ro',
+        (await prisma.product.findFirstOrThrow({ where: { sku: 'COSM1-NEG' } })).id,
+        1,
+      );
+      const placed = await a.m.placeOrder({
+        token,
+        locale: 'ro',
+        vatNote: '',
+        customerId: a.id,
+        data: {
+          firstName: 'Ana',
+          lastName: 'Pop',
+          phone: '+40721234567',
+          email: a.data.email,
+          county: 'Cluj',
+          city: 'Cluj-Napoca',
+          street: 'Strada 1',
+          details: null,
+          postalCode: '400114',
+          shippingMethod: 'courier',
+          paymentMethod: 'COD',
+          termsAccepted: true,
+          newsletter: false,
+        },
+      });
+      if (!placed.ok) throw new Error(placed.code);
+      expect((await a.m.listCustomerOrders(a.id)).map((o) => o.publicId)).toEqual([
+        placed.publicId,
+      ]);
+      expect(await b.m.listCustomerOrders(b.id)).toEqual([]);
+      expect(await b.m.getCustomerOrder(b.id, placed.publicId)).toBeNull();
+      expect(await a.m.getCustomerOrder(a.id, placed.publicId)).not.toBeNull();
+    });
+
+    it('exports the data, records a deletion request and can anonymise', async () => {
+      const { m, id, data } = await create('gdpr');
+      await m.saveAddress(id, {
+        firstName: 'Ana',
+        lastName: 'Pop',
+        phone: '+40721234567',
+        county: 'Cluj',
+        city: 'Cluj-Napoca',
+        street: 'Strada 1',
+        details: null,
+        postalCode: '400114',
+        isDefault: true,
+      });
+      const dump = (await m.exportCustomerData(id)) as {
+        account: { email: string };
+        addresses: unknown[];
+        consents: { kind: string }[];
+      };
+      expect(dump.account.email).toBe(data.email);
+      expect(dump.addresses).toHaveLength(1);
+      expect(dump.consents.map((c) => c.kind).sort()).toEqual(['PRIVACY', 'TERMS']);
+      expect(JSON.stringify(dump)).not.toContain('passwordHash');
+
+      await m.requestDeletion(id);
+      expect(
+        (await prisma.customer.findUniqueOrThrow({ where: { id } })).deletionRequestedAt,
+      ).not.toBeNull();
+      await m.requestDeletion(id, true);
+      expect(
+        (await prisma.customer.findUniqueOrThrow({ where: { id } })).deletionRequestedAt,
+      ).toBeNull();
+
+      await m.anonymizeCustomer(id);
+      const gone = await prisma.customer.findUniqueOrThrow({ where: { id } });
+      expect(gone).toMatchObject({ firstName: null, passwordHash: null, phone: null });
+      expect(gone.email).toBe(`deleted-${id}@anonymized.invalid`);
+      expect(gone.anonymizedAt).not.toBeNull();
+      expect(await prisma.address.count({ where: { customerId: id } })).toBe(0);
+      expect(await m.verifyCustomerLogin(gone.email, data.password)).toBeNull();
+    });
+  });
 });

@@ -263,7 +263,8 @@
       "limited": "Am adăugat cantitatea maximă disponibilă în stoc.",
       "error": "Nu am putut adăuga produsul. Încearcă din nou.",
       "view": "Vezi coșul"
-    }
+    },
+    "wishlistAdded": "Salvat la favorite."
   },
   "search": {
     "metaTitle": "Căutare: {query}",
@@ -306,7 +307,8 @@
       "decrease": "Scade cantitatea",
       "increase": "Crește cantitatea",
       "each": "{price} / buc.",
-      "total": "Total produs"
+      "total": "Total produs",
+      "moveToFavorites": "Mută la favorite"
     },
     "issue": {
       "out_of_stock": "Produs epuizat. Șterge-l din coș pentru a continua.",
@@ -429,5 +431,203 @@
     "mockNotice": "Mod de test: nu se efectuează nicio plată reală. Card de test: 4242 4242 4242 4242 (reușită) sau 4000 0000 0000 0002 (refuzată).",
     "cardNumber": "Număr card (test)",
     "secure": "Plata este procesată securizat de Stripe; datele cardului nu ajung la noi."
+  },
+  "account": {
+    "metaTitle": "Contul meu",
+    "nav": {
+      "label": "Contul meu",
+      "overview": "Prezentare generală",
+      "orders": "Comenzi",
+      "addresses": "Adrese",
+      "favorites": "Favorite",
+      "settings": "Setări",
+      "logout": "Ieși din cont"
+    },
+    "login": {
+      "metaTitle": "Autentificare",
+      "title": "Intră în cont",
+      "email": "E-mail",
+      "password": "Parolă",
+      "submit": "Intră în cont",
+      "submitting": "Se verifică…",
+      "forgot": "Ai uitat parola?",
+      "noAccount": "Nu ai cont încă?",
+      "register": "Creează un cont",
+      "guestNote": "Poți comanda și fără cont.",
+      "errors": {
+        "invalid": "E-mailul sau parola nu sunt corecte."
+      }
+    },
+    "register": {
+      "metaTitle": "Creează un cont",
+      "title": "Creează un cont",
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "email": "E-mail",
+      "password": "Parolă",
+      "passwordHint": "Cel puțin 10 caractere.",
+      "terms": "Am citit și accept Termenii și condițiile și Politica de confidențialitate.",
+      "termsLabel": "Am citit și accept <terms>Termenii și condițiile</terms> și <privacy>Politica de confidențialitate</privacy>.",
+      "submit": "Creează contul",
+      "submitting": "Se creează contul…",
+      "haveAccount": "Ai deja cont?",
+      "login": "Intră în cont",
+      "errors": {
+        "required": "Completează acest câmp.",
+        "invalid": "Verifică valoarea introdusă.",
+        "too_long": "Textul este prea lung.",
+        "too_short": "Parola trebuie să aibă cel puțin 10 caractere.",
+        "same_as_email": "Parola nu poate fi adresa de e-mail.",
+        "termsAccepted": "Pentru a continua trebuie să accepți termenii și politica de confidențialitate.",
+        "email_taken": "Există deja un cont cu acest e-mail. Intră în cont sau resetează parola.",
+        "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
+        "signin": "Contul a fost creat, dar autentificarea a eșuat. Intră în cont.",
+        "generic": "Nu am putut crea contul. Încearcă din nou."
+      },
+      "passwordTooLong": "Parola este prea lungă."
+    },
+    "forgot": {
+      "metaTitle": "Parolă uitată",
+      "title": "Ai uitat parola?",
+      "text": "Scrie adresa de e-mail a contului și îți trimitem un link pentru a alege o parolă nouă.",
+      "email": "E-mail",
+      "submit": "Trimite linkul",
+      "done": "Dacă există un cont cu această adresă, ți-am trimis un e-mail cu instrucțiuni. Verifică și dosarul Spam.",
+      "back": "Înapoi la autentificare"
+    },
+    "reset": {
+      "metaTitle": "Parolă nouă",
+      "title": "Alege o parolă nouă",
+      "password": "Parolă nouă",
+      "submit": "Salvează parola",
+      "invalid": "Linkul nu mai este valabil. Cere unul nou.",
+      "requestNew": "Cere un link nou",
+      "done": "Parola a fost schimbată. Acum poți intra în cont.",
+      "goLogin": "Intră în cont",
+      "errors": {
+        "too_short": "Parola trebuie să aibă cel puțin 10 caractere.",
+        "too_long": "Parola este prea lungă.",
+        "same_as_email": "Parola nu poate fi adresa de e-mail.",
+        "invalid_token": "Linkul nu mai este valabil. Cere unul nou."
+      }
+    },
+    "overview": {
+      "metaTitle": "Contul meu",
+      "title": "Contul meu",
+      "hello": "Bună, {name}!",
+      "helloAnonymous": "Bine ai venit!",
+      "lastOrders": "Ultimele comenzi",
+      "noOrders": "Nu ai plasat încă nicio comandă.",
+      "viewAll": "Vezi toate comenzile",
+      "startShopping": "Descoperă produsele",
+      "shortcuts": "Scurtături"
+    },
+    "orders": {
+      "metaTitle": "Comenzile mele",
+      "title": "Comenzile mele",
+      "empty": "Nu ai plasat încă nicio comandă.",
+      "orderNumber": "Comanda nr. {number}",
+      "placedOn": "Plasată la {date}",
+      "total": "Total",
+      "view": "Vezi detalii",
+      "track": "Urmărește coletul",
+      "moreItems": "+{count} produse",
+      "status": {
+        "NEW": "Nouă",
+        "AWAITING_PAYMENT": "Așteaptă plata",
+        "CONFIRMED": "Confirmată",
+        "FORWARDED": "Se pregătește",
+        "SUPPLIER_CONFIRMED": "Se pregătește",
+        "SHIPPED": "Expediată",
+        "DELIVERED": "Livrată",
+        "CLOSED": "Finalizată",
+        "CANCELLED": "Anulată",
+        "RETURN_IN_PROGRESS": "Retur în curs",
+        "REFUNDED": "Rambursată"
+      }
+    },
+    "order": {
+      "metaTitle": "Comanda nr. {number}",
+      "title": "Comanda nr. {number}",
+      "back": "Înapoi la comenzi",
+      "status": "Stare",
+      "payment": "Plată",
+      "carrier": "Curier",
+      "tracking": "Număr de urmărire",
+      "trackLink": "Urmărește coletul",
+      "delivery": "Livrare estimată până la {date}",
+      "withdrawal": "Formular de retragere"
+    },
+    "addresses": {
+      "metaTitle": "Adresele mele",
+      "title": "Adresele mele",
+      "empty": "Nu ai nicio adresă salvată.",
+      "add": "Adaugă o adresă",
+      "edit": "Modifică",
+      "delete": "Șterge",
+      "deleteConfirm": "Sigur vrei să ștergi această adresă?",
+      "default": "Implicită",
+      "makeDefault": "Folosește ca adresă implicită",
+      "save": "Salvează adresa",
+      "saving": "Se salvează…",
+      "cancel": "Renunță",
+      "tooMany": "Poți salva cel mult 10 adrese.",
+      "saved": "Adresa a fost salvată.",
+      "deleted": "Adresa a fost ștearsă.",
+      "generic": "Nu am putut salva adresa. Încearcă din nou."
+    },
+    "favorites": {
+      "metaTitle": "Favorite",
+      "title": "Favorite",
+      "empty": "Nu ai produse favorite încă. Apasă inima de pe un produs pentru a-l salva aici.",
+      "browse": "Descoperă produsele",
+      "count": "{count, plural, one {# produs} other {# produse}}"
+    },
+    "favorite": {
+      "add": "Adaugă la favorite",
+      "remove": "Șterge din favorite",
+      "added": "Salvat la favorite.",
+      "removed": "Șters din favorite.",
+      "loginRequired": "Intră în cont ca să salvezi produse la favorite.",
+      "login": "Intră în cont",
+      "moveToFavorites": "Mută la favorite",
+      "moved": "Produsul a fost mutat la favorite.",
+      "error": "Nu am putut actualiza favoritele."
+    },
+    "settings": {
+      "metaTitle": "Setări cont",
+      "title": "Setări cont",
+      "profile": "Date personale",
+      "email": "E-mail",
+      "emailHint": "Adresa de e-mail nu se poate schimba aici.",
+      "firstName": "Prenume",
+      "lastName": "Nume",
+      "phone": "Telefon (opțional)",
+      "language": "Limba preferată",
+      "languages": {
+        "ro": "Română",
+        "hu": "Magyar",
+        "en": "English"
+      },
+      "newsletter": "Vreau să primesc oferte și noutăți pe e-mail.",
+      "save": "Salvează",
+      "saving": "Se salvează…",
+      "saved": "Modificările au fost salvate.",
+      "generic": "Nu am putut salva modificările.",
+      "privacy": "Datele tale (GDPR)",
+      "privacyText": "Poți descărca toate datele pe care le avem despre tine sau poți cere ștergerea contului.",
+      "export": "Descarcă datele (JSON)",
+      "deletion": "Ștergerea contului",
+      "deletionText": "După cererea de ștergere, contul este anonimizat. Comenzile deja plasate se păstrează în evidențele contabile, așa cum cere legea.",
+      "deletionRequest": "Cere ștergerea contului",
+      "deletionRequested": "Ai cerut ștergerea contului la {date}. Te vom contacta pentru confirmare.",
+      "deletionCancel": "Retrage cererea"
+    },
+    "errors": {
+      "required": "Completează acest câmp.",
+      "invalid": "Verifică valoarea introdusă.",
+      "too_long": "Textul este prea lung."
+    },
+    "logoutDone": "Ai ieșit din cont."
   }
 }

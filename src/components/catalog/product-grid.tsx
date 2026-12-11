@@ -48,7 +48,6 @@ export function ProductGrid({ cards, total, page, pageCount, categoryKey, search
             <ProductCard
               product={p}
               locale={locale}
-              wishlistLabel={t('card.wishlist')}
               priority={i < 4}
               sizes="(min-width:1280px) 25vw, (min-width:1024px) 28vw, 50vw"
             />

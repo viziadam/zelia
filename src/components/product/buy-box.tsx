@@ -1,8 +1,8 @@
 'use client';
 
-import { Heart } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { FavoriteButton } from '@/components/account/favorite-button';
 import { QuantityStepper } from '@/components/shop/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import { Price } from '@/components/ui/price';
@@ -21,7 +21,6 @@ type Props = {
 
 /**
  * Quantity, "Add to cart" and wishlist, plus the sticky mobile bar with price and button.
- * TODO(S1.9): the wishlist heart is wired in the account slice.
  */
 export function BuyBox({ productId, priceBani, compareAtBani, available }: Props) {
   const t = useTranslations('product');
@@ -59,13 +58,7 @@ export function BuyBox({ productId, priceBani, compareAtBani, available }: Props
         </div>
         {/* Mobile: the sticky bar below carries the button */}
         <div className="flex-1 md:hidden" aria-hidden />
-        <button
-          type="button"
-          aria-label={t('wishlist')}
-          className="inline-flex size-13 shrink-0 items-center justify-center rounded-md border border-border-control bg-surface"
-        >
-          <Heart aria-hidden strokeWidth={1.5} className="size-5" />
-        </button>
+        <FavoriteButton productId={productId} />
       </div>
 
       <div role="status" className="empty:hidden">

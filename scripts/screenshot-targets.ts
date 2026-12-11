@@ -1,7 +1,7 @@
 export type ScreenshotTarget = {
   path: string;
   name: string;
-  auth?: 'admin';
+  auth?: 'admin' | 'customer';
   /** Types this into the (visible) search box and waits for suggestions before the shot. */
   typeSearch?: string;
   /** Product pages (path after the locale prefix) whose "add to cart" is clicked first. */
@@ -77,4 +77,16 @@ SCREENSHOT_TARGETS['S1.6'] = [
   },
   { path: '/hu/penztar', name: 'checkout-hu' },
   { path: '/en/checkout', name: 'checkout-en' },
+];
+
+SCREENSHOT_TARGETS['S1.9'] = [
+  { path: '/cont/autentificare', name: 'login-ro' },
+  { path: '/cont/inregistrare', name: 'register-ro' },
+  { path: '/cont', name: 'account-ro', auth: 'customer' },
+  { path: '/cont/comenzi', name: 'orders-ro', auth: 'customer' },
+  { path: '/cont/adrese', name: 'addresses-ro', auth: 'customer' },
+  { path: '/cont/favorite', name: 'favorites-ro', auth: 'customer' },
+  { path: '/cont/setari', name: 'settings-ro', auth: 'customer' },
+  { path: '/hu/fiok/belepes', name: 'login-hu' },
+  { path: '/en/account/register', name: 'register-en' },
 ];

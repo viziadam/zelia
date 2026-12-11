@@ -2,12 +2,14 @@
   "subject": {
     "order_confirmation": "A(z) {number}. számú rendelésedet megkaptuk",
     "order_shipped": "A(z) {number}. számú rendelésedet feladtuk",
-    "order_cancelled": "A(z) {number}. számú rendelésed le lett mondva"
+    "order_cancelled": "A(z) {number}. számú rendelésed le lett mondva",
+    "password_reset": "Jelszó visszaállítása"
   },
   "preheader": {
     "order_confirmation": "Köszönjük a rendelésedet! Az alábbiakban találod a részleteket.",
     "order_shipped": "A csomagod úton van.",
-    "order_cancelled": "A rendelést lemondtuk."
+    "order_cancelled": "A rendelést lemondtuk.",
+    "password_reset": "Link az új jelszó megadásához."
   },
   "greeting": "Szia {name}!",
   "confirmation": {
@@ -44,5 +46,13 @@
     "withdrawalForm": "Elállási nyilatkozat",
     "returnsInfo": "Visszaküldés és visszatérítés"
   },
-  "footer": "Azért kapod ezt az e-mailt, mert rendelést adtál le itt: {brand}."
+  "footer": "Azért kapod ezt az e-mailt, mert rendelést adtál le itt: {brand}.",
+  "greetingAnonymous": "Szia!",
+  "password_reset": {
+    "intro": "Jelszó-visszaállítási kérés érkezett a fiókodhoz. Az alábbi gombbal választhatsz új jelszót.",
+    "button": "Új jelszó megadása",
+    "expiry": "A link 1 óráig érvényes, és csak egyszer használható.",
+    "ignore": "Ha nem te kérted, hagyd figyelmen kívül ezt a levelet; a jelszavad nem változik."
+  },
+  "footerAccount": "Azért kapod ezt a levelet, mert valaki jelszó-visszaállítást kért a(z) {brand} fiókodhoz."
 }

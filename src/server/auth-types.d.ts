@@ -9,6 +9,8 @@ declare module 'next-auth' {
     mfa?: Mfa;
   }
   interface Session {
+    /** Set by the customer Auth.js instance only. */
+    customerId?: string;
     adminId: string;
     role: AdminRole;
     locale: 'hu' | 'en';
@@ -18,6 +20,7 @@ declare module 'next-auth' {
 
 declare module '@auth/core/jwt' {
   interface JWT {
+    customerId?: string;
     adminId?: string;
     role?: AdminRole;
     locale?: 'hu' | 'en';

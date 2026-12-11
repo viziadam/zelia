@@ -10,6 +10,7 @@ import { CART_COUNT_COOKIE } from '@/lib/cart-count';
 import { CART_COOKIE, isCartToken } from '@/server/cart/cart';
 import { sendOrderEmail } from '@/server/email/send-order-email';
 import { isCardPaymentEnabled } from '@/server/payments';
+import { getCurrentCustomer } from '@/server/customer-auth';
 import { RateLimiter } from '@/server/rate-limit';
 import { asInt, asString, getSettings } from '@/server/settings';
 import { placeOrder, type PlaceOrderFailure } from './place-order';
@@ -50,6 +51,7 @@ export async function placeOrderAction(
     data,
     vatNote,
     cardEnabled: isCardPaymentEnabled(),
+    customerId: (await getCurrentCustomer())?.id ?? null,
   });
   if (!result.ok) return { ok: false, errors: {}, failure: result.code };
 

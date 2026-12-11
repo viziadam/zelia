@@ -263,7 +263,8 @@
       "limited": "We added the maximum quantity available in stock.",
       "error": "We could not add the product. Please try again.",
       "view": "View cart"
-    }
+    },
+    "wishlistAdded": "Saved to favorites."
   },
   "search": {
     "metaTitle": "Search: {query}",
@@ -306,7 +307,8 @@
       "decrease": "Decrease quantity",
       "increase": "Increase quantity",
       "each": "{price} each",
-      "total": "Line total"
+      "total": "Line total",
+      "moveToFavorites": "Move to favorites"
     },
     "issue": {
       "out_of_stock": "This product is sold out. Remove it from the cart to continue.",
@@ -429,5 +431,203 @@
     "mockNotice": "Test mode: no real payment is made. Test card: 4242 4242 4242 4242 (success) or 4000 0000 0000 0002 (declined).",
     "cardNumber": "Card number (test)",
     "secure": "The payment is processed securely by Stripe; your card details never reach us."
+  },
+  "account": {
+    "metaTitle": "My account",
+    "nav": {
+      "label": "My account",
+      "overview": "Overview",
+      "orders": "Orders",
+      "addresses": "Addresses",
+      "favorites": "Favorites",
+      "settings": "Settings",
+      "logout": "Sign out"
+    },
+    "login": {
+      "metaTitle": "Sign in",
+      "title": "Sign in",
+      "email": "E-mail",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Checking…",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "register": "Create an account",
+      "guestNote": "You can also order without an account.",
+      "errors": {
+        "invalid": "The e-mail or password is not correct."
+      }
+    },
+    "register": {
+      "metaTitle": "Create an account",
+      "title": "Create an account",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "E-mail",
+      "password": "Password",
+      "passwordHint": "At least 10 characters.",
+      "terms": "I have read and accept the Terms and Conditions and the Privacy Policy.",
+      "termsLabel": "I have read and accept the <terms>Terms and Conditions</terms> and the <privacy>Privacy Policy</privacy>.",
+      "submit": "Create account",
+      "submitting": "Creating your account…",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "errors": {
+        "required": "Please fill in this field.",
+        "invalid": "Please check the value.",
+        "too_long": "The text is too long.",
+        "too_short": "The password must have at least 10 characters.",
+        "same_as_email": "The password cannot be your e-mail address.",
+        "termsAccepted": "To continue you must accept the terms and the privacy policy.",
+        "email_taken": "An account with this e-mail already exists. Sign in or reset your password.",
+        "rate_limited": "Too many attempts. Please try again later.",
+        "signin": "Your account was created but signing in failed. Please sign in.",
+        "generic": "We could not create the account. Please try again."
+      },
+      "passwordTooLong": "The password is too long."
+    },
+    "forgot": {
+      "metaTitle": "Forgot password",
+      "title": "Forgot your password?",
+      "text": "Enter the e-mail address of your account and we will send you a link to choose a new password.",
+      "email": "E-mail",
+      "submit": "Send the link",
+      "done": "If an account exists for this address, we have sent an e-mail with instructions. Check your spam folder too.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "metaTitle": "New password",
+      "title": "Choose a new password",
+      "password": "New password",
+      "submit": "Save password",
+      "invalid": "This link is no longer valid. Please request a new one.",
+      "requestNew": "Request a new link",
+      "done": "Your password has been changed. You can sign in now.",
+      "goLogin": "Sign in",
+      "errors": {
+        "too_short": "The password must have at least 10 characters.",
+        "too_long": "The password is too long.",
+        "same_as_email": "The password cannot be your e-mail address.",
+        "invalid_token": "This link is no longer valid. Please request a new one."
+      }
+    },
+    "overview": {
+      "metaTitle": "My account",
+      "title": "My account",
+      "hello": "Hello, {name}!",
+      "helloAnonymous": "Welcome back!",
+      "lastOrders": "Latest orders",
+      "noOrders": "You have not placed an order yet.",
+      "viewAll": "View all orders",
+      "startShopping": "Browse products",
+      "shortcuts": "Shortcuts"
+    },
+    "orders": {
+      "metaTitle": "My orders",
+      "title": "My orders",
+      "empty": "You have not placed an order yet.",
+      "orderNumber": "Order no. {number}",
+      "placedOn": "Placed on {date}",
+      "total": "Total",
+      "view": "View details",
+      "track": "Track the parcel",
+      "moreItems": "+{count} items",
+      "status": {
+        "NEW": "New",
+        "AWAITING_PAYMENT": "Awaiting payment",
+        "CONFIRMED": "Confirmed",
+        "FORWARDED": "Being prepared",
+        "SUPPLIER_CONFIRMED": "Being prepared",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CLOSED": "Completed",
+        "CANCELLED": "Cancelled",
+        "RETURN_IN_PROGRESS": "Return in progress",
+        "REFUNDED": "Refunded"
+      }
+    },
+    "order": {
+      "metaTitle": "Order no. {number}",
+      "title": "Order no. {number}",
+      "back": "Back to orders",
+      "status": "Status",
+      "payment": "Payment",
+      "carrier": "Carrier",
+      "tracking": "Tracking number",
+      "trackLink": "Track the parcel",
+      "delivery": "Estimated delivery by {date}",
+      "withdrawal": "Withdrawal form"
+    },
+    "addresses": {
+      "metaTitle": "My addresses",
+      "title": "My addresses",
+      "empty": "You have no saved address.",
+      "add": "Add an address",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Do you really want to delete this address?",
+      "default": "Default",
+      "makeDefault": "Use as default address",
+      "save": "Save address",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "tooMany": "You can save up to 10 addresses.",
+      "saved": "The address was saved.",
+      "deleted": "The address was deleted.",
+      "generic": "We could not save the address. Please try again."
+    },
+    "favorites": {
+      "metaTitle": "Favorites",
+      "title": "Favorites",
+      "empty": "You have no favorites yet. Tap the heart on a product to save it here.",
+      "browse": "Browse products",
+      "count": "{count, plural, one {# product} other {# products}}"
+    },
+    "favorite": {
+      "add": "Add to favorites",
+      "remove": "Remove from favorites",
+      "added": "Saved to favorites.",
+      "removed": "Removed from favorites.",
+      "loginRequired": "Sign in to save products to your favorites.",
+      "login": "Sign in",
+      "moveToFavorites": "Move to favorites",
+      "moved": "The product was moved to your favorites.",
+      "error": "We could not update your favorites."
+    },
+    "settings": {
+      "metaTitle": "Account settings",
+      "title": "Account settings",
+      "profile": "Personal details",
+      "email": "E-mail",
+      "emailHint": "The e-mail address cannot be changed here.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone (optional)",
+      "language": "Preferred language",
+      "languages": {
+        "ro": "Română",
+        "hu": "Magyar",
+        "en": "English"
+      },
+      "newsletter": "I want to receive offers and news by e-mail.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Your changes were saved.",
+      "generic": "We could not save your changes.",
+      "privacy": "Your data (GDPR)",
+      "privacyText": "You can download all the data we hold about you, or ask for your account to be deleted.",
+      "export": "Download my data (JSON)",
+      "deletion": "Delete account",
+      "deletionText": "After a deletion request the account is anonymised. Orders already placed are kept in our accounting records, as the law requires.",
+      "deletionRequest": "Request account deletion",
+      "deletionRequested": "You asked for your account to be deleted on {date}. We will contact you to confirm.",
+      "deletionCancel": "Withdraw the request"
+    },
+    "errors": {
+      "required": "Please fill in this field.",
+      "invalid": "Please check the value.",
+      "too_long": "The text is too long."
+    },
+    "logoutDone": "You have signed out."
   }
 }

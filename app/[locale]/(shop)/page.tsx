@@ -12,10 +12,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const now = new Date();
-  const [blocks, t] = await Promise.all([
-    loadHome(locale, await getCardLabels(locale), now),
-    getTranslations('catalog.card'),
-  ]);
+  const blocks = await loadHome(locale, await getCardLabels(locale), now);
   const heroSeen = blocks.some((b) => b.type === 'hero');
   return (
     <>
@@ -33,7 +30,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 block={b}
                 locale={locale as Locale}
                 nowIso={now.toISOString()}
-                wishlistLabel={t('wishlist')}
               />
             );
           case 'travel_guide':

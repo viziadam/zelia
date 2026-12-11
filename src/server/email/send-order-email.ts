@@ -1,44 +1,11 @@
 import type { Prisma } from '@/generated/prisma/client';
-import {
-  renderOrderEmail,
-  type OrderEmailContext,
-  type OrderEmailData,
-  type OrderEmailKind,
-} from '@/domain/order-email';
+import { renderOrderEmail, type OrderEmailData, type OrderEmailKind } from '@/domain/order-email';
 import { DEFAULT_LOCALE, routing, type AppLocale } from '@/i18n/routing';
 import { getBrandName, getSiteUrl } from '@/lib/shop-settings';
 import { prisma } from '@/server/db';
 import { STATIC_PAGE_SLUGS } from '@/data/static-pages';
-import tokens from '../../../design-tokens.json';
+import { emailColors, emailTranslator } from './shared';
 import { getEmailTransport, getMailFrom } from './transport';
-import roMessages from '../../../messages/email/ro.json';
-import huMessages from '../../../messages/email/hu.json';
-import enMessages from '../../../messages/email/en.json';
-
-const CATALOGUES: Record<AppLocale, unknown> = { ro: roMessages, hu: huMessages, en: enMessages };
-
-const lookup = (obj: unknown, path: string): string => {
-  const v = path
-    .split('.')
-    .reduce<unknown>((o, k) => (o as Record<string, unknown> | null)?.[k], obj);
-  return typeof v === 'string' ? v : path;
-};
-
-function translator(locale: AppLocale): OrderEmailContext['t'] {
-  return (key, params = {}) =>
-    lookup(CATALOGUES[locale], key).replace(/\{(\w+)\}/g, (_, k: string) =>
-      String(params[k] ?? ''),
-    );
-}
-
-const COLORS = {
-  bg: tokens.color.bg.value,
-  surface: tokens.color.surface.value,
-  text: tokens.color.text.value,
-  muted: tokens.color['text-muted'].value,
-  border: tokens.color['border-subtle'].value,
-  accent: tokens.color['accent-clay-text'].value,
-};
 
 /** Absolute URL of a static page (framework-free, so it also works outside a request, e.g. in the worker). */
 const pageUrl = (locale: AppLocale, key: 'withdrawal' | 'returns'): string => {
@@ -127,7 +94,7 @@ export async function sendOrderEmail(
       brand,
       withdrawalFormUrl: pageUrl(locale, 'withdrawal'),
       returnsUrl: pageUrl(locale, 'returns'),
-      t: translator(locale),
+      t: emailTranslator(locale),
       formatDate: (iso) =>
         new Intl.DateTimeFormat(locale, {
           weekday: 'long',
@@ -135,7 +102,7 @@ export async function sendOrderEmail(
           month: 'long',
           timeZone: 'UTC',
         }).format(new Date(`${iso}T12:00:00Z`)),
-      colors: COLORS,
+      colors: emailColors,
     });
 
     const transport = getEmailTransport();

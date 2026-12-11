@@ -52,7 +52,6 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const categoryKey = first(sp.categorie)?.slice(0, 60) ?? null;
   const hasQuery = parseSearchInput(q).tokens.length > 0;
   const labels = await getCardLabels(locale);
-  const wishlist = (await getTranslations('catalog.card'))('wishlist');
 
   const results = hasQuery
     ? await getSearchResults({ q, locale, sort, page: parsed.page, categoryKey, labels })
@@ -128,12 +127,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
             <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4">
               {results.cards.map((p, i) => (
                 <li key={p.id}>
-                  <ProductCard
-                    product={p}
-                    locale={locale as Locale}
-                    wishlistLabel={wishlist}
-                    priority={i < 4}
-                  />
+                  <ProductCard product={p} locale={locale as Locale} priority={i < 4} />
                 </li>
               ))}
             </ul>
@@ -158,7 +152,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                 <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4">
                   {popular.map((p) => (
                     <li key={p.id}>
-                      <ProductCard product={p} locale={locale as Locale} wishlistLabel={wishlist} />
+                      <ProductCard product={p} locale={locale as Locale} />
                     </li>
                   ))}
                 </ul>

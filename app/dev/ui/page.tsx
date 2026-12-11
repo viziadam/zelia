@@ -131,7 +131,6 @@ export default function UiCatalog() {
             <div className="grid grid-cols-2 gap-3">
               <ProductCard
                 locale="ro"
-                wishlistLabel="Adaugă la favorite"
                 product={{
                   id: '1',
                   href: '/',
@@ -149,7 +148,6 @@ export default function UiCatalog() {
               />
               <ProductCard
                 locale="ro"
-                wishlistLabel="Adaugă la favorite"
                 product={{
                   id: '2',
                   href: '/',

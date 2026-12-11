@@ -263,7 +263,8 @@
       "limited": "A készleten lévő legnagyobb mennyiséget tettük a kosárba.",
       "error": "Nem sikerült a kosárba tenni a terméket. Próbáld újra.",
       "view": "Kosár megtekintése"
-    }
+    },
+    "wishlistAdded": "Elmentve a kedvencek közé."
   },
   "search": {
     "metaTitle": "Keresés: {query}",
@@ -306,7 +307,8 @@
       "decrease": "Mennyiség csökkentése",
       "increase": "Mennyiség növelése",
       "each": "{price} / db",
-      "total": "Tétel összesen"
+      "total": "Tétel összesen",
+      "moveToFavorites": "Áthelyezés a kedvencekbe"
     },
     "issue": {
       "out_of_stock": "A termék elfogyott. A folytatáshoz töröld a kosárból.",
@@ -429,5 +431,203 @@
     "mockNotice": "Teszt mód: valódi fizetés nem történik. Teszt kártya: 4242 4242 4242 4242 (sikeres) vagy 4000 0000 0000 0002 (elutasított).",
     "cardNumber": "Kártyaszám (teszt)",
     "secure": "A fizetést a Stripe dolgozza fel biztonságosan; a kártyaadatok nem jutnak el hozzánk."
+  },
+  "account": {
+    "metaTitle": "Fiókom",
+    "nav": {
+      "label": "Fiókom",
+      "overview": "Áttekintés",
+      "orders": "Rendelések",
+      "addresses": "Címek",
+      "favorites": "Kedvencek",
+      "settings": "Beállítások",
+      "logout": "Kijelentkezés"
+    },
+    "login": {
+      "metaTitle": "Belépés",
+      "title": "Belépés",
+      "email": "E-mail",
+      "password": "Jelszó",
+      "submit": "Belépés",
+      "submitting": "Ellenőrzés…",
+      "forgot": "Elfelejtetted a jelszavad?",
+      "noAccount": "Még nincs fiókod?",
+      "register": "Fiók létrehozása",
+      "guestNote": "Fiók nélkül is rendelhetsz.",
+      "errors": {
+        "invalid": "Hibás e-mail-cím vagy jelszó."
+      }
+    },
+    "register": {
+      "metaTitle": "Fiók létrehozása",
+      "title": "Fiók létrehozása",
+      "firstName": "Keresztnév",
+      "lastName": "Vezetéknév",
+      "email": "E-mail",
+      "password": "Jelszó",
+      "passwordHint": "Legalább 10 karakter.",
+      "terms": "Elolvastam és elfogadom az Általános szerződési feltételeket és az Adatkezelési tájékoztatót.",
+      "termsLabel": "Elolvastam és elfogadom az <terms>Általános szerződési feltételeket</terms> és az <privacy>Adatkezelési tájékoztatót</privacy>.",
+      "submit": "Fiók létrehozása",
+      "submitting": "Fiók létrehozása…",
+      "haveAccount": "Már van fiókod?",
+      "login": "Belépés",
+      "errors": {
+        "required": "Töltsd ki ezt a mezőt.",
+        "invalid": "Ellenőrizd a megadott értéket.",
+        "too_long": "A szöveg túl hosszú.",
+        "too_short": "A jelszó legalább 10 karakter legyen.",
+        "same_as_email": "A jelszó nem lehet az e-mail-cím.",
+        "termsAccepted": "A folytatáshoz el kell fogadnod a feltételeket és az adatkezelési tájékoztatót.",
+        "email_taken": "Ezzel az e-mail-címmel már van fiók. Lépj be, vagy állítsd vissza a jelszót.",
+        "rate_limited": "Túl sok próbálkozás. Próbáld újra később.",
+        "signin": "A fiók létrejött, de a belépés nem sikerült. Lépj be.",
+        "generic": "Nem sikerült létrehozni a fiókot. Próbáld újra."
+      },
+      "passwordTooLong": "A jelszó túl hosszú."
+    },
+    "forgot": {
+      "metaTitle": "Elfelejtett jelszó",
+      "title": "Elfelejtetted a jelszavad?",
+      "text": "Add meg a fiókod e-mail-címét, és küldünk egy linket az új jelszó megadásához.",
+      "email": "E-mail",
+      "submit": "Link küldése",
+      "done": "Ha van fiók ezzel az e-mail-címmel, elküldtük a teendőket. Nézd meg a levélszemét mappát is.",
+      "back": "Vissza a belépéshez"
+    },
+    "reset": {
+      "metaTitle": "Új jelszó",
+      "title": "Új jelszó megadása",
+      "password": "Új jelszó",
+      "submit": "Jelszó mentése",
+      "invalid": "A link már nem érvényes. Kérj újat.",
+      "requestNew": "Új link kérése",
+      "done": "A jelszavad megváltozott. Most már beléphetsz.",
+      "goLogin": "Belépés",
+      "errors": {
+        "too_short": "A jelszó legalább 10 karakter legyen.",
+        "too_long": "A jelszó túl hosszú.",
+        "same_as_email": "A jelszó nem lehet az e-mail-cím.",
+        "invalid_token": "A link már nem érvényes. Kérj újat."
+      }
+    },
+    "overview": {
+      "metaTitle": "Fiókom",
+      "title": "Fiókom",
+      "hello": "Szia {name}!",
+      "helloAnonymous": "Üdv újra!",
+      "lastOrders": "Legutóbbi rendelések",
+      "noOrders": "Még nem adtál le rendelést.",
+      "viewAll": "Összes rendelés",
+      "startShopping": "Termékek böngészése",
+      "shortcuts": "Gyors elérés"
+    },
+    "orders": {
+      "metaTitle": "Rendeléseim",
+      "title": "Rendeléseim",
+      "empty": "Még nem adtál le rendelést.",
+      "orderNumber": "{number}. számú rendelés",
+      "placedOn": "Leadva: {date}",
+      "total": "Összesen",
+      "view": "Részletek",
+      "track": "Csomagkövetés",
+      "moreItems": "+{count} termék",
+      "status": {
+        "NEW": "Új",
+        "AWAITING_PAYMENT": "Fizetésre vár",
+        "CONFIRMED": "Visszaigazolva",
+        "FORWARDED": "Előkészítés alatt",
+        "SUPPLIER_CONFIRMED": "Előkészítés alatt",
+        "SHIPPED": "Feladva",
+        "DELIVERED": "Kézbesítve",
+        "CLOSED": "Lezárva",
+        "CANCELLED": "Lemondva",
+        "RETURN_IN_PROGRESS": "Visszaküldés folyamatban",
+        "REFUNDED": "Visszatérítve"
+      }
+    },
+    "order": {
+      "metaTitle": "{number}. számú rendelés",
+      "title": "{number}. számú rendelés",
+      "back": "Vissza a rendelésekhez",
+      "status": "Állapot",
+      "payment": "Fizetés",
+      "carrier": "Futár",
+      "tracking": "Követési szám",
+      "trackLink": "Csomagkövetés",
+      "delivery": "Várható kézbesítés legkésőbb: {date}",
+      "withdrawal": "Elállási nyilatkozat"
+    },
+    "addresses": {
+      "metaTitle": "Címeim",
+      "title": "Címeim",
+      "empty": "Még nincs mentett címed.",
+      "add": "Új cím felvétele",
+      "edit": "Szerkesztés",
+      "delete": "Törlés",
+      "deleteConfirm": "Biztosan törlöd ezt a címet?",
+      "default": "Alapértelmezett",
+      "makeDefault": "Legyen ez az alapértelmezett cím",
+      "save": "Cím mentése",
+      "saving": "Mentés…",
+      "cancel": "Mégse",
+      "tooMany": "Legfeljebb 10 címet menthetsz.",
+      "saved": "A cím elmentve.",
+      "deleted": "A cím törölve.",
+      "generic": "Nem sikerült menteni a címet. Próbáld újra."
+    },
+    "favorites": {
+      "metaTitle": "Kedvencek",
+      "title": "Kedvencek",
+      "empty": "Még nincsenek kedvenceid. A termékeken a szívre kattintva mentheted ide őket.",
+      "browse": "Termékek böngészése",
+      "count": "{count} termék"
+    },
+    "favorite": {
+      "add": "Hozzáadás a kedvencekhez",
+      "remove": "Eltávolítás a kedvencek közül",
+      "added": "Elmentve a kedvencek közé.",
+      "removed": "Eltávolítva a kedvencek közül.",
+      "loginRequired": "Lépj be, hogy kedvencekbe menthesd a termékeket.",
+      "login": "Belépés",
+      "moveToFavorites": "Áthelyezés a kedvencekbe",
+      "moved": "A terméket a kedvencek közé tettük.",
+      "error": "Nem sikerült frissíteni a kedvenceket."
+    },
+    "settings": {
+      "metaTitle": "Fiókbeállítások",
+      "title": "Fiókbeállítások",
+      "profile": "Személyes adatok",
+      "email": "E-mail",
+      "emailHint": "Az e-mail-cím itt nem módosítható.",
+      "firstName": "Keresztnév",
+      "lastName": "Vezetéknév",
+      "phone": "Telefon (opcionális)",
+      "language": "Előnyben részesített nyelv",
+      "languages": {
+        "ro": "Română",
+        "hu": "Magyar",
+        "en": "English"
+      },
+      "newsletter": "Szeretnék ajánlatokat és híreket kapni e-mailben.",
+      "save": "Mentés",
+      "saving": "Mentés…",
+      "saved": "A módosítások elmentve.",
+      "generic": "Nem sikerült menteni a módosításokat.",
+      "privacy": "Adataid (GDPR)",
+      "privacyText": "Letöltheted a rólad tárolt összes adatot, vagy kérheted a fiókod törlését.",
+      "export": "Adatok letöltése (JSON)",
+      "deletion": "Fiók törlése",
+      "deletionText": "A törlési kérés után a fiókot anonimizáljuk. A már leadott rendeléseket a számviteli előírások miatt megőrizzük.",
+      "deletionRequest": "Fiók törlésének kérése",
+      "deletionRequested": "A fiók törlését {date} napon kérted. Megerősítés céljából felvesszük veled a kapcsolatot.",
+      "deletionCancel": "Kérés visszavonása"
+    },
+    "errors": {
+      "required": "Töltsd ki ezt a mezőt.",
+      "invalid": "Ellenőrizd a megadott értéket.",
+      "too_long": "A szöveg túl hosszú."
+    },
+    "logoutDone": "Kijelentkeztél."
   }
 }

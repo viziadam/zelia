@@ -73,6 +73,8 @@ docker compose up   # teljes stack
 ## Tanulságok
 - Tailwind: ne tegyél ugyanarra az elemre alap `display` utilityt (pl. `inline-flex`) és `hidden`-t; a CSS-sorrend határozza meg a nyertest. Az alap kerüljön a feltételes osztályba (`inline-flex lg:hidden`, `hidden lg:inline-flex`).
 - Böngészős (hover/kattintás) e2e tesztben a hidratálás előtti eseményt `expect(...).toPass()`-szal próbáld újra, ne `sleep`-pel.
+- E2E-ben a megosztott `pg.Pool`-t ne zárd le `afterAll`-ban (`db.end()`): a worker egy spec tesztjeit több körben is futtathatja, és a második kör „pool after end” hibával elbukik; a folyamat kilépése úgyis lezárja.
+- E2E-ben a belépés gombnyomása után várd meg az átirányítást (`toHaveURL`), mielőtt `goto`-t hívsz; különben a navigáció megszakítja a még futó belépést.
 - A projekt gyökerében lévő Bash-parancsot ne szerkeszd úgy, hogy `rm -rf` jellegű szöveget tartalmazó fájlt heredoc-ból írsz; fájlt az Írás eszközzel hozz létre.
 
 <!-- BEGIN:nextjs-agent-rules -->

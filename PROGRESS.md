@@ -115,3 +115,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 244 unit/DB (köztük sablon-snapshot 3 nyelven, esemény + duplikáció, hibás küldő), 73 e2e (utánvét ro/hu/en és kártya: tárgy és eseményszám) – zöld
 - Megnézhető: docs/progress/S1.8/ (email-ro-390/1440, email-hu-390 – a levél renderelt HTML-je)
 - Nyitott: TODO(owner-decision) feladó cím és SMTP-szolgáltató → Döntésre vár
+
+## S1.9 – Vásárlói fiók (2026-12-11)
+- Kész: vásárlói fiók – regisztráció (bcrypt, hozzájárulás-napló a látott szöveggel), belépés külön Auth.js példánnyal (saját süti és JWT-só: az admin-token nem érvényes vásárlóként), jelszó-visszaállítás (egyszeri, hash-elt, 1 órás link e-mailben; a válasz nem árulja el, létezik-e a cím), vendégkosár-összefésülés belépéskor; fiók oldalak (áttekintés, rendelések + részletek követési linkkel, címek, kedvencek, beállítások: név/telefon/nyelv/hírlevél), GDPR-adatletöltés (JSON) és törlési kérelem (+ `anonymizeCustomer`, admin használja majd), kedvenc-szív a termékoldalon és a kártyákon, „Mută la favorite” a kosárban, bejelentkezve előtöltött pénztár és a fiókhoz kötött rendelés
+- Tesztek: 267 unit/DB (domain, regisztráció, visszaállítás lejárata/egyszeri használata, kosár-összefésülés, címek, kedvencek, export, anonimizálás), 81 e2e – zöld (a teljes csomag) (regisztráció → cím → rendelés → megjelenik a fiókban; idegen rendelés 404; védett oldalak átirányítanak; visszaállítás; export)
+- Megnézhető: docs/progress/S1.9/ (login, register, account, orders, addresses, favorites, settings – ro 390/1440; login hu, register en)
+- Nyitott: TODO(owner-decision) a korábbi vendégrendelések fiókhoz kötése e-mail-megerősítés nélkül nem történik meg (csak a belépve leadott rendelések kötődnek); jelszócsere után a régi munkamenetek lejáratig érvényesek (JWT) – S1.18 előtt nézendő; a korlátozás az `x-forwarded-for`-ra épül → a Caddy-nek felül kell írnia (S1.18)

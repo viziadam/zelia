@@ -27,7 +27,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.6 | Pénztár utánvéttel | kész |
 | S1.7 | Kártyás fizetés | kész |
 | S1.8 | Tranzakciós e-mailek | kész |
-| S1.9 | Vásárlói fiók | todo |
+| S1.9 | Vásárlói fiók | kész |
 | S1.10 | Admin termékek | todo |
 | S1.11 | Admin CSV import/export | todo |
 | S1.12 | Admin kategóriák | todo |
@@ -196,3 +196,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Adapter: `src/server/email/` – `EmailTransport` interfész, `SmtpTransport` (nodemailer, ha van `SMTP_HOST`), `MockTransport` (nem élesben; csak rögzít). Nincs React Email (a csomag elavult): sima HTML-sablon, a színek a tokenekből.
 - Küldés: `sendOrderEmail(publicId, kind)` – megerősítés (utánvét: leadáskor `after()`-ből; kártya: sikeres fizetéskor), „expediálva” (S1.13-hoz) és „lemondva”; minden küldés `OrderEvent` (EMAIL), a már elküldött levelet nem küldi újra; hiba naplózva, nem dobja el a rendelést.
 - Teszt: unit (sablon), DB (esemény + duplikáció-védelem, kártyás fizetés után levél), e2e (utánvétes rendelés → EMAIL esemény, a megfelelő nyelvű tárggyal).
+
+### S1.9 – Vásárlói fiók
+Állapot: kész
+- Domain: `src/domain/account.ts` – regisztráció, jelszó (min. 10 karakter, nem egyezhet az e-maillel), profil és cím ellenőrzése (a `romania.ts` szabályaival); unit teszt előbb.
+- Belépés: második Auth.js példány a vásárlóknak (`/api/account/auth`, külön süti és JWT-só, így az admin-token nem érvényes vásárlóként); regisztráció bcrypt-tel, hozzájárulás-napló (TERMS/PRIVACY), korlátozott próbálkozás; jelszó-visszaállítás egyszeri, hash-elt, 1 órás tokennel és e-mailben küldött linkkel (mindig ugyanaz a válasz, nem árulja el, hogy létezik-e a cím); belépéskor vendégkosár-összefésülés.
+- Fiók oldalak (`/cont/...`, `/hu/fiok/...`): áttekintés, rendelések (állapot, követési link, részletek), címek (felvétel/szerkesztés/törlés, alapértelmezett), kedvencek, beállítások (név, telefon, nyelv, hírlevél), GDPR-adatletöltés (JSON) és törlési kérelem. A kedvenc-szív a termékoldalon, „Mută la favorite” a kosárban.
+- Pénztár: bejelentkezve előtölti a nevet, telefont, alapértelmezett címet, és a rendelés a fiókhoz kötődik; vendégvásárlás változatlan.
+- Teszt: unit (domain), DB (regisztráció, duplikáció, visszaállítás lejárata/egyszeri használata, kosár-összefésülés, export, törlési kérelem), e2e (regisztráció → rendelés → megjelenik a fiókban; védett oldalak átirányítanak; kedvencek; jelszó-visszaállítás).

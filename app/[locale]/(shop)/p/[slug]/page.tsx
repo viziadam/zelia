@@ -296,7 +296,7 @@ export default async function ProductPage({ params }: Props) {
           <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4">
             {related.map((c) => (
               <li key={c.id}>
-                <ProductCard product={c} locale={locale as Locale} wishlistLabel={t('wishlist')} />
+                <ProductCard product={c} locale={locale as Locale} />
               </li>
             ))}
           </ul>

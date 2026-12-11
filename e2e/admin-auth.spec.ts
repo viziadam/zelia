@@ -17,10 +17,6 @@ async function login(page: Page, email: string, password: string, code = '') {
   await page.getByRole('button', { name: 'Belépés' }).click();
 }
 
-test.afterAll(async () => {
-  await db.end();
-});
-
 test('anonymous visitors are sent to the login page', async ({ page }) => {
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login$/);
