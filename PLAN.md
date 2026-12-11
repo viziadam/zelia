@@ -9,7 +9,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S0.1 | Projektváz | kész |
-| S0.2 | CI/CD | todo |
+| S0.2 | CI/CD | kész |
 | S0.3 | Design rendszer | todo |
 | S0.4 | i18n és keret | todo |
 | S0.5 | Adatmodell és seed | todo |
@@ -88,3 +88,11 @@ Terv:
 - `.env.example`, `README` indítási leírással
 Érintett fájlok: package.json, tsconfig.json, next.config.ts, eslint.config.mjs, vitest.config.ts, playwright.config.ts, Dockerfile, docker-compose.yml, Caddyfile, app/api/health/route.ts, src/worker/index.ts
 Tesztelés: unit (health handler), e2e (health + főoldal), `pnpm build`, `docker compose config` statikus validáció (a Docker démon ebben a környezetben nem fut)
+
+### S0.2 – CI/CD
+Állapot: kész
+Terv:
+- `.github/workflows/ci.yml`: quality (format, lint, typecheck, unit; postgres service), e2e-build (build + Playwright), staging-secrets (ellenőrzi a `STAGING_*` titkokat), deploy-staging (csak `main` push + titkok megléte esetén)
+- `scripts/deploy.sh`: szerveroldali build + migráció + újraindítás
+Érintett fájlok: .github/workflows/ci.yml, scripts/deploy.sh
+Tesztelés: YAML-szintaxis ellenőrzés és shell `-n`; a workflow GitHubon nem futtatható ebből a környezetből (push 403)
