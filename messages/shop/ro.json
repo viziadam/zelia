@@ -24,7 +24,15 @@
     "cart": "Coș",
     "cartCount": "Coș, {count, plural, one {# produs} other {# produse}}",
     "home": "{brand} – pagina principală",
-    "mobileMenuTitle": "Meniu principal"
+    "mobileMenuTitle": "Meniu principal",
+    "suggestions": {
+      "label": "Sugestii de căutare",
+      "categories": "Categorii",
+      "products": "Produse",
+      "all": "Vezi toate rezultatele pentru „{query}”",
+      "none": "Niciun rezultat pentru „{query}”",
+      "hint": "Scrie cel puțin 2 litere"
+    }
   },
   "nav": {
     "main": "Navigare principală",
@@ -250,5 +258,30 @@
     "related": "Produse similare",
     "recent": "Văzute recent",
     "stickyLabel": "Comandă rapidă"
+  },
+  "search": {
+    "metaTitle": "Căutare: {query}",
+    "metaTitleEmpty": "Căutare",
+    "title": "Rezultate pentru „{query}”",
+    "titleEmpty": "Căutare",
+    "promptText": "Scrie în caseta de căutare ce produs cauți: geantă, troler, rucsac…",
+    "count": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+    "categories": "Categorii",
+    "allCategories": "Toate",
+    "categoriesLabel": "Restrânge după categorie",
+    "sortLabel": "Sortează după",
+    "sort": {
+      "recommended": "Relevanță",
+      "newest": "Cele mai noi",
+      "price-asc": "Preț crescător",
+      "price-desc": "Preț descrescător",
+      "name": "Nume A–Z"
+    },
+    "empty": {
+      "title": "Nu am găsit nimic pentru „{query}”",
+      "text": "Verifică ortografia sau încearcă un termen mai general, de exemplu „geantă” sau „troler”.",
+      "popular": "Produse populare",
+      "home": "Înapoi la prima pagină"
+    }
   }
 }

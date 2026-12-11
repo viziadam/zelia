@@ -81,3 +81,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 144 unit/integrációs (countdown, home-blocks új), 44 e2e (főoldal 6 új) – zöld
 - Megnézhető: docs/progress/S1.3/ (ro/hu/en, 390 és 1440 px)
 - Nyitott: hírlevél blokk az S2.6-ban jelenik meg
+
+## S1.4 – Keresés (2026-12-11)
+- Kész: azonnali keresési javaslatok a fejlécben (kategóriák + termékek, billentyűzetes combobox, 200 ms debounce), `/cautare?q=` találati oldal (relevancia/ár/újdonság/név rendezés, kategóriaszűrő-chipek, lapozás, noindex, üres állapot), ékezetfüggetlen SQL keresés (`unaccent`, szavankénti egyezés + `pg_trgm` elgépelés-tűrés), az aktuális nyelv mezői + román név mindig kereshető
+- Tesztek: 160 unit/DB (domain/search 10, DB keresés 6 új), 55 e2e (11 új) – zöld
+- Megnézhető: docs/progress/S1.4/ (ro/hu/en eredmények, üres állapot, javaslatpanel; 390 és 1440 px)
+- Nyitott: TODO(scale) az indexelés – most menet közbeni `unaccent` + `ILIKE`; néhány ezer terméknél tsvector/GIN index kell

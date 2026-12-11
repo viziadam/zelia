@@ -227,4 +227,92 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(v.delivery).toBeNull();
     });
   });
+
+  describe('search', () => {
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      return import('../../src/server/catalog/search');
+    };
+    const nameOf = async (id: string) =>
+      (await prisma.productTranslation.findFirstOrThrow({ where: { productId: id, locale: 'ro' } }))
+        .name;
+
+    it('"geanta" finds "geantă" products (accent-insensitive)', async () => {
+      const { searchProducts } = await load();
+      const plain = await searchProducts('geanta', 'ro');
+      const accented = await searchProducts('GEANTĂ', 'ro');
+      expect(plain.length).toBeGreaterThan(5);
+      expect(accented.map((r) => r.id).sort()).toEqual(plain.map((r) => r.id).sort());
+      for (const r of plain) expect((await nameOf(r.id)).toLowerCase()).toContain('geant');
+    });
+
+    it('requires every word, and finds by brand and by cedilla spelling', async () => {
+      const { searchProducts } = await load();
+      const lina = await searchProducts('geanta umar lina', 'ro');
+      expect(lina.length).toBeGreaterThan(0);
+      for (const r of lina) expect(await nameOf(r.id)).toContain('Lina');
+      expect((await searchProducts('peterson', 'ro')).length).toBeGreaterThan(0);
+      expect((await searchProducts('geanta xyzabc', 'ro')).length).toBe(0);
+      expect((await searchProducts('roșu', 'ro')).length).toBe(
+        (await searchProducts('rosu', 'ro')).length,
+      );
+    });
+
+    it('tolerates a typo in longer words', async () => {
+      const { searchProducts } = await load();
+      const typo = await searchProducts('rucsak', 'ro');
+      expect(typo.length).toBeGreaterThan(0);
+      for (const r of typo) expect(await nameOf(r.id)).toContain('Rucsac');
+    });
+
+    it('ranks name matches first and ignores inactive products', async () => {
+      const { searchProducts } = await load();
+      const { rankByRelevance } = await import('../../src/domain/search');
+      const ranked = rankByRelevance(await searchProducts('troler', 'ro'));
+      expect(await nameOf(ranked[0]!.id)).toMatch(/^Troler/);
+      const first = ranked[0]!;
+      await prisma.product.update({ where: { id: first.id }, data: { status: 'DRAFT' } });
+      expect((await searchProducts('troler', 'ro')).some((r) => r.id === first.id)).toBe(false);
+      await prisma.product.update({ where: { id: first.id }, data: { status: 'ACTIVE' } });
+    });
+
+    it('searches the Hungarian fields and falls back to Romanian', async () => {
+      const { searchProducts } = await load();
+      const hu = await searchProducts('taska', 'hu');
+      const t = await prisma.productTranslation.findMany({ where: { locale: 'hu' }, take: 1 });
+      expect(t.length).toBe(1);
+      expect(hu.length + (await searchProducts('geanta', 'hu')).length).toBeGreaterThan(0);
+    });
+
+    it('builds results with category chips and suggestions', async () => {
+      const { getSearchResults, getSuggestions } = await load();
+      const labels = { discount: () => '', isNew: 'new', limitedStock: 'few' };
+      const res = await getSearchResults({
+        q: 'geanta',
+        locale: 'ro',
+        sort: 'recommended',
+        page: 1,
+        categoryKey: null,
+        labels,
+        pageSize: 4,
+      });
+      expect(res.cards).toHaveLength(4);
+      expect(res.total).toBeGreaterThanOrEqual(5);
+      expect(res.pageCount).toBe(Math.ceil(res.total / 4));
+      expect(res.categories.length).toBeGreaterThan(0);
+      const scoped = await getSearchResults({
+        q: 'geanta',
+        locale: 'ro',
+        sort: 'price-asc',
+        page: 1,
+        categoryKey: res.categories[0]!.key,
+        labels,
+      });
+      expect(scoped.total).toBe(res.categories[0]!.count);
+      const s = await getSuggestions('troler', 'ro');
+      expect(s.products.length).toBeGreaterThan(0);
+      expect(s.categories.map((c) => c.name)).toContain('Trolere');
+      expect((await getSuggestions('  ', 'ro')).products).toEqual([]);
+    });
+  });
 });

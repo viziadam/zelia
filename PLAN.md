@@ -22,7 +22,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.1 | Kategóriaoldal | kész |
 | S1.2 | Termékoldal | kész |
 | S1.3 | Főoldal | kész |
-| S1.4 | Keresés | todo |
+| S1.4 | Keresés | kész |
 | S1.5 | Kosár | todo |
 | S1.6 | Pénztár utánvéttel | todo |
 | S1.7 | Kártyás fizetés | todo |
@@ -159,3 +159,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/home.ts` (blokkok betöltése, termékforrások: új / akciós, csoportonként egy kártya, link-feloldó `category:<key>`)
 - UI: `src/components/home/*`, az oldal a blokkokat a megadott sorrendben rendereli; hero dia-váltó (automatikus, szüneteltethető, reduced-motion tiszteletben)
 - Tesztek: unit + DB-teszt a betöltőre; e2e: blokkok, hero-váltás, linkek, 3 nyelv; képernyőképek a PDF 7. oldalához
+
+### S1.4 – Keresés
+Állapot: kész
+- Domain: `src/domain/search.ts` – keresőkifejezés normalizálása (ékezetmentes, kisbetű, max 6 szó), relevancia-sorrend (variáns-csoportonként a legjobb találat); unit teszt előbb.
+- Szerver: `src/server/catalog/search.ts` – nyers SQL: `unaccent(lower(...))` + szavankénti `ILIKE` + `pg_trgm` hasonlóság az elgépelésekre; az aktuális nyelv mezői, román tartalék; javaslatok (termék + kategória).
+- UI: fejlécben azonnali javaslatok (combobox, billentyűzet, debounce), `/search?q=` találati oldal (rendezés, kategória-szűrő, lapozás, noindex).
+- Teszt: unit (normalizálás, rangsor), DB teszt („geanta” → „geantă”), e2e (javaslat, találati oldal, ékezetmentes, üres találat).

@@ -5,6 +5,7 @@ import type { ProductCardData } from '@/components/shop/product-card';
 import { parseCatalogQuery } from '@/domain/catalog-query';
 import { isLocale } from '@/i18n/routing';
 import { getCategoryTree, findTrailByKey } from './categories';
+import { getSuggestions, type Suggestions } from './search';
 import { getListing, getCategoryFacets, loadCards, type CardLabels } from './listing';
 
 export type LoadMoreInput = { locale: string; categoryKey: string; search: string; page: number };
@@ -45,4 +46,10 @@ export async function loadCardsByIds(locale: string, ids: string[]): Promise<Pro
     .slice(0, 8);
   const cards = await loadCards(clean, locale, await getCardLabels(locale));
   return clean.flatMap((id) => cards.filter((c) => c.id === id));
+}
+
+/** Instant suggestions for the header search box (public, read-only; the input is bounded). */
+export async function suggestSearch(locale: string, q: string): Promise<Suggestions> {
+  if (!isLocale(locale) || typeof q !== 'string') return { products: [], categories: [] };
+  return getSuggestions(q.slice(0, 80), locale);
 }

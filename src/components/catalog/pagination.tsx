@@ -1,34 +1,26 @@
+import type { ComponentProps } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { categoryHref } from '@/components/layout/category-link';
 import { pagerItems } from '@/domain/catalog-listing';
-import { serializeCatalogQuery, type CatalogQuery } from '@/domain/catalog-query';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import type { CategoryView } from '@/server/catalog/categories';
 
 const item =
   'inline-flex size-10 items-center justify-center rounded-md text-body-sm tabular-nums hover:bg-surface-sand';
 
 /** Real `?pagina=` links so every page is crawlable (SPEC 4.3). */
 export async function Pagination({
-  category,
-  query,
+  hrefFor,
   page,
   pageCount,
 }: {
-  category: CategoryView;
-  query: CatalogQuery;
+  /** Link to page `n` of the current list (filters/sort/query kept). */
+  hrefFor: (n: number) => ComponentProps<typeof Link>['href'];
   page: number;
   pageCount: number;
 }) {
   if (pageCount <= 1) return null;
   const t = await getTranslations('catalog.pagination');
-  const hrefFor = (n: number) => {
-    const qs = serializeCatalogQuery({ ...query, page: n });
-    const base = categoryHref(category) as unknown as { pathname: string; params: unknown };
-    return { ...base, query: Object.fromEntries(new URLSearchParams(qs)) } as never;
-  };
   return (
     <nav aria-label={t('label')} className="mt-6 flex justify-center">
       <ul className="flex items-center gap-1">

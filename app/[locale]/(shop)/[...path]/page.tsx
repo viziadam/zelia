@@ -92,6 +92,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const parent = trail.length > 1 ? trail[trail.length - 2]! : null;
   const search = serializeCatalogQuery({ ...query, page: 1 });
   const empty = listing.total === 0;
+  const pageHref = (n: number) => {
+    const base = categoryHref(category) as unknown as { pathname: string; params: unknown };
+    const qs = serializeCatalogQuery({ ...query, page: n });
+    return { ...base, query: Object.fromEntries(new URLSearchParams(qs)) } as never;
+  };
   const popular = empty
     ? (await getListing(category, facets, emptyQuery(), locale, labels, 4)).cards
     : [];
@@ -153,12 +158,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               categoryKey={category.key}
               search={search}
             />
-            <Pagination
-              category={category}
-              query={query}
-              page={listing.page}
-              pageCount={listing.pageCount}
-            />
+            <Pagination hrefFor={pageHref} page={listing.page} pageCount={listing.pageCount} />
           </>
         )}
       </CatalogBrowser>

@@ -131,7 +131,7 @@ export async function getFacets(
 }
 
 /** SPEC 4.3: 24 per page; the env override exists for tests and demos only. */
-const catalogPageSize = () => Number(process.env.CATALOG_PAGE_SIZE) || PAGE_SIZE;
+export const catalogPageSize = () => Number(process.env.CATALOG_PAGE_SIZE) || PAGE_SIZE;
 
 export type Listing = {
   cards: ProductCardData[];

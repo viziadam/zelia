@@ -1,4 +1,10 @@
-export type ScreenshotTarget = { path: string; name: string; auth?: 'admin' };
+export type ScreenshotTarget = {
+  path: string;
+  name: string;
+  auth?: 'admin';
+  /** Types this into the (visible) search box and waits for suggestions before the shot. */
+  typeSearch?: string;
+};
 
 /** Pages to capture per slice (Romanian default locale has no URL prefix). */
 export const SCREENSHOT_TARGETS: Record<string, ScreenshotTarget[]> = {
@@ -35,4 +41,12 @@ SCREENSHOT_TARGETS['S1.1'] = [
     name: 'category-filtered',
   },
   { path: '/genti?pret-min=5000', name: 'category-empty' },
+];
+
+SCREENSHOT_TARGETS['S1.4'] = [
+  { path: '/cautare?q=geanta', name: 'search-results-ro' },
+  { path: '/hu/kereses?q=taska', name: 'search-results-hu' },
+  { path: '/en/search?q=bag', name: 'search-results-en' },
+  { path: '/cautare?q=xyzabc', name: 'search-empty' },
+  { path: '/', name: 'search-suggestions', typeSearch: 'troler' },
 ];

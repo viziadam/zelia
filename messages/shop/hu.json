@@ -24,7 +24,15 @@
     "cart": "Kosár",
     "cartCount": "Kosár, {count, plural, one {# termék} other {# termék}}",
     "home": "{brand} – főoldal",
-    "mobileMenuTitle": "Főmenü"
+    "mobileMenuTitle": "Főmenü",
+    "suggestions": {
+      "label": "Keresési javaslatok",
+      "categories": "Kategóriák",
+      "products": "Termékek",
+      "all": "Összes találat: „{query}”",
+      "none": "Nincs találat: „{query}”",
+      "hint": "Írj be legalább 2 betűt"
+    }
   },
   "nav": {
     "main": "Főnavigáció",
@@ -250,5 +258,30 @@
     "related": "Hasonló termékek",
     "recent": "Utoljára megtekintett",
     "stickyLabel": "Gyors rendelés"
+  },
+  "search": {
+    "metaTitle": "Keresés: {query}",
+    "metaTitleEmpty": "Keresés",
+    "title": "Találatok: „{query}”",
+    "titleEmpty": "Keresés",
+    "promptText": "Írd be a keresőmezőbe, mit keresel: táska, bőrönd, hátizsák…",
+    "count": "{count, plural, one {# termék} other {# termék}}",
+    "categories": "Kategóriák",
+    "allCategories": "Összes",
+    "categoriesLabel": "Szűkítés kategóriával",
+    "sortLabel": "Rendezés",
+    "sort": {
+      "recommended": "Relevancia",
+      "newest": "Legújabb",
+      "price-asc": "Ár szerint növekvő",
+      "price-desc": "Ár szerint csökkenő",
+      "name": "Név A–Z"
+    },
+    "empty": {
+      "title": "Nincs találat erre: „{query}”",
+      "text": "Ellenőrizd a helyesírást, vagy próbálj általánosabb kifejezést, például „táska” vagy „bőrönd”.",
+      "popular": "Népszerű termékek",
+      "home": "Vissza a főoldalra"
+    }
   }
 }

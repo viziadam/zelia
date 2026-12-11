@@ -84,6 +84,19 @@ async function main() {
           await page.waitForURL(`${baseURL}/admin`);
         }
         await page.goto(`${baseURL}${t.path}`, { waitUntil: 'networkidle' });
+        if (t.typeSearch) {
+          // Mobile keeps the search inside the menu drawer; desktop shows it in the header.
+          const box = page.getByRole('combobox', { name: 'Caută' }).locator('visible=true').first();
+          if (!(await box.isVisible())) {
+            await page.getByRole('button', { name: 'Meniu', exact: true }).click();
+          }
+          const field = page
+            .getByRole('combobox', { name: 'Caută' })
+            .locator('visible=true')
+            .first();
+          await field.pressSequentially(t.typeSearch);
+          await page.getByRole('listbox').getByRole('option').first().waitFor();
+        }
         await page.screenshot({ path: `${outDir}/${t.name}-${width}.png`, fullPage: true });
         console.log(`${outDir}/${t.name}-${width}.png`);
       }

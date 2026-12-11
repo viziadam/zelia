@@ -24,7 +24,15 @@
     "cart": "Cart",
     "cartCount": "Cart, {count, plural, one {# item} other {# items}}",
     "home": "{brand} – home page",
-    "mobileMenuTitle": "Main menu"
+    "mobileMenuTitle": "Main menu",
+    "suggestions": {
+      "label": "Search suggestions",
+      "categories": "Categories",
+      "products": "Products",
+      "all": "See all results for “{query}”",
+      "none": "No results for “{query}”",
+      "hint": "Type at least 2 letters"
+    }
   },
   "nav": {
     "main": "Main navigation",
@@ -250,5 +258,30 @@
     "related": "Similar products",
     "recent": "Recently viewed",
     "stickyLabel": "Quick order"
+  },
+  "search": {
+    "metaTitle": "Search: {query}",
+    "metaTitleEmpty": "Search",
+    "title": "Results for “{query}”",
+    "titleEmpty": "Search",
+    "promptText": "Type what you are looking for in the search box: bag, suitcase, backpack…",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "categories": "Categories",
+    "allCategories": "All",
+    "categoriesLabel": "Narrow by category",
+    "sortLabel": "Sort by",
+    "sort": {
+      "recommended": "Relevance",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "name": "Name A–Z"
+    },
+    "empty": {
+      "title": "Nothing found for “{query}”",
+      "text": "Check the spelling or try a more general term, for example “bag” or “suitcase”.",
+      "popular": "Popular products",
+      "home": "Back to the home page"
+    }
   }
 }
