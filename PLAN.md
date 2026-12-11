@@ -12,7 +12,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S0.2 | CI/CD | kész |
 | S0.3 | Design rendszer | kész |
 | S0.4 | i18n és keret | kész |
-| S0.5 | Adatmodell és seed | todo |
+| S0.5 | Adatmodell és seed | kész |
 | S0.6 | Admin váz | todo |
 
 ## R1 – Eladásra kész (ez a legfontosabb)
@@ -118,3 +118,13 @@ Terv:
 - Kulcsteljességi teszt (kulcsok, placeholderek, ș/ț vesszővel)
 Érintett fájlok: proxy.ts, src/i18n/*, app/[locale]/*, src/components/layout/*, messages/shop/*, src/data/*
 Tesztelés: unit (üzenetkulcsok, consent süti), e2e (3 nyelv, nyelvváltás, megamenü, cookie, mobilmenü)
+
+### S0.5 – Adatmodell és seed
+Állapot: kész
+Terv:
+- Prisma 7 séma a SPEC 7. fejezete szerint (68 tábla): katalógus, `*Translation` táblák, vásárlók, kosár, rendelés (VAT-snapshot, B2B mező nélkül), marketing, tartalom, beállítások, integrációk, admin; pénz mindenhol `Int` (bani / HUF)
+- Init migráció + `unaccent`/`pg_trgm` kiterjesztések, rendelésszám 1001-től
+- Seed: kategóriafa 3 nyelven, 11 variánscsoport / 24 termék (tulajdonságok, csomagolás, GPSR, ártörténet, SVG helyőrző képek), szállítás/fizetés/kabinméret, oldalak helyőrzővel, 6 rendelés különböző állapotban, 1 admin
+- `src/server/db.ts` (lusta Prisma kliens + pg adapter), `/api/health` DB-ellenőrzéssel, `migrate` compose szolgáltatás
+Érintett fájlok: prisma/schema.prisma, prisma/migrations, prisma/seed/*, src/server/db.ts, docker-compose.yml, Dockerfile, .github/workflows/ci.yml
+Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblák), DB integrációs teszt (migráció + seed + újrafuttathatóság + unaccent/trgm)

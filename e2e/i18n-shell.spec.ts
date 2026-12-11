@@ -31,7 +31,9 @@ test.describe('storefront shell in three languages', () => {
     // Hover handlers attach on hydration; retry until the panel opens.
     await expect(async () => {
       await page.getByRole('link', { name: 'Călătorie' }).first().hover();
-      await expect(page.getByRole('link', { name: 'Trolere' }).first()).toBeVisible({ timeout: 1000 });
+      await expect(page.getByRole('link', { name: 'Trolere' }).first()).toBeVisible({
+        timeout: 1000,
+      });
     }).toPass({ timeout: 15_000 });
     await expect(page.getByRole('link', { name: 'Bagaj de cabină' })).toBeVisible();
     await page.keyboard.press('Escape');

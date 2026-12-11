@@ -7,6 +7,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 
 - Bolt neve, logója, domainje – ideiglenesen `{{BRAND}}` / `{{DOMAIN}}` (env)
 - Ág-stratégia – az AGENTS.md trunk-based `main`-t ír, de a környezet kijelölt fejlesztői ága `claude/compassionate-meitner-btuyqv`; ide commitolok és pusholok, a `main`-be merge a tulajdonos döntése
+- GPSR gyártói adatok, eladói cégadatok, légitársasági kabinméretek – a seedben helyőrző; adminból szerkeszthető lesz (S1.10, S1.14)
 - Staging szerver – amíg nincs `STAGING_*` titok, a telepítő job kihagyódik; a haladás a `docs/progress` képernyőképein látható
 
 ## Napló
@@ -35,3 +36,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 21 unit (köztük kulcsteljesség), 10 e2e – zöld; `pnpm build` zöld
 - Megnézhető: docs/progress/S0.4/ (home-{ro,hu,en}-{390,1440}.png) – a PDF 7. oldal fejléc/lábléc részével egyezik
 - Nyitott: a `/cos`, `/promotii` stb. oldalak a saját szeletükben készülnek (most 404 a keretben); a lábléc cégadatai és az ANPC link helyőrző → S1.14/S1.16; hírlevél űrlap a láblécben S2.6-ban
+
+## S0.5 – Adatmodell és seed (2026-12-11)
+- Kész: teljes séma + init migráció, seed (17 kategória × 3 nyelv, 24 termék, 6 rendelés, admin), `pnpm db:migrate|db:seed|db:reset`, health DB-ellenőrzéssel, compose `migrate` szolgáltatás
+- Tesztek: 34 unit/integrációs (köztük DB-teszt a `shop_test` adatbázison), 10 e2e – zöld
+- Megnézhető: `pnpm db:seed` után az adatok; admin: admin@example.com / `SEED_ADMIN_PASSWORD` (alap: ChangeMe!2026 – élesben cserélni)
+- Nyitott: TODO(owner-decision) GPSR gyártó-adatok, eladó adatai, kabinméretek (placeholder légitársaságok) → Döntésre vár

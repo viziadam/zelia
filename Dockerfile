@@ -7,7 +7,12 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml .npmrc ./
 COPY prisma ./prisma
+COPY prisma.config.ts ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# Tools image: sources + dev dependencies, used for migrations and seeding (`docker compose run --rm migrate pnpm db:seed`).
+FROM deps AS tools
+COPY . .
 
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
