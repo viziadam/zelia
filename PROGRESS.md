@@ -17,6 +17,8 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Ünnepnapok listája – üres; a román/magyar munkaszüneti napokat az admin Beállítások → Szállítás és fizetés alatt kell megadni
 - Beszállítói összekötés végleges módja – ideiglenesen Kézi (alap) és E-mail adapter, Integrációk oldalon váltható; rendelőlap CSV-ben (PDF nincs); háttérfeladatok pg-boss helyett DB-alapú ütemezővel
 - Jogi minimum – a jogi szövegek helyőrzők („[JOGÁSZ TÖLTI KI]”), a jogász tölti ki; az elállási értesítések a bolt kapcsolati e-mail címére mennek (Beállítások → Bolt; tartalék: `CONTACT_EMAIL` env); GA4/Meta Pixel azonosító ugyanott (Követőkódok kártya), üresen nincs követő; ANPC-hivatkozás helyőrző
+- Éles indítás adatai – ideiglenesen a bemutató seed (`SEED_FORCE=1`, törli az adatbázist, demo termékekkel és rendelésekkel) hozza létre az alapbeállításokat és az első admint; külön „üres, csak alapadatos” éles bootstrap nincs (TODO(owner-decision))
+- Átirányítás-kezelő – csak kézi felvitel (nincs CSV-import, nincs automatikus 301 slug-változáskor)
 
 ## Napló
 
@@ -177,3 +179,25 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 20 unit (seo) + 3 (paths), 2 DB, e2e: seo.spec 5 új (robots, sitemap-index + minden listázott oldal 200, hreflang/canonical/noindex a terméken, főoldal JSON-LD + kategória/oldal hreflang, admin átirányítás 301-gyel) – zöld; teljes csomag 99 e2e zöld; a generált XML `xmllint`-tel jól formált
 - Megnézhető: docs/progress/S1.17/ (admin átirányítások – 390 és 1440 px)
 - Nyitott: automatikus 301 slug-változáskor és a külső validátorok (Google Rich Results, hreflang-ellenőrző) élesben futtatandók; TODO(owner-decision) az átirányítás-kezelő csak kézi, nincs CSV-import → Döntésre vár
+
+## S1.18 – Élesítés (2026-12-11)
+- Kész: napi adatbázis-mentés (worker: `pg_dump -Fc` a `backups` kötetbe, `.partial` → átnevezés, 30 napos megőrzés, a legfrissebb mindig marad), admin Beállítások → Mentés (utolsó mentés ideje, fájlok, „Mentés most”, auditnaplózva), `scripts/restore.sh` + README „Mentés és visszaállítás”; éles konfiguráció: `pnpm check:env` (a `deploy.sh` futtatja; kötelező kulcsok, fejlesztői alapértékek tiltva), app-port csak `127.0.0.1`-en, Caddy felülírja az `X-Forwarded-For`-t + biztonsági fejlécek, Dockerfile `postgresql-client-16` (PGDG), README „Éles telepítés új VPS-re” és „Frissítés”
+- Teljesítmény/a11y: a cookie-banner szerveroldalon renderelődik (ő volt az LCP-elem), `inlineCss` (nincs render-blokkoló CSS); Lighthouse mobil (éles build, szimulált lassú 4G): teljesítmény főoldal 86, kategória 87, termék 86, kosár 88 (előtte 81/86/75), akadálymentesség 99–100, bevált gyakorlatok 96, SEO 92 (a kosár szándékosan `noindex`); axe (WCAG A/AA): 8 oldalon nincs kritikus/súlyos hiba (`e2e/a11y.spec.ts`)
+- Tesztek: 613 unit/DB (backup 9, env-check 6, DB: mentés → üres adatbázisba visszaállítás → adategyezés, hibás dump nem hagy `.partial`-t), e2e: admin-backup 1 + a11y 8 új – teljes csomag 108 e2e zöld
+- Megnézhető: docs/progress/S1.18/ (Mentés fül – 390 és 1440 px)
+- Nyitott: Docker nem érhető el ebben a környezetben, ezért az image build, a Caddy-konfiguráció és a `restore.sh` éles VPS-en még kipróbálandó (a mentés/visszaállítás logikája DB-teszttel igazolt); CSP-fejléc nincs (inline szkriptek miatt, R3 biztonsági kör); a mentések ugyanazon a gépen vannak → külső másolat kell (README) – nincs új döntésre váró kérdés
+
+## R1 – Eladható alap: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás**
+- **Bolt (RO előtag nélkül, `/hu`, `/en`, lefordított URL-ek):** főoldal admin-szerkeszthető blokkokkal, kategóriaoldal szűrőkkel/rendezéssel, termékoldal (galéria, variánsok, készlet, várható kézbesítés, kabinméret-ellenőrző, GPSR, JSON-LD), keresés javaslatokkal, kosár, pénztár (csak magánszemély; utánvét és Stripe-kártya), rendelés-visszaigazolás, vásárlói fiók (rendelések, címek, kívánságlista, GDPR-export/törlés).
+- **Admin (hu/en, kötelező 2FA, Tulajdonos/Operátor):** termékek (űrlap, CSV import/export), kategóriák és tulajdonságok, rendelések (állapotgép, követőszám, e-mailek, Stripe-visszatérítés), beállítások (bolt/eladó, áfa-mód, szállítás és fizetés, árazás/árfolyam, kabinméretek, e-mail, követőkódok, mentés), integrációk (beszállító: Kézi és E-mail adapter, idempotens továbbítás újrapróbálással, készlet-CSV), átirányítás-kezelő, audit-napló.
+- **Jogi minimum és SEO:** háromnyelvű statikus oldalak helyőrzőkkel (jogi szöveget a jogász tölti ki), cookie-banner + Consent Mode (követőkód csak hozzájárulással), hozzájárulás-napló, elállási űrlap; nyelvenkénti sitemap, robots, hreflang/canonical, Open Graph, 301-kezelő.
+- **Üzemeltetés:** Docker Compose (postgres, migrate, app, worker, Caddy HTTPS), napi mentés 30 napos megőrzéssel + visszaállítási útmutató, `pnpm check:env`, CI. Minőség: 613 unit/DB teszt, 108 e2e, Lighthouse mobil ≥ 85, axe kritikus hiba nélkül.
+
+**Indítás és telepítés** – részletesen a `README.md`-ben
+1. Helyben: `cp .env.example .env` (kulcsok: `openssl rand -base64 32`), `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev`, a háttérfeladatokhoz `pnpm worker`; admin: `/admin` (seed-admin, első belépéskor 2FA).
+2. Éles VPS: Docker telepítése → `git clone` → `.env` kitöltése (`DOMAIN`, `APP_URL`, kulcsok, `POSTGRES_PASSWORD`) → `./scripts/deploy.sh` (ellenőrzés, build, migráció, Caddy HTTPS) → első adatok: `SEED_FORCE=1 … pnpm db:seed` (csak üres adatbázison) → belépés, 2FA, eladói adatok, saját katalógus (CSV-import).
+3. Frissítés: `git pull && ./scripts/deploy.sh`. Mentés/visszaállítás: Admin → Beállítások → Mentés, `./scripts/restore.sh <fájl>`.
+
+**Döntésre vár** (részletek a lista elején): márka/logó/domain · ág-stratégia és GitHub App a pushhoz (a commitok helyben vannak, a push 403) · staging szerver · GPSR gyártói adatok, eladó adatai, kabinméretek · Stripe- és SMTP-adatok · utánvét díja, ingyenes szállítás küszöbe · árrés-alap · árfolyam-forrás (BNR/MNB) · ünnepnapok · beszállítói mód (Kézi/E-mail; Feed/Shoprenter az R2-ben) · jogi szövegek (jogász) és az elállási értesítések e-mail címe · éles indítás demo adatok nélkül · átirányítások kezelése (csak kézi).
+**Nem kipróbált itt:** Docker image build, Caddy és `restore.sh` éles VPS-en (a környezetben nincs Docker); valódi Stripe-hívások és SMTP (mock/fake klienssel tesztelt).

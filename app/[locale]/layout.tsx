@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -10,6 +11,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { Topbar } from '@/components/layout/topbar';
 import { RootHtml } from '@/components/root-html';
+import { readConsentFromCookieString } from '@/lib/consent';
 import { routing } from '@/i18n/routing';
 import {
   getFreeShippingThresholdBani,
@@ -80,6 +82,8 @@ export default async function LocaleLayout({
   const tc = await getTranslations('common');
   const threshold = Math.round((await getFreeShippingThresholdBani()) / 100);
   const tracking = await getTrackingIds();
+  // The banner is rendered into the first HTML for visitors who have not decided yet (not after hydration).
+  const consentDecided = readConsentFromCookieString((await cookies()).toString()) !== null;
   const topbarMessages = [tTop('freeShipping', { threshold }), tTop('returns')];
 
   return (
@@ -96,7 +100,7 @@ export default async function LocaleLayout({
         <SiteHeader />
         <main id="content">{children}</main>
         <SiteFooter />
-        <CookieBanner />
+        <CookieBanner initialDecided={consentDecided} />
         <Tracking ga4Id={tracking.ga4Id} metaPixelId={tracking.metaPixelId} />
       </NextIntlClientProvider>
     </RootHtml>

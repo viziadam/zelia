@@ -765,7 +765,8 @@
       "shipping": "Szállítás és fizetés",
       "pricing": "Árazás és árfolyam",
       "cabin": "Kabinméretek",
-      "email": "E-mail"
+      "email": "E-mail",
+      "backup": "Mentés"
     },
     "store": {
       "shop": "Bolt",
@@ -932,6 +933,16 @@
       "ga4Hint": "Például G-ABC1234XYZ – statisztikai hozzájárulás után tölt be.",
       "meta": "Meta Pixel azonosító",
       "metaHint": "Csak számjegyek – marketing hozzájárulás után tölt be."
+    },
+    "backup": {
+      "title": "Adatbázis-mentés",
+      "hint": "A háttérfeladat naponta egyszer menti az adatbázist a szerver mentési mappájába, 30 napig őrzi a mentéseket (a legfrissebb mindig megmarad).",
+      "last": "Utolsó mentés: {time}",
+      "none": "Még nincs mentés.",
+      "run": "Mentés most",
+      "done": "Mentés kész: {name}",
+      "failed": "A mentés nem sikerült. Nézd meg a szerver naplóját.",
+      "restoreHint": "Visszaállítás: a README „Mentés és visszaállítás” fejezete szerint, a szerveren."
     }
   },
   "integrations": {

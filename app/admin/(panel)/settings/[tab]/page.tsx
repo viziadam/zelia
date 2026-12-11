@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
+import { BackupCard } from '@/components/admin/settings/backup-card';
 import { CabinTable } from '@/components/admin/settings/cabin-forms';
 import { EmailForm } from '@/components/admin/settings/email-form';
 import { PricingForm } from '@/components/admin/settings/pricing-form';
@@ -13,9 +14,10 @@ import {
 import { StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
 import { VatForm } from '@/components/admin/settings/vat-form';
 import { getSettingsView } from '@/server/admin/settings';
+import { listBackups } from '@/server/backup';
 import { requireAdmin } from '@/server/admin-guard';
 
-const TABS = ['store', 'vat', 'shipping', 'pricing', 'cabin', 'email'] as const;
+const TABS = ['store', 'vat', 'shipping', 'pricing', 'cabin', 'email', 'backup'] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function SettingsPage({ params }: { params: Promise<{ tab: string }> }) {
@@ -76,6 +78,16 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
       ) : null}
       {current === 'cabin' ? <CabinTable cabins={view.cabins} /> : null}
       {current === 'email' ? <EmailForm values={view.email} /> : null}
+      {current === 'backup' ? (
+        <BackupCard
+          locale={me.locale}
+          files={(await listBackups()).map((f) => ({
+            name: f.name,
+            at: f.at.toISOString(),
+            bytes: f.bytes,
+          }))}
+        />
+      ) : null}
     </div>
   );
 }

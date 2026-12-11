@@ -3277,4 +3277,87 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       expect(audit.map((x) => x.action).sort()).toEqual(['redirect.create', 'redirect.delete']);
     });
   });
+  describe('backup', () => {
+    const RUN = Date.now().toString(36);
+    const scratch = `shop_restore_${RUN}`;
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      return import('../../src/server/backup');
+    };
+    let dir = '';
+    afterAll(async () => {
+      const { rm } = await import('node:fs/promises');
+      if (dir) await rm(dir, { recursive: true, force: true });
+      await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${scratch}" WITH (FORCE)`);
+    });
+
+    it('dumps the database, a restore into an empty database has the same data, old backups are pruned', async () => {
+      const { mkdtemp, writeFile, readdir } = await import('node:fs/promises');
+      const { tmpdir } = await import('node:os');
+      const path = await import('node:path');
+      const { spawnSync } = await import('node:child_process');
+      const m = await load();
+      dir = await mkdtemp(path.join(tmpdir(), 'shop-backup-'));
+
+      // a 45 day old backup and an unrelated file: the old one goes, the other stays
+      const old = 'shop-20200101-000000.dump';
+      await writeFile(path.join(dir, old), 'old');
+      await writeFile(path.join(dir, 'notes.txt'), 'keep me');
+
+      const now = new Date();
+      const r = await m.runBackup(now, dir);
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.file.bytes).toBeGreaterThan(1000);
+      const names = await readdir(dir);
+      expect(names).toContain(r.file.name);
+      expect(names).not.toContain(old);
+      expect(names).toContain('notes.txt');
+      expect(names.some((n) => n.endsWith('.partial'))).toBe(false);
+      expect((await m.listBackups(dir)).map((f) => f.name)).toEqual([r.file.name]);
+
+      // restore (the README procedure) into a fresh database
+      await prisma.$executeRawUnsafe(`CREATE DATABASE "${scratch}"`);
+      const env = { ...process.env, ...m.pgEnv(url), PGDATABASE: scratch };
+      const restore = spawnSync(
+        'pg_restore',
+        ['--no-owner', '--exit-on-error', `--dbname=${scratch}`, path.join(dir, r.file.name)],
+        { env, encoding: 'utf8' },
+      );
+      expect(restore.status, restore.stderr).toBe(0);
+      const { Client } = await import('pg');
+      const c = new Client({ connectionString: url.replace(/\/[^/]+$/, `/${scratch}`) });
+      await c.connect();
+      try {
+        for (const table of ['Product', 'Setting', 'Category', 'Page']) {
+          const src = await prisma.$queryRawUnsafe<{ n: bigint }[]>(
+            `SELECT count(*) AS n FROM "${table}"`,
+          );
+          const dst = await c.query(`SELECT count(*)::bigint AS n FROM "${table}"`);
+          expect(BigInt(dst.rows[0].n), table).toBe(src[0]!.n);
+        }
+      } finally {
+        await c.end();
+      }
+    });
+
+    it('leaves no partial file and reports an error when the dump fails', async () => {
+      const { mkdtemp, readdir, rm } = await import('node:fs/promises');
+      const { tmpdir } = await import('node:os');
+      const path = await import('node:path');
+      const m = await load();
+      const d = await mkdtemp(path.join(tmpdir(), 'shop-backup-fail-'));
+      const saved = process.env.DATABASE_URL;
+      process.env.DATABASE_URL = url.replace(/\/[^/]+$/, '/does_not_exist_db');
+      try {
+        const r = await m.runBackup(new Date(), d);
+        expect(r.ok).toBe(false);
+        expect(await readdir(d)).toEqual([]);
+        if (!r.ok) expect(r.error).not.toContain('shop:shop');
+      } finally {
+        process.env.DATABASE_URL = saved;
+        await rm(d, { recursive: true, force: true });
+      }
+    });
+  });
 });

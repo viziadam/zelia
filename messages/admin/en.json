@@ -765,7 +765,8 @@
       "shipping": "Shipping and payment",
       "pricing": "Pricing and exchange rate",
       "cabin": "Cabin sizes",
-      "email": "E-mail"
+      "email": "E-mail",
+      "backup": "Backup"
     },
     "store": {
       "shop": "Store",
@@ -932,6 +933,16 @@
       "ga4Hint": "For example G-ABC1234XYZ – loads after statistics consent.",
       "meta": "Meta Pixel ID",
       "metaHint": "Digits only – loads after marketing consent."
+    },
+    "backup": {
+      "title": "Database backup",
+      "hint": "The background worker backs up the database once a day into the server's backup folder and keeps the backups for 30 days (the newest always stays).",
+      "last": "Last backup: {time}",
+      "none": "No backup yet.",
+      "run": "Back up now",
+      "done": "Backup done: {name}",
+      "failed": "The backup failed. Check the server log.",
+      "restoreHint": "To restore, follow the \"Backup and restore\" chapter of the README, on the server."
     }
   },
   "integrations": {

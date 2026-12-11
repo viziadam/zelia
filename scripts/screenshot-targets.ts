@@ -211,3 +211,7 @@ SCREENSHOT_TARGETS['S1.17'] = [
     },
   },
 ];
+
+SCREENSHOT_TARGETS['S1.18'] = [
+  { path: '/admin/settings/backup', name: 'admin-backup', auth: 'admin' },
+];

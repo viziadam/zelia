@@ -23,12 +23,12 @@ export const CONSENT_OPEN_EVENT = 'consent-open';
  * "Accept all" and "Only necessary" decide at once; "Settings" lets them pick statistics and
  * marketing. The decision goes into the cookie, the consent log and the Consent Mode signals.
  */
-export function CookieBanner() {
+export function CookieBanner({ initialDecided = true }: { initialDecided?: boolean }) {
   const t = useTranslations('cookie');
   const locale = useLocale() as AppLocale;
   const decided = useClientValue(
     () => readConsentFromCookieString(document.cookie) !== null,
-    true,
+    initialDecided,
     ['consent-changed'],
   );
   const [reopened, setReopened] = useState(false);

@@ -36,7 +36,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S1.15 | Beszállítói továbbítás (Manual + Email adapter) | kész |
 | S1.16 | Jogi minimum | kész |
 | S1.17 | SEO | kész |
-| S1.18 | Élesítés | todo |
+| S1.18 | Élesítés | kész |
 
 ## R2 – Marketing és hűség
 
@@ -265,3 +265,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Oldalak: hreflang + canonical a főoldalon, kategóriákon, termékeken, statikus oldalakon (nem lefordított hu/en oldal: canonical a románra + noindex); Open Graph (webhely, nyelv, kép) a layoutban és az oldalakon; kosár/pénztár/fiók/rendelés/keresés noindex; Organization/WebSite JSON-LD a főoldalon.
 - Átirányítás-kezelő: `proxy.ts` a `Redirect` táblából (találati szám), admin oldal `/admin/redirects` (lista, új, törlés, hurok/duplikáció elleni védelem, audit; `content` terület), hu/en admin szövegek.
 - Teszt: unit (seo.ts), DB (sitemap csak lefordított hu/en alatt, átirányítás mentés/hurok/hit), e2e (sitemap index + nyelvenkénti sitemap, robots, hreflang a terméken, 301 átirányítás a proxyn át, admin átirányítás létrehozása).
+
+### S1.18 – Élesítés
+Állapot: kész
+- Domain (teszt előbb): `src/domain/backup.ts` (mentésfájl-név és -felismerés, 30 napos megőrzés: melyik törlendő, az utolsó mindig marad) és `src/domain/env-check.ts` (éles `.env` ellenőrzése: kötelező kulcsok, alapértelmezett jelszó/localhost tiltása, kulcs hossza, https APP_URL).
+- Mentés: `src/server/backup.ts` (`pg_dump -Fc` a `BACKUP_DIR`-be, lemezre írás ideiglenes néven + átnevezés, megőrzés, lista), worker napi job (az utolsó mentés >24 óra → új), admin Beállítások → új „Mentés” fül (utolsó mentés ideje, fájllista, kézi mentés gomb; csak Tulajdonos); `scripts/restore.sh` + README visszaállítási útmutató; DB-teszt: mentés → visszaállítás üres adatbázisba → sorok egyeznek.
+- Docker/Caddy: `backups` kötet az app/worker alatt, a Dockerfile `postgresql-client-16`-ot telepít (PGDG), az app portja csak `127.0.0.1`-re kötve (különben megkerülné a Caddyt), Caddy: `X-Forwarded-For` felülírása a valódi kliens-IP-vel, biztonsági fejlécek; `pnpm check:env` + `scripts/deploy.sh` futtatja; README: új VPS-re telepítés lépésről lépésre, frissítés, mentés/visszaállítás.
+- Minőség: `@axe-core/playwright` e2e (főoldal, kategória, termék, kosár, pénztár, belépés – nincs kritikus/súlyos hiba), Lighthouse mobil kör az éles buildre (≥ 85), eredmény a PROGRESS-ben.
+- Teszt: unit (backup, env-check), DB (mentés–visszaállítás), e2e (admin mentés fül: kézi mentés; a11y).

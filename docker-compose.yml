@@ -29,13 +29,16 @@ services:
     build: .
     restart: unless-stopped
     env_file: [.env]
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@postgres:5432/${POSTGRES_DB:-shop}
     depends_on:
       migrate: { condition: service_completed_successfully }
     volumes:
       - uploads:/app/uploads
-    ports: ['${APP_PORT:-3000}:3000']
+      - backups:/backups
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@postgres:5432/${POSTGRES_DB:-shop}
+      BACKUP_DIR: /backups
+    # Loopback only: the public entry is Caddy, which sets the real client address (X-Forwarded-For).
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
 
   worker:
     build: .
@@ -44,10 +47,12 @@ services:
     env_file: [.env]
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@postgres:5432/${POSTGRES_DB:-shop}
+      BACKUP_DIR: /backups
     depends_on:
       migrate: { condition: service_completed_successfully }
     volumes:
       - uploads:/app/uploads
+      - backups:/backups
     healthcheck:
       disable: true
 
@@ -67,5 +72,6 @@ services:
 volumes:
   pgdata:
   uploads:
+  backups:
   caddy_data:
   caddy_config:
