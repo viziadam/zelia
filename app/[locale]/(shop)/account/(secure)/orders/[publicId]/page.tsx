@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { WithdrawOrder } from '@/components/account/withdraw-order';
 import { PlaceholderImage } from '@/components/shop/placeholder-image';
 import { Badge } from '@/components/ui/badge';
 import { STATIC_PAGE_SLUGS } from '@/data/static-pages';
@@ -169,6 +170,19 @@ export default async function OrderDetailPage({ params }: Props) {
         <br />
         {order.phone}
       </address>
+
+      {order.status === 'RETURN_IN_PROGRESS' ? (
+        <p
+          className="mb-4 rounded-lg border border-border-subtle bg-surface-sand p-5 text-body-sm font-medium"
+          data-testid="withdraw-returning"
+        >
+          {t('withdrawReturning')}
+        </p>
+      ) : order.status !== 'CANCELLED' && order.status !== 'REFUNDED' ? (
+        <div className="mb-6">
+          <WithdrawOrder publicId={order.publicId} />
+        </div>
+      ) : null}
 
       <Link
         href={{ pathname: '/pages/[slug]', params: { slug: STATIC_PAGE_SLUGS.withdrawal[locale] } }}

@@ -11,6 +11,7 @@ import {
   ShippingMethodForm,
   StripeForm,
 } from '@/components/admin/settings/shipping-forms';
+import { ReturnsForm } from '@/components/admin/settings/returns-form';
 import { StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
 import { TaxLimitsForm } from '@/components/admin/settings/tax-limits-form';
 import { VatForm } from '@/components/admin/settings/vat-form';
@@ -19,7 +20,16 @@ import { getSettingsView } from '@/server/admin/settings';
 import { listBackups } from '@/server/backup';
 import { requireAdmin } from '@/server/admin-guard';
 
-const TABS = ['store', 'vat', 'shipping', 'pricing', 'cabin', 'email', 'backup'] as const;
+const TABS = [
+  'store',
+  'vat',
+  'shipping',
+  'returns',
+  'pricing',
+  'cabin',
+  'email',
+  'backup',
+] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function SettingsPage({ params }: { params: Promise<{ tab: string }> }) {
@@ -77,6 +87,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
           <MiscForm values={view.misc} />
         </div>
       ) : null}
+      {current === 'returns' ? <ReturnsForm values={view.returns} /> : null}
       {current === 'pricing' ? (
         <PricingForm
           values={view.pricing}

@@ -10,7 +10,9 @@ import { clampQuantity, MAX_CART_LINES } from '@/domain/cart';
 import { availableQuantity } from '@/domain/stock';
 import type { Prisma } from '@/generated/prisma/client';
 import type { AppLocale } from '@/i18n/routing';
+import { resolveTrackingUrl } from '@/domain/order-tracking';
 import { prisma } from '@/server/db';
+import { getGlsTrackingTemplate } from '@/server/store-settings';
 import { grantRegistrationBonus } from '@/server/loyalty';
 import { syncCustomerPreference } from '@/server/newsletter';
 
@@ -350,8 +352,9 @@ export async function toggleWishlist(
 
 // ───────────── Orders ─────────────
 
-export const listCustomerOrders = (customerId: string) =>
-  prisma.order.findMany({
+export const listCustomerOrders = async (customerId: string) => {
+  const glsTemplate = await getGlsTrackingTemplate();
+  const orders = await prisma.order.findMany({
     where: { customerId },
     orderBy: { placedAt: 'desc' },
     take: 100,
@@ -365,15 +368,22 @@ export const listCustomerOrders = (customerId: string) =>
       placedAt: true,
       trackingNumber: true,
       trackingUrl: true,
+      carrier: true,
       items: { select: { name: true, imageUrl: true, quantity: true }, orderBy: { id: 'asc' } },
     },
   });
+  // The link the customer follows: the stored one, or the GLS link built from the tracking number.
+  return orders.map((o) => ({ ...o, trackingUrl: resolveTrackingUrl(o, glsTemplate) }));
+};
 
-export const getCustomerOrder = (customerId: string, publicId: string) =>
-  prisma.order.findFirst({
+export const getCustomerOrder = async (customerId: string, publicId: string) => {
+  const order = await prisma.order.findFirst({
     where: { customerId, publicId },
     include: { items: { orderBy: { id: 'asc' } } },
   });
+  if (!order) return null;
+  return { ...order, trackingUrl: resolveTrackingUrl(order, await getGlsTrackingTemplate()) };
+};
 
 // ───────────── GDPR ─────────────
 

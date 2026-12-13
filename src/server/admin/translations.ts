@@ -1,4 +1,5 @@
 import {
+  LOCALES,
   TRANSLATION_TYPES,
   missingLocales,
   summarize,
@@ -10,6 +11,7 @@ import {
   type TranslationTypeKey,
 } from '@/domain/translations';
 import { prisma } from '@/server/db';
+import { listEmailTemplates } from '@/server/admin/content';
 
 type Row = { id: string; label: string; href: string | null; translations: Translated[] };
 type Translated = { locale: Locale } & TranslationFields;
@@ -101,20 +103,17 @@ const LOADERS: Record<TranslationTypeKey, Loader> = {
     return rows.map((p) => ({
       id: p.id,
       label: p.key,
-      href: null,
+      href: `/admin/content/pages/${p.id}`,
       translations: p.translations,
     }));
   },
   async emailTemplates() {
-    const rows = await prisma.emailTemplate.findMany({
-      orderBy: { key: 'asc' },
-      select: { id: true, key: true, translations: true },
-    });
-    return rows.map((e) => ({
-      id: e.id,
-      label: e.key,
-      href: null,
-      translations: e.translations,
+    // The e-mails are catalogue texts (S4.2): a language counts as complete when its subject is not blank.
+    return (await listEmailTemplates()).map((e) => ({
+      id: e.kind,
+      label: e.kind,
+      href: `/admin/content/emails/${e.kind}`,
+      translations: LOCALES.map((locale) => ({ locale, subject: e.subject[locale] })),
     }));
   },
   async homepageBlocks() {

@@ -91,7 +91,8 @@
     "taxIdLine": "Cod fiscal: {value}",
     "vatIdLine": "Cod TVA UE: {value}",
     "exIdLine": "ID scutire (EX): {value}",
-    "cookieSettings": "Setări cookie-uri"
+    "cookieSettings": "Setări cookie-uri",
+    "anpcAlt": "ANPC – Soluționarea alternativă a litigiilor (SAL)"
   },
   "cookie": {
     "title": "Folosim cookie-uri",
@@ -467,7 +468,8 @@
       "coupon_invalid": "Codul de reducere nu mai este valabil pentru acest coș. Verifică coșul.",
       "points_invalid": "Punctele de fidelitate nu mai pot fi folosite în această sumă. Verifică coșul."
     },
-    "errorSummary": "Verifică câmpurile marcate."
+    "errorSummary": "Verifică câmpurile marcate.",
+    "withdrawalInfo": "Ai dreptul să te retragi din contract în 14 zile de la primirea coletului, fără să-ți justifici decizia. Detalii: <returns>Retur și rambursare</returns>."
   },
   "confirmation": {
     "metaTitle": "Comanda a fost plasată",
@@ -632,7 +634,16 @@
       "tracking": "Număr de urmărire",
       "trackLink": "Urmărește coletul",
       "delivery": "Livrare estimată până la {date}",
-      "withdrawal": "Formular de retragere"
+      "withdrawal": "Formular de retragere",
+      "withdrawTitle": "Retragere din contract",
+      "withdrawText": "Te poți retrage din contract în 14 zile de la primirea coletului. Îți trimitem confirmarea pe e-mail, iar comanda trece în „Retur în curs”.",
+      "withdrawButton": "Retragere din contract",
+      "withdrawConfirm": "Confirmă retragerea",
+      "withdrawCancel": "Renunț",
+      "withdrawDone": "Am înregistrat retragerea ta. Ți-am trimis confirmarea pe e-mail.",
+      "withdrawNoted": "Am primit retragerea ta. Revenim cu pașii următori.",
+      "withdrawFailed": "Nu am putut înregistra retragerea. Încearcă din nou sau scrie-ne.",
+      "withdrawReturning": "Retragerea ta este înregistrată; coletul este în curs de returnare."
     },
     "addresses": {
       "metaTitle": "Adresele mele",
@@ -756,7 +767,7 @@
     "reason": "Motiv (opțional)",
     "submit": "Trimite",
     "submitting": "Se trimite…",
-    "success": "Am primit anunțul tău. Ți-am trimis o copie pe e-mail.",
+    "success": "Am primit anunțul tău. Ți-am trimis confirmarea pe e-mail.",
     "sendFailed": "Nu am putut trimite anunțul acum. Încearcă din nou sau scrie-ne la adresa de contact.",
     "rateLimited": "Prea multe încercări. Încearcă din nou peste câteva minute.",
     "download": "Descarcă formularul-model (.txt)",
@@ -765,7 +776,14 @@
       "required": "Câmp obligatoriu.",
       "invalid": "Valoare invalidă.",
       "too_long": "Text prea lung."
-    }
+    },
+    "periodNote": "Poți să te retragi din contract în 14 zile de la primirea coletului, fără să-ți justifici decizia. Trimite produsele înapoi în cel mult 14 zile de la data la care ne-ai anunțat.",
+    "returnTitle": "Adresa de retur",
+    "instructionsTitle": "Cum returnezi coletul",
+    "defaultInstructions": "Împachetează produsele în ambalajul original și trimite-le curierului (GLS) la adresa de mai sus. Păstrează dovada expedierii.",
+    "costCustomer": "Costul direct al returnării produselor este suportat de tine.",
+    "costSeller": "Costul returnării produselor este suportat de {brand}.",
+    "infoTitle": "Retur"
   },
   "newsletter": {
     "footerTitle": "Newsletter",

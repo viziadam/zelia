@@ -1,6 +1,6 @@
 # Romániai táska- és utazási webshop – fejlesztési specifikáció (Codex)
 
-> Verzió: 2.0 · 2026-12-11 · tiszta indulás, kiadásokra (R0–R3) és szeletekre bontva
+> Verzió: 2.0 · 2026-12-11 · tiszta indulás, kiadásokra (R0–R4) és szeletekre bontva
 > Kapcsolódó fájlok: `AGENTS.md` (munkaszabályok és munkamódszer), `PLAN.md` (szeletek állapota), `PROGRESS.md` (fejlesztési napló), `design-terv.pdf` (vizuális terv), `design-tokens.json` (színek, betűk, méretek).
 > A `{{BRAND}}`, `{{DOMAIN}}` és hasonló helyőrzőket ne találd ki: konfigurációs értékként kezeld őket (`.env` / admin beállítás).
 
@@ -519,6 +519,20 @@ Minden szelet közös elfogadási feltétele: a lint, a typecheck, a unit teszte
 | S3.5 | Riportok (5.13): értékesítés, árrés, EPR csomagolási riport (visszamenőleg is), pontkötelezettség, kuponhasználat | Az EPR CSV egy ismert tesztadathalmazon helyes kg-okat ad |
 | S3.6 | Admin angol nyelve, „Fordítások” nézet a hiányzó fordításokról, TranslationProvider interfész (Noop) | Az admin teljesen használható angolul |
 | S3.7 | Végső minőségi kör: teljesítmény, akadálymentesség, biztonsági átnézés (OWASP), függőségek frissítése | Lighthouse mobil ≥ 90; axe hibamentes; nincs magas kockázatú függőség |
+
+### R4 – Élesítésre felkészítés
+
+| ID | Tartalom | Kész, ha… |
+| --- | --- | --- |
+| S4.1 | Ellenőrzés és Docker-próba: a teljes e2e csomag újrafuttatása és a hibák javítása; GitHub Actions job, ami felépíti a Docker image-eket, elindítja a `docker compose` stacket, ellenőrzi a `/api/health` végpontot, és Playwright smoke tesztet futtat a konténer ellen (főoldal, termékoldal, kosár, utánvétes rendelés, admin bejelentkezés) | A teljes e2e zöld; a Docker smoke job zöld a GitHubon |
+| S4.2 | Tartalomszerkesztők (5.10): statikus oldalak, e-mail-sablonok és a bolt fix szövegei adminból, RO/HU/EN fülekkel és előnézettel; bekötés a Fordítások nézetbe | A „Nincs szerkesztő még” jelzés eltűnik; a szerkesztett szöveg megjelenik a boltban és az e-mailben |
+| S4.3 | Jogi kiegészítések: online elállási funkció (jól látható „Retragere din contract”: fiókban és vendégeknek rendelésszám + e-mail alapján; visszaigazoló e-mail a vásárló nyelvén; a rendelés „Visszaküldés folyamatban” állapotba kerül); ANPC SAL piktogram (kép és link adminból, 250×50 px, a láblécben); visszaküldési cím és útmutató adminból, az elállási tájékoztatóban és az e-mailekben; a pénztár, az ÁSZF-helyőrzők és az e-mailek tartalmazzák az elállási jogot, a 14 napos határidőt és a visszaküldési költség viselőjét | E2E: vendég elállása végigfut; a láblécben megjelenik a SAL-piktogram; a tájékoztatók tartalmazzák a kötelező elemeket (teszt) |
+| S4.4 | Szállítás a valós folyamathoz: GLS-követési link a követőszámból (e-mailben és a fiókban); „Utánvét-egyeztetés” riport a kézbesített utánvétes rendelésekről, kézzel jelölhető „beérkezett / beszállítónál” állapottal és összesítővel | A követési link helyes; az egyeztető riport összege egy ismert tesztadathalmazon helyes |
+| S4.5 | Teljesítmény: mobil Lighthouse ≥ 90 a főoldalon, a kategória-, a termék- és a kosároldalon (3 futás mediánja): kevesebb kliensoldali komponens, dinamikus import, lusta betöltés, statikus vagy ISR főoldal és kategóriaoldal, képoptimalizálás | Az eredmény a `PROGRESS.md`-ben; a medián mind a négy oldalon ≥ 90 |
+| S4.6 | Script-CSP nonce-okkal: a Stripe és a csak hozzájárulás után betöltődő követőkódok is működnek | A fő oldalakon nincs CSP-sértés a konzolban (e2e) |
+| S4.7 | Élesítési útmutató: `docs/go-live.md` magyarul, nem fejlesztőknek (VPS, `deploy.sh`, domain, HTTPS, Stripe, SMTP, eladói/GPSR/EPR adatok, számlázó, jogi szövegek, mentés és visszaállítás, indulás előtti ellenőrzőlista); a `README` és a `deploy.sh` összhangban van vele | A lista lépésről lépésre követhető; a README és a deploy.sh ellentmondásmentes vele |
+
+**Az R4 végén:** összefoglaló a chatben: mi készült el, mi maradt a „Döntésre vár” listán, és mi az a 3–5 dolog, amit a tulajdonosnak kell elintéznie az élesítéshez.
 
 **A teljes munka végén:** záró összefoglaló: az elkészült funkciók, az indítás és telepítés lépései, a teljes „Döntésre vár” lista.
 

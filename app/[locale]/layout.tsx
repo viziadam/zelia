@@ -66,6 +66,11 @@ const CLIENT_NAMESPACES = [
   'reviews',
 ] as const;
 
+// Every storefront page reads the database (and the consent cookie) per request. Not prerendering them keeps
+// `next build` independent of a database: the Docker image build has none. (S4.5 may bring ISR back with
+// `generateStaticParams() { return [] }`, which also needs no build-time data.)
+export const dynamic = 'force-dynamic';
+
 export default async function LocaleLayout({
   children,
   params,

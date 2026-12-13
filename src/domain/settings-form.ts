@@ -3,6 +3,7 @@
  * strings and returns field error codes (shown through `settings.fieldError.<code>`) or clean data.
  */
 import { isRounding, type Rounding } from './margin';
+import { validateTrackingTemplate } from './order-tracking';
 import { parseBani } from './product-form';
 import { isVatMode, type VatMode } from './vat';
 
@@ -450,8 +451,12 @@ export function validateTrackingForm(i: TrackingInput): Validated<TrackingInput,
 
 // ───────────── Holidays and stock hint ─────────────
 
-export type MiscInput = { holidays: string; limitedThreshold: string };
-export type MiscData = { holidays: string[]; limitedThreshold: number };
+export type MiscInput = { holidays: string; limitedThreshold: string; glsTrackingUrl: string };
+export type MiscData = {
+  holidays: string[];
+  limitedThreshold: number;
+  glsTrackingUrl: string | null;
+};
 
 export function validateMiscForm(i: MiscInput): Validated<MiscInput, MiscData> {
   const e: Errors<MiscInput> = {};
@@ -474,5 +479,11 @@ export function validateMiscForm(i: MiscInput): Validated<MiscInput, MiscData> {
     max: 100,
     required: true,
   });
-  return done(e, { holidays: [...days].sort(), limitedThreshold: threshold ?? 0 });
+  const template = validateTrackingTemplate(i.glsTrackingUrl);
+  if (!template.ok) e.glsTrackingUrl = 'invalid';
+  return done(e, {
+    holidays: [...days].sort(),
+    limitedThreshold: threshold ?? 0,
+    glsTrackingUrl: template.ok ? template.value : null,
+  });
 }

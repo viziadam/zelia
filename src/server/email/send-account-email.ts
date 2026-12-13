@@ -1,7 +1,7 @@
 import { renderAccountEmail, type AccountEmailKind } from '@/domain/account-email';
 import type { AppLocale } from '@/i18n/routing';
 import { getStoreInfo } from '@/server/store-settings';
-import { emailColors, emailTranslator } from './shared';
+import { emailColors, loadEmailTranslator } from './shared';
 import { resolveMail } from './transport';
 
 /** Absolute URL for a locale-prefixed path built by the caller (relative to the site root). */
@@ -28,7 +28,7 @@ export async function sendAccountEmail(
       brand,
       firstName: args.firstName,
       url: args.url,
-      t: emailTranslator(args.locale),
+      t: await loadEmailTranslator(args.locale),
       colors: emailColors,
     });
     await transport.send({

@@ -38,6 +38,8 @@ curl http://localhost:3000/api/health
 
 ## Éles telepítés új VPS-re
 
+> **Nem fejlesztőknek:** a teljes, lépésről lépésre követhető útmutató (VPS, domain, Stripe, e-mail, eladói/GPSR/EPR adatok, jogi szövegek, mentés, indulás előtti ellenőrzőlista) a **[docs/go-live.md](docs/go-live.md)** fájlban van. Az alábbi lista a rövid, technikai összefoglaló.
+
 Egy olcsó Linux VPS (2 GB RAM elég), nyilvános IP-vel és egy domainnel, amelynek az `A` rekordja a VPS-re mutat. A 80-as és 443-as portnak nyitva kell lennie (Caddy ezen kéri a HTTPS-tanúsítványt).
 
 1. **Docker telepítése** (Docker Engine + Compose plugin): <https://docs.docker.com/engine/install/>.
@@ -78,5 +80,6 @@ A `migrate` szolgáltatás az adatbázis-migrációkat az app indulása előtt l
 
 ## Minőségellenőrzés (Lighthouse és axe)
 
+- **Éles build füstpróba:** `pnpm build && pnpm start`, majd `SMOKE_BASE_URL=http://localhost:3000 pnpm test:smoke` (CSP-fejléc és -sértések, `networkidle`, fő oldalak). A script-CSP kérésenként új nonce-t használ (`proxy.ts`, `src/domain/csp.ts`); új külső scripthost a `csp.ts`-ben engedélyezendő.
 - **axe (akadálymentesség):** `pnpm exec playwright test e2e/a11y.spec.ts` – a fő oldalakon (főoldal, kategória, termék, kosár, pénztár, belépés) nem lehet kritikus vagy súlyos hiba.
-- **Lighthouse (mobil):** éles buildre futtatva: `pnpm build && pnpm start`, majd `pnpm exec lighthouse http://localhost:3000 --preset=perf --form-factor=mobile --only-categories=performance,seo,best-practices,accessibility`. Cél: mobil ≥ 85 (az R3-ban ≥ 90).
+- **Lighthouse (mobil):** éles buildre futtatva: `pnpm build && pnpm start`, majd `pnpm exec lighthouse http://localhost:3000 --preset=perf --form-factor=mobile --only-categories=performance,seo,best-practices,accessibility`. Cél: mobil ≥ 90 a főoldalon, kategórián, terméklapon és kosáron (R4/S4.5: 96/92/94/96); a betűk kicsi alcsomagjai a `scripts/subset-fonts.sh`-val készülnek, új betűt csak azon keresztül vegyél fel.

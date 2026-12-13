@@ -2,18 +2,47 @@
 
 import { Heart, Search, ShoppingBag, User } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { CategoryNode } from '@/data/categories';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { CART_CHANGED_EVENT, readCartCount } from '@/lib/cart-count';
 import { useClientValue } from '@/lib/use-client-value';
-import { LanguageSwitcher } from './language-switcher';
+import { useDesktop } from '@/lib/use-desktop';
+import { LanguageSwitcherShell } from './language-switcher-shell';
 import { Logo } from './logo';
-import { MegaMenu } from './mega-menu';
+import { MegaMenuStatic } from './mega-menu-static';
 import { MobileMenu } from './mobile-menu';
-import { SearchForm } from './search-form';
+
+// Desktop-only parts: their code is downloaded after the first paint, and only on a desktop-sized screen.
+// Until then the server-rendered look-alike (links, a search link, the language button) is on screen.
+const MegaMenu = lazy(() => import('./mega-menu').then((m) => ({ default: m.MegaMenu })));
+const SearchForm = lazy(() => import('./search-form').then((m) => ({ default: m.SearchForm })));
+const LanguageSwitcher = lazy(() =>
+  import('./language-switcher').then((m) => ({ default: m.LanguageSwitcher })),
+);
+
+/** A search box look-alike that is a plain link to the results page (works before any JS has loaded). */
+function SearchShell({ className }: { className?: string }) {
+  const t = useTranslations('header');
+  return (
+    <Link
+      href="/search"
+      className={cn(
+        'relative h-10 items-center rounded-md border border-border-control bg-surface pl-9 text-body-sm text-text-muted',
+        className,
+      )}
+    >
+      <Search
+        aria-hidden
+        strokeWidth={1.5}
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+      />
+      {t('searchPlaceholder')}
+    </Link>
+  );
+}
 
 const iconBtn = 'relative size-11 items-center justify-center rounded-md hover:bg-surface-sand';
 
@@ -30,6 +59,7 @@ export function HeaderBar({
   const t = useTranslations('header');
   const cartCount = useClientValue(readCartCount, 0, [CART_CHANGED_EVENT]);
   const locale = useLocale() as AppLocale;
+  const desktop = useDesktop();
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 40);
@@ -59,10 +89,22 @@ export function HeaderBar({
           className="justify-self-center lg:justify-self-start"
         />
         <div className="hidden lg:block lg:flex-1">
-          <MegaMenu tree={tree} />
+          {desktop ? (
+            <Suspense fallback={<MegaMenuStatic tree={tree} />}>
+              <MegaMenu tree={tree} />
+            </Suspense>
+          ) : (
+            <MegaMenuStatic tree={tree} />
+          )}
         </div>
         <div className="flex items-center justify-self-end">
-          <SearchForm className="mr-3 hidden w-64 lg:block" />
+          {desktop ? (
+            <Suspense fallback={<SearchShell className="mr-3 hidden w-64 lg:flex" />}>
+              <SearchForm className="mr-3 hidden w-64 lg:block" />
+            </Suspense>
+          ) : (
+            <SearchShell className="mr-3 hidden w-64 lg:flex" />
+          )}
           <Link
             href="/search"
             aria-label={t('search')}
@@ -71,7 +113,13 @@ export function HeaderBar({
             <Search aria-hidden strokeWidth={1.5} className="size-5" />
           </Link>
           <div className="mr-1 hidden lg:block">
-            <LanguageSwitcher />
+            {desktop ? (
+              <Suspense fallback={<LanguageSwitcherShell />}>
+                <LanguageSwitcher />
+              </Suspense>
+            ) : (
+              <LanguageSwitcherShell />
+            )}
           </div>
           <Link
             href="/account"

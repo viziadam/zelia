@@ -64,6 +64,18 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.6 | Admin angolul és fordításkezelés | kész |
 | S3.7 | Végső minőségi kör | kész |
 
+## R4 – Élesítésre felkészítés
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S4.1 | Ellenőrzés és Docker-próba | kész |
+| S4.2 | Tartalomszerkesztők | kész |
+| S4.3 | Jogi kiegészítések | kész |
+| S4.4 | Szállítás a valós folyamathoz | kész |
+| S4.5 | Teljesítmény | kész |
+| S4.6 | Script-CSP nonce-okkal | kész |
+| S4.7 | Élesítési útmutató | kész |
+
 
 ## Szeletenkénti tervek
 
@@ -382,3 +394,53 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Accessibility: extend `e2e/a11y.spec.ts` with axe (WCAG 2.1 A/AA, zero violations of any impact) on storefront pages in ro/hu/en and the main admin pages (hu and en).
 - Performance: Lighthouse mobile on a production build (home, category, product, cart); fix what keeps Performance below 90 (target ≥ 90 for Performance, SEO, Best Practices); record the numbers.
 - R3 closing summary in PROGRESS.md and chat (what the app does, how to run and deploy, Döntésre vár).
+
+### S4.1 – Ellenőrzés és Docker-próba
+Állapot: kész
+- Teljes e2e futtatása, hibák/flake-ek javítása.
+- `Dockerfile`: `prisma generate` a `tools` és `build` szakaszban; `app/[locale]/layout.tsx` dinamikus, hogy a `next build` adatbázis nélkül is lefusson.
+- `e2e-smoke/` + `playwright.smoke.config.ts` + `pnpm test:smoke`: egészség, főoldal, termékoldal, kosár → utánvétes rendelés, admin belépés a futó konténerek ellen.
+- `docker-compose.ci.yml` + CI `docker-smoke` job: image build, migrate + seed, `up app worker`, `/api/health`, smoke teszt, pg_dump 16 + első mentés ellenőrzése; a `deploy-staging` ettől függ.
+- Itt helyben Docker-rel kipróbálva (a sandbox CA-hoz helyi, nem commitolt felülírásokkal).
+
+### S4.2 – Tartalomszerkesztők
+Állapot: kész
+- Domain `src/domain/content.ts` (+ teszt): üzenetkatalógus lapítása, `{változó}` kinyerés, felülírás-ellenőrzés (csak a bázisszöveg változói használhatók, ICU/rich kulcsok nem szerkeszthetők, hossz), felülírások rákapcsolása a katalógusra, e-mail-sablon → kulcscsoport, oldal-űrlap ellenőrzés.
+- Szerver: `src/server/messages.ts` (felülírások gyorsítótárral → `getShopMessages` a `src/i18n/request.ts`-ben; az e-mailnél `loadEmailTranslator` mindig frissen olvas), `src/server/admin/content.ts` + `content-actions.ts` (oldalak, szövegek mentése, e-mail előnézet a valódi renderelőkkel), audit napló.
+- Admin: `/admin/content` (hub), `/admin/content/pages[/id]` (RO/HU/EN fülek, HTML-szerkesztő eszköztárral, élő előnézet, SEO mezők, közzététel), `/admin/content/emails[/sablon]` (kulcsonkénti szerkesztés három nyelven, változók, előnézet iframe-ben), `/admin/content/texts` (bolt fix szövegei névtér + keresés szerint, alapértelmezés visszaállítása); hu/en admin üzenetek.
+- Fordítások nézet: az oldalak és az e-mail-sablonok szerkesztőre mutatnak, a „Nincs szerkesztő még” jelzés eltűnik.
+- Tesztek: unit (domain + e-mail fordító felülírással), DB (mentés + audit), e2e (oldal szerkesztése → a boltban látszik; fix szöveg felülírása → a boltban látszik; e-mail előnézet a szerkesztett tárggyal; operátor jogosultság); képernyőkép S4.2.
+
+### S4.3 – Jogi kiegészítések
+Állapot: kész
+- Domain `src/domain/withdrawal.ts` (+ teszt): 14 napos határidő a kézbesítéstől, a bejelentés kimenetele rendelésállapot szerint (szállított/kézbesített → „Visszaküldés folyamatban”, korábbi állapot → csak jegyzet, már visszaküldés alatt/lezárt → nincs változás), határidő-túllépés jelzése; a visszaküldési beállítások űrlap-ellenőrzése.
+- Beállítások (`/admin/settings/returns`): visszaküldési cím, nyelvenkénti útmutató (GLS nemzetközi visszaküldés), ki viseli a visszaküldés költségét (alap: vásárló, `TODO(owner-decision)`), ANPC SAL kép (250×50, feltöltés) és hivatkozás.
+- Elállás feldolgozása (`src/server/legal/withdrawal.ts`): vendég (rendelésszám + e-mail) és fiók (bejelentkezett vásárló) ugyanazon a magon; állapotváltás, idővonal-bejegyzés, visszaigazoló e-mail a vásárló nyelvén (új levél: `withdrawal_received`, szerkeszthető a Tartalom alatt, előnézettel), értesítés az üzletnek.
+- Bolt: jól látható „Retragere din contract” gomb a fiók rendeléslapján; a visszaküldési cím és útmutató az elállási és visszaküldési oldalon; SAL-piktogram a láblécben; elállási tájékoztató a pénztárban.
+- Tesztek: unit (határidő, kimenetel, űrlap-ellenőrzés, a három nyelv tartalmazza az elállási jogot/14 napot/költségviselőt), e2e (vendég elállása végigfut és az állapot Visszaküldés folyamatban; fiókból; SAL a láblécben; admin beállítás mentése); képernyőkép S4.3.
+
+- Domain `order-tracking.ts`: `resolveTrackingUrl` (explicit http(s) link wins, else GLS link from a configurable template with `{number}`) + `validateTrackingTemplate`; unit tests.
+- Setting `shipping.glsTrackingUrl` (Misc tab, default GLS link, TODO(owner-decision)); used by the order_shipped e-mail, account order page and order list; ship form defaults the carrier to GLS.
+- Domain `cod-reconciliation.ts`: `summarizeCod` totals (all / with supplier / received) + unit tests on a known dataset.
+- Prisma: `Order.codSettlement` (WITH_SUPPLIER default | RECEIVED) and `codReceivedAt`; migration.
+- Server `getCodReport(range)` (delivered COD orders by delivery date) + owner-only audited actions to mark one/many orders received or back with the supplier; new "Utánvét" tab in Reports with CSV.
+- Tests: unit (domain), DB test for the report on a known dataset, e2e (tracking link in account, report total, marking), screenshots S4.4.
+
+- Mérés: éles build + Lighthouse 12 mobil (szimulált lassú 4G, 4× CPU), 3 futás oldalanként, medián (főoldal, kategória, termék, kosár); alapérték előbb.
+- Kisebb betűfájlok: `scripts/subset-fonts.sh` (latin + csak az ă ő ű ș ț bővítés, ~83 kB a ~205 kB helyett), `src/styles/fonts.ts` ezeket tölti; őr-teszt a méretre.
+- Kevesebb induló JS: a mobilmenü-fiók (Radix dialog/accordion/keresés) az első koppintásra töltődik; asztali fejlécrészek (menü, keresés, nyelvválasztó) csak asztali méreten, lustán (`React.lazy` + szerveren renderelt hasonmás); nyelvajánló sáv utólag; `inlineCss` ki (a CSS nem kerül kétszer a HTML-be).
+- Tesztek: unit (betűméret-őr), meglévő e2e (menü, nyelvváltó) a lusta cseréhez igazítva; teljes e2e; képernyőképek 390/1440 px (docs/progress/S4.5/).
+- Mérés újra, eredmény a PROGRESS.md-ben.
+
+- Domain `src/domain/csp.ts`: `buildCsp({ nonce, dev, mediaOrigins })` (script-src with the per-request nonce and `'strict-dynamic'`, no `'unsafe-inline'` for scripts; Stripe, GA4 and Meta Pixel hosts in frame/connect/img; dev adds `'unsafe-eval'` and websockets) + `newNonce()`; unit tests.
+- `proxy.ts`: a fresh nonce per request; CSP on the request (so Next puts the nonce on its scripts) and on the response; storefront and admin pages covered, API and static files not; locale routing and redirects unchanged.
+- Remove the weak static CSP from `next.config.ts` for pages (kept for the routes the proxy skips); Caddy needs no change (the app sends the header).
+- e2e `csp.spec.ts`: header has a nonce and no `'unsafe-inline'` script source; main storefront and admin pages open with no `securitypolicyviolation` and no CSP console errors; an inline script without the nonce is blocked; consent-gated GA4 and the mock card payment still work.
+- Quality gate incl. full e2e; PROGRESS.md notes the remaining `style-src 'unsafe-inline'`.
+
+### S4.7 – Élesítési útmutató
+Állapot: kész
+- `docs/go-live.md`: magyar, nem fejlesztőknek szóló, lépésenkénti útmutató (VPS, `deploy.sh`, .ro domain, HTTPS, Stripe, SMTP, eladói/GPSR/EPR adatok, számlázó, jogi szövegek helye, mentés/visszaállítás, indulás előtti ellenőrzőlista).
+- Tényellenőrzés a kódhoz: `check:env` üzenetek, `/api/health`, seed (`SEED_FORCE`), admin fülek, Stripe-mezők (a publikálható kulcs csak `.env`).
+- `README.md` és `scripts/deploy.sh` ellentmondás-mentessége; `.env.example` kapja meg a `SEED_ADMIN_*` kulcsokat.
+- Tesztelés: docs-only szelet; `pnpm lint && pnpm typecheck && pnpm test`.

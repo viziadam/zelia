@@ -1,7 +1,7 @@
 import { renderNewsletterEmail, type NewsletterEmailKind } from '@/domain/newsletter-email';
 import type { AppLocale } from '@/i18n/routing';
 import { getStoreInfo } from '@/server/store-settings';
-import { emailColors, emailTranslator } from './shared';
+import { emailColors, loadEmailTranslator } from './shared';
 import { resolveMail } from './transport';
 
 /**
@@ -32,7 +32,7 @@ export async function sendNewsletterEmail(
       url: args.url,
       ...(args.unsubscribeUrl ? { unsubscribeUrl: args.unsubscribeUrl } : {}),
       ...(args.items ? { items: args.items } : {}),
-      t: emailTranslator(args.locale),
+      t: await loadEmailTranslator(args.locale),
       colors: emailColors,
     });
     await transport.send({

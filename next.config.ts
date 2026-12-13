@@ -5,8 +5,9 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 /**
  * Baseline security headers (also set by Caddy in production; the app sends them itself so they hold behind any
- * proxy and are testable). The CSP only holds the directives that cannot break Stripe or the consent-gated
- * trackers: framing, `<base>`, form targets and plugins. A full script CSP needs nonces (TODO(owner-decision)).
+ * proxy and are testable). Pages get the full script-CSP with a per-request nonce from `proxy.ts`
+ * (`src/domain/csp.ts`); the CSP below only covers what the proxy does not touch (API routes): framing, `<base>`,
+ * form targets and plugins.
  */
 const SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -34,7 +35,7 @@ const config: NextConfig = {
     authInterrupts: true,
     serverActions: { bodySizeLimit: '4mb' },
     // Tailwind CSS is small (~9 kB gzipped): inlined, it no longer blocks the first render (Lighthouse).
-    inlineCss: true,
+    inlineCss: false,
   },
 };
 

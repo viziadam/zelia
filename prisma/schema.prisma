@@ -52,6 +52,11 @@ enum OrderStatus {
   REFUNDED
 }
 
+enum CodSettlement {
+  WITH_SUPPLIER
+  RECEIVED
+}
+
 enum PaymentMethod {
   CARD
   COD
@@ -598,6 +603,10 @@ model Order {
   trackingUrl         String?
   carrier             String?
 
+  /// Cash on delivery: has the supplier handed the courier's money over to us yet (S4.4)?
+  codSettlement       CodSettlement @default(WITH_SUPPLIER)
+  codReceivedAt       DateTime?
+
   // Invoice
   invoiceId     String?
   invoiceNumber String?
@@ -629,6 +638,7 @@ model Order {
   @@index([status, createdAt])
   @@index([customerId])
   @@index([email])
+  @@index([paymentMethod, deliveredAt])
 }
 
 model OrderItem {

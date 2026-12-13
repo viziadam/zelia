@@ -10,6 +10,7 @@ import { SupplierPanel } from '@/components/admin/orders/supplier-panel';
 import { Badge } from '@/components/ui';
 import { formatBaniInput } from '@/domain/product-form';
 import { formatMoney } from '@/domain/money';
+import { DEFAULT_CARRIER } from '@/domain/order-tracking';
 import type { OrderStatus } from '@/domain/order-state';
 import { canInvoice, invoiceState } from '@/domain/invoicing';
 import { FORWARD_MAX_ATTEMPTS, canForward } from '@/domain/supplier';
@@ -102,7 +103,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           });
         if (e.message.startsWith('return_'))
           return t(`orders.event.${e.message}`, { units: Number(data.units) || 0 });
-        if (e.message === 'withdrawal_requested') return t('orders.event.withdrawalRequested');
+        if (e.message === 'withdrawal_requested') {
+          const action = String(data.action ?? '');
+          const outcome =
+            action === 'start_return'
+              ? t('orders.event.withdrawalStarted')
+              : action === 'already'
+                ? t('orders.event.withdrawalAlready')
+                : t('orders.event.withdrawalNoted');
+          return `${t('orders.event.withdrawalRequested')} ${outcome}${data.late === true ? ` ${t('orders.event.withdrawalLate')}` : ''}`;
+        }
         return e.message === 'tracking_updated'
           ? t('orders.event.trackingUpdated', { number: String(data.trackingNumber ?? '') })
           : e.message;
@@ -360,7 +370,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             transitions={transitions}
             tracking={{
               number: o.trackingNumber ?? '',
-              carrier: o.carrier ?? '',
+              carrier: o.carrier ?? DEFAULT_CARRIER,
               url: o.trackingUrl ?? '',
             }}
             refundable={refundable}

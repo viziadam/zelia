@@ -3,7 +3,7 @@ import { buildCategoryTree } from '@/data/categories';
 import { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS } from '@/data/static-pages';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
-import { getStoreInfo } from '@/server/store-settings';
+import { getReturnsInfo, getStoreInfo } from '@/server/store-settings';
 import { NewsletterForm } from '@/components/newsletter/newsletter-form';
 import { CookieSettingsButton } from '@/components/legal/cookie-settings-button';
 import { CategoryLink } from './category-link';
@@ -17,6 +17,7 @@ export async function SiteFooter() {
   const tn = await getTranslations('nav');
   const tnl = await getTranslations('newsletter');
   const { brandName: brand, seller, contactEmail, contactPhone } = await getStoreInfo();
+  const { anpc } = await getReturnsInfo(locale);
   const tree = buildCategoryTree(locale);
   const year = new Date().getFullYear();
   const infoKeys = STATIC_PAGE_KEYS.filter((k) => k !== 'contact');
@@ -97,8 +98,27 @@ export async function SiteFooter() {
         <div className="container-shop flex flex-col gap-2 py-5 text-caption text-surface/70 md:flex-row md:items-center md:justify-between">
           <p>{t('payments')}</p>
           <p>{t('shipping')}</p>
-          {/* TODO(owner-decision): ANPC SAL pictogram and link, to be verified by the lawyer (S1.16) */}
-          <p>{t('anpc')}</p>
+          {/* The SAL pictogram (image and link) is set in Admin → Settings → Returns; the link text is the fallback. */}
+          <a
+            href={anpc.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center underline-offset-2 hover:text-surface hover:underline"
+            data-testid="anpc-sal"
+          >
+            {anpc.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={anpc.imageUrl}
+                alt={t('anpcAlt')}
+                width={250}
+                height={50}
+                className="h-[50px] w-[250px] max-w-full object-contain"
+              />
+            ) : (
+              t('anpc')
+            )}
+          </a>
           <p>{t('copyright', { year, brand })}</p>
           <CookieSettingsButton className="text-left underline underline-offset-2 hover:text-surface" />
         </div>
