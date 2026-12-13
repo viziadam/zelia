@@ -34,6 +34,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - GitHub Actions: a fiók számlázási okból zárolt („The job was not started because your account is locked due to a billing issue”), ezért egyik CI job sem fut. Teendő: GitHub → Settings → Billing feloldása, majd a PR #2 workflow-jainak újrafuttatása. Addig a Docker-folyamat helyben igazolt (5/5 smoke).
 - Visszaküldés (S4.3): a visszaküldés költségét ki viseli (ideiglenesen a vásárló, Beállítások → Visszaküldés és SAL) és a visszaküldési cím (ideiglenesen üres; alapértelmezésként a beszállító magyarországi címét kell megadni). A pénztár, az oldalak és a levél rövid tájékoztató mondatait jogásszal át kell nézetni.
 - ANPC SAL piktogram (S4.3): kép nélkül szöveges hivatkozás látszik az ANPC SAL oldalára; a hivatalos képet (250×50 px) a tulajdonos tölti fel a Beállításokban.
+- GLS követőlink pontos címe – ideiglenesen `https://gls-group.com/EU/en/parcel-tracking?match={number}` (nem élesben ellenőrzött); Beállítások → Szállítás → „GLS csomagkövetési link” (`{number}` = követőszám). A beszállítói szinkron minden szállítmányt GLS-ként rögzít (TODO(owner-decision))
 
 ## Napló
 
@@ -366,3 +367,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1048 unit/DB zöld (+9 elállás-domain, +5 e-mail, +tartalmi teszt a három nyelvre); e2e: új `withdrawal.spec.ts` (vendég, rossz e-mail, korai állapot, fiók, pénztár, beállítások + SAL, SAL-szöveg tartalék); teljes e2e: 166 zöld.
 - Megnézhető: docs/progress/S4.3/
 - Nyitott: TODO(owner-decision) a visszaküldés költségviselőjéről (alap: a vásárló) és a visszaküldési címről (alap: üres, mert a beszállító magyarországi címét nem ismerjük) → Döntésre vár; a levél/oldal rövid tájékoztató mondatait jogásszal át kell nézetni.
+
+## S4.4 – Szállítás a valós folyamathoz (2026-12-13)
+- Kész: GLS követőlink a követőszámból (e-mail, fiók rendeléslista és rendeléslap; saját megadott link elsőbbséget élvez, más futárnál link nélkül marad; a szállítás űrlap alapból „GLS”; a beszállítói szinkron is GLS-ként rögzíti); a link sablonja a Beállítások → Szállítás fülön módosítható (`{number}`); új **Utánvét-egyeztetés** riport (Riportok): a kézbesített utánvétes rendelések kézbesítési dátum szerint, összesítés (összes / beérkezett / beszállítónál, egész baniban), egyenkénti és tömeges „beérkezett / beszállítónál” jelölés auditnaplóval, állapotszűrő, CSV.
+- Tesztek: 1068 unit/DB zöld (+7 link-feloldó, +5 utánvét-domain, 5 DB teszt ismert adathalmazon: 3 rendelés = 499,40 lej, jelölés után 249,90 / 249,50); e2e: új `shipping-cod.spec.ts` (GLS link a fiókban + a link átírása a beállításban, riport összege, jelölés, CSV); a11y a riport-fülön; teljes e2e zöld.
+- Megnézhető: docs/progress/S4.4/ (a képernyőképekhez ideiglenes demóadat készült, utána törölve)
+- Nyitott: TODO(owner-decision) a GLS követőlink pontos címéről (alap: `https://gls-group.com/EU/en/parcel-tracking?match={number}`, nem élesben ellenőrzött) → Döntésre vár; az utánvét-jelölés kézi (nincs banki kivonat-import).

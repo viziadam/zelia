@@ -203,8 +203,12 @@ test('an e-mail is edited with a live preview and the translations view links to
     await page.goBack();
 
     // Hungarian is edited on its own tab
-    await page.getByRole('tab', { name: 'Magyar' }).click();
-    await expect(page.locator('[name="m:hu:subject.order_confirmation"]')).toBeVisible();
+    await expect(async () => {
+      await page.getByRole('tab', { name: 'Magyar' }).click({ timeout: 2000 });
+      await expect(page.locator('[name="m:hu:subject.order_confirmation"]')).toBeVisible({
+        timeout: 1500,
+      });
+    }).toPass();
     await expect(page.locator('[name="m:ro:subject.order_confirmation"]')).toBeHidden();
 
     // the translations view points to the editors; the "no editor" marker is gone

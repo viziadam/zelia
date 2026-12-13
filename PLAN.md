@@ -71,7 +71,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.1 | Ellenőrzés és Docker-próba | kész |
 | S4.2 | Tartalomszerkesztők | kész |
 | S4.3 | Jogi kiegészítések | kész |
-| S4.4 | Szállítás a valós folyamathoz | folyamatban |
+| S4.4 | Szállítás a valós folyamathoz | kész |
 | S4.5 | Teljesítmény | todo |
 | S4.6 | Script-CSP nonce-okkal | todo |
 | S4.7 | Élesítési útmutató | todo |
