@@ -688,7 +688,8 @@
       "shipAndMail": "Feladás és e-mail a vásárlónak",
       "mailHint": "A vásárló e-mailt kap a követőszámmal.",
       "update": "Mentés és új e-mail",
-      "updated": "A követőszám módosítva."
+      "updated": "A követőszám módosítva.",
+      "urlHint": "Üresen hagyva GLS-szállításnál a link automatikusan készül a követőszámból."
     },
     "refund": {
       "title": "Visszatérítés",
@@ -993,7 +994,9 @@
       "holidays": "Ünnepnapok",
       "holidaysHint": "Egy sorban egy dátum, ÉÉÉÉ-HH-NN formában.",
       "limited": "„Korlátozott készlet” küszöb (db)",
-      "limitedHint": "Ennyi vagy kevesebb darabnál a termék „korlátozott készlet” jelzést kap."
+      "limitedHint": "Ennyi vagy kevesebb darabnál a termék „korlátozott készlet” jelzést kap.",
+      "glsUrl": "GLS csomagkövetési link",
+      "glsUrlHint": "A '{number}' helyére a követőszám kerül. Üresen az alapértelmezett GLS link érvényes. Az e-mailben és a fiókban ez a link jelenik meg, ha a rendelésnél nincs saját link."
     },
     "cabin": {
       "title": "Légitársasági kabinméretek",
@@ -1928,7 +1931,8 @@
       "epr": "EPR csomagolás",
       "loyalty": "Hűségpontok",
       "coupons": "Kuponok",
-      "tax": "Adóhatár havonta"
+      "tax": "Adóhatár havonta",
+      "cod": "Utánvét-egyeztetés"
     },
     "filter": {
       "title": "Időszak",
@@ -2022,6 +2026,40 @@
         "hufFlat": "Átalányadó"
       },
       "noRate": "Nincs elmentett árfolyam, ezért az átváltott határok százaléka nem számolható."
+    },
+    "cod": {
+      "hint": "Kézbesített utánvétes rendelések. Jelöld „beérkezett”-nek, amikor a beszállító átutalta a futár által beszedett összeget; addig „beszállítónál” van.",
+      "summary": "Összesítés",
+      "sum": {
+        "total": "Összes utánvét",
+        "received": "Beérkezett",
+        "outstanding": "Beszállítónál"
+      },
+      "orders": "{count} rendelés",
+      "filter": "Állapot",
+      "filterAll": "Mind",
+      "filterOutstanding": "Beszállítónál",
+      "filterReceived": "Beérkezett",
+      "markReceived": "Megjelölés: beérkezett",
+      "markWithSupplier": "Megjelölés: beszállítónál",
+      "selected": "{count} kijelölve",
+      "selectAll": "Összes kijelölése",
+      "selectOrder": "#{number} rendelés kijelölése",
+      "changed": "{count} rendelés módosítva.",
+      "receivedShort": "Beérkezett",
+      "undo": "Visszavon",
+      "statusReceived": "Beérkezett ({date})",
+      "statusWithSupplier": "Beszállítónál",
+      "col": {
+        "select": "Kijelölés",
+        "order": "Rendelés",
+        "delivered": "Kézbesítve",
+        "customer": "Vevő",
+        "tracking": "Követőszám",
+        "amount": "Összeg",
+        "status": "Állapot",
+        "action": "Művelet"
+      }
     }
   },
   "translations": {

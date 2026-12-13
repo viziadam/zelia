@@ -73,6 +73,7 @@ test('no axe violations: the admin (Hungarian and English)', async ({ page }) =>
       '/admin/coupons',
       '/admin/loyalty',
       '/admin/reports?tab=epr',
+      '/admin/reports?tab=cod',
       '/admin/translations',
       '/admin/content',
       '/admin/content/pages',

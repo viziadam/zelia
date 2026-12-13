@@ -2446,6 +2446,7 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
         const { data } = m.form.validateMiscForm({
           holidays: '2026-12-15\n2026-12-16',
           limitedThreshold: '7',
+          glsTrackingUrl: '',
         });
         await m.saveMisc(admin, data!);
         expect(await m.store.getHolidays()).toEqual(['2026-12-15', '2026-12-16']);
@@ -7112,6 +7113,168 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
       const banners = overview.find((o) => o.key === 'banners')!.summary;
       expect(banners.total).toBe(items.banners.length);
       expect(banners.incomplete).toBe(items.banners.filter((i) => i.missing.length > 0).length);
+    });
+  });
+  describe('COD reconciliation (S4.4)', () => {
+    const RUN = Date.now().toString(36);
+    const load = async () => {
+      process.env.DATABASE_URL = url;
+      process.env.APP_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+      const [cod, reports] = await Promise.all([
+        import('../../src/server/admin/cod'),
+        import('../../src/server/admin/reports'),
+      ]);
+      return { ...cod, ...reports };
+    };
+    const adminId = async () => (await prisma.adminUser.findFirstOrThrow()).id;
+    const ids: string[] = [];
+    // A quiet month far from the seeded data, so only these orders are in the range.
+    const RANGE = { from: new Date('2031-03-01T00:00:00Z'), to: new Date('2031-04-01T00:00:00Z') };
+
+    async function order(
+      tag: string,
+      o: { method: 'COD' | 'CARD'; status: string; total: number; delivered: string | null },
+    ) {
+      const id = `cod-${RUN}-${tag}`;
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty",
+           "shipCity", "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "paymentMethod", "paymentStatus",
+           "shippingMethodCode", "shippingMethodName", "termsAcceptedAt", "deliveredAt", "updatedAt")
+         VALUES ($1, $1, $2::"OrderStatus", 'ro', $3, '+40721000111', 'Ana', 'Cod', 'Cluj', 'Cluj-Napoca', 'Strada 1', '400114',
+           'HU_SUBJECT_EXEMPT', $4, $4, $5::"PaymentMethod", 'PENDING', 'courier', 'Curier', now(), $6::timestamptz, now())`,
+        id,
+        o.status,
+        `cod-${RUN}-${tag}@example.ro`,
+        o.total,
+        o.method,
+        o.delivered,
+      );
+      ids.push(id);
+      return id;
+    }
+    afterAll(async () => {
+      await prisma.order.deleteMany({ where: { id: { in: ids } } });
+    });
+
+    it('lists delivered COD orders of the range with exact totals, ignoring card, undelivered and other months', async () => {
+      const m = await load();
+      await order('a', {
+        method: 'COD',
+        status: 'DELIVERED',
+        total: 24_990,
+        delivered: '2031-03-02T10:00:00Z',
+      });
+      await order('b', {
+        method: 'COD',
+        status: 'CLOSED',
+        total: 15_050,
+        delivered: '2031-03-15T10:00:00Z',
+      });
+      await order('c', {
+        method: 'COD',
+        status: 'DELIVERED',
+        total: 9_900,
+        delivered: '2031-03-31T20:00:00Z',
+      });
+      await order('card', {
+        method: 'CARD',
+        status: 'DELIVERED',
+        total: 50_000,
+        delivered: '2031-03-10T10:00:00Z',
+      });
+      await order('ship', { method: 'COD', status: 'SHIPPED', total: 7_000, delivered: null });
+      await order('ret', {
+        method: 'COD',
+        status: 'RETURN_IN_PROGRESS',
+        total: 8_000,
+        delivered: '2031-03-12T10:00:00Z',
+      });
+      await order('apr', {
+        method: 'COD',
+        status: 'DELIVERED',
+        total: 6_000,
+        delivered: '2031-04-02T10:00:00Z',
+      });
+      const r = await m.getCodReport(RANGE, 'all');
+      expect(r.rows.map((x) => x.totalBani)).toEqual([24_990, 15_050, 9_900]);
+      expect(r.summary).toMatchObject({
+        count: 3,
+        totalBani: 49_940,
+        outstandingBani: 49_940,
+        receivedBani: 0,
+      });
+    });
+
+    it('marking orders received moves them between the totals and is reversible', async () => {
+      const m = await load();
+      const admin = await adminId();
+      expect(await m.setCodSettlement(admin, [ids[0]!, ids[1]!, ids[3]!], 'RECEIVED')).toBe(2); // the card order is ignored
+      let r = await m.getCodReport(RANGE, 'all');
+      expect(r.summary).toMatchObject({
+        receivedCount: 2,
+        receivedBani: 40_040,
+        outstandingCount: 1,
+        outstandingBani: 9_900,
+      });
+      expect((await m.getCodReport(RANGE, 'outstanding')).rows.map((x) => x.totalBani)).toEqual([
+        9_900,
+      ]);
+      expect((await m.getCodReport(RANGE, 'received')).rows).toHaveLength(2);
+      expect(r.rows.find((x) => x.receivedAt)).toBeTruthy();
+      // marking again changes nothing
+      expect(await m.setCodSettlement(admin, [ids[0]!], 'RECEIVED')).toBe(0);
+      expect(await m.setCodSettlement(admin, [ids[0]!], 'WITH_SUPPLIER')).toBe(1);
+      r = await m.getCodReport(RANGE, 'all');
+      expect(r.summary).toMatchObject({ receivedBani: 15_050, outstandingBani: 34_890 });
+      expect(r.rows[0]!.receivedAt).toBeNull();
+      const audit = await prisma.auditLog.findFirst({
+        where: { action: 'cod.settlement' },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(audit?.adminUserId).toBe(admin);
+    });
+
+    it('does not touch orders that are not delivered COD orders', async () => {
+      const m = await load();
+      expect(await m.setCodSettlement(await adminId(), [ids[4]!, ids[5]!], 'RECEIVED')).toBe(0);
+      expect(await m.setCodSettlement(await adminId(), [], 'RECEIVED')).toBe(0);
+    });
+
+    it('the GLS tracking link template is a setting with a default', async () => {
+      process.env.DATABASE_URL = url;
+      const [settings, form, store] = await Promise.all([
+        import('../../src/server/admin/settings'),
+        import('../../src/domain/settings-form'),
+        import('../../src/server/store-settings'),
+      ]);
+      const before = await prisma.setting.findUnique({ where: { key: 'shipping.glsTrackingUrl' } });
+      try {
+        const base = { holidays: '', limitedThreshold: '3' };
+        const { data } = form.validateMiscForm({
+          ...base,
+          glsTrackingUrl: 'https://gls.example/t?m={number}',
+        });
+        await settings.saveMisc(await adminId(), data!);
+        expect(await store.getGlsTrackingTemplate()).toBe('https://gls.example/t?m={number}');
+        const reset = form.validateMiscForm({ ...base, glsTrackingUrl: '' }).data!;
+        await settings.saveMisc(await adminId(), reset);
+        expect(await store.getGlsTrackingTemplate()).toContain('{number}');
+        expect(await store.getGlsTrackingTemplate()).not.toContain('gls.example');
+      } finally {
+        await prisma.setting.deleteMany({ where: { key: 'shipping.glsTrackingUrl' } });
+        if (before)
+          await prisma.setting.create({
+            data: { key: before.key, value: before.value as never, encrypted: before.encrypted },
+          });
+      }
+    });
+
+    it('exports the report as CSV rows with decimal amounts', async () => {
+      const m = await load();
+      const rows = await m.reportCsvRows('cod', RANGE, 'hu', '');
+      expect(rows[0]).toContain('total_ron');
+      expect(rows).toHaveLength(4);
+      expect(rows[1]).toContain('249.90');
     });
   });
 });

@@ -2,6 +2,7 @@
 
 import { useAdminT } from '@/admin/i18n-client';
 import { Button, Checkbox, Input } from '@/components/ui';
+import { DEFAULT_GLS_TRACKING_URL } from '@/domain/order-tracking';
 import type { SettingsView } from '@/server/admin/settings';
 import {
   clearSecretAction,
@@ -280,6 +281,14 @@ export function MiscForm({ values }: { values: SettingsView['misc'] }) {
             error={err('limitedThreshold')}
             hint={t('settings.misc.limitedHint')}
             required
+          />
+          <Input
+            label={t('settings.misc.glsUrl')}
+            name="glsTrackingUrl"
+            defaultValue={values.glsTrackingUrl}
+            error={err('glsTrackingUrl')}
+            hint={t('settings.misc.glsUrlHint')}
+            placeholder={DEFAULT_GLS_TRACKING_URL}
           />
         </div>
         <SaveButton pending={pending} />

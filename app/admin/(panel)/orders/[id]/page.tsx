@@ -10,6 +10,7 @@ import { SupplierPanel } from '@/components/admin/orders/supplier-panel';
 import { Badge } from '@/components/ui';
 import { formatBaniInput } from '@/domain/product-form';
 import { formatMoney } from '@/domain/money';
+import { DEFAULT_CARRIER } from '@/domain/order-tracking';
 import type { OrderStatus } from '@/domain/order-state';
 import { canInvoice, invoiceState } from '@/domain/invoicing';
 import { FORWARD_MAX_ATTEMPTS, canForward } from '@/domain/supplier';
@@ -369,7 +370,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             transitions={transitions}
             tracking={{
               number: o.trackingNumber ?? '',
-              carrier: o.carrier ?? '',
+              carrier: o.carrier ?? DEFAULT_CARRIER,
               url: o.trackingUrl ?? '',
             }}
             refundable={refundable}

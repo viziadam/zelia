@@ -19,6 +19,7 @@ import {
 } from '@/domain/reports';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { prisma } from '@/server/db';
+import { getCodReport } from '@/server/admin/cod';
 import { getMonitorRates, getTaxLimits } from '@/server/admin/dashboard';
 import { getPricingSettings } from '@/server/admin/pricing-settings';
 import { loadLoyaltyConfig } from '@/server/loyalty';
@@ -212,7 +213,8 @@ export async function getTaxMonthlyReport(
 const dec = (bani: number) =>
   `${bani < 0 ? '-' : ''}${Math.floor(Math.abs(bani) / 100)}.${String(Math.abs(bani) % 100).padStart(2, '0')}`;
 
-export type CsvReport = 'sales' | 'sales-categories' | 'margin' | 'epr' | 'epr-detail' | 'coupons';
+export type CsvReport =
+  'sales' | 'sales-categories' | 'margin' | 'epr' | 'epr-detail' | 'coupons' | 'cod';
 export const CSV_REPORTS: readonly CsvReport[] = [
   'sales',
   'sales-categories',
@@ -220,6 +222,7 @@ export const CSV_REPORTS: readonly CsvReport[] = [
   'epr',
   'epr-detail',
   'coupons',
+  'cod',
 ];
 
 export async function reportCsvRows(
@@ -288,6 +291,29 @@ export async function reportCsvRows(
           String(r.units),
           String(r.grams),
           formatKg(r.grams),
+        ]),
+      ];
+    }
+    case 'cod': {
+      const { rows } = await getCodReport(range, 'all');
+      return [
+        [
+          'order_number',
+          'delivered_on',
+          'customer',
+          'tracking_number',
+          'total_ron',
+          'status',
+          'received_on',
+        ],
+        ...rows.map((r) => [
+          String(r.number),
+          r.deliveredAt?.toISOString().slice(0, 10) ?? '',
+          r.name,
+          r.trackingNumber ?? '',
+          dec(r.totalBani),
+          r.settlement,
+          r.receivedAt?.toISOString().slice(0, 10) ?? '',
         ]),
       ];
     }

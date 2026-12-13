@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
+import { CodTable } from '@/components/admin/reports/cod-table';
 import { ReportTable } from '@/components/admin/reports/report-table';
 import { Button } from '@/components/ui';
+import { codStatusFilter } from '@/domain/cod-reconciliation';
 import { formatMoney } from '@/domain/money';
 import { currentMonth, formatKg } from '@/domain/reports';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
+import { getCodReport } from '@/server/admin/cod';
 import { readReportParams } from '@/server/admin/report-params';
 import {
   getCouponReport,
@@ -17,9 +20,9 @@ import {
 import { requireAdmin } from '@/server/admin-guard';
 import { percentText, wholeAmount } from '@/components/admin/dashboard/format';
 
-const TABS = ['sales', 'margin', 'epr', 'loyalty', 'coupons', 'tax'] as const;
+const TABS = ['sales', 'margin', 'epr', 'loyalty', 'coupons', 'cod', 'tax'] as const;
 type Tab = (typeof TABS)[number];
-const PERIODIC: readonly Tab[] = ['sales', 'margin', 'epr', 'coupons'];
+const PERIODIC: readonly Tab[] = ['sales', 'margin', 'epr', 'coupons', 'cod'];
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -42,6 +45,7 @@ export default async function ReportsPage({
     ? (tabParam as Tab)
     : 'sales';
   const params = readReportParams(sp);
+  const status = codStatusFilter(Array.isArray(sp.status) ? sp.status[0] : sp.status);
   const money = (bani: number) => formatMoney(bani, me.locale);
   const dataLocale = me.locale === 'en' ? 'en' : 'hu';
   const query =
@@ -306,6 +310,71 @@ export default async function ReportsPage({
           />
         </section>
       );
+  } else if (tab === 'cod' && params.range) {
+    const r = await getCodReport(params.range, status);
+    const day = (d: Date | null) =>
+      d
+        ? new Intl.DateTimeFormat(me.locale, {
+            dateStyle: 'medium',
+            timeZone: SHOP_TIME_ZONE,
+          }).format(d)
+        : '';
+    const s = r.summary;
+    body =
+      s.count === 0 ? (
+        empty
+      ) : (
+        <section className={card} aria-label={t('reports.tabs.cod')}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-body-sm text-text-muted">{t('reports.cod.hint')}</p>
+            {csv('cod', t('reports.download'))}
+          </div>
+          <dl
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+            data-testid="cod-summary"
+            aria-label={t('reports.cod.summary')}
+          >
+            {(
+              [
+                ['total', s.count, s.totalBani],
+                ['received', s.receivedCount, s.receivedBani],
+                ['outstanding', s.outstandingCount, s.outstandingBani],
+              ] as const
+            ).map(([k, count, bani]) => (
+              <div key={k} className="rounded-md bg-surface-sand p-3">
+                <dt className="text-caption text-text-muted">{t(`reports.cod.sum.${k}`)}</dt>
+                <dd className="text-h5 tabular-nums" data-testid={`cod-sum-${k}`}>
+                  {money(bani)}
+                </dd>
+                <dd className="text-caption text-text-muted">
+                  {t('reports.cod.orders', { count })}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {r.rows.length === 0 ? (
+            empty
+          ) : (
+            <CodTable
+              rows={r.rows.map((x) => ({
+                id: x.id,
+                number: x.number,
+                deliveredOn: day(x.deliveredAt),
+                name: x.name,
+                tracking: x.trackingNumber ?? '',
+                amount: money(x.totalBani),
+                received: x.settlement === 'RECEIVED',
+                receivedOn: day(x.receivedAt),
+              }))}
+              footer={[
+                money(r.rows.reduce((sum, x) => sum + x.totalBani, 0)),
+                t('reports.cod.orders', { count: r.rows.length }),
+                '',
+              ]}
+            />
+          )}
+        </section>
+      );
   } else if (tab === 'tax') {
     const r = await getTaxMonthlyReport(year);
     const keys = ['euDistance', 'roSme', 'euSme', 'hufFlat'] as const;
@@ -387,6 +456,16 @@ export default async function ReportsPage({
             {t('reports.filter.to')}
             <input type="date" name="to" defaultValue={params.to} className={controls} />
           </label>
+          {tab === 'cod' ? (
+            <label className={label}>
+              {t('reports.cod.filter')}
+              <select name="status" defaultValue={status} className={controls}>
+                <option value="all">{t('reports.cod.filterAll')}</option>
+                <option value="outstanding">{t('reports.cod.filterOutstanding')}</option>
+                <option value="received">{t('reports.cod.filterReceived')}</option>
+              </select>
+            </label>
+          ) : null}
           <Button type="submit">{t('reports.filter.apply')}</Button>
           <p className="basis-full text-caption text-text-muted">{t('reports.filter.hint')}</p>
         </form>

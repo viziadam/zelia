@@ -688,7 +688,8 @@
       "shipAndMail": "Ship and e-mail the customer",
       "mailHint": "The customer gets an e-mail with the tracking number.",
       "update": "Save and e-mail again",
-      "updated": "Tracking details updated."
+      "updated": "Tracking details updated.",
+      "urlHint": "Left empty for a GLS parcel, the link is built from the tracking number."
     },
     "refund": {
       "title": "Refund",
@@ -993,7 +994,9 @@
       "holidays": "Holidays",
       "holidaysHint": "One date per line, as YYYY-MM-DD.",
       "limited": "“Limited stock” threshold (pcs)",
-      "limitedHint": "At or below this many pieces a product shows “limited stock”."
+      "limitedHint": "At or below this many pieces a product shows “limited stock”.",
+      "glsUrl": "GLS tracking link",
+      "glsUrlHint": "'{number}' is replaced by the tracking number. Empty uses the default GLS link. It is shown in e-mails and in the account when an order has no link of its own."
     },
     "cabin": {
       "title": "Airline cabin sizes",
@@ -1928,7 +1931,8 @@
       "epr": "EPR packaging",
       "loyalty": "Loyalty points",
       "coupons": "Coupons",
-      "tax": "Tax limits by month"
+      "tax": "Tax limits by month",
+      "cod": "COD reconciliation"
     },
     "filter": {
       "title": "Period",
@@ -2022,6 +2026,40 @@
         "hufFlat": "Flat-rate tax"
       },
       "noRate": "No exchange rate is saved, so the percentages of the converted limits cannot be calculated."
+    },
+    "cod": {
+      "hint": "Delivered cash-on-delivery orders. Mark an order received when the supplier has transferred the money the courier collected; until then it is with the supplier.",
+      "summary": "Summary",
+      "sum": {
+        "total": "All COD",
+        "received": "Received",
+        "outstanding": "With supplier"
+      },
+      "orders": "{count} orders",
+      "filter": "Status",
+      "filterAll": "All",
+      "filterOutstanding": "With supplier",
+      "filterReceived": "Received",
+      "markReceived": "Mark as received",
+      "markWithSupplier": "Mark as with supplier",
+      "selected": "{count} selected",
+      "selectAll": "Select all",
+      "selectOrder": "Select order #{number}",
+      "changed": "{count} orders updated.",
+      "receivedShort": "Received",
+      "undo": "Undo",
+      "statusReceived": "Received ({date})",
+      "statusWithSupplier": "With supplier",
+      "col": {
+        "select": "Select",
+        "order": "Order",
+        "delivered": "Delivered",
+        "customer": "Customer",
+        "tracking": "Tracking no.",
+        "amount": "Amount",
+        "status": "Status",
+        "action": "Action"
+      }
     }
   },
   "translations": {

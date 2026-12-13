@@ -1,7 +1,8 @@
 import type { Prisma } from '@/generated/prisma/client';
 import { renderOrderEmail, type OrderEmailData, type OrderEmailKind } from '@/domain/order-email';
 import { DEFAULT_LOCALE, routing, type AppLocale } from '@/i18n/routing';
-import { getStoreInfo } from '@/server/store-settings';
+import { resolveTrackingUrl } from '@/domain/order-tracking';
+import { getGlsTrackingTemplate, getStoreInfo } from '@/server/store-settings';
 import { prisma } from '@/server/db';
 import { STATIC_PAGE_SLUGS } from '@/data/static-pages';
 import { emailColors, loadEmailTranslator } from './shared';
@@ -87,7 +88,7 @@ export async function sendOrderEmail(
         : null,
       carrier: order.carrier,
       trackingNumber: order.trackingNumber,
-      trackingUrl: order.trackingUrl,
+      trackingUrl: resolveTrackingUrl(order, await getGlsTrackingTemplate()),
     };
     const { brandName: brand, siteUrl } = await getStoreInfo();
     const mail = renderOrderEmail(kind, data, {

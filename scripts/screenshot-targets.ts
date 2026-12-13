@@ -996,3 +996,21 @@ SCREENSHOT_TARGETS['S4.3'] = [
   },
   { path: '/admin/settings/returns', name: 'admin-settings-returns', auth: 'admin' },
 ];
+
+// ───────────── S4.4: shipping for the real flow ─────────────
+// Needs demo data: the first two seeded orders carry a GLS tracking number, and delivered COD orders
+// exist in 2032-05 (the screenshot run prepares and removes them, see the S4.4 progress note).
+
+SCREENSHOT_TARGETS['S4.4'] = [
+  {
+    path: '/cont/comenzi',
+    name: 'account-order-gls-tracking',
+    auth: 'customer',
+    steps: async (page) => {
+      await page.locator('a[href*="/cont/comenzi/"]').first().click();
+      await page.waitForURL(/\/cont\/comenzi\/.+/);
+    },
+  },
+  { path: '/admin/reports?tab=cod&month=2032-05', name: 'admin-cod-reconciliation', auth: 'admin' },
+  { path: '/admin/settings/shipping', name: 'admin-settings-shipping', auth: 'admin' },
+];

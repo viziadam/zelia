@@ -203,6 +203,8 @@ export async function getSettingsView() {
       holidays: Array.isArray(plain(K.holidays)) ? (plain(K.holidays) as string[]).join('\n') : '',
       limitedThreshold:
         typeof plain(K.limitedThreshold) === 'number' ? String(plain(K.limitedThreshold)) : '3',
+      glsTrackingUrl:
+        typeof plain(K.glsTrackingUrl) === 'string' ? (plain(K.glsTrackingUrl) as string) : '',
     },
   };
 }
@@ -447,6 +449,7 @@ export async function saveMisc(adminId: string, d: MiscData): Promise<void> {
   await writeSettings(adminId, 'settings.misc', [
     { key: K.holidays, value: d.holidays.length ? d.holidays : null },
     { key: K.limitedThreshold, value: d.limitedThreshold },
+    { key: K.glsTrackingUrl, value: d.glsTrackingUrl },
   ]);
 }
 

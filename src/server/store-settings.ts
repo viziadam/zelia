@@ -4,6 +4,7 @@ import { prisma } from '@/server/db';
 import { decryptSecret } from '@/server/crypto';
 import { asInt, asString, getSettings } from '@/server/settings';
 import { LIMITED_STOCK_THRESHOLD } from '@/domain/stock';
+import { DEFAULT_GLS_TRACKING_URL, validateTrackingTemplate } from '@/domain/order-tracking';
 import type { CostBearer } from '@/domain/withdrawal';
 
 /** Keys of every setting the admin edits (S1.14). One place so the form, the readers and the tests agree. */
@@ -42,6 +43,7 @@ export const SETTING_KEYS = {
   anpcLink: 'anpc.link',
   anpcImage: 'anpc.imageUrl',
   holidays: 'delivery.holidays',
+  glsTrackingUrl: 'shipping.glsTrackingUrl',
   limitedThreshold: 'stock.limitedThreshold',
   trackingGa4: 'tracking.ga4Id',
   trackingMeta: 'tracking.metaPixelId',
@@ -111,6 +113,13 @@ export const getFreeShippingThresholdBani = cache(async (): Promise<number> => {
 export const getHolidays = cache(async (): Promise<string[]> => {
   const v = (await getSettings([K.holidays]))[K.holidays];
   return Array.isArray(v) ? v.filter((d): d is string => typeof d === 'string') : [];
+});
+
+/** The GLS tracking-link template (`{number}` = tracking number): the admin value, else the default. */
+export const getGlsTrackingTemplate = cache(async (): Promise<string> => {
+  const v = (await getSettings([K.glsTrackingUrl]))[K.glsTrackingUrl];
+  const checked = typeof v === 'string' ? validateTrackingTemplate(v) : null;
+  return checked?.ok && checked.value ? checked.value : DEFAULT_GLS_TRACKING_URL;
 });
 
 /** At or below this many units a product shows "limited stock". */

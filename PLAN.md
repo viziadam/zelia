@@ -71,7 +71,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.1 | Ellenőrzés és Docker-próba | kész |
 | S4.2 | Tartalomszerkesztők | kész |
 | S4.3 | Jogi kiegészítések | kész |
-| S4.4 | Szállítás a valós folyamathoz | todo |
+| S4.4 | Szállítás a valós folyamathoz | folyamatban |
 | S4.5 | Teljesítmény | todo |
 | S4.6 | Script-CSP nonce-okkal | todo |
 | S4.7 | Élesítési útmutató | todo |
@@ -418,3 +418,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Elállás feldolgozása (`src/server/legal/withdrawal.ts`): vendég (rendelésszám + e-mail) és fiók (bejelentkezett vásárló) ugyanazon a magon; állapotváltás, idővonal-bejegyzés, visszaigazoló e-mail a vásárló nyelvén (új levél: `withdrawal_received`, szerkeszthető a Tartalom alatt, előnézettel), értesítés az üzletnek.
 - Bolt: jól látható „Retragere din contract” gomb a fiók rendeléslapján; a visszaküldési cím és útmutató az elállási és visszaküldési oldalon; SAL-piktogram a láblécben; elállási tájékoztató a pénztárban.
 - Tesztek: unit (határidő, kimenetel, űrlap-ellenőrzés, a három nyelv tartalmazza az elállási jogot/14 napot/költségviselőt), e2e (vendég elállása végigfut és az állapot Visszaküldés folyamatban; fiókból; SAL a láblécben; admin beállítás mentése); képernyőkép S4.3.
+
+- Domain `order-tracking.ts`: `resolveTrackingUrl` (explicit http(s) link wins, else GLS link from a configurable template with `{number}`) + `validateTrackingTemplate`; unit tests.
+- Setting `shipping.glsTrackingUrl` (Misc tab, default GLS link, TODO(owner-decision)); used by the order_shipped e-mail, account order page and order list; ship form defaults the carrier to GLS.
+- Domain `cod-reconciliation.ts`: `summarizeCod` totals (all / with supplier / received) + unit tests on a known dataset.
+- Prisma: `Order.codSettlement` (WITH_SUPPLIER default | RECEIVED) and `codReceivedAt`; migration.
+- Server `getCodReport(range)` (delivered COD orders by delivery date) + owner-only audited actions to mark one/many orders received or back with the supplier; new "Utánvét" tab in Reports with CSV.
+- Tests: unit (domain), DB test for the report on a known dataset, e2e (tracking link in account, report total, marking), screenshots S4.4.

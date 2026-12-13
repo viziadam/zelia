@@ -173,7 +173,7 @@ export async function clearSecretAction(key: string): Promise<SettingsState> {
 
 export async function saveMiscAction(fd: FormData): Promise<SettingsState> {
   const admin = await requireAdmin(area);
-  const input = read(fd, ['holidays', 'limitedThreshold'] as const);
+  const input = read(fd, ['holidays', 'limitedThreshold', 'glsTrackingUrl'] as const);
   return run(validateMiscForm(input), (d) => saveMisc(admin.id, d));
 }
 
