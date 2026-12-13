@@ -123,6 +123,16 @@ jobs:
           CI: 'true'
           SMOKE_BASE_URL: http://localhost:3000
           DATABASE_URL: postgresql://shop:shop@127.0.0.1:5432/shop
+      - name: The PostgreSQL 16 client is in the image and the worker's first backup worked
+        run: |
+          $COMPOSE exec -T app pg_dump --version | grep -q ' 16\.' || { echo "pg_dump 16 is missing from the app image"; exit 1; }
+          for i in $(seq 1 20); do
+            if $COMPOSE logs --no-color worker | grep -q 'backup written'; then exit 0; fi
+            sleep 3
+          done
+          $COMPOSE logs --no-color --tail=100 worker
+          echo "The worker did not write its first backup"
+          exit 1
       - name: The worker is still running
         run: |
           $COMPOSE ps --status running --services | grep -qx worker \

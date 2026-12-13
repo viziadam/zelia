@@ -68,7 +68,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S4.1 | Ellenőrzés és Docker-próba | todo |
+| S4.1 | Ellenőrzés és Docker-próba | kész |
 | S4.2 | Tartalomszerkesztők | todo |
 | S4.3 | Jogi kiegészítések | todo |
 | S4.4 | Szállítás a valós folyamathoz | todo |
@@ -394,3 +394,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Accessibility: extend `e2e/a11y.spec.ts` with axe (WCAG 2.1 A/AA, zero violations of any impact) on storefront pages in ro/hu/en and the main admin pages (hu and en).
 - Performance: Lighthouse mobile on a production build (home, category, product, cart); fix what keeps Performance below 90 (target ≥ 90 for Performance, SEO, Best Practices); record the numbers.
 - R3 closing summary in PROGRESS.md and chat (what the app does, how to run and deploy, Döntésre vár).
+
+### S4.1 – Ellenőrzés és Docker-próba
+Állapot: kész
+- Teljes e2e futtatása, hibák/flake-ek javítása.
+- `Dockerfile`: `prisma generate` a `tools` és `build` szakaszban; `app/[locale]/layout.tsx` dinamikus, hogy a `next build` adatbázis nélkül is lefusson.
+- `e2e-smoke/` + `playwright.smoke.config.ts` + `pnpm test:smoke`: egészség, főoldal, termékoldal, kosár → utánvétes rendelés, admin belépés a futó konténerek ellen.
+- `docker-compose.ci.yml` + CI `docker-smoke` job: image build, migrate + seed, `up app worker`, `/api/health`, smoke teszt, pg_dump 16 + első mentés ellenőrzése; a `deploy-staging` ettől függ.
+- Itt helyben Docker-rel kipróbálva (a sandbox CA-hoz helyi, nem commitolt felülírásokkal).

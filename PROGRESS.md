@@ -31,6 +31,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **S3.5 – Riportok:** az árrés-riport a rendeléskor mentett beszállítói nettó HUF árat a *jelenlegi* árfolyammal váltja át (a rendelés napi árfolyamát nem rögzítjük), ezért a régi hónapok árrése az árfolyammal együtt mozog; ha pontos, rendelés-időpontos árrés kell, az árfolyamot a rendelésre is menteni kell. Az EPR-riport a feladás időpontja szerint számol és a termék csomagolási adatai alapján; a hivatalos bejelentés anyagkategóriáit és a számítás szabályait a román EPR képviselővel kell egyeztetni. `TODO(owner-decision)`
 - **S3.6 – Tartalomszerkesztők:** a statikus oldalak, e-mail-sablonok és a storefront-szövegek (`MessageOverride`) admin szerkesztője a SPEC 5.10-ben szerepel, de egyik szeletben sem; a Fordítások nézet jelzi a hiányt, de szerkesztő híján nem tud hivatkozni. Javaslat: külön szelet (R3 után), vagy jelöld ki, melyik R-be kerüljön. (`TODO(owner-decision)`)
 - **S3.7 – Teljesítmény és CSP:** a Lighthouse mobil teljesítmény 84–91 között ingadozik (a küszöb 90); a maradék a keretrendszer alap-JavaScriptje. Ha szigorúan ≥ 90 kell: lusta betöltés (menü, süti-sáv, keresés) vagy statikus főoldal egy következő szeletben. A teljes script-CSP nonce-okat igényel (követőkódok, Stripe) – ideiglenesen csak framing/base/form/object direktívák. (`TODO(owner-decision)`)
+- GitHub Actions: a fiók számlázási okból zárolt („The job was not started because your account is locked due to a billing issue”), ezért egyik CI job sem fut. Teendő: GitHub → Settings → Billing feloldása, majd a PR #2 workflow-jainak újrafuttatása. Addig a Docker-folyamat helyben igazolt (5/5 smoke).
 
 ## Napló
 
@@ -345,3 +346,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 
 **Új Döntésre vár tételek ebben a kiadásban** (részletek a lista végén): számlázó szolgáltató választása és automatikus kiállítás · HUF/RON átváltás a számlán, OSS-kódok, magyar áfa-megjegyzések, szolgáltatói mezőnevek ellenőrzése (`TODO(verify-…)`) · adóhatár-figyelő: egy kulcs, csak ez a bolt · árrés a mai árfolyammal · EPR-szabályok és anyagkategóriák egyeztetése a román képviselővel · tartalomszerkesztők (statikus oldal, e-mail-sablon, bolt-szövegek) · teljesítmény-küszöb és script-CSP.
 **Nem kipróbált itt:** valódi Billingo/Számlázz.hu/Shoprenter/Stripe/SMTP hívások (mock szerverrel tesztelve), Docker/Caddy és a Lighthouse éles VPS-en (a mérés helyi éles buildre, szimulált hálózattal készült).
+
+## S4.1 – Ellenőrzés és Docker-próba (2026-12-13)
+- Kész: teljes e2e zöld (156 teszt, 0 flake); `Dockerfile` javítva (`prisma generate` a tools/build szakaszban), a `next build` adatbázis nélkül is lefut (dinamikus locale layout); új `e2e-smoke` csomag (`pnpm test:smoke`) és CI `docker-smoke` job: image build, migrate+seed, `up app worker`, `/api/health`, főoldal, termék, kosár → utánvétes rendelés, admin belépés, pg_dump 16 és az első mentés ellenőrzése; a `deploy-staging` ettől függ.
+- Tesztek: e2e 156 zöld; smoke 5/5 zöld a helyben, Docker-rel felépített éles konténerek ellen.
+- Megnézhető: `.github/workflows/ci.yml` (`docker-smoke`), `e2e-smoke/smoke.spec.ts`.
+- Nyitott: a GitHub Actions egyik jobja sem indul el („account is locked due to a billing issue”), így a CI-zöld igazolása csak a számlázási zárolás feloldása után lehetséges → Döntésre vár; a CI-s pg_dump/backup ellenőrzés addig nem futott.
