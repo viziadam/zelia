@@ -73,7 +73,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.3 | Jogi kiegészítések | kész |
 | S4.4 | Szállítás a valós folyamathoz | kész |
 | S4.5 | Teljesítmény | kész |
-| S4.6 | Script-CSP nonce-okkal | todo |
+| S4.6 | Script-CSP nonce-okkal | folyamatban |
 | S4.7 | Élesítési útmutató | todo |
 
 
@@ -431,3 +431,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Kevesebb induló JS: a mobilmenü-fiók (Radix dialog/accordion/keresés) az első koppintásra töltődik; asztali fejlécrészek (menü, keresés, nyelvválasztó) csak asztali méreten, lustán (`React.lazy` + szerveren renderelt hasonmás); nyelvajánló sáv utólag; `inlineCss` ki (a CSS nem kerül kétszer a HTML-be).
 - Tesztek: unit (betűméret-őr), meglévő e2e (menü, nyelvváltó) a lusta cseréhez igazítva; teljes e2e; képernyőképek 390/1440 px (docs/progress/S4.5/).
 - Mérés újra, eredmény a PROGRESS.md-ben.
+
+- Domain `src/domain/csp.ts`: `buildCsp({ nonce, dev, mediaOrigins })` (script-src with the per-request nonce and `'strict-dynamic'`, no `'unsafe-inline'` for scripts; Stripe, GA4 and Meta Pixel hosts in frame/connect/img; dev adds `'unsafe-eval'` and websockets) + `newNonce()`; unit tests.
+- `proxy.ts`: a fresh nonce per request; CSP on the request (so Next puts the nonce on its scripts) and on the response; storefront and admin pages covered, API and static files not; locale routing and redirects unchanged.
+- Remove the weak static CSP from `next.config.ts` for pages (kept for the routes the proxy skips); Caddy needs no change (the app sends the header).
+- e2e `csp.spec.ts`: header has a nonce and no `'unsafe-inline'` script source; main storefront and admin pages open with no `securitypolicyviolation` and no CSP console errors; an inline script without the nonce is blocked; consent-gated GA4 and the mock card payment still work.
+- Quality gate incl. full e2e; PROGRESS.md notes the remaining `style-src 'unsafe-inline'`.
