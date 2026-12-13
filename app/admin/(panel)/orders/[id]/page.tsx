@@ -102,7 +102,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           });
         if (e.message.startsWith('return_'))
           return t(`orders.event.${e.message}`, { units: Number(data.units) || 0 });
-        if (e.message === 'withdrawal_requested') return t('orders.event.withdrawalRequested');
+        if (e.message === 'withdrawal_requested') {
+          const action = String(data.action ?? '');
+          const outcome =
+            action === 'start_return'
+              ? t('orders.event.withdrawalStarted')
+              : action === 'already'
+                ? t('orders.event.withdrawalAlready')
+                : t('orders.event.withdrawalNoted');
+          return `${t('orders.event.withdrawalRequested')} ${outcome}${data.late === true ? ` ${t('orders.event.withdrawalLate')}` : ''}`;
+        }
         return e.message === 'tracking_updated'
           ? t('orders.event.trackingUpdated', { number: String(data.trackingNumber ?? '') })
           : e.message;

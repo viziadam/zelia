@@ -82,7 +82,7 @@ test('the admin is fully usable in English: no page shows a raw message key', as
     await expect(nav.getByRole('link', { name: 'Orders' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const extra = [
-      ...['store', 'vat', 'shipping', 'pricing', 'cabin', 'email', 'backup'].map(
+      ...['store', 'vat', 'shipping', 'returns', 'pricing', 'cabin', 'email', 'backup'].map(
         (t) => `/admin/settings/${t}`,
       ),
       ...['sales', 'margin', 'epr', 'loyalty', 'coupons', 'tax'].map(

@@ -972,3 +972,27 @@ SCREENSHOT_TARGETS['S4.2'] = [
   },
   { path: '/admin/translations?type=pages', name: 'admin-translations-pages', auth: 'admin' },
 ];
+
+// ───────────── S4.3: legal additions ─────────────
+
+SCREENSHOT_TARGETS['S4.3'] = [
+  { path: '/pagini/retur-si-rambursare', name: 'returns-page-ro' },
+  { path: '/pagini/formular-de-retragere', name: 'withdrawal-page-ro' },
+  { path: '/hu/oldalak/visszakuldes-es-visszateritees', name: 'returns-page-hu' },
+  {
+    path: '/cont/comenzi',
+    name: 'account-order-withdraw',
+    auth: 'customer',
+    steps: async (page) => {
+      await page.locator('a[href*="/cont/comenzi/"]').first().click();
+      await page.waitForURL(/\/cont\/comenzi\/.+/);
+      await page.getByTestId('withdraw-section').scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    path: '/finalizare-comanda',
+    name: 'checkout-withdrawal-info',
+    addProducts: ['/p/geanta-cosmetica-de-calatorie-negru-cosm1-neg'],
+  },
+  { path: '/admin/settings/returns', name: 'admin-settings-returns', auth: 'admin' },
+];

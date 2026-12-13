@@ -91,7 +91,8 @@
     "taxIdLine": "Tax number: {value}",
     "vatIdLine": "EU VAT number: {value}",
     "exIdLine": "Exemption ID (EX): {value}",
-    "cookieSettings": "Cookie settings"
+    "cookieSettings": "Cookie settings",
+    "anpcAlt": "ANPC – Alternative dispute resolution (SAL)"
   },
   "cookie": {
     "title": "We use cookies",
@@ -467,7 +468,8 @@
       "coupon_invalid": "The discount code is no longer valid for this cart. Check your cart.",
       "points_invalid": "The loyalty points can no longer be used for this amount. Check your cart."
     },
-    "errorSummary": "Please check the highlighted fields."
+    "errorSummary": "Please check the highlighted fields.",
+    "withdrawalInfo": "You can withdraw from the contract within 14 days of receiving the parcel, without giving a reason. Details: <returns>Returns and refunds</returns>."
   },
   "confirmation": {
     "metaTitle": "Order placed",
@@ -632,7 +634,16 @@
       "tracking": "Tracking number",
       "trackLink": "Track the parcel",
       "delivery": "Estimated delivery by {date}",
-      "withdrawal": "Withdrawal form"
+      "withdrawal": "Withdrawal form",
+      "withdrawTitle": "Withdraw from the contract",
+      "withdrawText": "You can withdraw from the contract within 14 days of receiving the parcel. We send the confirmation by e-mail and the order moves to “Return in progress”.",
+      "withdrawButton": "Withdraw from the contract",
+      "withdrawConfirm": "Confirm the withdrawal",
+      "withdrawCancel": "Cancel",
+      "withdrawDone": "Your withdrawal is recorded. We have sent the confirmation by e-mail.",
+      "withdrawNoted": "We received your withdrawal. We will get back to you with the next steps.",
+      "withdrawFailed": "We could not record the withdrawal. Try again or write to us.",
+      "withdrawReturning": "Your withdrawal is recorded; the parcel is being returned."
     },
     "addresses": {
       "metaTitle": "My addresses",
@@ -756,7 +767,7 @@
     "reason": "Reason (optional)",
     "submit": "Send",
     "submitting": "Sending…",
-    "success": "We received your notice. A copy was sent to your e-mail.",
+    "success": "We received your notice. We have sent the confirmation by e-mail.",
     "sendFailed": "The notice could not be sent right now. Try again or write to the contact address.",
     "rateLimited": "Too many attempts. Try again in a few minutes.",
     "download": "Download the model form (.txt)",
@@ -765,7 +776,14 @@
       "required": "Required.",
       "invalid": "Invalid value.",
       "too_long": "Text is too long."
-    }
+    },
+    "periodNote": "You can withdraw from the contract within 14 days of receiving the parcel, without giving a reason. Send the products back within 14 days of telling us.",
+    "returnTitle": "Return address",
+    "instructionsTitle": "How to return the parcel",
+    "defaultInstructions": "Pack the products in the original packaging and hand them to the courier (GLS) for the address above. Keep the proof of dispatch.",
+    "costCustomer": "You bear the direct cost of returning the products.",
+    "costSeller": "{brand} bears the cost of returning the products.",
+    "infoTitle": "Returns"
   },
   "newsletter": {
     "footerTitle": "Newsletter",

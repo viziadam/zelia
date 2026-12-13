@@ -7,7 +7,8 @@
     "newsletter_confirm": "Confirmă abonarea la newsletter",
     "abandoned_cart": "Ai lăsat produse în coș",
     "review_request": "Cum ți s-a părut comanda? Scrie o recenzie",
-    "invoice": "Factura pentru comanda ta nr. {number}"
+    "invoice": "Factura pentru comanda ta nr. {number}",
+    "withdrawal_received": "Am primit retragerea ta din contract – comanda nr. {number}"
   },
   "preheader": {
     "order_confirmation": "Îți mulțumim pentru comandă! Mai jos găsești detaliile.",
@@ -17,7 +18,8 @@
     "newsletter_confirm": "Un singur clic și ești abonat.",
     "abandoned_cart": "Coșul tău te așteaptă.",
     "review_request": "Părerea ta îi ajută pe ceilalți clienți.",
-    "invoice": "Factura este atașată acestui mesaj."
+    "invoice": "Factura este atașată acestui mesaj.",
+    "withdrawal_received": "Îți confirmăm primirea și îți spunem cum returnezi coletul."
   },
   "greeting": "Bună, {name}!",
   "confirmation": {
@@ -87,5 +89,15 @@
     "introNoPdf": "Îți mulțumim pentru comandă! Factura pentru comanda nr. {number} a fost emisă.",
     "numberLabel": "Număr factură"
   },
-  "footerInvoice": "Primești acest mesaj pentru că ai comandat de la {brand}."
+  "footerInvoice": "Primești acest mesaj pentru că ai comandat de la {brand}.",
+  "withdrawal_received": {
+    "intro": "Am primit declarația ta de retragere din contract pentru comanda nr. {number}. Acest e-mail este confirmarea primirii.",
+    "deadline": "Trimite produsele înapoi în cel mult 14 zile de la data la care ne-ai anunțat retragerea.",
+    "addressTitle": "Adresa de retur",
+    "instructionsTitle": "Cum returnezi coletul",
+    "instructionsDefault": "Împachetează produsele în ambalajul original și trimite-le curierului (GLS) la adresa de mai sus. Păstrează dovada expedierii.",
+    "costCustomer": "Costul direct al returnării produselor este suportat de tine.",
+    "costSeller": "Costul returnării produselor este suportat de {brand}."
+  },
+  "footerWithdrawal": "Primești acest e-mail pentru că ai anunțat retragerea din contract la {brand}."
 }

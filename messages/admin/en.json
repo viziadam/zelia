@@ -726,7 +726,7 @@
       "system": "System",
       "customer": "Customer",
       "forwardFailed": "Forwarding to the supplier failed (attempt {attempt} of {max})",
-      "withdrawalRequested": "The customer sent a withdrawal notice through the form",
+      "withdrawalRequested": "The customer announced a withdrawal.",
       "refundedManual": "Refund recorded (paid out by hand): {amount}",
       "return_requested": "Return claim recorded ({units} pcs)",
       "return_approved": "Return approved",
@@ -737,13 +737,18 @@
       "invoiceIssued": "Invoice issued: {number}",
       "invoiceCancelled": "Invoice cancelled: {number}",
       "invoiceFailed": "Issuing the invoice failed ({code})",
-      "invoiceCancelFailed": "Cancelling the invoice failed ({code})"
+      "invoiceCancelFailed": "Cancelling the invoice failed ({code})",
+      "withdrawalStarted": "The order moved to “Return in progress”.",
+      "withdrawalNoted": "The order has not shipped (or is closed): handle it by hand, e.g. cancel it.",
+      "withdrawalAlready": "The order is already returning, refunded or cancelled.",
+      "withdrawalLate": "The notice came more than 14 days after delivery; you decide."
     },
     "emailKind": {
       "order_confirmation": "confirmation",
       "order_shipped": "shipping notice",
       "order_cancelled": "cancellation notice",
-      "invoice": "invoice"
+      "invoice": "invoice",
+      "withdrawal_received": "withdrawal confirmation"
     },
     "emailResult": {
       "sent": "E-mail sent.",
@@ -877,7 +882,8 @@
       "pricing": "Pricing and exchange rate",
       "cabin": "Cabin sizes",
       "email": "E-mail",
-      "backup": "Backup"
+      "backup": "Backup",
+      "returns": "Returns and SAL"
     },
     "store": {
       "shop": "Store",
@@ -1085,6 +1091,27 @@
       "roSmeRon": "Romanian SME turnover limit (RON)",
       "euSmeEur": "EU SME turnover limit (EUR)",
       "hufFlat": "Flat-rate tax limit (HUF)"
+    },
+    "returns": {
+      "title": "Returns",
+      "hint": "Shown on the withdrawal and returns pages and in the e-mail that confirms a withdrawal.",
+      "address": "Return address",
+      "addressHint": "Default: the supplier's Hungarian address. Enter the exact address; while empty no address is shown in the e-mails and on the pages.",
+      "instructions": "Instructions",
+      "instructionsHint": "For example: how the customer packs and ships the parcel with GLS international returns. Left empty, a general default text is shown.",
+      "costBearer": "Who bears the return cost?",
+      "costBearerHint": "The information for the customer shows this choice. Have a lawyer check the exact wording.",
+      "costCustomer": "The customer",
+      "costSeller": "The seller"
+    },
+    "anpc": {
+      "title": "ANPC SAL pictogram",
+      "hint": "Shown at the bottom of the footer with this image and link.",
+      "link": "Link",
+      "linkHint": "Left empty, ANPC's SAL page (anpc.ro/ce-este-sal) is used.",
+      "image": "Image",
+      "imageHint": "New format: 250×50 px, JPG, PNG or WebP, at most 500 KB. Without an image a text link is shown.",
+      "removeImage": "Remove the image"
     }
   },
   "integrations": {
@@ -2120,7 +2147,8 @@
       "newsletter_confirm": "Newsletter confirmation",
       "abandoned_cart": "Abandoned cart reminder",
       "review_request": "Review request",
-      "invoice": "Invoice"
+      "invoice": "Invoice",
+      "withdrawal_received": "Withdrawal confirmation"
     },
     "texts": {
       "intro": "The fixed texts of the shop (buttons, labels, messages). Pick a group or search; a change shows in the shop straight away. Texts with a count-dependent form or an embedded link cannot be edited here.",

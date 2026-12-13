@@ -4,6 +4,7 @@ import { prisma } from '@/server/db';
 import { decryptSecret } from '@/server/crypto';
 import { asInt, asString, getSettings } from '@/server/settings';
 import { LIMITED_STOCK_THRESHOLD } from '@/domain/stock';
+import type { CostBearer } from '@/domain/withdrawal';
 
 /** Keys of every setting the admin edits (S1.14). One place so the form, the readers and the tests agree. */
 export const SETTING_KEYS = {
@@ -35,6 +36,11 @@ export const SETTING_KEYS = {
   mailBcc: 'mail.bcc',
   stripeSecretKey: 'stripe.secretKey',
   stripeWebhookSecret: 'stripe.webhookSecret',
+  returnsAddress: 'returns.address',
+  returnsInstructions: (locale: string) => `returns.instructions.${locale}`,
+  returnsCostBearer: 'returns.costBearer',
+  anpcLink: 'anpc.link',
+  anpcImage: 'anpc.imageUrl',
   holidays: 'delivery.holidays',
   limitedThreshold: 'stock.limitedThreshold',
   trackingGa4: 'tracking.ga4Id',
@@ -128,4 +134,37 @@ export async function getSecret(key: string): Promise<string | null> {
 export const getTrackingIds = cache(async (): Promise<{ ga4Id: string; metaPixelId: string }> => {
   const s = await getSettings([K.trackingGa4, K.trackingMeta]);
   return { ga4Id: asString(s[K.trackingGa4]), metaPixelId: asString(s[K.trackingMeta]) };
+});
+
+/** ANPC's page about alternative dispute resolution (SAL); the admin can point the pictogram elsewhere. */
+export const DEFAULT_ANPC_LINK = 'https://anpc.ro/ce-este-sal/';
+
+export type ReturnsInfo = {
+  /** Where customers send returns; empty until the owner sets it (default: the supplier's address). */
+  address: string;
+  /** The admin's instructions in this language; empty = the catalogue's default instructions. */
+  instructions: string;
+  /** TODO(owner-decision): who pays the return shipping; the customer unless the owner decides otherwise. */
+  costBearer: CostBearer;
+  anpc: { link: string; imageUrl: string };
+};
+
+/** Return address, instructions, cost bearer and the ANPC SAL pictogram (S4.3). */
+export const getReturnsInfo = cache(async (locale: string): Promise<ReturnsInfo> => {
+  const s = await getSettings([
+    K.returnsAddress,
+    K.returnsInstructions(locale),
+    K.returnsCostBearer,
+    K.anpcLink,
+    K.anpcImage,
+  ]);
+  return {
+    address: asString(s[K.returnsAddress]),
+    instructions: asString(s[K.returnsInstructions(locale)]),
+    costBearer: s[K.returnsCostBearer] === 'SELLER' ? 'SELLER' : 'CUSTOMER',
+    anpc: {
+      link: asString(s[K.anpcLink]) || DEFAULT_ANPC_LINK,
+      imageUrl: asString(s[K.anpcImage]),
+    },
+  };
 });

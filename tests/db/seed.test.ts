@@ -3065,6 +3065,17 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
         create: { key: 'store.contactEmail', value: 'shop@example.ro' },
         update: { value: 'shop@example.ro' },
       });
+      // the notice may move the seeded order on: put it back afterwards
+      const undo = async () => {
+        await prisma.orderEvent.deleteMany({
+          where: { orderId: order.id, createdAt: { gte: startedAt } },
+        });
+        await prisma.order.update({
+          where: { id: order.id },
+          data: { status: order.status, deliveredAt: order.deliveredAt },
+        });
+      };
+      const startedAt = new Date();
       try {
         const ok = await m.submitWithdrawal(
           {
@@ -3086,7 +3097,17 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
         });
         expect(events).toHaveLength(1);
         expect(events[0]).toMatchObject({ type: 'NOTE', actorType: 'customer' });
-        await prisma.orderEvent.deleteMany({ where: { id: events[0]!.id } });
+        // the confirmation e-mail is on the timeline as well
+        expect(
+          await prisma.orderEvent.count({
+            where: {
+              orderId: order.id,
+              type: 'EMAIL',
+              message: { startsWith: 'withdrawal_received' },
+            },
+          }),
+        ).toBe(1);
+        await undo();
 
         // an unknown order number looks the same to the visitor but does not touch any order
         sent.length = 0;
@@ -3117,13 +3138,20 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
         ).toMatchObject({ ok: false, code: 'invalid' });
         expect(sent).toHaveLength(0);
 
-        // a mail failure is reported, nothing is recorded
+        // a mail failure: an unknown order is reported (the shop never heard of it), while a matching
+        // order is recorded on the order itself, so the notice is not lost
         m.setEmailTransportForTests({
           kind: 'smtp',
           send: async () => {
             throw new Error('down');
           },
         });
+        expect(
+          await m.submitWithdrawal(
+            { name: 'X', email: 'nobody@example.ro', orderNumber: '999999', items: '', reason: '' },
+            'ro',
+          ),
+        ).toEqual({ ok: false, code: 'send_failed' });
         expect(
           await m.submitWithdrawal(
             {
@@ -3135,13 +3163,14 @@ describe.skipIf(!available)('migrations + seed (database)', () => {
             },
             'ro',
           ),
-        ).toEqual({ ok: false, code: 'send_failed' });
+        ).toEqual({ ok: true });
         expect(
           await prisma.orderEvent.count({
             where: { orderId: order.id, message: 'withdrawal_requested' },
           }),
-        ).toBe(0);
+        ).toBe(1);
       } finally {
+        await undo();
         m.setEmailTransportForTests(undefined);
         if (settingsBefore)
           await prisma.setting.update({

@@ -91,7 +91,8 @@
     "taxIdLine": "Adószám: {value}",
     "vatIdLine": "Közösségi adószám: {value}",
     "exIdLine": "EX azonosító: {value}",
-    "cookieSettings": "Cookie-beállítások"
+    "cookieSettings": "Cookie-beállítások",
+    "anpcAlt": "ANPC – Alternatív vitarendezés (SAL)"
   },
   "cookie": {
     "title": "Sütiket használunk",
@@ -467,7 +468,8 @@
       "coupon_invalid": "A kuponkód már nem érvényes erre a kosárra. Ellenőrizd a kosarat.",
       "points_invalid": "A hűségpontok ebben az összegben már nem használhatók fel. Ellenőrizd a kosarat."
     },
-    "errorSummary": "Ellenőrizd a megjelölt mezőket."
+    "errorSummary": "Ellenőrizd a megjelölt mezőket.",
+    "withdrawalInfo": "A csomag átvételétől számított 14 napon belül indoklás nélkül elállhatsz a szerződéstől. Részletek: <returns>Visszaküldés és visszatérítés</returns>."
   },
   "confirmation": {
     "metaTitle": "A rendelés leadva",
@@ -632,7 +634,16 @@
       "tracking": "Követési szám",
       "trackLink": "Csomagkövetés",
       "delivery": "Várható kézbesítés legkésőbb: {date}",
-      "withdrawal": "Elállási nyilatkozat"
+      "withdrawal": "Elállási nyilatkozat",
+      "withdrawTitle": "Elállás a szerződéstől",
+      "withdrawText": "A csomag átvételétől számított 14 napig elállhatsz a szerződéstől. A visszaigazolást e-mailben küldjük, a rendelés „Visszaküldés folyamatban” állapotba kerül.",
+      "withdrawButton": "Elállás a szerződéstől",
+      "withdrawConfirm": "Elállás megerősítése",
+      "withdrawCancel": "Mégsem",
+      "withdrawDone": "Rögzítettük az elállásodat. A visszaigazolást elküldtük e-mailben.",
+      "withdrawNoted": "Megkaptuk az elállásodat. Hamarosan jelentkezünk a következő lépésekkel.",
+      "withdrawFailed": "Nem sikerült rögzíteni az elállást. Próbáld újra, vagy írj nekünk.",
+      "withdrawReturning": "Az elállásod rögzítve van; a csomag visszaküldés alatt áll."
     },
     "addresses": {
       "metaTitle": "Címeim",
@@ -756,7 +767,7 @@
     "reason": "Indok (nem kötelező)",
     "submit": "Küldés",
     "submitting": "Küldés…",
-    "success": "Megkaptuk a bejelentésedet. Másolatot küldtünk e-mailben.",
+    "success": "Megkaptuk az értesítésedet. A visszaigazolást elküldtük e-mailben.",
     "sendFailed": "A bejelentést most nem sikerült elküldeni. Próbáld újra, vagy írj a kapcsolati címre.",
     "rateLimited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
     "download": "Mintanyilatkozat letöltése (.txt)",
@@ -765,7 +776,14 @@
       "required": "Kötelező mező.",
       "invalid": "Érvénytelen érték.",
       "too_long": "Túl hosszú szöveg."
-    }
+    },
+    "periodNote": "A csomag átvételétől számított 14 napon belül indoklás nélkül elállhatsz a szerződéstől. A termékeket az elállás bejelentésétől számított legkésőbb 14 napon belül küldd vissza.",
+    "returnTitle": "Visszaküldési cím",
+    "instructionsTitle": "Hogyan küldd vissza a csomagot",
+    "defaultInstructions": "Csomagold be a termékeket az eredeti csomagolásba, és add fel a futárnál (GLS) a fenti címre. Őrizd meg a feladás igazolását.",
+    "costCustomer": "A termékek visszaküldésének közvetlen költségét te viseled.",
+    "costSeller": "A termékek visszaküldésének költségét a(z) {brand} viseli.",
+    "infoTitle": "Visszaküldés"
   },
   "newsletter": {
     "footerTitle": "Hírlevél",

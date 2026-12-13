@@ -100,6 +100,7 @@ export const EMAIL_TEMPLATE_KINDS = [
   'abandoned_cart',
   'review_request',
   'invoice',
+  'withdrawal_received',
 ] as const;
 export type EmailTemplateKind = (typeof EMAIL_TEMPLATE_KINDS)[number];
 
@@ -115,6 +116,7 @@ const BODY_NAMESPACE: Record<EmailTemplateKind, string> = {
   abandoned_cart: 'abandoned_cart',
   review_request: 'review_request',
   invoice: 'invoice',
+  withdrawal_received: 'withdrawal_received',
 };
 
 const FOOTER_KEY: Record<EmailTemplateKind, string> = {
@@ -126,6 +128,7 @@ const FOOTER_KEY: Record<EmailTemplateKind, string> = {
   abandoned_cart: 'footerMarketing',
   review_request: 'footerReview',
   invoice: 'footerInvoice',
+  withdrawal_received: 'footerWithdrawal',
 };
 
 const isOrderKind = (k: EmailTemplateKind) => k.startsWith('order_');

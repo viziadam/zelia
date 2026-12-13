@@ -1,6 +1,7 @@
 'use server';
 
 import { validateTaxLimits } from '@/domain/dashboard';
+import { validateReturnsForm } from '@/domain/withdrawal';
 import {
   validateCabinForm,
   validateEmailForm,
@@ -20,7 +21,9 @@ import {
   refreshRates,
   saveCabin,
   saveEmail,
+  saveAnpcImage,
   saveMisc,
+  saveReturns,
   savePaymentOption,
   savePricing,
   saveShippingMethod,
@@ -196,4 +199,29 @@ export async function deleteCabinAction(id: string): Promise<SettingsState> {
   const admin = await requireAdmin(area);
   const r = await deleteCabin(admin.id, id);
   return r.ok ? { ok: true } : { ok: false, errors: {}, code: r.code };
+}
+
+/** Return address, instructions, who pays the return, and the ANPC SAL pictogram (link and image). */
+export async function saveReturnsAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const input = read(fd, [
+    'address',
+    'instructionsRo',
+    'instructionsHu',
+    'instructionsEn',
+    'costBearer',
+    'anpcLink',
+  ] as const);
+  const v = validateReturnsForm(input);
+  if (!v.data) return { ok: false, errors: v.errors as Record<string, string> };
+  const file = fd.get('anpcImage');
+  if (file instanceof File && file.size > 0) {
+    const r = await saveAnpcImage(admin.id, new Uint8Array(await file.arrayBuffer()));
+    if (!r.ok) return { ok: false, errors: { anpcImage: r.code } };
+  } else if (flag(fd, 'removeAnpcImage')) {
+    await saveAnpcImage(admin.id, null);
+  }
+  await saveReturns(admin.id, v.data);
+  revalidatePath('/', 'layout');
+  return { ok: true };
 }

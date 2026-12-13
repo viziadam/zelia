@@ -13,11 +13,16 @@ import type {
   VatData,
 } from '@/domain/settings-form';
 import { formatBaniInput } from '@/domain/product-form';
+import type { ReturnsData } from '@/domain/withdrawal';
 import { writeAudit } from '@/server/audit';
 import { encryptSecret } from '@/server/crypto';
 import { prisma } from '@/server/db';
+import { deleteUploadByUrl, saveImage, sniffImage } from '@/server/files';
 import { latestRates, refreshBnrRates, storeRates, type FxResult } from '@/server/fx';
 import { SETTING_KEYS as K } from '@/server/store-settings';
+
+/** The SAL pictogram is a small banner (250×50 px); a few hundred KB is plenty. */
+const ANPC_IMAGE_MAX_BYTES = 500 * 1024;
 
 type Entry = { key: string; value: unknown; secret?: boolean };
 
@@ -105,6 +110,15 @@ export async function getSettingsView() {
       sellerVatId: str(plain(K.sellerVatId)),
       sellerExId: str(plain(K.sellerExId)),
       sellerEprNumber: str(plain(K.sellerEprNumber)),
+    },
+    returns: {
+      address: str(plain(K.returnsAddress)),
+      instructionsRo: str(plain(K.returnsInstructions('ro'))),
+      instructionsHu: str(plain(K.returnsInstructions('hu'))),
+      instructionsEn: str(plain(K.returnsInstructions('en'))),
+      costBearer: plain(K.returnsCostBearer) === 'SELLER' ? 'SELLER' : 'CUSTOMER',
+      anpcLink: str(plain(K.anpcLink)),
+      anpcImageUrl: str(plain(K.anpcImage)),
     },
     tracking: {
       ga4Id: str(plain(K.trackingGa4)),
@@ -208,6 +222,35 @@ export async function saveStore(adminId: string, d: StoreData): Promise<void> {
     { key: K.sellerExId, value: d.sellerExId },
     { key: K.sellerEprNumber, value: d.sellerEprNumber },
   ]);
+}
+
+export async function saveReturns(adminId: string, d: ReturnsData): Promise<void> {
+  await writeSettings(adminId, 'settings.returns', [
+    { key: K.returnsAddress, value: d.address },
+    { key: K.returnsInstructions('ro'), value: d.instructionsRo },
+    { key: K.returnsInstructions('hu'), value: d.instructionsHu },
+    { key: K.returnsInstructions('en'), value: d.instructionsEn },
+    { key: K.returnsCostBearer, value: d.costBearer },
+    { key: K.anpcLink, value: d.anpcLink },
+  ]);
+}
+
+/** Replaces (or, with `bytes` null, removes) the ANPC SAL pictogram image shown in the footer. */
+export async function saveAnpcImage(
+  adminId: string,
+  bytes: Uint8Array | null,
+): Promise<{ ok: true } | { ok: false; code: 'too_large' | 'not_image' }> {
+  const old = await prisma.setting.findUnique({ where: { key: K.anpcImage } });
+  let url = '';
+  if (bytes) {
+    if (bytes.length > ANPC_IMAGE_MAX_BYTES) return { ok: false, code: 'too_large' };
+    const kind = sniffImage(bytes);
+    if (!kind) return { ok: false, code: 'not_image' };
+    url = await saveImage('site', bytes, kind);
+  }
+  await writeSettings(adminId, 'settings.anpc_image', [{ key: K.anpcImage, value: url }]);
+  if (typeof old?.value === 'string' && old.value) await deleteUploadByUrl(old.value);
+  return { ok: true };
 }
 
 /** Orders keep the mode and rate they were placed with (snapshot), so this only affects new orders. */

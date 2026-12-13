@@ -70,7 +70,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S4.1 | Ellenőrzés és Docker-próba | kész |
 | S4.2 | Tartalomszerkesztők | kész |
-| S4.3 | Jogi kiegészítések | todo |
+| S4.3 | Jogi kiegészítések | folyamatban |
 | S4.4 | Szállítás a valós folyamathoz | todo |
 | S4.5 | Teljesítmény | todo |
 | S4.6 | Script-CSP nonce-okkal | todo |
@@ -410,3 +410,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Admin: `/admin/content` (hub), `/admin/content/pages[/id]` (RO/HU/EN fülek, HTML-szerkesztő eszköztárral, élő előnézet, SEO mezők, közzététel), `/admin/content/emails[/sablon]` (kulcsonkénti szerkesztés három nyelven, változók, előnézet iframe-ben), `/admin/content/texts` (bolt fix szövegei névtér + keresés szerint, alapértelmezés visszaállítása); hu/en admin üzenetek.
 - Fordítások nézet: az oldalak és az e-mail-sablonok szerkesztőre mutatnak, a „Nincs szerkesztő még” jelzés eltűnik.
 - Tesztek: unit (domain + e-mail fordító felülírással), DB (mentés + audit), e2e (oldal szerkesztése → a boltban látszik; fix szöveg felülírása → a boltban látszik; e-mail előnézet a szerkesztett tárggyal; operátor jogosultság); képernyőkép S4.2.
+
+### S4.3 – Jogi kiegészítések
+Állapot: folyamatban
+- Domain `src/domain/withdrawal.ts` (+ teszt): 14 napos határidő a kézbesítéstől, a bejelentés kimenetele rendelésállapot szerint (szállított/kézbesített → „Visszaküldés folyamatban”, korábbi állapot → csak jegyzet, már visszaküldés alatt/lezárt → nincs változás), határidő-túllépés jelzése; a visszaküldési beállítások űrlap-ellenőrzése.
+- Beállítások (`/admin/settings/returns`): visszaküldési cím, nyelvenkénti útmutató (GLS nemzetközi visszaküldés), ki viseli a visszaküldés költségét (alap: vásárló, `TODO(owner-decision)`), ANPC SAL kép (250×50, feltöltés) és hivatkozás.
+- Elállás feldolgozása (`src/server/legal/withdrawal.ts`): vendég (rendelésszám + e-mail) és fiók (bejelentkezett vásárló) ugyanazon a magon; állapotváltás, idővonal-bejegyzés, visszaigazoló e-mail a vásárló nyelvén (új levél: `withdrawal_received`, szerkeszthető a Tartalom alatt, előnézettel), értesítés az üzletnek.
+- Bolt: jól látható „Retragere din contract” gomb a fiók rendeléslapján; a visszaküldési cím és útmutató az elállási és visszaküldési oldalon; SAL-piktogram a láblécben; elállási tájékoztató a pénztárban.
+- Tesztek: unit (határidő, kimenetel, űrlap-ellenőrzés, a három nyelv tartalmazza az elállási jogot/14 napot/költségviselőt), e2e (vendég elállása végigfut és az állapot Visszaküldés folyamatban; fiókból; SAL a láblécben; admin beállítás mentése); képernyőkép S4.3.

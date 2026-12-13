@@ -35,3 +35,17 @@ export const STATIC_PAGE_SLUGS: Record<StaticPageKey, Record<AppLocale, string>>
   contact: { ro: 'contact', hu: 'kapcsolat', en: 'contact' },
   about: { ro: 'despre-noi', hu: 'rolunk', en: 'about-us' },
 };
+
+/**
+ * The text a legal page starts with: only a placeholder for the lawyer (no legal text is written
+ * here). The terms, returns and withdrawal pages also list what the lawyer's text must contain, so it
+ * cannot be forgotten (EU consumer rules: the right of withdrawal, the 14-day period, who bears the
+ * cost of returning the goods).
+ */
+export function placeholderBody(key: StaticPageKey): string {
+  const checklist =
+    key === 'terms' || key === 'returns' || key === 'withdrawal'
+      ? '<p>[Tartalmaznia kell: az elállási jog; a 14 napos határidő; a visszaküldés költségét viselő fél.]</p>'
+      : '';
+  return `<p>[JOGÁSZ TÖLTI KI]</p>${checklist}`;
+}

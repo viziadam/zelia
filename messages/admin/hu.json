@@ -726,7 +726,7 @@
       "system": "Rendszer",
       "customer": "Vásárló",
       "forwardFailed": "A beszállítónak továbbítás nem sikerült ({attempt}/{max}. próba)",
-      "withdrawalRequested": "Az ügyfél elállást jelzett az űrlapon",
+      "withdrawalRequested": "Az ügyfél elállást jelzett.",
       "refundedManual": "Visszatérítés rögzítve (kézi kifizetés): {amount}",
       "return_requested": "Visszaküldési igény rögzítve ({units} db)",
       "return_approved": "Visszaküldés jóváhagyva",
@@ -737,13 +737,18 @@
       "invoiceIssued": "Számla kiállítva: {number}",
       "invoiceCancelled": "Számla sztornózva: {number}",
       "invoiceFailed": "A számla kiállítása nem sikerült ({code})",
-      "invoiceCancelFailed": "A számla sztornózása nem sikerült ({code})"
+      "invoiceCancelFailed": "A számla sztornózása nem sikerült ({code})",
+      "withdrawalStarted": "A rendelés „Visszaküldés folyamatban” állapotba került.",
+      "withdrawalNoted": "A rendelés még nem feladott (vagy lezárt): kezeld kézzel, pl. mondd le.",
+      "withdrawalAlready": "A rendelés már visszaküldés alatt áll, visszatérítve vagy lemondva van.",
+      "withdrawalLate": "A bejelentés a kézbesítés utáni 14 napon túl érkezett, te döntesz."
     },
     "emailKind": {
       "order_confirmation": "visszaigazolás",
       "order_shipped": "feladás értesítő",
       "order_cancelled": "lemondás értesítő",
-      "invoice": "számla"
+      "invoice": "számla",
+      "withdrawal_received": "elállás visszaigazolása"
     },
     "emailResult": {
       "sent": "E-mail elküldve.",
@@ -877,7 +882,8 @@
       "pricing": "Árazás és árfolyam",
       "cabin": "Kabinméretek",
       "email": "E-mail",
-      "backup": "Mentés"
+      "backup": "Mentés",
+      "returns": "Visszaküldés és SAL"
     },
     "store": {
       "shop": "Bolt",
@@ -1085,6 +1091,27 @@
       "roSmeRon": "Román SME forgalmi határ (RON)",
       "euSmeEur": "Uniós SME forgalmi határ (EUR)",
       "hufFlat": "Átalányadós határ (HUF)"
+    },
+    "returns": {
+      "title": "Visszaküldés",
+      "hint": "Ez jelenik meg az elállási és visszaküldési oldalon, valamint az elállást visszaigazoló e-mailben.",
+      "address": "Visszaküldési cím",
+      "addressHint": "Alapértelmezés: a beszállító magyarországi címe. Add meg a pontos címet, amíg üres, a levelekben és az oldalon nem jelenik meg cím.",
+      "instructions": "Útmutató",
+      "instructionsHint": "Például: hogyan csomagolja és adja fel a vásárló a csomagot a GLS nemzetközi visszaküldéssel. Ha üresen hagyod, egy általános alapszöveg látszik.",
+      "costBearer": "Ki viseli a visszaküldés költségét?",
+      "costBearerHint": "A vásárlónak szóló tájékoztatóban ez a választás jelenik meg. A pontos megfogalmazást jogásszal egyeztesd.",
+      "costCustomer": "A vásárló",
+      "costSeller": "Az eladó"
+    },
+    "anpc": {
+      "title": "ANPC SAL piktogram",
+      "hint": "A lábléc alján jelenik meg, a megadott képpel és hivatkozással.",
+      "link": "Hivatkozás",
+      "linkHint": "Üresen hagyva az ANPC SAL oldala (anpc.ro/ce-este-sal) használatos.",
+      "image": "Kép",
+      "imageHint": "Új formátum: 250×50 képpont, JPG, PNG vagy WebP, legfeljebb 500 KB. Kép nélkül szöveges hivatkozás látszik.",
+      "removeImage": "A kép eltávolítása"
     }
   },
   "integrations": {
@@ -2120,7 +2147,8 @@
       "newsletter_confirm": "Hírlevél-feliratkozás megerősítése",
       "abandoned_cart": "Elhagyott kosár emlékeztető",
       "review_request": "Értékelési felkérés",
-      "invoice": "Számla"
+      "invoice": "Számla",
+      "withdrawal_received": "Elállás visszaigazolása"
     },
     "texts": {
       "intro": "A bolt fix szövegei (gombok, címkék, üzenetek). Válassz csoportot vagy keress; a szöveg módosítása azonnal látszik a boltban. Azok a szövegek, amelyek darabszámtól függő alakot vagy kiemelt hivatkozást tartalmaznak, nem szerkeszthetők itt.",

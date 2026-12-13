@@ -32,6 +32,8 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **S3.6 – Tartalomszerkesztők:** a statikus oldalak, e-mail-sablonok és a storefront-szövegek (`MessageOverride`) admin szerkesztője a SPEC 5.10-ben szerepel, de egyik szeletben sem; a Fordítások nézet jelzi a hiányt, de szerkesztő híján nem tud hivatkozni. Javaslat: külön szelet (R3 után), vagy jelöld ki, melyik R-be kerüljön. (`TODO(owner-decision)`)
 - **S3.7 – Teljesítmény és CSP:** a Lighthouse mobil teljesítmény 84–91 között ingadozik (a küszöb 90); a maradék a keretrendszer alap-JavaScriptje. Ha szigorúan ≥ 90 kell: lusta betöltés (menü, süti-sáv, keresés) vagy statikus főoldal egy következő szeletben. A teljes script-CSP nonce-okat igényel (követőkódok, Stripe) – ideiglenesen csak framing/base/form/object direktívák. (`TODO(owner-decision)`)
 - GitHub Actions: a fiók számlázási okból zárolt („The job was not started because your account is locked due to a billing issue”), ezért egyik CI job sem fut. Teendő: GitHub → Settings → Billing feloldása, majd a PR #2 workflow-jainak újrafuttatása. Addig a Docker-folyamat helyben igazolt (5/5 smoke).
+- Visszaküldés (S4.3): a visszaküldés költségét ki viseli (ideiglenesen a vásárló, Beállítások → Visszaküldés és SAL) és a visszaküldési cím (ideiglenesen üres; alapértelmezésként a beszállító magyarországi címét kell megadni). A pénztár, az oldalak és a levél rövid tájékoztató mondatait jogásszal át kell nézetni.
+- ANPC SAL piktogram (S4.3): kép nélkül szöveges hivatkozás látszik az ANPC SAL oldalára; a hivatalos képet (250×50 px) a tulajdonos tölti fel a Beállításokban.
 
 ## Napló
 

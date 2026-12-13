@@ -105,8 +105,8 @@ describe('emailTemplateKeys', () => {
       'footerAccount',
     ]);
   });
-  it('knows the eight e-mails', () => {
-    expect(EMAIL_TEMPLATE_KINDS).toHaveLength(8);
+  it('knows the nine e-mails', () => {
+    expect(EMAIL_TEMPLATE_KINDS).toHaveLength(9);
   });
 });
 

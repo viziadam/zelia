@@ -3,11 +3,12 @@ import type { EmailTemplateKind } from '@/domain/content';
 import { renderInvoiceEmail } from '@/domain/invoice-email';
 import { renderNewsletterEmail } from '@/domain/newsletter-email';
 import { renderOrderEmail, type OrderEmailData } from '@/domain/order-email';
+import { renderWithdrawalEmail } from '@/domain/withdrawal-email';
 import { renderReviewRequestEmail } from '@/domain/review-email';
 import type { AppLocale } from '@/i18n/routing';
 import { emailColors } from '@/server/email/shared';
 import { emailTranslator } from '@/server/email/translator';
-import { getStoreInfo } from '@/server/store-settings';
+import { getReturnsInfo, getStoreInfo } from '@/server/store-settings';
 
 export type EmailPreview = { subject: string; preheader: string; html: string; text: string };
 
@@ -109,6 +110,21 @@ export async function renderEmailPreview(
           { name: 'Geantă de umăr Lina', url },
           { name: 'Geantă cosmetică de călătorie', url },
         ],
+        t,
+        colors,
+      });
+      return { ...m, preheader };
+    }
+    case 'withdrawal_received': {
+      const info = await getReturnsInfo(locale);
+      const m = renderWithdrawalEmail({
+        locale,
+        brand,
+        orderNumber: 10042,
+        name: 'Maria',
+        returnAddress: info.address || 'Strada Exemplu 1\n1000 Budapest',
+        instructions: info.instructions,
+        costBearer: info.costBearer,
         t,
         colors,
       });
