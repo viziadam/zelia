@@ -72,7 +72,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.2 | Tartalomszerkesztők | kész |
 | S4.3 | Jogi kiegészítések | kész |
 | S4.4 | Szállítás a valós folyamathoz | kész |
-| S4.5 | Teljesítmény | todo |
+| S4.5 | Teljesítmény | kész |
 | S4.6 | Script-CSP nonce-okkal | todo |
 | S4.7 | Élesítési útmutató | todo |
 
@@ -425,3 +425,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Prisma: `Order.codSettlement` (WITH_SUPPLIER default | RECEIVED) and `codReceivedAt`; migration.
 - Server `getCodReport(range)` (delivered COD orders by delivery date) + owner-only audited actions to mark one/many orders received or back with the supplier; new "Utánvét" tab in Reports with CSV.
 - Tests: unit (domain), DB test for the report on a known dataset, e2e (tracking link in account, report total, marking), screenshots S4.4.
+
+- Mérés: éles build + Lighthouse 12 mobil (szimulált lassú 4G, 4× CPU), 3 futás oldalanként, medián (főoldal, kategória, termék, kosár); alapérték előbb.
+- Kisebb betűfájlok: `scripts/subset-fonts.sh` (latin + csak az ă ő ű ș ț bővítés, ~83 kB a ~205 kB helyett), `src/styles/fonts.ts` ezeket tölti; őr-teszt a méretre.
+- Kevesebb induló JS: a mobilmenü-fiók (Radix dialog/accordion/keresés) az első koppintásra töltődik; asztali fejlécrészek (menü, keresés, nyelvválasztó) csak asztali méreten, lustán (`React.lazy` + szerveren renderelt hasonmás); nyelvajánló sáv utólag; `inlineCss` ki (a CSS nem kerül kétszer a HTML-be).
+- Tesztek: unit (betűméret-őr), meglévő e2e (menü, nyelvváltó) a lusta cseréhez igazítva; teljes e2e; képernyőképek 390/1440 px (docs/progress/S4.5/).
+- Mérés újra, eredmény a PROGRESS.md-ben.
