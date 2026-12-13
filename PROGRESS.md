@@ -360,3 +360,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1030 unit zöld (+15 tartalom-domain, +3 e-mail fordító, HTML-sink őr bővítve); e2e: 4 új (oldal → bolt, fix szöveg → bolt, e-mail előnézet + a rendelés e-mailjének tárgya, operátor), axe + angol admin séta kiterjesztve – zöld.
 - Megnézhető: docs/progress/S4.2/
 - Nyitott: az ICU többes számú / kiemelt hivatkozást tartalmazó szövegek (11 kulcs) nem szerkeszthetők adminból; az `EmailTemplate*` táblák továbbra sem használtak (az e-mailek a katalógusból szerkeszthetők); a süti-sáv szövegei (`server/legal/consent.ts`) közvetlenül a JSON-ból jönnek, felülírás nélkül → TODO(owner-decision) nem kellett, S4.3-ban a jogi szövegeknél újra szóba kerül.
+
+## S4.3 – Jogi kiegészítések (2026-12-13)
+- Kész: online elállás vendégeknek (rendelésszám + e-mail) és a fiók rendeléslapján („Retragere din contract”); a szállított/kézbesített rendelés „Visszaküldés folyamatban” állapotba kerül, a korábbi állapotú csak jegyzetet kap, a 14 napon túli jelölve marad az operátornak; visszaigazoló e-mail a vásárló nyelvén (új, szerkeszthető levél); új Beállítások → „Visszaküldés és SAL” fül (cím, útmutató ×3 nyelv, költségviselő, ANPC SAL kép 250×50 + hivatkozás) → látszik az elállási/visszaküldési oldalon, az e-mailben és a láblécben; a pénztár kiírja a 14 napos elállási jogot; a törvényes oldalak helyőrzője felsorolja, mit kell tartalmaznia a jogász szövegének.
+- Tesztek: 1048 unit/DB zöld (+9 elállás-domain, +5 e-mail, +tartalmi teszt a három nyelvre); e2e: új `withdrawal.spec.ts` (vendég, rossz e-mail, korai állapot, fiók, pénztár, beállítások + SAL, SAL-szöveg tartalék); teljes e2e: 166 zöld.
+- Megnézhető: docs/progress/S4.3/
+- Nyitott: TODO(owner-decision) a visszaküldés költségviselőjéről (alap: a vásárló) és a visszaküldési címről (alap: üres, mert a beszállító magyarországi címét nem ismerjük) → Döntésre vár; a levél/oldal rövid tájékoztató mondatait jogásszal át kell nézetni.
