@@ -945,3 +945,30 @@ SCREENSHOT_TARGETS['S3.6'] = [
     steps: switchToEnglish,
   },
 ];
+
+// ───────────── S4.2: content editors ─────────────
+
+SCREENSHOT_TARGETS['S4.2'] = [
+  { path: '/admin/content', name: 'admin-content-hub', auth: 'admin' },
+  { path: '/admin/content/pages', name: 'admin-content-pages', auth: 'admin' },
+  {
+    path: '/admin/content/pages',
+    name: 'admin-content-page-editor',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByTestId('page-about').getByRole('link').click();
+      await page.waitForURL(/\/admin\/content\/pages\/.+/);
+      await page.getByTestId('ro.body-preview').waitFor();
+    },
+  },
+  { path: '/admin/content/texts?ns=footer', name: 'admin-content-texts', auth: 'admin' },
+  {
+    path: '/admin/content/emails/order_confirmation',
+    name: 'admin-content-email-editor',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByTestId('email-preview-frame').waitFor();
+    },
+  },
+  { path: '/admin/translations?type=pages', name: 'admin-translations-pages', auth: 'admin' },
+];

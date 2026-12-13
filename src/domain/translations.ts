@@ -35,7 +35,7 @@ export const TRANSLATION_TYPES: readonly TranslationType[] = [
   { key: 'attributes', required: ['name'] },
   { key: 'attributeOptions', required: ['name'] },
   { key: 'pages', required: ['title', 'body'] },
-  { key: 'emailTemplates', required: ['subject', 'bodyHtml'] },
+  { key: 'emailTemplates', required: ['subject'] },
   { key: 'homepageBlocks', required: ['content'] },
   { key: 'banners', required: ['title'] },
   { key: 'announcements', required: ['text'] },

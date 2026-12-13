@@ -69,7 +69,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S4.1 | Ellenőrzés és Docker-próba | kész |
-| S4.2 | Tartalomszerkesztők | todo |
+| S4.2 | Tartalomszerkesztők | kész |
 | S4.3 | Jogi kiegészítések | todo |
 | S4.4 | Szállítás a valós folyamathoz | todo |
 | S4.5 | Teljesítmény | todo |
@@ -402,3 +402,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - `e2e-smoke/` + `playwright.smoke.config.ts` + `pnpm test:smoke`: egészség, főoldal, termékoldal, kosár → utánvétes rendelés, admin belépés a futó konténerek ellen.
 - `docker-compose.ci.yml` + CI `docker-smoke` job: image build, migrate + seed, `up app worker`, `/api/health`, smoke teszt, pg_dump 16 + első mentés ellenőrzése; a `deploy-staging` ettől függ.
 - Itt helyben Docker-rel kipróbálva (a sandbox CA-hoz helyi, nem commitolt felülírásokkal).
+
+### S4.2 – Tartalomszerkesztők
+Állapot: kész
+- Domain `src/domain/content.ts` (+ teszt): üzenetkatalógus lapítása, `{változó}` kinyerés, felülírás-ellenőrzés (csak a bázisszöveg változói használhatók, ICU/rich kulcsok nem szerkeszthetők, hossz), felülírások rákapcsolása a katalógusra, e-mail-sablon → kulcscsoport, oldal-űrlap ellenőrzés.
+- Szerver: `src/server/messages.ts` (felülírások gyorsítótárral → `getShopMessages` a `src/i18n/request.ts`-ben; az e-mailnél `loadEmailTranslator` mindig frissen olvas), `src/server/admin/content.ts` + `content-actions.ts` (oldalak, szövegek mentése, e-mail előnézet a valódi renderelőkkel), audit napló.
+- Admin: `/admin/content` (hub), `/admin/content/pages[/id]` (RO/HU/EN fülek, HTML-szerkesztő eszköztárral, élő előnézet, SEO mezők, közzététel), `/admin/content/emails[/sablon]` (kulcsonkénti szerkesztés három nyelven, változók, előnézet iframe-ben), `/admin/content/texts` (bolt fix szövegei névtér + keresés szerint, alapértelmezés visszaállítása); hu/en admin üzenetek.
+- Fordítások nézet: az oldalak és az e-mail-sablonok szerkesztőre mutatnak, a „Nincs szerkesztő még” jelzés eltűnik.
+- Tesztek: unit (domain + e-mail fordító felülírással), DB (mentés + audit), e2e (oldal szerkesztése → a boltban látszik; fix szöveg felülírása → a boltban látszik; e-mail előnézet a szerkesztett tárggyal; operátor jogosultság); képernyőkép S4.2.

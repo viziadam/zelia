@@ -1,26 +1,19 @@
 import type { EmailColors } from '@/domain/email-layout';
 import type { AppLocale } from '@/i18n/routing';
+import { loadOverrides } from '@/server/messages';
+import { emailTranslator, type EmailTranslator } from './translator';
 import tokens from '../../../design-tokens.json';
-import enMessages from '../../../messages/email/en.json';
-import huMessages from '../../../messages/email/hu.json';
-import roMessages from '../../../messages/email/ro.json';
 
-const CATALOGUES: Record<AppLocale, unknown> = { ro: roMessages, hu: huMessages, en: enMessages };
-
-const lookup = (obj: unknown, path: string): string => {
-  const v = path
-    .split('.')
-    .reduce<unknown>((o, k) => (o as Record<string, unknown> | null)?.[k], obj);
-  return typeof v === 'string' ? v : path;
-};
-
-export function emailTranslator(
-  locale: AppLocale,
-): (key: string, params?: Record<string, string | number>) => string {
-  return (key, params = {}) =>
-    lookup(CATALOGUES[locale], key).replace(/\{(\w+)\}/g, (_, k: string) =>
-      String(params[k] ?? ''),
-    );
+/**
+ * Like `emailTranslator`, with the texts the admin edited. Read fresh on every send (no cache: the
+ * worker runs in its own process); a database problem falls back to the plain catalogue.
+ */
+export async function loadEmailTranslator(locale: AppLocale): Promise<EmailTranslator> {
+  try {
+    return emailTranslator(locale, await loadOverrides('email', locale));
+  } catch {
+    return emailTranslator(locale);
+  }
 }
 
 export const emailColors: EmailColors = {

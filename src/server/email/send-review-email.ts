@@ -1,7 +1,7 @@
 import { renderReviewRequestEmail } from '@/domain/review-email';
 import type { AppLocale } from '@/i18n/routing';
 import { getStoreInfo } from '@/server/store-settings';
-import { emailColors, emailTranslator } from './shared';
+import { emailColors, loadEmailTranslator } from './shared';
 import { resolveMail } from './transport';
 
 /** Sends the review request. Never throws and never logs the address or the signed links. */
@@ -23,7 +23,7 @@ export async function sendReviewRequestEmail(args: {
       brand,
       firstName: args.firstName,
       items: args.items,
-      t: emailTranslator(args.locale),
+      t: await loadEmailTranslator(args.locale),
       colors: emailColors,
     });
     await transport.send({

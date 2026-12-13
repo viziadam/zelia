@@ -13,7 +13,7 @@ import type { AppLocale } from '@/i18n/routing';
 import { SHOP_TIME_ZONE } from '@/lib/shop-settings';
 import { writeAudit } from '@/server/audit';
 import { prisma } from '@/server/db';
-import { emailColors, emailTranslator } from '@/server/email/shared';
+import { emailColors, loadEmailTranslator } from '@/server/email/shared';
 import { resolveMail } from '@/server/email/transport';
 import { recordRun } from '@/server/suppliers/runs';
 import { getStoreInfo } from '@/server/store-settings';
@@ -243,7 +243,7 @@ export async function sendInvoiceEmail(orderId: string): Promise<'sent' | 'faile
       firstName: order.shipFirstName,
       invoiceNumber: order.invoiceNumber,
       hasPdf: true,
-      t: emailTranslator(locale),
+      t: await loadEmailTranslator(locale),
       colors: emailColors,
     });
     const { transport, from, bcc } = await resolveMail(brand);

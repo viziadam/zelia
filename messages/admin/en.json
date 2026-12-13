@@ -1042,7 +1042,14 @@
       "reason_required": "A reason is required.",
       "protocol": "Only an http:// or https:// address is allowed.",
       "credentials": "The address must not hold a user name or password; use the header field.",
-      "private_host": "An internal network address is not allowed."
+      "private_host": "An internal network address is not allowed.",
+      "tooLong": "Too long.",
+      "empty": "Cannot be empty; use restore to get the default.",
+      "markup": "Cannot contain < or >.",
+      "placeholders": "Only the variables of the original text can be used, with matching curly brackets.",
+      "notEditable": "This text cannot be edited.",
+      "unknown": "Unknown text.",
+      "notFound": "Not found."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -2021,6 +2028,116 @@
       "payment": "Payment methods",
       "coupons": "Coupons",
       "promotions": "Promotions"
+    }
+  },
+  "content": {
+    "title": "Content",
+    "intro": "The shop's texts in one place: static pages, e-mails and the fixed texts of the storefront, in Romanian, Hungarian and English. Romanian is the fallback for a missing language.",
+    "hub": {
+      "pages": {
+        "title": "Pages",
+        "text": "Edit terms, privacy, delivery, contact and the other static pages, with a preview."
+      },
+      "emails": {
+        "title": "E-mails",
+        "text": "The text of the e-mails sent to customers, per language, with a live preview."
+      },
+      "texts": {
+        "title": "Shop texts",
+        "text": "Override the buttons, labels and messages of the shop in all three languages."
+      },
+      "translationsLink": "See missing translations"
+    },
+    "lang": {
+      "ro": "Romanian",
+      "hu": "Hungarian",
+      "en": "English"
+    },
+    "pageKey": {
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie policy",
+      "delivery": "Delivery and payment",
+      "returns": "Returns and refunds",
+      "withdrawal": "Withdrawal form",
+      "contact": "Contact",
+      "about": "About us"
+    },
+    "pages": {
+      "intro": "Have a lawyer fill in the legal texts: the “[JOGÁSZ TÖLTI KI]” placeholders stay on the pages until then. The address (slug) cannot be changed because other pages and e-mails link to it.",
+      "page": "Page",
+      "status": "Status",
+      "published": "Published",
+      "draft": "Draft",
+      "edit": "Edit"
+    },
+    "page": {
+      "form": "Edit page",
+      "languages": "Languages",
+      "slug": "Address",
+      "slugHint": "Cannot be changed.",
+      "title": "Title",
+      "body": "Text",
+      "bodyHint": "Allowed: paragraph, bold, italic, level 2 and 3 headings, lists, links. Everything else is removed when you save.",
+      "toolbar": "Formatting",
+      "preview": "Preview",
+      "seoTitle": "Search title (SEO)",
+      "seoDescription": "Search description (SEO)",
+      "visibility": "Visibility",
+      "published": "The page is visible in the shop"
+    },
+    "tool": {
+      "bold": "Bold",
+      "boldSample": "bold text",
+      "italic": "Italic",
+      "italicSample": "italic text",
+      "h2": "Heading 2",
+      "h2Sample": "Subheading",
+      "h3": "Heading 3",
+      "h3Sample": "Smaller subheading",
+      "ul": "Bullet list",
+      "ulSample": "item",
+      "ol": "Numbered list",
+      "olSample": "item",
+      "link": "Link",
+      "linkSample": "link text"
+    },
+    "emails": {
+      "intro": "The text of the e-mails sent to customers. When an e-mail goes out the saved text is used, in the customer's language; a text that is empty or equals the default stays the default.",
+      "email": "E-mail",
+      "subject": "Subject",
+      "preheader": "Preview line",
+      "editHint": "Parts in curly brackets (e.g. '{number}') are variables: the order's data replaces them when the e-mail is sent. Only the listed variables can be used.",
+      "preview": "Preview",
+      "refresh": "Refresh",
+      "previewHint": "Built with sample data and your unsaved text."
+    },
+    "emailKind": {
+      "order_confirmation": "Order confirmation",
+      "order_shipped": "Parcel shipped",
+      "order_cancelled": "Order cancelled",
+      "password_reset": "Password reset",
+      "newsletter_confirm": "Newsletter confirmation",
+      "abandoned_cart": "Abandoned cart reminder",
+      "review_request": "Review request",
+      "invoice": "Invoice"
+    },
+    "texts": {
+      "intro": "The fixed texts of the shop (buttons, labels, messages). Pick a group or search; a change shows in the shop straight away. Texts with a count-dependent form or an embedded link cannot be edited here.",
+      "search": "Search the texts",
+      "searchButton": "Search",
+      "namespaces": "Groups",
+      "showing": "{shown} of {total} texts",
+      "narrow": "Narrow the search to see the rest.",
+      "none": "Nothing found.",
+      "choose": "Pick a group or search for a text."
+    },
+    "messages": {
+      "form": "Edit texts",
+      "texts": "Texts",
+      "variables": "Variables",
+      "modified": "Modified",
+      "reset": "Restore default"
     }
   }
 }

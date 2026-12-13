@@ -1042,7 +1042,14 @@
       "reason_required": "Az indoklás kötelező.",
       "protocol": "Csak http:// vagy https:// cím adható meg.",
       "credentials": "A címben ne legyen felhasználónév vagy jelszó; használd a fejléc mezőt.",
-      "private_host": "Belső hálózati cím nem adható meg."
+      "private_host": "Belső hálózati cím nem adható meg.",
+      "tooLong": "Túl hosszú.",
+      "empty": "Nem lehet üres; az alapértelmezéshez használd a visszaállítást.",
+      "markup": "Nem tartalmazhat < vagy > jelet.",
+      "placeholders": "Csak az alapszöveg változói használhatók, hibátlan kapcsos zárójelekkel.",
+      "notEditable": "Ez a szöveg nem szerkeszthető.",
+      "unknown": "Ismeretlen szöveg.",
+      "notFound": "Nem található."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -2021,6 +2028,116 @@
       "payment": "Fizetési módok",
       "coupons": "Kuponok",
       "promotions": "Akciók"
+    }
+  },
+  "content": {
+    "title": "Tartalom",
+    "intro": "A bolt szövegei egy helyen: statikus oldalak, e-mailek és a felületen látható fix szövegek, románul, magyarul és angolul. A magyar és angol mező üresen nem maradhat, de a román a tartalék.",
+    "hub": {
+      "pages": {
+        "title": "Oldalak",
+        "text": "ÁSZF, adatkezelés, szállítás, kapcsolat és a többi statikus oldal szerkesztése, előnézettel."
+      },
+      "emails": {
+        "title": "E-mailek",
+        "text": "A vásárlóknak küldött levelek szövege nyelvenként, élő előnézettel."
+      },
+      "texts": {
+        "title": "Bolt szövegei",
+        "text": "A bolt gombjainak, címkéinek és üzeneteinek felülírása mindhárom nyelven."
+      },
+      "translationsLink": "Hiányzó fordítások megtekintése"
+    },
+    "lang": {
+      "ro": "Román",
+      "hu": "Magyar",
+      "en": "Angol"
+    },
+    "pageKey": {
+      "terms": "Általános szerződési feltételek",
+      "privacy": "Adatkezelési tájékoztató",
+      "cookies": "Cookie-szabályzat",
+      "delivery": "Szállítás és fizetés",
+      "returns": "Visszaküldés és visszatérítés",
+      "withdrawal": "Elállási nyilatkozat",
+      "contact": "Kapcsolat",
+      "about": "Rólunk"
+    },
+    "pages": {
+      "intro": "A jogi szövegeket jogásszal töltesd ki: a „[JOGÁSZ TÖLTI KI]” helyőrzők addig maradnak az oldalakon. A webcím (slug) nem módosítható, mert más oldalak és e-mailek hivatkoznak rá.",
+      "page": "Oldal",
+      "status": "Állapot",
+      "published": "Közzétéve",
+      "draft": "Vázlat",
+      "edit": "Szerkesztés"
+    },
+    "page": {
+      "form": "Oldal szerkesztése",
+      "languages": "Nyelvek",
+      "slug": "Webcím",
+      "slugHint": "Nem módosítható.",
+      "title": "Cím",
+      "body": "Szöveg",
+      "bodyHint": "Használható: bekezdés, félkövér, dőlt, 2. és 3. szintű cím, felsorolás, hivatkozás. Minden más elem mentéskor törlődik.",
+      "toolbar": "Formázás",
+      "preview": "Előnézet",
+      "seoTitle": "Keresőcím (SEO)",
+      "seoDescription": "Keresőleírás (SEO)",
+      "visibility": "Láthatóság",
+      "published": "Az oldal látható a boltban"
+    },
+    "tool": {
+      "bold": "Félkövér",
+      "boldSample": "félkövér szöveg",
+      "italic": "Dőlt",
+      "italicSample": "dőlt szöveg",
+      "h2": "Cím 2",
+      "h2Sample": "Alcím",
+      "h3": "Cím 3",
+      "h3Sample": "Kisebb alcím",
+      "ul": "Felsorolás",
+      "ulSample": "elem",
+      "ol": "Számozott lista",
+      "olSample": "elem",
+      "link": "Hivatkozás",
+      "linkSample": "hivatkozás szövege"
+    },
+    "emails": {
+      "intro": "A vásárlóknak küldött e-mailek szövege. A kiküldéskor mindig a mentett szöveg érvényes, a vásárló nyelvén; ami üres vagy egyezik az alapértelmezettel, az alapértelmezett marad.",
+      "email": "E-mail",
+      "subject": "Tárgy",
+      "preheader": "Előnézeti sor",
+      "editHint": "A kapcsos zárójeles részek (pl. '{number}') változók: a kiküldéskor a rendelés adatai kerülnek a helyükre. Csak a feltüntetett változók használhatók.",
+      "preview": "Előnézet",
+      "refresh": "Frissítés",
+      "previewHint": "Mintaadatokkal készült, a még nem mentett szövegeddel."
+    },
+    "emailKind": {
+      "order_confirmation": "Rendelés visszaigazolása",
+      "order_shipped": "Csomag feladva",
+      "order_cancelled": "Rendelés lemondva",
+      "password_reset": "Jelszó-visszaállítás",
+      "newsletter_confirm": "Hírlevél-feliratkozás megerősítése",
+      "abandoned_cart": "Elhagyott kosár emlékeztető",
+      "review_request": "Értékelési felkérés",
+      "invoice": "Számla"
+    },
+    "texts": {
+      "intro": "A bolt fix szövegei (gombok, címkék, üzenetek). Válassz csoportot vagy keress; a szöveg módosítása azonnal látszik a boltban. Azok a szövegek, amelyek darabszámtól függő alakot vagy kiemelt hivatkozást tartalmaznak, nem szerkeszthetők itt.",
+      "search": "Keresés a szövegekben",
+      "searchButton": "Keresés",
+      "namespaces": "Csoportok",
+      "showing": "{shown} / {total} szöveg",
+      "narrow": "Szűkítsd a keresést a többi megjelenítéséhez.",
+      "none": "Nincs találat.",
+      "choose": "Válassz csoportot, vagy keress egy szövegre."
+    },
+    "messages": {
+      "form": "Szövegek szerkesztése",
+      "texts": "Szövegek",
+      "variables": "Változók",
+      "modified": "Módosítva",
+      "reset": "Alapértelmezett visszaállítása"
     }
   }
 }

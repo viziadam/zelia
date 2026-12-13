@@ -352,3 +352,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: e2e 156 zöld; smoke 5/5 zöld a helyben, Docker-rel felépített éles konténerek ellen.
 - Megnézhető: `.github/workflows/ci.yml` (`docker-smoke`), `e2e-smoke/smoke.spec.ts`.
 - Nyitott: a GitHub Actions egyik jobja sem indul el („account is locked due to a billing issue”), így a CI-zöld igazolása csak a számlázási zárolás feloldása után lehetséges → Döntésre vár; a CI-s pg_dump/backup ellenőrzés addig nem futott.
+
+## S4.2 – Tartalomszerkesztők (2026-12-13)
+- Kész: `/admin/content` hub; oldalszerkesztő (RO/HU/EN fülek, HTML-eszköztár, élő előnézet, SEO, közzététel, mentéskor szanitizálás); e-mail-szerkesztő (8 levél, kulcsonként 3 nyelven, változólista, előnézet a valódi renderelőkkel mintaadattal, mentetlen szöveggel is); a bolt fix szövegeinek felülírása (`MessageOverride`, csoportok + keresés, alapértelmezés visszaállítása, változó-ellenőrzés); a boltban és az e-mailben azonnal érvényes; a Fordítások nézetben az oldalak és e-mailek szerkesztőre mutatnak.
+- Tesztek: 1030 unit zöld (+15 tartalom-domain, +3 e-mail fordító, HTML-sink őr bővítve); e2e: 4 új (oldal → bolt, fix szöveg → bolt, e-mail előnézet + a rendelés e-mailjének tárgya, operátor), axe + angol admin séta kiterjesztve – zöld.
+- Megnézhető: docs/progress/S4.2/
+- Nyitott: az ICU többes számú / kiemelt hivatkozást tartalmazó szövegek (11 kulcs) nem szerkeszthetők adminból; az `EmailTemplate*` táblák továbbra sem használtak (az e-mailek a katalógusból szerkeszthetők); a süti-sáv szövegei (`server/legal/consent.ts`) közvetlenül a JSON-ból jönnek, felülírás nélkül → TODO(owner-decision) nem kellett, S4.3-ban a jogi szövegeknél újra szóba kerül.
