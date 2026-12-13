@@ -74,7 +74,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.4 | Szállítás a valós folyamathoz | kész |
 | S4.5 | Teljesítmény | kész |
 | S4.6 | Script-CSP nonce-okkal | kész |
-| S4.7 | Élesítési útmutató | todo |
+| S4.7 | Élesítési útmutató | kész |
 
 
 ## Szeletenkénti tervek
@@ -437,3 +437,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Remove the weak static CSP from `next.config.ts` for pages (kept for the routes the proxy skips); Caddy needs no change (the app sends the header).
 - e2e `csp.spec.ts`: header has a nonce and no `'unsafe-inline'` script source; main storefront and admin pages open with no `securitypolicyviolation` and no CSP console errors; an inline script without the nonce is blocked; consent-gated GA4 and the mock card payment still work.
 - Quality gate incl. full e2e; PROGRESS.md notes the remaining `style-src 'unsafe-inline'`.
+
+### S4.7 – Élesítési útmutató
+Állapot: kész
+- `docs/go-live.md`: magyar, nem fejlesztőknek szóló, lépésenkénti útmutató (VPS, `deploy.sh`, .ro domain, HTTPS, Stripe, SMTP, eladói/GPSR/EPR adatok, számlázó, jogi szövegek helye, mentés/visszaállítás, indulás előtti ellenőrzőlista).
+- Tényellenőrzés a kódhoz: `check:env` üzenetek, `/api/health`, seed (`SEED_FORCE`), admin fülek, Stripe-mezők (a publikálható kulcs csak `.env`).
+- `README.md` és `scripts/deploy.sh` ellentmondás-mentessége; `.env.example` kapja meg a `SEED_ADMIN_*` kulcsokat.
+- Tesztelés: docs-only szelet; `pnpm lint && pnpm typecheck && pnpm test`.

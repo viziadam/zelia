@@ -385,3 +385,15 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1075 unit/DB zöld (+6 CSP-építő); e2e: új `csp.spec.ts` (nonce kérésenként más, a scriptek viselik; 10 bolt- és 4 admin-oldal CSP-sértés nélkül; szimulált XSS blokkolva), a meglévő `legal`/`payment` tesztek igazolják, hogy a követőkódok és a kártyás fizetés működik; teljes e2e 172 zöld; az éles build ellen is lefut (`pnpm test:smoke` új tesztje: fejléc + sértésmentesség + nincs beragadt kérés).
 - Megnézhető: a válasz `Content-Security-Policy` fejléce (`curl -I`), `e2e/csp.spec.ts`.
 - Nyitott: `style-src 'unsafe-inline'` marad (a UI-könyvtárak `style` attribútumot használnak; ez nem script-kockázat); a valódi Stripe.js betöltést itt nem lehetett kipróbálni (offline teszt-szolgáltató), a Stripe-hosztok a tesztelt CSP-ben szerepelnek → élesben az első kártyás próbarendelésnél a böngészőkonzolt érdemes megnézni. A prefetch-kérések kihagyása elrontotta a nyelvi átirányítást (kiderült, javítva, tanulság az AGENTS.md-ben).
+
+## S4.7 – Élesítési útmutató (2026-12-13)
+- Kész: `docs/go-live.md` (17 fejezet, magyarul, nem fejlesztőknek): VPS + tűzfal + Docker, .ro domain és A rekord, `.env` és titkok, `check:env`, `deploy.sh`, első seed és 2FA, eladói/áfa/szállítás/visszaküldés beállítások, Stripe (webhook), SMTP (SPF/DKIM), számlázó, beszállító, GPSR/EPR, jogi oldalak helye, mentés/visszaállítás, frissítés, indulás előtti ellenőrzőlista, hibakeresés
+- Egyeztetés: README (link az útmutatóra, Lighthouse-cél ≥ 90, füstpróba és CSP leírása) és `.env.example` (`SEED_ADMIN_*` kulcsok); a `deploy.sh` és a README lépései változatlanok és ellentmondásmentesek az útmutatóval
+- Tesztek: docs-only szelet; `pnpm lint`, `typecheck`, `test` (1075) zöld
+- Nyitott: valódi VPS-en, Stripe-pal, SMTP-vel, Billingóval/Számlázz.hu-val nem próbálható ki itt; az útmutatót egy valódi telepítésnél érdemes egyszer végigjátszani
+
+## R4 – Élesítésre felkészítés: kiadás-összefoglaló (2026-12-13)
+- **Mi készült:** S4.1 ellenőrzés és Docker-próba (`check:env`, deploy/restore script, smoke); S4.2 tartalomszerkesztők (oldalak, e-mailek, szövegek az adminban); S4.3 jogi kiegészítések (elállás, visszaküldés, ANPC SAL, jogász-helyőrzők); S4.4 szállítás a valós folyamathoz (GLS követőlink, utánvét-egyeztetés riport); S4.5 teljesítmény (mobil Lighthouse: főoldal 96, kategória 92, termék 94, kosár 96); S4.6 script-CSP nonce-szal; S4.7 magyar élesítési útmutató (`docs/go-live.md`).
+- **Tesztek:** 1075 unit/DB teszt, 172 e2e (dev), füstpróba és CSP-teszt éles buildre – zöld. A GitHub Actions a számlázási zárolás miatt nem fut (lásd Döntésre vár).
+- **Indítás/telepítés:** `docs/go-live.md` lépésről lépésre; röviden: VPS + domain, `.env`, `pnpm check:env`, `./scripts/deploy.sh`, első seed (`SEED_FORCE=1`), admin 2FA.
+- **A tulajdonosnak intézendő élesítés előtt:** (1) GitHub számlázás rendezése, hogy a CI fusson; (2) VPS, .ro domain, Stripe-fiók (éles kulcsok), SMTP-szolgáltató; (3) a jogász kitölti a jogi oldalakat – egyetlen „[JOGÁSZ TÖLTI KI]” sem maradhat; (4) eladói, GPSR és EPR adatok, számlázó kiválasztása; (5) mentés másolása szerveren kívülre és egy próba-visszaállítás.
