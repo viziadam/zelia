@@ -1,0 +1,77 @@
+# `docker compose up` starts the whole stack: postgres, app, worker (+ caddy with `--profile proxy`).
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shop}
+      POSTGRES_DB: ${POSTGRES_DB:-shop}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-shop}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: { context: ., target: tools }
+    command: ['pnpm', 'db:migrate']
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@postgres:5432/${POSTGRES_DB:-shop}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: [.env]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - uploads:/app/uploads
+      - backups:/backups
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@postgres:5432/${POSTGRES_DB:-shop}
+      BACKUP_DIR: /backups
+    # Loopback only: the public entry is Caddy, which sets the real client address (X-Forwarded-For).
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ['node', 'dist/worker.mjs']
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@postgres:5432/${POSTGRES_DB:-shop}
+      BACKUP_DIR: /backups
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - uploads:/app/uploads
+      - backups:/backups
+    healthcheck:
+      disable: true
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ['proxy']
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+
+volumes:
+  pgdata:
+  uploads:
+  backups:
+  caddy_data:
+  caddy_config:

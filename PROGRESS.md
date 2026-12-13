@@ -6,8 +6,342 @@ A szeletek bejegyzései időrendben kerülnek ide (formátum: `AGENTS.md`). A ki
 A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, mit választottál ideiglenesen, hol állítható.
 
 - Bolt neve, logója, domainje – ideiglenesen `{{BRAND}}` / `{{DOMAIN}}` (env)
+- Ág-stratégia – az AGENTS.md trunk-based `main`-t ír, de a környezet kijelölt fejlesztői ága `claude/compassionate-meitner-btuyqv`; ide commitolok és pusholok minden szelet után (PR #1 nyitva a `main` felé), a merge a tulajdonos döntése
+- GPSR gyártói adatok, eladói cégadatok, légitársasági kabinméretek – a seedben helyőrző; adminból szerkeszthető lesz (S1.10, S1.14)
 - Staging szerver – amíg nincs `STAGING_*` titok, a telepítő job kihagyódik; a haladás a `docs/progress` képernyőképein látható
+- Stripe-hozzáférés – ideiglenesen offline mock (csak nem éles módban); élesben `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` kell (S1.14-től adminból)
+- Feladó e-mail cím/domain (`MAIL_FROM`) és SMTP-szolgáltató – ideiglenesen `no-reply@localhost` és offline mock küldő (csak nem éles módban); élesben `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM` kell (SPF/DKIM a domainen; S1.14-től adminból)
+- Utánvét díja és ingyenes szállítás küszöbe – ideiglenesen 9,99 lei és 300 lei (szállítási mód a seedben; adminból: S1.14)
+- Árrés-számoló költségalapja – ideiglenesen a bruttó beszállítói ár (az egyéni vállalkozó nem vonhat le áfát); a nettóra váltás a `pricing.costBasis` beállítással (S1.14 admin), alapérték 45% árrés / 20% minimum / …,99 kerekítés
+- Árfolyam-forrás – ideiglenesen BNR napi árfolyam (kézi érték is választható: Beállítások → Árazás és árfolyam); MNB nincs bekötve
+- Ünnepnapok listája – üres; a román/magyar munkaszüneti napokat az admin Beállítások → Szállítás és fizetés alatt kell megadni
+- Beszállítói összekötés végleges módja – ideiglenesen Kézi (alap) és E-mail adapter, Integrációk oldalon váltható; rendelőlap CSV-ben (PDF nincs); háttérfeladatok pg-boss helyett DB-alapú ütemezővel
+- Jogi minimum – a jogi szövegek helyőrzők („[JOGÁSZ TÖLTI KI]”), a jogász tölti ki; az elállási értesítések a bolt kapcsolati e-mail címére mennek (Beállítások → Bolt; tartalék: `CONTACT_EMAIL` env); GA4/Meta Pixel azonosító ugyanott (Követőkódok kártya), üresen nincs követő; ANPC-hivatkozás helyőrző
+- Éles indítás adatai – ideiglenesen a bemutató seed (`SEED_FORCE=1`, törli az adatbázist, demo termékekkel és rendelésekkel) hozza létre az alapbeállításokat és az első admint; külön „üres, csak alapadatos” éles bootstrap nincs (TODO(owner-decision))
+- Átirányítás-kezelő – csak kézi felvitel (nincs CSV-import, nincs automatikus 301 slug-változáskor)
+- Hűségprogram értékei – ideiglenesen 2% gyűjtés, 1 pont = 0,10 lej, min. 100 pont, a kosár max. 50%-a, 14 nap várakozás a kézbesítés után, 12 hónap lejárat, regisztrációs bónusz 0; mind adminból állítható (Hűségprogram). Születésnapi bónusz nincs (nincs születésnap-mező)
+- Hírlevél – az elhagyott kosár emlékeztető 24 óra tétlenség után megy ki, csak aktív (megerősített) feliratkozó, bejelentkezett vásárlónak, kosaranként egyszer; adminból állítható (0 = ki). A küldő cím/domain (SPF/DKIM) és a külső hírlevél-szolgáltató (pl. Brevo) még nyitott
+- Értékelések – a kérő e-mail 7 nappal a kézbesítés után megy ki (rendelésenként egyszer), az értékelés jóváhagyásért 0 bónuszpont jár; mindkettő adminból állítható (Értékelések). Az értékelések a termék összes változatán közösek
+- Termékfeedek – a compari.ro XML elemnevei saját feltevésen alapulnak, a partneri specifikációval ellenőrizni kell; a terméken még nincs vonalkód (GTIN), ezért a Google feedben `identifier_exists=no` szerepel, ha nincs gyártói cikkszám; a feedcímek kulcsa az adminban újragenerálható
+- Visszaküldések (RMA) – ideiglenesen csak az admin rögzíti az igényt (nincs vásárlói űrlap, nincs állapot-e-mail a vásárlónak); a szállítási díj visszatérítése az operátor döntése (a javasolt összeg csak a visszaküldött darabok értéke, szerkeszthető); a hűségpontok a visszatérített rész arányában vonódnak vissza
+- **S3.1 – Feed ár-szinkron:** a feedből érkező beszállítói forint ár csak a termék beszállítói ár mezőjét frissíti, az eladási árat nem számolja újra (az árazási szabályokat az owner hagyja jóvá); a „hiányzó termék készlete 0” alapból ki van kapcsolva. `TODO(owner-decision)`
+- **S3.2 – Shoprenter API:** a Zellia (beszállító) létrehozza az egyedi API klienst a saját Shoprenter boltjában és átadja a `client_id`/`client_secret` párost; a webhookot (`order_confirm`, `order_status_change`) a Shoprenterben kell beállítani az Integrációk oldalon megjelenő címmel. Addig a mock szerver és a `TODO(verify-shoprenter-field)` jelölések érvényesek (termék/rendelés/webhook mezőnevek, webhook-aláírás), a leképezés részben konfigurálható. `TODO(verify-shoprenter-field)`
+- **S3.3 – Számlázó:** a számlázó szolgáltató kiválasztása (Számlázz.hu vagy Billingo, vagy marad a kézi) és az API-kulcs megadása az owner dolga; a számlát egyelőre az operátor gombbal állítja ki (automatikus kiállítás pl. feladáskor nincs, a kapcsoló később adható hozzá). A RON-számla kiállítása magyar eladótól (devizanem, MNB-árfolyam az áfa-alaphoz), az OSS áfakódok és a magyar áfa-megjegyzések szövege a könyvelővel egyeztetendő; a mezőnevek élő fióknál ellenőrzendők (`TODO(verify-szamlazz-field)`, `TODO(verify-billingo-field)`). `TODO(owner-decision)`
+- **S3.4 – Adózási határfigyelő:** a figyelő az idei forgalmat egyetlen (legfrissebb) árfolyammal váltja át, és csak e webshop eladásait látja – az eladó más uniós vagy magyar forgalmát nem; ha az adózás szempontjából fontos, kézzel hozzáadható „egyéb forgalom” tétel vagy napi árfolyamos számítás lehet a következő lépés. A határértékek (10 000 EUR, 395 000 RON, 100 000 EUR, 19 368 000 Ft) a Beállítások → Áfa oldalon szerkeszthetők; a 2026-os értékeket a könyvelővel érdemes megerősíteni. `TODO(owner-decision)`
+- **S3.5 – Riportok:** az árrés-riport a rendeléskor mentett beszállítói nettó HUF árat a *jelenlegi* árfolyammal váltja át (a rendelés napi árfolyamát nem rögzítjük), ezért a régi hónapok árrése az árfolyammal együtt mozog; ha pontos, rendelés-időpontos árrés kell, az árfolyamot a rendelésre is menteni kell. Az EPR-riport a feladás időpontja szerint számol és a termék csomagolási adatai alapján; a hivatalos bejelentés anyagkategóriáit és a számítás szabályait a román EPR képviselővel kell egyeztetni. `TODO(owner-decision)`
+- **S3.6 – Tartalomszerkesztők:** a statikus oldalak, e-mail-sablonok és a storefront-szövegek (`MessageOverride`) admin szerkesztője a SPEC 5.10-ben szerepel, de egyik szeletben sem; a Fordítások nézet jelzi a hiányt, de szerkesztő híján nem tud hivatkozni. Javaslat: külön szelet (R3 után), vagy jelöld ki, melyik R-be kerüljön. (`TODO(owner-decision)`)
+- **S3.7 – Teljesítmény és CSP:** a Lighthouse mobil teljesítmény 84–91 között ingadozik (a küszöb 90); a maradék a keretrendszer alap-JavaScriptje. Ha szigorúan ≥ 90 kell: lusta betöltés (menü, süti-sáv, keresés) vagy statikus főoldal egy következő szeletben. A teljes script-CSP nonce-okat igényel (követőkódok, Stripe) – ideiglenesen csak framing/base/form/object direktívák. (`TODO(owner-decision)`)
 
 ## Napló
 
-(Még nincs bejegyzés. Az első az S0.1 lesz.)
+
+## S0.1 – Projektváz (2026-12-11)
+- Kész: Next.js 16 váz (TS strict, pnpm, ESLint 9 flat, Prettier, Vitest, Playwright), `/api/health`, worker belépési pont (esbuild-csomag), Dockerfile + Compose (postgres, app, worker; caddy a `proxy` profilban), `.env.example`, README
+- Tesztek: 1 unit, 2 e2e – zöld; `pnpm build` zöld; `docker compose config` valid (Docker démon nincs a környezetben, az image build nem futtatható itt)
+- Megnézhető: `docs/design/` a design-terv oldalai PNG-ben
+- Nyitott: a munka a kijelölt `claude/compassionate-meitner-btuyqv` ágon halad (nem közvetlenül `main`-en) → Döntésre vár
+
+## S0.2 – CI/CD (2026-12-11)
+- Kész: CI (format-check, lint, typecheck, unit, build + e2e Postgres szolgáltatással), staging telepítő job titkok nélkül kihagyódik (külön `staging-secrets` job a kapu), `scripts/deploy.sh`
+- Tesztek: workflow YAML parse és `sh -n` rendben; a tényleges futás GitHubon még nem ellenőrzött (a push a hiányzó GitHub-hozzáférés miatt 403)
+- Megnézhető: `.github/workflows/ci.yml`
+- Nyitott: GitHub App telepítése/újracsatlakozás a pushhoz; staging szerver és `STAGING_*` titkok → Döntésre vár (már fent)
+
+## S0.3 – Design rendszer (2026-12-11)
+- Kész: tokenekből generált Tailwind téma (nincs alap paletta), Fraunces/Inter latin-ext saját hosztolással, 12 UI + 8 bolti komponens, pénzformázó (1.249,99 lei / 1 249,99 lej / RON 1,249.99), `/dev/ui` katalógus, `pnpm screenshots <szelet>`
+- Tesztek: 10 unit, 3 e2e – zöld; `pnpm build` zöld, `/dev/ui` éles módban 404
+- Megnézhető: docs/progress/S0.3/ (dev-ui-390.png, dev-ui-1440.png) – a PDF 6. oldalával egyezik; az ékezetek (ș, ț) vesszősek
+- Nyitott: a ProductCard jelenleg sima `<a>`-t használ, S0.4-ben nyelvfüggő Linkre cserélem
+
+## S0.4 – i18n és keret (2026-12-11)
+- Kész: háromnyelvű keret (RO előtag nélkül, `/hu`, `/en`), lefordított útvonalak (`/cos`, `/hu/kosar`, `/en/cart`…), fejléc + megamenü + mobilmenü + nyelvváltó + felső sáv + lábléc + cookie-banner váz + nyelvajánló sáv
+- Tesztek: 21 unit (köztük kulcsteljesség), 10 e2e – zöld; `pnpm build` zöld
+- Megnézhető: docs/progress/S0.4/ (home-{ro,hu,en}-{390,1440}.png) – a PDF 7. oldal fejléc/lábléc részével egyezik
+- Nyitott: a `/cos`, `/promotii` stb. oldalak a saját szeletükben készülnek (most 404 a keretben); a lábléc cégadatai és az ANPC link helyőrző → S1.14/S1.16; hírlevél űrlap a láblécben S2.6-ban
+
+## S0.5 – Adatmodell és seed (2026-12-11)
+- Kész: teljes séma + init migráció, seed (17 kategória × 3 nyelv, 24 termék, 6 rendelés, admin), `pnpm db:migrate|db:seed|db:reset`, health DB-ellenőrzéssel, compose `migrate` szolgáltatás
+- Tesztek: 34 unit/integrációs (köztük DB-teszt a `shop_test` adatbázison), 10 e2e – zöld
+- Megnézhető: `pnpm db:seed` után az adatok; admin: admin@example.com / `SEED_ADMIN_PASSWORD` (alap: ChangeMe!2026 – élesben cserélni)
+- Nyitott: TODO(owner-decision) GPSR gyártó-adatok, eladó adatai, kabinméretek (placeholder légitársaságok) → Döntésre vár
+
+## S0.6 – Admin váz (2026-12-11)
+- Kész: admin belépés (jelszó + TOTP, kötelező 2FA-beállítás QR-kóddal és helyreállító kódokkal, zárolás, replay-védelem), Owner/Operator szerepkörök, admin keret (oldalsáv, felső sáv, HU/EN váltó), AuditLog
+- Tesztek: 51 unit, 6 admin e2e (+ a korábbiak) – zöld
+- Megnézhető: docs/progress/S0.6/ (admin-login, admin-dashboard, admin-section-stub); helyben: `.env`-ben `AUTH_SECRET` és `APP_ENCRYPTION_KEY` (`openssl rand -base64 32`), `pnpm db:seed`, belépés admin@example.com / ChangeMe!2026 → 2FA beállítás
+- Nyitott: az admin szekciók helyőrzők (saját szeletükben készülnek); globális admin keresés S1.13-ban
+
+## R0 – Alapok: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás**
+- Next.js 16 + TypeScript + Tailwind v4 váz, a téma a `design-tokens.json`-ból generálódik (`pnpm tokens`); egységes komponenskönyvtár (`/dev/ui`, élesben 404).
+- Háromnyelvű bolti keret (RO előtag nélkül, `/hu`, `/en`): fejléc, megamenü, mobilmenü, nyelvváltó, lábléc, cookie-banner váz. Fordítási kulcsteljesség és ș/ț-ellenőrzés tesztelve.
+- Teljes adatmodell (68 tábla, minden pénz egész szám), migrációk, seed (17 kategória × 3 nyelv, 24 termék, 6 rendelés, admin).
+- Admin váz: belépés jelszóval + kötelező TOTP 2FA (helyreállító kódok, zárolás), Owner/Operator szerepkör, HU/EN admin, AuditLog.
+- `GET /api/health` (DB-ellenőrzéssel), Dockerfile, docker-compose (postgres, migrate, app, worker, caddy), CI (lint, typecheck, test, e2e, staging-kapu).
+
+**Indítás helyben**
+1. `cp .env.example .env`, majd `AUTH_SECRET` és `APP_ENCRYPTION_KEY` kitöltése (`openssl rand -base64 32`), `DATABASE_URL` beállítása.
+2. `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev` (admin: `/admin`, admin@example.com / `SEED_ADMIN_PASSWORD`, alap: ChangeMe!2026 – első belépéskor 2FA-beállítás).
+3. Teljes stack: `docker compose up` (a `proxy` profil a Caddy-t is indítja éles doménnel). Telepítés: `scripts/deploy.sh` + CI `deploy-staging` job (`STAGING_*` titkok).
+
+**Döntésre vár** (részletek feljebb): márka/logó/domain, branch-stratégia (`main` vs. fejlesztői ág), staging szerver és titkok, GPSR gyártói adatok, eladó adatai, kabinméretek, GitHub App telepítése a push-hoz.
+
+## S1.1 – Kategóriaoldal (2026-12-11)
+- Kész: kategóriaoldal (`/genti/…`, HU/EN saját slugokkal): morzsamenü + BreadcrumbList JSON-LD, H1, „mai mult” leírás, alkategória-chipek, szűrők (ár-csúszka + mezők, szín-minták, anyag, márka, csak raktáron, kabinméret légitársaságonként), aktív szűrő-chipek, 6 rendezés, rács (variánsok egy kártyán), `?pagina=` linkek + „Încarcă mai multe”, üres állapot; a szűrők az URL-ben, szűrt lista `noindex` + kanonikus alap-URL, hreflang; a nyelvváltó a kategórián a másik nyelv slugjára visz; a menü már az adatbázisból jön
+- Tesztek: 105 unit/integrációs (köztük DB-lekérdezések a seeden), 28 e2e – zöld
+- Megnézhető: docs/progress/S1.1/ (category-genti, category-trolere, category-filtered, category-empty – 390/1440) – a PDF 8. oldalával egyezik
+- Nyitott: a kártyák linkje a `/p/…` termékoldalra S1.2-ben él; gyorsvásárlás gomb és kívánságlista-szív S1.5/S1.9-ben; a facet-darabszámok és az SQL-alapú rendezés (nagy katalógushoz) TODO; a „Nou/Stoc limitat” küszöb beállítása S1.14
+
+## S1.2 – Termékoldal (2026-12-11)
+- Kész: termékoldal `/p/{slug}` (nyelvenként saját slug, román tartalék): galéria (bélyegképek, hover-nagyítás, teljes képernyő, mobilon görgethető), ár + Omnibus „cel mai mic preț” + áfa-megjegyzés az áfa-mód szerint, szín/méret választó (külön URL, méret megtartása színváltáskor), készlet + várható kézbesítés, mennyiség, kabin-ellenőrző, lenyílók (Descriere, Specificații, Livrare și retur, GPSR, Recenzii), mobil ragadós sáv, kapcsolódó és utoljára megtekintett termékek, JSON-LD Product + BreadcrumbList, OG, hreflang, nyelvváltó a másik nyelv slugjára
+- Tesztek: 134 unit/integrációs (várható kézbesítés, Omnibus, variánsok, áfa, termék-betöltő a seeden), 38 e2e – zöld
+- Megnézhető: docs/progress/S1.2/ (product-suitcase[-hu], 390/1440) – a PDF 9. oldalával egyezik
+- Nyitott: „Adaugă în coș” és kívánságlista bekötése S1.5/S1.9; hűségpont-sor és mennyiségi kedvezmény táblázat S2.x; értékelések S2.7; ünnepnapok és az áfa-megjegyzés szövegei (EU_SME) beállításból TODO(owner-decision) S1.14
+
+## S1.3 – Főoldal (2026-12-11)
+- Kész: adatvezérelt főoldal (hero-carousel szünet/lapozás, kategóriacsempék, Noutăți, Promoții visszaszámlálóval, utazási útmutató légitársaság-szűrővel, USP-sáv), seed-elt blokkok és bannerek, ro/hu/en fordítás
+- Tesztek: 144 unit/integrációs (countdown, home-blocks új), 44 e2e (főoldal 6 új) – zöld
+- Megnézhető: docs/progress/S1.3/ (ro/hu/en, 390 és 1440 px)
+- Nyitott: hírlevél blokk az S2.6-ban jelenik meg
+
+## S1.4 – Keresés (2026-12-11)
+- Kész: azonnali keresési javaslatok a fejlécben (kategóriák + termékek, billentyűzetes combobox, 200 ms debounce), `/cautare?q=` találati oldal (relevancia/ár/újdonság/név rendezés, kategóriaszűrő-chipek, lapozás, noindex, üres állapot), ékezetfüggetlen SQL keresés (`unaccent`, szavankénti egyezés + `pg_trgm` elgépelés-tűrés), az aktuális nyelv mezői + román név mindig kereshető
+- Tesztek: 160 unit/DB (domain/search 10, DB keresés 6 új), 55 e2e (11 új) – zöld
+- Megnézhető: docs/progress/S1.4/ (ro/hu/en eredmények, üres állapot, javaslatpanel; 390 és 1440 px)
+- Nyitott: TODO(scale) az indexelés – most menet közbeni `unaccent` + `ILIKE`; néhány ezer terméknél tsvector/GIN index kell
+
+## S1.5 – Kosár (2026-12-11)
+- Kész: vendég-kosár adatbázisban, httpOnly süti-tokennel (frissítés után megmarad); hozzáadás a termékoldalról (összevonás, készletkorlát), `/cos` oldal (stepper, törlés, ingyenes szállítás sáv, összesítő áfa-megjegyzéssel, kedvezmény-megtakarítás, üres állapot, mobil ragadós sáv), fejléc-jelvény külön számláló sütiből (a layout statikus marad), készlethiány jelzése soronként
+- Tesztek: 175 unit/DB (domain/cart 10, DB kosár 5 új), 64 e2e (cart 9 új) – zöld
+- Megnézhető: docs/progress/S1.5/ (üres, ro/hu/en, termékoldal visszajelzéssel; 390 és 1440 px)
+- Nyitott: kupon + hűségpont (S2.x), „Mută la favorite” (S1.9), vendég→fiók kosár-összefésülés (S1.9), gyors hozzáadás a kártyán, régi vendégkosarak takarítása (worker, S1.18)
+
+## S1.6 – Pénztár utánvéttel (2026-12-11)
+- Kész: egyoldalas pénztár (kapcsolat, román cím 42 megyés legördülővel, +40 telefon-normalizálás, 6 jegyű irányítószám, szállítási mód, utánvét díjjal, kötelező ÁSZF/adatkezelési jelölő, opcionális hírlevél, egyértelmű fizetési kötelezettséget jelző gomb), tranzakciós rendelésleadás (ár/készlet/szállítás/áfa újraellenőrzés, pillanatképek, EPR-csomagolás, várható kézbesítés, idővonal), dupla beküldés ellen védett, visszaigazoló oldal; nincs céges/CUI mező
+- Tesztek: 198 unit/DB (romania, checkout, vatIncludedBani, DB rendelés 4 új), 70 e2e (checkout 6 új: ro/hu/en utánvétes rendelés, validáció, nincs céges mező) – zöld
+- Megnézhető: docs/progress/S1.6/ (pénztár ro/hu/en, visszaigazolás; 390 és 1440 px)
+- Nyitott: kártya (S1.7), e-mail (S1.8), fiókhoz kötés (S1.9), továbbítás (S1.15), hozzájárulás-napló (S1.16); a `/pagini/…` jogi oldalak S1.16-ban készülnek el
+
+## S1.7 – Kártyás fizetés (2026-12-11)
+- Kész: kártyás fizetés `PaymentProvider` adapteren át (Stripe Payment Element, RON egész baniban, idempotencia-kulcs rendelésenként; offline mock fejlesztéshez/e2e-hez, élesben mock nincs); a kártyás rendelés `AWAITING_PAYMENT`-ben jön létre, a visszaigazoló oldalon fizetési panel, sikertelen fizetés után újrapróbálható; `/api/webhooks/stripe` aláírás-ellenőrzéssel (hibás/hiányzó → 400), idempotens állapotváltás `PAID`/`CONFIRMED`; oldalbetöltéskori egyeztetés a webhook előtti visszatérésre
+- Tesztek: 220 unit/DB (payment domain 8, provider+aláírás 8, DB fizetés 6 új), 73 e2e (payment 3 új) – zöld
+- Megnézhető: docs/progress/S1.7/ (fizetési lépés 390 és 1440 px; a valódi Stripe Elements űrlap itt nem látható)
+- Nyitott: éles Stripe-kulcsok (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) az adminban/env-ben → Döntésre vár; a valódi Elements űrlap és a Stripe-hívások hálózat nélkül nem futtathatók, ezért csak adapter-szinten (fake klienssel) tesztelt; visszatérítés S1.13
+
+## S1.8 – Tranzakciós e-mailek (2026-12-11)
+- Kész: tranzakciós levelek (megerősítés, expediálva, lemondva) a vevő nyelvén ro/hu/en: tiszta HTML+szöveg sablon a tokenek színeivel (`src/domain/order-email.ts`), `EmailTransport` adapter (SMTP/nodemailer, offline mock nem éles módban), küldés + `OrderEvent` (EMAIL) naplózás, duplikáció-védelem, hiba nem akasztja meg a rendelést; utánvétnél leadáskor (`after()`), kártyánál a sikeres fizetés után megy a megerősítés (visszavonási tájékoztató + formular-de-retragere link benne)
+- Eltérés a SPEC-től: React Email helyett sima HTML-sablon (a csomag elavult/nem támogatott); az „expediálva” és „lemondva” levelet az admin (S1.13) hívja, az újrapróbálás a workerből S1.15-ben
+- Tesztek: 244 unit/DB (köztük sablon-snapshot 3 nyelven, esemény + duplikáció, hibás küldő), 73 e2e (utánvét ro/hu/en és kártya: tárgy és eseményszám) – zöld
+- Megnézhető: docs/progress/S1.8/ (email-ro-390/1440, email-hu-390 – a levél renderelt HTML-je)
+- Nyitott: TODO(owner-decision) feladó cím és SMTP-szolgáltató → Döntésre vár
+
+## S1.9 – Vásárlói fiók (2026-12-11)
+- Kész: vásárlói fiók – regisztráció (bcrypt, hozzájárulás-napló a látott szöveggel), belépés külön Auth.js példánnyal (saját süti és JWT-só: az admin-token nem érvényes vásárlóként), jelszó-visszaállítás (egyszeri, hash-elt, 1 órás link e-mailben; a válasz nem árulja el, létezik-e a cím), vendégkosár-összefésülés belépéskor; fiók oldalak (áttekintés, rendelések + részletek követési linkkel, címek, kedvencek, beállítások: név/telefon/nyelv/hírlevél), GDPR-adatletöltés (JSON) és törlési kérelem (+ `anonymizeCustomer`, admin használja majd), kedvenc-szív a termékoldalon és a kártyákon, „Mută la favorite” a kosárban, bejelentkezve előtöltött pénztár és a fiókhoz kötött rendelés
+- Tesztek: 267 unit/DB (domain, regisztráció, visszaállítás lejárata/egyszeri használata, kosár-összefésülés, címek, kedvencek, export, anonimizálás), 81 e2e – zöld (a teljes csomag) (regisztráció → cím → rendelés → megjelenik a fiókban; idegen rendelés 404; védett oldalak átirányítanak; visszaállítás; export)
+- Megnézhető: docs/progress/S1.9/ (login, register, account, orders, addresses, favorites, settings – ro 390/1440; login hu, register en)
+- Nyitott: TODO(owner-decision) a korábbi vendégrendelések fiókhoz kötése e-mail-megerősítés nélkül nem történik meg (csak a belépve leadott rendelések kötődnek); jelszócsere után a régi munkamenetek lejáratig érvényesek (JWT) – S1.18 előtt nézendő; a korlátozás az `x-forwarded-for`-ra épül → a Caddy-nek felül kell írnia (S1.18)
+
+## S1.10 – Admin termékek (2026-12-11)
+- Kész: admin termékek – lista (keresés név/SKU/márka szerint, állapot-, kategória-, készletszűrő, rendezés, lapozás), tömeges műveletek (állapot, ár ±% kerekítéssel, kategóriához adás), új/szerkesztő űrlap fülekkel (alapadatok + 3 nyelvű név/slug, leírás ro|hu|en, tulajdonságok és méretek, képek, ár + árrés-számoló, készlet, SEO, beszállító, GPSR + EPR csomagolás); mentés egy tranzakcióban, árváltozás → `PriceHistory`, minden írás az `AuditLog`-ba; képfeltöltés byte-ellenőrzéssel (jpg/png/webp, 5 MB, sorrend, ro alt, törlés) az `UPLOAD_DIR` alá, `/files/…` útvonalon kiszolgálva
+- Tesztek: 301 unit/DB (árrés 12, űrlap-validáció 11 + parser 3, admin üzenetek hu/en egyezése, DB: létrehozás, duplikált SKU/slug, ártörténet, lista, tömeges műveletek, képek), e2e: admin-products 2 új (operátor létrehoz → ro/hu/en boltban látszik, kép, hibás fájl, tömeges archiválás, anonim feltöltés 401) – zöld
+- Megnézhető: docs/progress/S1.10/ (lista, új termék, szerkesztés alapadatok/ár/képek – hu admin, 390 és 1440 px)
+- Nyitott: TODO(owner-decision) az árrés alapja (bruttó vagy nettó beszállítói ár; most bruttó, mert az eladó nem vonhat le áfát) → Döntésre vár; árfolyam/árrés/kerekítés beállítások az S1.14 adminban; kategória-/tulajdonságkezelés S1.12, CSV S1.11
+
+## S1.11 – Admin CSV import/export (2026-12-11)
+- Kész: admin CSV import/export – RFC 4180 értelmező/író (`,` `;` tab felismerés, BOM, sortörés és idézőjel cellában, képlet-injekció elleni `'` előtag exportnál, importnál visszafejtve), oszlop-leképezés (ismert fejlécek automatikusan, a többi legördülőből), próbafuttatás, SKU szerinti létrehozás/frissítés (üres cella nem ír felül), nyelvenkénti oszlopok (`name_ro|hu|en`, slug, leírás, SEO, GPSR), kategóriakulcsok `|`-val, csomagolás `anyag:gramm|…`; ugyanaz a validáció és mentési út, mint az űrlapnál; hibás sorok sorszámmal és okkal listázva, a jók mentve; export a lista szűrőivel + sablon (`/api/admin/products/export`)
+- Tesztek: 320 unit/DB (csv 7, import-leképezés 7, DB: 20 termékes fájl próbafuttatása és importja hibátlanul, részleges frissítés, 7 hibafajta sorszámmal, fájlszintű hibák, export→import körút), e2e: admin-product-import 2 új – zöld; teljes csomag: 85 e2e zöld
+- Megnézhető: docs/progress/S1.11/ (üres import oldal, leképezés + próbafuttatás eredménye hibás sorokkal – 390 és 1440 px)
+- Nyitott: az importnak most nincs képoszlopa és tulajdonság-oszlopa (S1.12 után, ha kell); az export termékenként egy lekérdezés (TODO(scale)); az `Új termék` kötelező mezői (márka, román név, ár) a fájlban is kötelezőek
+
+## S1.12 – Admin kategóriák és tulajdonságok (2026-12-11)
+- Kész: admin kategóriák – fa nézet (húzással: sor közepére = alkategória, széle = elé/mögé; nyilak, behúzás/kihúzás gombok billentyűzetről is), legfeljebb 3 szint, kör- és mélységellenőrzés, slug-egyediség testvérek között, 3 nyelvű név/slug/leírás/SEO, kép, aktív/menüben látszik, szűrő-attribútumkészlet (a bolt szűrői ebből jönnek), törlés védelme (alkategória vagy termék esetén tiltott); admin tulajdonságok – lista + szerkesztő (típus, nyelvenkénti név, opciók sorrenddel/színkóddal), típus zárolva használat közben, védett/használt tulajdonság nem törölhető; minden írás az `AuditLog`-ba
+- Tesztek: 340 unit/DB (kategória-űrlap 7, tulajdonság-űrlap 6, parser tesztek, DB 5 új: mentés/mozgatás/ciklus/törlés/opciók), e2e: admin-taxonomy 2 új (operátor tulajdonság → kategóriák → nyilak, behúzás, húzás, bolti szűrő, törlésvédelem; anonim tiltás) – zöld; account.spec hidratálási versenyhelyzetei megszüntetve (`e2e/support/hydration.ts` `clickUntil`, új tanulság az AGENTS.md-ben)
+- Megnézhető: docs/progress/S1.12/ (kategóriafa, új/szerkesztő kategória, tulajdonságok lista/szerkesztő – hu admin, 390 és 1440 px)
+- Nyitott: a kategóriafa nem tud egyszerre több elemet mozgatni; a kategória-törlés nem helyez át termékeket (előbb át kell tenni őket) – nincs döntésre váró kérdés
+
+## S1.13 – Admin rendelések (2026-12-11)
+- Kész: admin rendelések – állapotgép (SPEC 5.5; 11 állapot, tiltott átmenet nem írható, kártyás rendelés kifizetés nélkül nem igazolható/adható fel, feladáshoz követőszám kell, kézbesített/lezárt/feladott nem mondható le), lista (állapot-fülek számlálóval, keresés szám/név/e-mail/telefon/követőszám szerint, fizetési mód, dátum, rendezés, lapozás, CSV export), részletek idővonallal (állapotváltás, e-mail, fizetés, integráció), állapotváltás versenyhelyzet ellen védve (`updateMany where status = régi`), feladás követőszámmal → `order_shipped` e-mail, követőszám javítása újraküldéssel, lemondás → `order_cancelled`, belső megjegyzés, Stripe-visszatérítés az adapteren át (részleges is, idempotencia-kulccsal; teljes visszatérítés visszaküldés közben → `REFUNDED`), e-mail újraküldése; felső sáv globális keresője (rendelés, termék, vásárló – jogosultság szerint)
+- Tesztek: 500 unit/DB (állapotgép 137, lista-szűrők 6, követési adatok 4, Stripe refund 3, DB 10: teljes folyamat, tiltott átmenetek, verseny, követőszám, megjegyzés, kártya-visszatérítés, lista/CSV/keresés), e2e: admin-orders 2 új – zöld; teljes csomag 89 e2e zöld
+- Megnézhető: docs/progress/S1.13/ (rendeléslista, utánvétes és feladott kártyás rendelés részletei, keresés – hu admin, 390 és 1440 px)
+- Nyitott: továbbítás a beszállítónak (S1.15), számla (R3), visszaküldések (RMA) és vásárlói adatlap (S2.9), pontok/kupon visszavonása lemondáskor (S2.x); tömeges rendelésművelet nincs; a lemondás nem szakítja meg a függő Stripe-fizetést (a késői befizetés „visszatérítés szükséges” jelzést kap) – nincs döntésre váró kérdés
+
+## S1.14 – Admin beállítások (2026-12-11)
+- Kész: admin beállítások (6 fül, csak OWNER): bolt és eladó adatai, áfa-mód/kulcs és megjegyzések (csak új rendelésekre hat, a rendelés pillanatképet őriz), szállítási és fizetési módok (díj, ingyenes határ, utánvét-díj, napok, zárási idő, nyelvenkénti név; az utolsó engedélyezett mód nem kapcsolható ki), Stripe-kulcsok és SMTP titkosítva (a böngészőnek csak „beállítva” jelzés megy, törölhető), árrés/kerekítés/költségalap, árfolyam (BNR napi XML letöltés vagy kézi érték), ünnepnapok és „korlátozott készlet” küszöb, légitársasági kabinméretek CRUD; minden mentés auditnaplózott, a titkok `[secret]`-ként
+- Bekötve: fejléc/lábléc/e-mailek/breadcrumb márkanév és domain, ingyenes szállítási sáv, kézbesítési becslés ünnepnapokkal, e-mail és Stripe adapter (beállítás → környezeti változó → mock), BNR-árfolyam az árazásban
+- Tesztek: 533 unit/DB (settings-form 22, BNR 4, DB 7 új), e2e: admin-settings 1 új (szállítási díj, validáció, Stripe-titok nem kerül vissza, áfa-mód + audit) – zöld; teljes csomag 90 e2e zöld
+- Megnézhető: docs/progress/S1.14/ (6 fül, hu admin, 390 és 1440 px)
+- Nyitott: logó/favicon feltöltés még nincs (helyőrző); MNB-árfolyam nincs (BNR + kézi) – TODO(owner-decision) → Döntésre vár; napi BNR-frissítés a háttérfeladattal jön (S1.15)
+
+## S1.15 – Beszállítói továbbítás (2026-12-11)
+- Kész: beszállítói továbbítás – `SupplierAdapter` interfész (SPEC 6.1), ManualAdapter (rendelőlap CSV, letölthető a rendelés oldaláról) és EmailAdapter (levél + CSV melléklet a beszállítónak), idempotens továbbítás (feltételes `updateMany` zárolás + `CONFIRMED → FORWARDED` csak ha az állapot még az; dupla kattintás/két worker/közbeni lemondás nem küld kétszer), hibánál 5 próba 1 perc → 10 perc → 1 óra → 6 óra várakozással, utána „kézi beavatkozás kell” jelzés az irányítópulton és az Integrációk oldalon, „Újrapróbálás” gomb; CSV-s készletfrissítés (beszállítói SKU, tartalékként saját SKU; ismeretlen/hibás sorok jelentve); Integrációk oldal (csak Tulajdonos): mód, e-mail cím, automatikus továbbítás, kapcsolat tesztelése, futásnapló; a rendelés oldalán „Továbbítás a beszállítónak” + rendelőlap
+- Worker: **pg-boss helyett DB-alapú ütemező** (percenként: továbbítandó rendelések, ha az automatikus mód be van kapcsolva; napi BNR-frissítés) – nincs extra függőség, a sor a Postgres, a zárolás feltételes update, ezért kétszer futtatva is biztonságos; `pnpm build:worker` + indítás ellenőrizve
+- Tesztek: 554 unit/DB (supplier 14 új, DB 7 új: kézi/e-mail mód, 3 párhuzamos hívás = 1 levél, ütemezett újrapróbálás és leállás az 5. hibánál, kifizetetlen kártyás/lemondott rendelés, worker automata mód, kapcsolat mentése/teszt, készlet-CSV), e2e: admin-supplier 1 új – zöld; teljes csomag 91 e2e zöld
+- Megnézhető: docs/progress/S1.15/ (Integrációk, rendelés beszállító-panellel, irányítópult – hu admin, 390 és 1440 px)
+- Nyitott: TODO(owner-decision) a beszállítói összekötés végleges módja (Manual/E-mail kész; Feed és Shoprenter az R2-ben); a beszállítói visszaigazolás és a követőszám kézzel rögzítendő (állapotváltás a rendelés oldalán); PDF rendelőlap nincs (CSV) → Döntésre vár
+
+## S1.16 – Jogi minimum (2026-12-11)
+- Kész: háromnyelvű statikus oldalak (csak „[JOGÁSZ TÖLTI KI]” helyőrző; hu/en alján „a román változat az irányadó”), cookie-banner (csak szükséges / mind / beállítások kategóriánként, újranyitás a láblécből és a cookie-oldalról), Consent Mode v2 + GA4/Meta Pixel csak hozzájárulás után (azonosítók: Beállítások → Bolt), hozzájárulás-napló (cookie és pénztár: ÁSZF + adatkezelés + hírlevél), elállási nyilatkozat űrlap + letölthető minta (.txt), eladói adatok a láblécben és a kapcsolat oldalon
+- Tesztek: 13 unit (domain/legal), 6 DB, 3 e2e (legal.spec) – zöld; teljes unit/DB 573 zöld
+- Megnézhető: docs/progress/S1.16/
+- Nyitott: TODO(owner-decision) bolt kapcsolati e-mail az elállási értesítésekhez (CONTACT_EMAIL tartalék) → Döntésre vár; jogi szövegeket a jogász tölti ki
+
+## S1.17 – SEO (2026-12-11)
+- Kész: nyelvenkénti sitemap (`/sitemap.xml` index → `/sitemaps/{ro,hu,en}.xml`; ro mindent, hu/en csak a saját fordítással – név + leírás – rendelkező termékeket/kategóriákat/oldalakat sorolja, `xhtml:link` alternatívákkal és `lastmod`-dal), `robots.txt` (admin, api és a privát folyamatok mindhárom nyelven tiltva, sitemap-hivatkozással), hreflang `ro-RO`/`hu-RO`/`en`/`x-default` a főoldalon, kategóriákon, termékeken és statikus oldalakon (csak a létező nyelvek); nem lefordított hu/en oldal: canonical a románra + `noindex`; Open Graph (webhely, nyelv, cím, leírás, kép) mindenhol, Twitter-kártya, Organization + WebSite JSON-LD a főoldalon; a kosár/pénztár/fiók/keresés már `noindex` volt
+- Átirányítás-kezelő: `proxy.ts` a `Redirect` táblából (5 mp-es gyorsítótár, találatszámláló), admin `/admin/redirects` (lista, új, törlés; 301/302/307/308; foglalt útvonal, duplikáció, önmagára mutatás és hurok ellen védett; auditnaplózott; Operátor is használhatja)
+- Tesztek: 20 unit (seo) + 3 (paths), 2 DB, e2e: seo.spec 5 új (robots, sitemap-index + minden listázott oldal 200, hreflang/canonical/noindex a terméken, főoldal JSON-LD + kategória/oldal hreflang, admin átirányítás 301-gyel) – zöld; teljes csomag 99 e2e zöld; a generált XML `xmllint`-tel jól formált
+- Megnézhető: docs/progress/S1.17/ (admin átirányítások – 390 és 1440 px)
+- Nyitott: automatikus 301 slug-változáskor és a külső validátorok (Google Rich Results, hreflang-ellenőrző) élesben futtatandók; TODO(owner-decision) az átirányítás-kezelő csak kézi, nincs CSV-import → Döntésre vár
+
+## S1.18 – Élesítés (2026-12-11)
+- Kész: napi adatbázis-mentés (worker: `pg_dump -Fc` a `backups` kötetbe, `.partial` → átnevezés, 30 napos megőrzés, a legfrissebb mindig marad), admin Beállítások → Mentés (utolsó mentés ideje, fájlok, „Mentés most”, auditnaplózva), `scripts/restore.sh` + README „Mentés és visszaállítás”; éles konfiguráció: `pnpm check:env` (a `deploy.sh` futtatja; kötelező kulcsok, fejlesztői alapértékek tiltva), app-port csak `127.0.0.1`-en, Caddy felülírja az `X-Forwarded-For`-t + biztonsági fejlécek, Dockerfile `postgresql-client-16` (PGDG), README „Éles telepítés új VPS-re” és „Frissítés”
+- Teljesítmény/a11y: a cookie-banner szerveroldalon renderelődik (ő volt az LCP-elem), `inlineCss` (nincs render-blokkoló CSS); Lighthouse mobil (éles build, szimulált lassú 4G): teljesítmény főoldal 86, kategória 87, termék 86, kosár 88 (előtte 81/86/75), akadálymentesség 99–100, bevált gyakorlatok 96, SEO 92 (a kosár szándékosan `noindex`); axe (WCAG A/AA): 8 oldalon nincs kritikus/súlyos hiba (`e2e/a11y.spec.ts`)
+- Tesztek: 613 unit/DB (backup 9, env-check 6, DB: mentés → üres adatbázisba visszaállítás → adategyezés, hibás dump nem hagy `.partial`-t), e2e: admin-backup 1 + a11y 8 új – teljes csomag 108 e2e zöld
+- Megnézhető: docs/progress/S1.18/ (Mentés fül – 390 és 1440 px)
+- Nyitott: Docker nem érhető el ebben a környezetben, ezért az image build, a Caddy-konfiguráció és a `restore.sh` éles VPS-en még kipróbálandó (a mentés/visszaállítás logikája DB-teszttel igazolt); CSP-fejléc nincs (inline szkriptek miatt, R3 biztonsági kör); a mentések ugyanazon a gépen vannak → külső másolat kell (README) – nincs új döntésre váró kérdés
+
+## R1 – Eladható alap: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás**
+- **Bolt (RO előtag nélkül, `/hu`, `/en`, lefordított URL-ek):** főoldal admin-szerkeszthető blokkokkal, kategóriaoldal szűrőkkel/rendezéssel, termékoldal (galéria, variánsok, készlet, várható kézbesítés, kabinméret-ellenőrző, GPSR, JSON-LD), keresés javaslatokkal, kosár, pénztár (csak magánszemély; utánvét és Stripe-kártya), rendelés-visszaigazolás, vásárlói fiók (rendelések, címek, kívánságlista, GDPR-export/törlés).
+- **Admin (hu/en, kötelező 2FA, Tulajdonos/Operátor):** termékek (űrlap, CSV import/export), kategóriák és tulajdonságok, rendelések (állapotgép, követőszám, e-mailek, Stripe-visszatérítés), beállítások (bolt/eladó, áfa-mód, szállítás és fizetés, árazás/árfolyam, kabinméretek, e-mail, követőkódok, mentés), integrációk (beszállító: Kézi és E-mail adapter, idempotens továbbítás újrapróbálással, készlet-CSV), átirányítás-kezelő, audit-napló.
+- **Jogi minimum és SEO:** háromnyelvű statikus oldalak helyőrzőkkel (jogi szöveget a jogász tölti ki), cookie-banner + Consent Mode (követőkód csak hozzájárulással), hozzájárulás-napló, elállási űrlap; nyelvenkénti sitemap, robots, hreflang/canonical, Open Graph, 301-kezelő.
+- **Üzemeltetés:** Docker Compose (postgres, migrate, app, worker, Caddy HTTPS), napi mentés 30 napos megőrzéssel + visszaállítási útmutató, `pnpm check:env`, CI. Minőség: 613 unit/DB teszt, 108 e2e, Lighthouse mobil ≥ 85, axe kritikus hiba nélkül.
+
+**Indítás és telepítés** – részletesen a `README.md`-ben
+1. Helyben: `cp .env.example .env` (kulcsok: `openssl rand -base64 32`), `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev`, a háttérfeladatokhoz `pnpm worker`; admin: `/admin` (seed-admin, első belépéskor 2FA).
+2. Éles VPS: Docker telepítése → `git clone` → `.env` kitöltése (`DOMAIN`, `APP_URL`, kulcsok, `POSTGRES_PASSWORD`) → `./scripts/deploy.sh` (ellenőrzés, build, migráció, Caddy HTTPS) → első adatok: `SEED_FORCE=1 … pnpm db:seed` (csak üres adatbázison) → belépés, 2FA, eladói adatok, saját katalógus (CSV-import).
+3. Frissítés: `git pull && ./scripts/deploy.sh`. Mentés/visszaállítás: Admin → Beállítások → Mentés, `./scripts/restore.sh <fájl>`.
+
+**Döntésre vár** (részletek a lista elején): márka/logó/domain · ág-stratégia és GitHub App a pushhoz (a commitok helyben vannak, a push 403) · staging szerver · GPSR gyártói adatok, eladó adatai, kabinméretek · Stripe- és SMTP-adatok · utánvét díja, ingyenes szállítás küszöbe · árrés-alap · árfolyam-forrás (BNR/MNB) · ünnepnapok · beszállítói mód (Kézi/E-mail; Feed/Shoprenter az R2-ben) · jogi szövegek (jogász) és az elállási értesítések e-mail címe · éles indítás demo adatok nélkül · átirányítások kezelése (csak kézi).
+**Nem kipróbált itt:** Docker image build, Caddy és `restore.sh` éles VPS-en (a környezetben nincs Docker); valódi Stripe-hívások és SMTP (mock/fake klienssel tesztelt).
+
+## S2.1 – Akciók (2026-12-11)
+- Kész: időzített akciók (százalék vagy fix akciós ár; termék / kategória alkategóriákkal / variánscsoport célzás), olvasáskor érvényesülő ár (kezdés/vége magától), áthúzott régi ár + akciós jelvény + visszaszámláló a terméken, kártyákon, főoldalon, kosárban és a rendelés pillanatképében; az Omnibus „legalacsonyabb ár” az akciós ártörténetből számol; admin: Marketing → Akciók (lista állapottal, szerkesztő, törlés, napló)
+- Tesztek: 29 új unit (promotion, promotion-form), 4 új DB teszt (ár időablakban, kosár/rendelés ár, fix ár sosem emel, cél-validáció), 2 új e2e; teljes gate zöld
+- Megnézhető: docs/progress/S2.1/ (admin lista + űrlap, akciós termékoldal, kategória)
+- Nyitott: az ár szerinti szűrő/rendezés és a keresés még az alapárat használja (nem akciósat); a főoldali „Promoții” visszaszámláló a blokk kézi beállítása marad
+
+## S2.2 – Kuponok (2026-12-11)
+- Kész: kuponok (%, fix lej, ingyenes szállítás; minimum kosárérték, érvényesség, összes és vásárlónkénti limit, termék/kategória szűkítés, kombinálhatóság); kosárban kuponmező (alkalmaz/eltávolít, ok szerinti hibaüzenet, rate limit), összegző sor a kosárban és a pénztárban; a rendelés újraellenőrzi a kupont zárolt kuponsorral (limit verseny ellen), pillanatképet és `CouponRedemption`-t ment; lemondáskor a felhasználás visszajár; admin Marketing → Kuponok (lista használattal, szerkesztő, törlés csak használatlan kuponra)
+- Sorrend (`src/domain/pricing.ts`): akciós ár → mennyiségi → kupon → hűségpont → szállítás/utánvét, minden kedvezmény a maradék áruértékre plafonozva; az ingyenes szállítási küszöb a kupon utáni áruértéken számol
+- Kombinálhatóság: a nem kombinálható kupon csak teljes árú (nem akciós) sorokra érvényes, és mennyiségi kedvezmény mellett nem használható
+- Tesztek: 28 új unit (coupon, pricing, coupon-form, checkout), 10 új DB (kosár, indoklás, kombinálhatóság, rendelés pillanatkép, limitek, verseny, lemondás), 3 új e2e; teljes gate zöld
+- Megnézhető: docs/progress/S2.2/ (admin lista + űrlap, kosár kuponnal, elutasított kupon)
+- Nyitott: kártyás, fizetésre váró rendelés is lefoglalja a kupont (automatikus lejárat-lemondás még nincs); a mennyiségi kedvezmény és a hűségpont a `discountedTotals`-ban előkészített, az S2.3 / S2.5 köti be
+
+## S2.3 – Mennyiségi kedvezmény (2026-12-11)
+- Kész: kosárérték-alapú (mennyiségi) kedvezmény: a legmagasabb elért sáv %-a az egész áruértékre (akciós árak után); termékoldali sávtáblázat, kosárban „még X lej a következő sávig" jelzés + sor az összegzőben, pénztári összegző sor; a rendelés pillanatképet ment (`volumeDiscountBani`); admin Marketing → Mennyiségi kedvezmény (sávok táblázatként: hozzáadás, törlés, be/ki, naplózva)
+- Sorrend és kombináció: akciós ár → mennyiségi → kupon; a kupon a mennyiségi kedvezmény utáni értéken számol, a nem kombinálható kupon mennyiségi kedvezmény mellett tiltott; az ingyenes szállítási küszöb a kedvezmények utáni áruértéken dől el
+- Tesztek: 12 új unit (volume-discount, pricing), 5 új DB (mentés/validáció, következő sáv, sáv utáni összeg, kupon-kombináció, rendelés pillanatkép), 1 új e2e; teljes gate zöld
+- Megnézhető: docs/progress/S2.3/ (admin sávok, termékoldali táblázat, kosár kedvezménnyel)
+- Nyitott: a demo sávok (300/400/500 lej, 3/4/6%) kikapcsolva vannak a seedben, az adminban kapcsolhatók be; a % kijelzés tizedesvessző nélküli (3,5% → 3.5)
+
+## S2.4 – Főoldal-szerkesztő, bannerek, felső sáv (2026-12-11)
+- Kész: főoldali blokkok szerkesztője (hero, kategória csempék, újdonságok, akciók, utazási útmutató, előnyök sáv, hírlevél): típusonként séma-alapú űrlap, RO/HU/EN szövegek mezőnkénti román tartalékkal, láthatóság + időzítés, fel/le rendezés, új blokk/törlés; hero bannerek (kép feltöltés, időzítés, rendezés); felső sáv üzenetei (nyelvenként, időzítve, üres esetén a beépített sorok); mindegyik auditált
+- Tesztek: 16 új unit (űrlap-validáció, felső sáv), 8 DB teszt, 3 e2e – zöld (összesen 728 unit/DB)
+- Megnézhető: docs/progress/S2.4/ (admin lista, hero/USP szerkesztő, felső sáv, főoldal egyedi sávval)
+- Nyitott: a `newsletter` blokk megjelenítése az S2.6-ban (hírlevél); banner kép átméretezés nincs (feltöltött méret marad)
+
+## S2.5 – Hűségprogram (2026-12-11)
+- Kész: hűségprogram teljes életciklusa: gyűjtés (kifizetett összeg 2%-a, 1 pont = 0,10 lej, mind beállítható), függő → beváltható 14 nappal a kézbesítés után, beváltás a kosárban (max. a kosár 50%-a, minimum 100 pont; a rendelés zárolt számlán újra ellenőrzi), lejárat (12 hónap, FIFO), főkönyv, kézi korrekció indoklással, visszavonás lemondáskor, regisztrációs bónusz; termékoldali „Câștigi X puncte", fiókoldali egyenleg + történet, admin `/admin/loyalty` (beállítások, számlák, főkönyv, nyitott kötelezettség lejben); worker-feladat a felszabadításhoz és lejárathoz
+- Tesztek: 21 új unit (hűség-domain, űrlap, árazás), 11 DB (életciklus, verseny, lejárat, visszavonás, korrekció), 3 e2e – zöld
+- Megnézhető: docs/progress/S2.5/ (fiók pontok, kosár pontokkal, admin lista és számla)
+- Nyitott: a visszaküldés (RMA) általi pontvisszavonás az S2.9-ben kapcsolódik be (`reverseOrderPoints` kész); értékelési bónusz az S2.7-ben; születésnapi bónusz nincs (nincs születésnap-mező) → TODO(owner-decision); pontok pontos értékei (arány, érték, lejárat) → Döntésre vár
+
+## S2.6 – Hírlevél (2026-12-11)
+- Kész: dupla opt-in feliratkozás (lábléc + főoldali `newsletter` blokk, nyelvfüggő megerősítő/leiratkozó oldalak, sablonlevél 3 nyelven), HMAC-es egykattintásos leiratkozás, a fiók- és pénztári opt-in ugyanazt a folyamatot indítja; admin: lista, szűrés, CSV export (naplózva), elhagyott kosár késleltetés; worker: elhagyott kosár emlékeztető (csak aktív feliratkozó, kosaranként egyszer); szolgáltató-adapter interfész (jelenleg csak tárolás)
+- Tesztek: 14 új unit, 10 DB, 4 e2e – zöld
+- Megnézhető: docs/progress/S2.6/
+- Nyitott: TODO(owner-decision) emlékeztető késleltetése (24 óra) → Döntésre vár; a küldő cím/domain (SPF/DKIM) még nyitott; a konkrét hírlevél-szolgáltató (pl. Brevo) bekötése későbbi
+
+## S2.7 – Értékelések (2026-12-11)
+- Kész: igazolt vásárlói értékelés (aláírt link a kézbesített rendelés soráról, soronként egy; vendég is írhat), moderálás adminból (jóváhagyás/elutasítás/visszavonás, nyilvános válasz, naplózva), értékelés-kérő e-mail 7 nappal a kézbesítés után (worker, rendelésenként egyszer), bónuszpont az első jóváhagyáskor bejelentkezett vásárlónak, csillagok a kártyákon és a termékoldalon (a variánsok közös értékelése), `aggregateRating` JSON-LD, „Scrie o recenzie” link a fiók rendelésén, demó értékelések a seedben
+- Tesztek: 12 új unit, 7 DB, 3 e2e – zöld
+- Megnézhető: docs/progress/S2.7/
+- Nyitott: TODO(owner-decision) kérés késleltetése (7 nap) és bónusz (0 pont) → Döntésre vár; a „legjobb értékelés” rendezés még termékenként számol (a csoportos átlag később)
+
+## S2.8 – Termékfeedek (2026-12-11)
+- Kész: Google Merchant (XML), Meta (CSV) és compari.ro (XML) feed nyelvenként (`/api/feeds/<fájl>?lang=&token=`); akciós ár a normál mellett, készlet → elérhetőség, abszolút kép- és termékcímek, kategóriaút; hiányos termék (kép/leírás/márka nélkül) kimarad; hu/en csak a saját fordítással rendelkező terméket listázza; titkos, újragenerálható kulcs (állandó idejű összevetés, hibás kulcs/kikapcsolt feed = sima 404, noindex); `/admin/feeds`: címek, feedenkénti ki/be, utolsó lekérés, javítandó termékek, kulcs újragenerálása (naplózva, a kulcs nem kerül a naplóba)
+- Tesztek: 13 unit (kimenetek újraparszolva fast-xml-parserrel és parseCsv-vel), 5 DB, 3 e2e – zöld; teljes csomag 816 unit + teljes e2e zöld
+- Megnézhető: docs/progress/S2.8/
+- Nyitott: TODO(owner-decision) compari.ro elemnevek ellenőrzése a partneri specifikációval; GTIN a terméken még nincs (identifier_exists=no) → Döntésre vár
+
+## S2.9 – Admin vásárlók és visszaküldések (RMA) (2026-12-11)
+- Kész: vásárlók modul (`/admin/customers`: lista keresés/hírlevél/címke/törlési kérelem szűrővel, összes költés – a lemondott és fizetetlen rendelések nélkül, a visszatérítés levonásával –, pontegyenleg, hírlevél-állapot; adatlap rendelés-előzménnyel, címkék szerkesztése, GDPR export JSON-ban és anonimizálás: a hírlevél-sor és a név az értékelésen is törlődik, a rendelések a könyvelés miatt megmaradnak, a napló nem tartalmaz e-mail címet); visszaküldések (RMA: `/admin/returns`, igény rögzítése a kézbesített rendelés oldalán tételenként és darabra, igényelve → jóváhagyva → megérkezett → visszatérítve vagy elutasítva; kártyánál a fizetési adapteren át, utánvétnél kézi rögzítéssel; a rendelés „Visszaküldés folyamatban”, majd nyitott igény nélkül vissza „Kézbesítve”-re, teljes visszatérítésnél „Visszatérítve”); a hűségpontok a visszatérített rész arányában, teljes visszatérítésnél teljesen visszavonódnak (a megfizetett pontok vissza is járnak); minden lépés az idővonalon és a naplóban
+- Tesztek: 18 unit (állapotgép, mennyiségek, ellenőrzés, pontarány, költés, címkék, szűrők), 7 DB (kártyás lánc igény → visszatérítés mockkal → pontok visszavonva, részleges utánvét, versenyhelyzet, szűrők, vásárlói lista, GDPR), 3 e2e + 1 jogosultság – zöld; teljes csomag 841 unit + 134 e2e
+- Megnézhető: docs/progress/S2.9/
+- Nyitott: nincs vásárlói oldali visszaküldési űrlap és nincs e-mail a vásárlónak a visszaküldés állapotáról (az igényt az admin rögzíti) → TODO(owner-decision) Döntésre vár; a szállítási díj visszatérítése az operátor döntése (az összeg szerkeszthető)
+
+## R2 – Marketing és hűség: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás (az R1-hez képest)**
+- **Árak és kedvezmények:** időzített akciók (termék / kategória / variánscsoport, % vagy fix ár, jelvény, visszaszámláló, Omnibus-referenciaár az árelőzményből), kuponok (%, fix, ingyenes szállítás; minimum, limitek, szűkítés, kombinálhatóság), kosárérték-alapú mennyiségi kedvezmény; a rendelés minden kedvezményt pillanatképként ment.
+- **Tartalom és marketing:** főoldal-szerkesztő (hero, csempék, termékblokkok szabállyal, USP-sáv, hírlevél-blokk, ütemezés), felső sáv üzenetei, hírlevél dupla opt-innel + egykattintásos leiratkozással + elhagyott kosár emlékeztetővel (worker) + CSV export, termékfeedek (Google Merchant, Meta, compari.ro; nyelvenként, titkos újragenerálható kulccsal, hiánylistával).
+- **Hűség és visszajelzés:** hűségprogram (gyűjtés, függő → beváltható pont 14 nappal a kézbesítés után, beváltás a kosárban, lejárat, főkönyv, kézi korrekció), igazolt vásárlói értékelések moderálással, értékelés-kérő e-mail, csillagok és `aggregateRating` JSON-LD.
+- **Admin:** vásárlók modul (lista, adatlap, összes költés, pontegyenleg, címkék, GDPR export + anonimizálás), visszaküldések (RMA: igény → jóváhagyás → megérkezett → visszatérítés kártyán vagy utánvéten; a hűségpontok arányosan visszavonódnak; a rendelés állapota követi), mindez az idővonalon és az audit-naplóban.
+- **Minőség:** 841 unit/DB teszt, 134 e2e (zöld), minden szelethez képernyőképek a `docs/progress/S2.x/` alatt.
+
+**Indítás és telepítés**: változatlan az R1-hez képest (`README.md`); új: a worker (`pnpm worker`) most már az elhagyott kosár és az értékelés-kérő e-maileket is küldi, a `pnpm db:migrate` két új migrációt futtat (értékelések, hűség), a feedek a `/admin/feeds` oldalon kapott címeken érhetők el.
+
+**Új Döntésre vár tételek ebben a kiadásban** (részletek a lista végén): hűségprogram értékei · hírlevél: emlékeztető késleltetése, küldő domain (SPF/DKIM), szolgáltató (pl. Brevo) · értékelések: kérés késleltetése és bónusz · termékfeedek: compari.ro elemnevek ellenőrzése, vonalkód (GTIN) a terméken · visszaküldések: vásárlói űrlap és állapot-e-mail, szállítási díj visszatérítése.
+**Ismert, szándékosan későbbre hagyott:** kártyás, fizetésre váró rendelés addig foglalja a kupont/pontot, míg le nem mondják · az ár-szűrő/rendezés az alapárat használja akciónál is · a „legjobb értékelés” rendezés termékenként számol · a főoldali „Promoții” visszaszámláló kézi · születésnapi bónusz nincs · logó/favicon feltöltés, MNB árfolyam, CSP fejléc.
+**Nem kipróbált itt:** valódi Stripe-visszatérítés és SMTP/hírlevél-szolgáltató (mock/fake klienssel tesztelt), Docker/Caddy (nincs Docker a környezetben).
+
+## S3.1 – FeedAdapter (2026-12-11)
+- Kész: „CSV/XML feed” beszállítói mód (Integrációk → Beszállító): a feed címe (a címben lehet token) és az opcionális fejléc titkosítva tárolódik, mentés után csak a host látszik; formátum (CSV elválasztóval / XML elemútvonallal), cikkszám-, készlet- és ármező, nettó/bruttó ár, frissítési gyakoriság (min. 15 perc), „hiányzó termék készlete 0” kapcsoló; a worker percenként ellenőrzi, a futásnapló az ütemezés; „Szinkron most” gomb; a feedben szereplő, de nem párosított és a feedből hiányzó cikkszámok listája. A párosítás a beszállítói cikkszám, ennek hiányában a saját cikkszám; üres vagy hibás feed soha nem ír készletet. Védelmek: csak http(s), jelszó a címben tilos, élesben belső hálózati cím tilos (átirányításnál is), a fejléc idegen hostra nem megy át, 20 mp / 15 MB korlát.
+- Tesztek: 16 unit (feed-olvasó, URL-ellenőrzés), 5 unit (letöltő: átirányítás, fejléc, méret), 6 DB (mentés titkosítva, szinkron CSV/XML, listák, hiányzó = 0, hibás feed, intervallum), 1 e2e (helyi http szerverrel); teljes csomag 868 unit + 135 e2e
+- Megnézhető: docs/progress/S3.1/
+- Nyitott: az ár-szinkron csak a beszállítói forint árat frissíti, az eladási árat nem számolja újra → TODO(owner-decision) Döntésre vár; a hiányzó termékek nullázása alapból ki van kapcsolva
+
+## S3.2 – Shoprenter API adapter mock szerverrel (2026-12-11)
+- Kész: „Shoprenter API” beszállítói mód (Integrációk): bolt neve, client id/secret (titkosítva, mentés után nem látszik), webhook kulcs (generált, újragenerálható; a cím az owner-nek látszik), frissítési gyakoriság, készlet-/ármező és „feladva/törölve” állapotok konfigurálhatók. Adapter: token lekérés és lejárat előtti (2 perc) megújítás közös gyorsítótárból, kliensoldali 3 kérés/mp korlát (egyenletes elosztás, 5% ráhagyással), 429-nél Retry-After vagy exponenciális visszalépés (4 újrapróbálás), elutasított tokennél egyszeri megújítás; termék-, készlet- és árlekérés oldalanként; rendelés-továbbítás idempotensen (a saját rendelésszám a kulcs: a már létező rendelést nem hozza létre újra); állapot-visszacsatolás lekérdezéssel (10 perc) és webhookkal (`order_confirm`, `order_status_change`): a webhook csak „ez a rendelés változott” jelzés, az állapotot az API-ból kérjük le, így hamisított hívás nem tud rendelést feladottra állítani; a „feladva” csak követőszámmal számít, a rendelés rendszer-művelettel SHIPPED lesz és a vásárló e-mailt kap; a beszállítói törlés csak jelölés az idővonalon. Worker: készletszinkron + állapotlekérdezés (csak a Shoprenteren át továbbított rendelésekre).
+- Mock szerver: `tests/mocks/shoprenter/server.ts` (token lejárattal, 429-es korlát, XML válasz `Accept: application/json` nélkül, rendelések, hibainjektálás); minden teszt ezt használja.
+- Tesztek: 15 domain unit, 14 adapter unit (token, 429, ütemezés, továbbítás, webhook), 8 DB (mentés, teszt, szinkron, továbbítás→SHIPPED lekérdezéssel és webhookkal, törlés-jelölés, hibás beszállító újrapróbálás), 1 e2e – zöld; teljes csomag 905 unit/DB + 136 e2e
+- Megnézhető: docs/progress/S3.2/
+- Nyitott: a Shoprenter pontos mezőnevei (termék-, rendelés-, webhook-törzs, webhook-aláírás) élő bolt nélkül a dokumentációból vannak leképezve → `TODO(verify-shoprenter-field)` a `src/domain/shoprenter.ts`-ben; Zellia API kliens (client id/secret) → Döntésre vár
+
+## S3.3 – Számlázó adapter (2026-12-11)
+- Kész: „Számlázó” kártya az Integrációk oldalon (Kézi / Számlázz.hu / Billingo; API-kulcs titkosítva és írható-csak, számlablokk-azonosító / számlaszám-előtag, Kapcsolat tesztelése) és „Számla” panel a rendelés oldalán (Kiállítás, PDF letöltése, Küldés újra e-mailben, Sztornó; az operátor is használhatja, az integrációk beállítása owner-only). A számla a rendelés mentett adataiból készül (tételek, kedvezmény-, szállítási és utánvétdíj-sorok, soronkénti áfa úgy kerekítve, hogy az összeg a rendelés áfájával egyezzen; magyar–román megjegyzés az áfa-módhoz). A kiállítás idempotens: a rendelést előbb feltételes frissítéssel „lefoglaljuk”, így két párhuzamos kérés is csak egy számlát hoz létre; az 5 percnél régebbi (összeomlott) foglalás átvehető; hiba esetén a foglalás visszaáll és újra lehet próbálni. Siker után a vásárló a rendelés nyelvén e-mailt kap PDF melléklettel; minden lépés az idővonalon, az auditnaplóban és a futásnaplóban (kulcs nélkül). Kézi módban csak jelölés történik (nincs PDF, nincs e-mail).
+- Adapterek: `InvoicingAdapter` (testConnection, createInvoice, cancelInvoice, getPdf), `NoopAdapter`, `SzamlazzHuAdapter` (Agent XML, multipart), `BillingoAdapter` (v3 JSON), közös mock szerver (`tests/mocks/invoicing/server.ts`); a PDF-et a szolgáltatótól kérjük le igény szerint (`/api/admin/orders/[id]/invoice`).
+- Tesztek: 19 domain + 3 e-mail + 11 adapter unit, 8 DB (mentés/titkosítás, teszt, kiállítás + e-mail, párhuzamos kiállítás, sztornó, hibás szolgáltató és rossz kulcs, kézi mód, elavult foglalás), 1 e2e – zöld; teljes csomag 946 unit/DB + teljes e2e
+- Megnézhető: docs/progress/S3.3/
+- Nyitott: a szolgáltatók pontos mezőnevei élő fiók nélkül a dokumentációból vannak leképezve (`TODO(verify-szamlazz-field)`, `TODO(verify-billingo-field)`); automatikus kiállítás (pl. feladáskor) nincs, csak gombbal → Döntésre vár; magyar eladó RON-számlájának átváltása (MNB-árfolyam), OSS-kódok és a magyar áfa-megjegyzések szövege → könyvelő hagyja jóvá
+
+## S3.4 – Irányítópult (2026-12-11)
+- Kész: új Irányítópult. KPI-kártyák (ma, utolsó 7 nap, utolsó 30 nap, idén): bevétel, rendelésszám, átlagos kosárérték – az időszakok a bolt időzónájának (Europe/Bucharest) éjfélétől számítanak, óraátállításnál is; csak valódi eladás számít (nem fizetett, lemondott, teljesen visszatérített rendelés nem), a visszatérítés levonódik. 30 napos napi bevétel-oszlopdiagram (SVG, minden oszlopnak szöveges megfelelője). Teendők hivatkozással: új rendelés (24 óra), továbbításra váró, sikertelen továbbítás, sikertelen integrációs futás (24 óra), alacsony/elfogyott készlet, moderálásra váró értékelés; az operátor csak a számára elérhető területekre kap linket.
+- **Adózási határfigyelő** (csak owner): az idei, áfa és visszatérítés nélküli forgalom a 10 000 EUR (uniós távértékesítés), 395 000 RON (román SME), 100 000 EUR (uniós SME) és az átalányadós HUF határhoz képest; százalék tizedre lefelé kerekítve, 80%-tól sárga, 95%-tól piros (szöveggel is, nem csak színnel); az átváltás a beállított forrás (BNR vagy kézi) legfrissebb árfolyamával; árfolyam hiányában „nincs árfolyam” jelzés. A határok beállítások (Beállítások → Áfa → „Adózási határértékek”, auditnaplóval), az alapértékek a 2026-osak – nincs beégetve.
+- Tesztek: 16 domain unit (időszakok DST-nél, KPI, grafikon, százalék és színhatárok, űrlap), 3 DB (összesítés ismert adatokkal, határfigyelő százalék és szintek mentett határokkal, teendő-számlálók), 1 e2e (irányítópult + határérték mentése/ellenőrzése + operátor nézet); teljes csomag 965 unit/DB + teljes e2e
+- Megnézhető: docs/progress/S3.4/
+- Nyitott: a határfigyelő egy árfolyamot használ az egész évre és csak e bolt eladásait látja (más forrásból jövő uniós/magyar forgalmat nem) → `TODO(owner-decision)`, Döntésre vár
+
+## S3.5 – Riportok (2026-12-11)
+- Kész: Riportok oldal (`/admin/reports`, csak owner) hat füllel, hónap- vagy dátumtól–dátumig szűrővel (a bolt időzónájában, félig nyitott tartomány, óraátállításnál is helyes): **Értékesítés** (termékenként és kategóriánként: darab, rendelés, nettó bevétel; csak valódi eladás, a rendelés leadása szerint), **Árrés** (nettó eladás RON vs. a rendeléskor mentett beszállítói nettó HUF ár a jelenlegi árfolyammal átváltva; ismeretlen költségű darabok kimaradnak és jelezve vannak), **EPR csomagolás** (a hónapban feladott rendelések csomagolása anyagonként gramm és kg, egész gramm-számítással; a tétel rendeléskor mentett csomagolási pillanatképéből, ezért visszamenőleg is pontos; termékenkénti részletezés; figyelmeztetés a csomagolási adat nélküli darabokra), **Hűségpontok** (beváltható és függő pont, értékük a jelenlegi pontértéken = kötelezettség), **Kuponok** (használat, adott kedvezmény), **Adóhatár havonta** (havi és halmozott forgalom a négy határhoz képest).
+- CSV letöltés (`/api/admin/reports/[report]`, `;` elválasztó + BOM, angol fejlécek, képlet-védelem): értékesítés, kategóriák, árrés, EPR összesítő, EPR részletes, kuponok; owner-only, minden letöltés az auditnaplóban; hibás időszak 400, ismeretlen riport 404, belépés nélkül 401.
+- Tesztek: 17 domain unit (hónaphatárok, EPR ismert adathalmazon, értékesítés, árrés, kötelezettség, kuponok, havi forgalom), 7 DB (ismert adatokból EPR CSV: karton 1,350 kg / műanyag 0,075 kg csak a feladási hónapra, a lemondott és a következő havi rendelés kizárva; értékesítés, árrés, kupon, havi adóhatár, hűségkötelezettség, időszak-olvasás), 1 e2e (owner: EPR tábla + CSV, többi fül; operátor tiltva); teljes csomag 989 unit/DB + teljes e2e
+- Megnézhető: docs/progress/S3.5/
+- Nyitott: az árrés a mai árfolyammal számol (a rendelés napi árfolyamát nem mentjük) és a beszállítói nettó árat használja → `TODO(owner-decision)`, Döntésre vár; az EPR a feladás (SHIPPED) időpontját használja, a hivatalos bejelentés pontos szabályát (pl. kiszállítás vs. forgalomba hozatal, anyagkódok) a román képviselővel kell egyeztetni
+
+## S3.6 – Admin angolul és fordításkezelés (2026-12-11)
+- Kész: `/admin/translations` – hiányzó HU/EN fordítások típusonként (termék, kategória, tulajdonság + érték, oldal, e-mail-sablon, főoldali blokk, banner, hirdetménysáv, felső sáv, szállítás, fizetés, kupon, akció), „csak a hiányosak” szűrő, szerkesztő-hivatkozás; `TranslationProvider` interfész + Noop (gép fordítás gomb még nincs); az admin angolul teljes (kulcs-őr teszt + e2e végigjárás); javítva: új böngészőben (süti nélkül) a keret magyar maradt, miközben az oldalak angolok voltak
+- Tesztek: 7 + 2 + 2 unit, 4 DB, 2 e2e – zöld (teljes gate: 1004 teszt)
+- Megnézhető: docs/progress/S3.6/ (HU és EN, 390/1440 px)
+- Nyitott: TODO(owner-decision) – a statikus oldalak, e-mail-sablonok és a storefront-szövegek szerkesztője (SPEC 5.10) még nincs, ezért ezeknél „Nincs szerkesztő még” látszik → Döntésre vár
+
+## S3.7 – Végső minőségi kör (2026-12-11)
+- Kész: biztonsági átnézés OWASP Top 10 szerint (`docs/security-review.md`) + automatikus őrök (`src/security-guards.test.ts`: minden admin oldal, API-útvonal és szerver-akció védett, nincs `Unsafe` nyers SQL, `dangerouslySetInnerHTML` csak a két átnézett helyen, webhook-aláírások); a biztonsági fejléceket az app is küldi (nem csak a Caddy; részleges CSP: framing, base, form-action, object); `pnpm audit`: a `effect` (ReDoS, magas) javított verzióra rögzítve (`pnpm.overrides`), 0 ismert sérülékenység; axe (WCAG 2.1 A/AA) **bármilyen súlyú hiba nélkül** a bolt 12 oldalán (ro/hu/en) és az admin 12 oldalán (hu/en) – javítva: „label in name” (nyelvváltó, admin felhasználói menü), érvénytelen `aria-pressed`, címsor-sorrend (terméklista, termékoldal lenyílói)
+- Teljesítmény (Lighthouse mobil, éles build, szimulált lassú 4G + 4× CPU): akadálymentesség 100, bevált gyakorlatok 96, SEO 92 (a kosár szándékosan `noindex` → 63), CLS 0 (a nyelvajánló sáv a felső sáv fölé úszik, nem tolja le az oldalt – korábban 0,04), a latin-ext betűfájlok előtöltve; teljesítmény 84–91 (a mérés ingadozik, futásonként ±5): főoldal 90, kategória 85–90, termék 87–89, kosár 84–91; a megfigyelt (nem szimulált) LCP 0,15–0,65 s
+- Tesztek: 1012 unit/DB, teljes e2e (köztük új: `security`, `locale-suggestion`, kibővített `a11y`) – zöld
+- Megnézhető: `docs/security-review.md`; képernyőképek nem készültek (nincs új felület)
+- Nyitott: a teljesítmény-pontszám a 90-es küszöb körül ingadozik – a maradék a keretrendszer ~570 KB-os alap-JavaScriptje (React + Next), az alkalmazás kódja ~120 KB; további nyereség csak lusta betöltéssel (menü, süti-sáv) vagy statikus főoldallal érhető el → `TODO(owner-decision)`, Döntésre vár; teljes script-CSP nonce-okkal (tracking, Stripe) → Döntésre vár; a nagy verziófrissítések (TypeScript 7, ESLint 10, Prisma 8) szándékosan kimaradtak
+
+## R3 – Beszállítók, számlázás, riportok: kiadás-összefoglaló (2026-12-11)
+**Mit tud most az alkalmazás (az R2-höz képest)**
+- **Cserélhető beszállítói integráció:** „CSV/XML feed” adapter (formátum, oszlop-/elemleképezés, titkosított cím és fejléc, hiányzó termékek kezelése) és „Shoprenter API” adapter (token-kezelés, korlát, webhook kulccsal, rendelés-továbbítás és állapot-visszaírás), mindkettő mock szerverrel tesztelve; a futások naplója az Integrációk oldalon.
+- **Számlázás:** Billingo és Számlázz.hu adapter (+ Noop és kézi mód): vázlat a rendelésből (áfa-pillanatkép szerint), kiállítás, sztornó, PDF e-mailben, az állapot a rendelés oldalán és idővonalán; csak magánszemélyre, céges adat nincs.
+- **Irányítópult:** időszaki KPI-k, napi bevétel-grafikon, teendők, és (csak Tulajdonosnak) az **adóhatár-figyelő** (EU távoli értékesítés, román és EU KKV-határ, magyar átalányadó) 80%/95%-os figyelmeztetéssel, szerkeszthető határokkal.
+- **Riportok (Tulajdonos):** értékesítés termékenként/kategóriánként, árrés, **EPR csomagolás anyagonként (gramm/kg, CSV)**, hűségpont-kötelezettség, kuponhasználat, havi forgalom az adóhatárokhoz; minden CSV-letöltés az auditnaplóban.
+- **Fordítások:** az admin teljesen magyarul és angolul használható (kulcs-őr teszt + végigjárás), „Fordítások” nézet a hiányzó HU/EN fordításokról típusonként; `TranslationProvider` interfész (Noop), gépi fordítás gomb még nincs.
+- **Minőség és biztonság:** OWASP-átnézet + automatikus őrök, biztonsági fejlécek az appból, `pnpm audit` tiszta, axe hibamentes (bolt és admin), Lighthouse mobil: akadálymentesség 100, bevált gyakorlatok 96, SEO 92, CLS 0, teljesítmény ≈ 84–91. 1012 unit/DB teszt, teljes e2e zöld, minden szelethez képernyőképek a `docs/progress/S3.x/` alatt.
+
+**Indítás és telepítés**: változatlan (`README.md`): helyben `cp .env.example .env` → `pnpm install && pnpm db:migrate && pnpm db:seed && pnpm dev` (+ `pnpm worker`), admin: `/admin`; éles VPS-en `./scripts/deploy.sh` (ellenőrzés, build, migráció, Caddy HTTPS); frissítés `git pull && ./scripts/deploy.sh`. Új az R3-ban: `pnpm db:migrate` új migrációt futtat (a rendelés számla-dátumai), a számlázó és a beszállító kulcsai az admin Integrációk oldalán adhatók meg (titkosítva tárolódnak).
+
+**Új Döntésre vár tételek ebben a kiadásban** (részletek a lista végén): számlázó szolgáltató választása és automatikus kiállítás · HUF/RON átváltás a számlán, OSS-kódok, magyar áfa-megjegyzések, szolgáltatói mezőnevek ellenőrzése (`TODO(verify-…)`) · adóhatár-figyelő: egy kulcs, csak ez a bolt · árrés a mai árfolyammal · EPR-szabályok és anyagkategóriák egyeztetése a román képviselővel · tartalomszerkesztők (statikus oldal, e-mail-sablon, bolt-szövegek) · teljesítmény-küszöb és script-CSP.
+**Nem kipróbált itt:** valódi Billingo/Számlázz.hu/Shoprenter/Stripe/SMTP hívások (mock szerverrel tesztelve), Docker/Caddy és a Lighthouse éles VPS-en (a mérés helyi éles buildre, szimulált hálózattal készült).

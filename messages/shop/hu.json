@@ -1,0 +1,835 @@
+{
+  "meta": {
+    "title": "{brand} – táskák és utazási kellékek",
+    "description": "Táskák, bőröndök és hátizsákok 2–4 munkanapos szállítással egész Romániában."
+  },
+  "common": {
+    "close": "Bezárás",
+    "loading": "Betöltés…",
+    "seeAll": "Mind",
+    "skipToContent": "Ugrás a tartalomra"
+  },
+  "topbar": {
+    "freeShipping": "Ingyenes szállítás egész Romániában {threshold} lej felett",
+    "returns": "14 napos visszaküldés",
+    "region": "Közlemények"
+  },
+  "header": {
+    "menu": "Menü",
+    "closeMenu": "Menü bezárása",
+    "search": "Keresés",
+    "searchPlaceholder": "Táskát, bőröndöt keresek...",
+    "account": "Fiókom",
+    "wishlist": "Kívánságlista",
+    "cart": "Kosár",
+    "cartCount": "Kosár, {count, plural, one {# termék} other {# termék}}",
+    "home": "{brand} – főoldal",
+    "mobileMenuTitle": "Főmenü",
+    "suggestions": {
+      "label": "Keresési javaslatok",
+      "categories": "Kategóriák",
+      "products": "Termékek",
+      "all": "Összes találat: „{query}”",
+      "none": "Nincs találat: „{query}”",
+      "hint": "Írj be legalább 2 betűt"
+    }
+  },
+  "nav": {
+    "main": "Főnavigáció",
+    "bags": "Táskák",
+    "travel": "Utazás",
+    "promotions": "Akciók",
+    "toggleSubmenu": "{name} almenü megnyitása"
+  },
+  "menu": {
+    "seeAll": "Mind: {name}",
+    "featuredEyebrow": "Ősz–téli kollekció",
+    "featuredTitle": "Újdonságok a kollekcióban",
+    "deliveryAndReturns": "Szállítás és visszaküldés",
+    "language": "Nyelv"
+  },
+  "language": {
+    "label": "Nyelv",
+    "change": "Nyelv váltása",
+    "ro": "Română",
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "localeSuggestion": {
+    "hu": {
+      "text": "Magyarul is elérhető",
+      "action": "átváltás",
+      "dismiss": "Bezárás"
+    },
+    "en": {
+      "text": "Also available in English",
+      "action": "switch",
+      "dismiss": "Dismiss"
+    }
+  },
+  "footer": {
+    "tagline": "Táskák és utazási kellékek, közvetlenül hozzád szállítva.",
+    "shop": "Vásárlás",
+    "info": "Információk",
+    "contact": "Kapcsolat",
+    "links": {
+      "terms": "Általános szerződési feltételek",
+      "privacy": "Adatkezelési tájékoztató",
+      "cookies": "Cookie-szabályzat",
+      "delivery": "Szállítás és fizetés",
+      "returns": "Visszaküldés és visszatérítés",
+      "withdrawal": "Elállási nyilatkozat",
+      "contact": "Kapcsolat",
+      "about": "Rólunk"
+    },
+    "sellerPlaceholder": "[Eladó neve, címe]",
+    "taxIdPlaceholder": "[Adószám]",
+    "payments": "Biztonságos fizetés: bankkártya vagy utánvét",
+    "shipping": "Futárszolgálattal egész Romániában",
+    "anpc": "ANPC – Alternatív vitarendezés",
+    "copyright": "© {year} {brand}. Minden jog fenntartva.",
+    "taxIdLine": "Adószám: {value}",
+    "vatIdLine": "Közösségi adószám: {value}",
+    "exIdLine": "EX azonosító: {value}",
+    "cookieSettings": "Cookie-beállítások"
+  },
+  "cookie": {
+    "title": "Sütiket használunk",
+    "text": "A bolt működéséhez szükséges sütiket használunk. Hozzájárulásoddal statisztikai és marketing sütiket is.",
+    "acceptAll": "Mind elfogadom",
+    "necessaryOnly": "Csak a szükségesek",
+    "policy": "Cookie-szabályzat",
+    "settings": "Beállítások",
+    "save": "Választás mentése",
+    "necessary": "Szükséges",
+    "necessaryText": "A bolt működéséhez kellenek (kosár, fiók, biztonság). Mindig aktívak.",
+    "statistics": "Statisztika",
+    "statisticsText": "Összesítve megmutatják, hogyan használják a boltot.",
+    "marketing": "Marketing",
+    "marketingText": "A hirdetések mérésére és az ajánlatok személyre szabására szolgálnak.",
+    "reopen": "Cookie-beállítások"
+  },
+  "home": {
+    "slidesLabel": "Főbb bannerek",
+    "slideDot": "{n}. banner megjelenítése",
+    "pause": "Léptetés megállítása",
+    "play": "Léptetés indítása",
+    "tilesLabel": "Kategóriák",
+    "countdown": {
+      "caption": "Vége:",
+      "d": "{n} n",
+      "h": "{n} ó",
+      "m": "{n} p"
+    },
+    "travel": {
+      "allowed": "Engedélyezett méretek",
+      "bagType": "Poggyász típusa"
+    },
+    "uspLabel": "Előnyök"
+  },
+  "notFound": {
+    "title": "Az oldal nem található",
+    "text": "A cím nem létezik, vagy át lett helyezve.",
+    "cta": "Vissza a főoldalra"
+  },
+  "catalog": {
+    "productList": "Terméklista",
+    "breadcrumb": "Navigáció",
+    "home": "Főoldal",
+    "readMore": "bővebben",
+    "readLess": "kevesebb",
+    "subcategories": "Alkategóriák",
+    "allSubcategories": "Összes",
+    "productCount": "{count} termék",
+    "filters": {
+      "title": "Szűrők",
+      "open": "Szűrők",
+      "close": "Szűrők bezárása",
+      "show": "{count} termék megjelenítése",
+      "clear": "Szűrők törlése",
+      "removeFilter": "Szűrő eltávolítása: {name}",
+      "active": "Aktív szűrők",
+      "price": "Ár",
+      "priceMin": "Mettől",
+      "priceMax": "Meddig",
+      "priceUnit": "lej",
+      "priceRange": "Ártartomány",
+      "priceMinSlider": "Minimális ár",
+      "priceMaxSlider": "Maximális ár",
+      "brand": "Márka",
+      "availability": "Elérhetőség",
+      "inStockOnly": "Csak raktáron lévő termékek",
+      "inStock": "Raktáron",
+      "cabin": "Kabinbőrönd",
+      "cabinHint": "Csak azokat a bőröndöket mutatja, amelyek kabinbőrönd-méretben megfelelnek a választott légitársaságnak.",
+      "cabinAny": "Bármelyik légitársaság",
+      "cabinFits": "Megfelel: {airline}"
+    },
+    "sort": {
+      "label": "Rendezés",
+      "recommended": "Ajánlott",
+      "newest": "Legújabb",
+      "price-asc": "Ár szerint növekvő",
+      "price-desc": "Ár szerint csökkenő",
+      "name": "Név szerint A–Z",
+      "rating": "Legjobban értékelt"
+    },
+    "card": {
+      "discount": "-{percent}%",
+      "new": "Új",
+      "limitedStock": "Korlátozott készlet",
+      "wishlist": "Hozzáadás a kívánságlistához"
+    },
+    "pagination": {
+      "label": "Lapozás",
+      "previous": "Előző oldal",
+      "next": "Következő oldal",
+      "page": "{page}. oldal",
+      "currentPage": "{page}. oldal, jelenlegi oldal",
+      "loadMore": "Továbbiak betöltése",
+      "loading": "Betöltés…",
+      "showing": "{shown} / {total} termék látható"
+    },
+    "empty": {
+      "title": "Egy termék sem felel meg a szűrőknek.",
+      "text": "Próbálj meg néhány szűrőt eltávolítani, vagy nézd meg a népszerű termékeinket.",
+      "clear": "Szűrők törlése",
+      "popular": "Népszerű termékek"
+    },
+    "meta": {
+      "fallbackDescription": "{name} – vásárolj online, {brand}. Szállítás egész Romániában."
+    }
+  },
+  "product": {
+    "code": "Cikkszám: {sku}",
+    "color": "Szín",
+    "size": "Méret",
+    "colorValue": "Szín: {name}",
+    "sizeValue": "Méret: {name}",
+    "soldOutVariant": "{name} (elfogyott)",
+    "omnibus": "Az elmúlt 30 nap legalacsonyabb ára: {price}",
+    "vat": {
+      "exempt": "Az ár nem tartalmaz áfát – alanyi adómentes eladó (kisvállalkozói mentesség, Magyarország).",
+      "smeCrossBorder": "Az ár nem tartalmaz áfát – adómentes eladó (kisvállalkozói mentesség).",
+      "ossIncluded": "Az ár tartalmazza a {rate}% áfát."
+    },
+    "stock": {
+      "in": "Raktáron",
+      "low": "Korlátozott készlet",
+      "out": "Elfogyott",
+      "lowDetail": "mindössze {count} db"
+    },
+    "delivery": {
+      "range": "Várható kézbesítés: {from} – {to}",
+      "single": "Várható kézbesítés: {date}",
+      "unavailable": "Jelenleg nem elérhető. Nézz vissza hamarosan."
+    },
+    "quantity": {
+      "label": "Mennyiség",
+      "decrease": "Mennyiség csökkentése",
+      "increase": "Mennyiség növelése"
+    },
+    "addToCart": "Kosárba",
+    "soldOut": "Elfogyott",
+    "wishlist": "Hozzáadás a kívánságlistához",
+    "gallery": {
+      "label": "Termékgaléria",
+      "slide": "{n}. kép, összesen {total}",
+      "thumbnails": "Termékképek",
+      "showImage": "{n}. kép megjelenítése",
+      "zoom": "Kép nagyítása",
+      "close": "Bezárás",
+      "previous": "Előző kép",
+      "next": "Következő kép",
+      "fullscreen": "Nagyított kép"
+    },
+    "cabin": {
+      "title": "Elfér a kabinbőröndként?",
+      "yes": "Igen",
+      "no": "Nem",
+      "footnote": "A méretek tájékoztató jellegűek. Utazás előtt ellenőrizd a légitársaság aktuális szabályait."
+    },
+    "sections": {
+      "description": "Leírás",
+      "specs": "Specifikáció",
+      "shipping": "Szállítás és visszaküldés",
+      "safety": "Termékbiztonság",
+      "reviews": "Értékelések"
+    },
+    "shipping": {
+      "text": "Futárszolgálattal szállítunk egész Romániában. A csomag átvételétől számított 14 napig elállhatsz a vásárlástól.",
+      "deliveryLink": "Szállítás és fizetés",
+      "returnLink": "Visszaküldés és visszatérítés"
+    },
+    "safety": {
+      "manufacturer": "Gyártó",
+      "address": "Cím",
+      "email": "Elérhetőség",
+      "warnings": "Figyelmeztetések",
+      "missing": "[A gyártó adatai – kitöltendő]"
+    },
+    "related": "Hasonló termékek",
+    "recent": "Utoljára megtekintett",
+    "stickyLabel": "Gyors rendelés",
+    "cart": {
+      "added": "A terméket a kosárba tettük.",
+      "limited": "A készleten lévő legnagyobb mennyiséget tettük a kosárba.",
+      "error": "Nem sikerült a kosárba tenni a terméket. Próbáld újra.",
+      "view": "Kosár megtekintése"
+    },
+    "wishlistAdded": "Elmentve a kedvencek közé.",
+    "volume": {
+      "title": "Kosárérték szerinti kedvezmény",
+      "note": "A kosárban automatikusan érvényesül, az akciós árak után.",
+      "from": "{amount} feletti kosárnál"
+    },
+    "earnPoints": "{points} hűségpontot szerzel",
+    "reviewsLink": "{count} értékelés"
+  },
+  "search": {
+    "metaTitle": "Keresés: {query}",
+    "metaTitleEmpty": "Keresés",
+    "title": "Találatok: „{query}”",
+    "titleEmpty": "Keresés",
+    "promptText": "Írd be a keresőmezőbe, mit keresel: táska, bőrönd, hátizsák…",
+    "count": "{count, plural, one {# termék} other {# termék}}",
+    "categories": "Kategóriák",
+    "allCategories": "Összes",
+    "categoriesLabel": "Szűkítés kategóriával",
+    "sortLabel": "Rendezés",
+    "sort": {
+      "recommended": "Relevancia",
+      "newest": "Legújabb",
+      "price-asc": "Ár szerint növekvő",
+      "price-desc": "Ár szerint csökkenő",
+      "name": "Név A–Z"
+    },
+    "empty": {
+      "title": "Nincs találat erre: „{query}”",
+      "text": "Ellenőrizd a helyesírást, vagy próbálj általánosabb kifejezést, például „táska” vagy „bőrönd”.",
+      "popular": "Népszerű termékek",
+      "home": "Vissza a főoldalra"
+    }
+  },
+  "cart": {
+    "title": "Kosarad",
+    "titleCount": "Kosarad ({count})",
+    "metaTitle": "Kosarad",
+    "empty": {
+      "title": "A kosarad üres",
+      "text": "Fedezd fel az utazáshoz és a mindennapokra tervezett táskákat.",
+      "cta": "Termékek böngészése"
+    },
+    "line": {
+      "remove": "Törlés",
+      "removeLabel": "Törlés a kosárból: {name}",
+      "quantity": "Mennyiség: {name}",
+      "decrease": "Mennyiség csökkentése",
+      "increase": "Mennyiség növelése",
+      "each": "{price} / db",
+      "total": "Tétel összesen",
+      "moveToFavorites": "Áthelyezés a kedvencekbe"
+    },
+    "issue": {
+      "out_of_stock": "A termék elfogyott. A folytatáshoz töröld a kosárból.",
+      "quantity_reduced": "Már csak {count} darab van készleten."
+    },
+    "summary": {
+      "title": "Rendelés összegzése",
+      "subtotal": "Részösszeg",
+      "savings": "Megtakarításod: {amount}",
+      "shipping": "Szállítás",
+      "free": "Ingyenes",
+      "total": "Összesen",
+      "shippingCalculated": "{name}"
+    },
+    "freeShipping": {
+      "remaining": "Még {amount} és ingyenes a szállítás",
+      "reached": "Ingyenes a szállításod!"
+    },
+    "checkout": "Tovább a pénztárhoz",
+    "continue": "Vásárlás folytatása",
+    "blocked": "A folytatáshoz oldd meg a kosárban jelzett problémákat.",
+    "updating": "A kosár frissül…",
+    "stickyLabel": "Kosár összesen",
+    "coupon": {
+      "title": "Kuponkód",
+      "label": "Kuponkód",
+      "apply": "Beváltás",
+      "remove": "Kód eltávolítása",
+      "applied": "Kód alkalmazva: {code}",
+      "problem": "A(z) {code} kód már nem érvényes erre a kosárra.",
+      "summary": "Kupon {code}",
+      "freeShipping": "Ingyenes szállítás",
+      "reason": {
+        "not_found": "Ilyen kód nincs.",
+        "disabled": "A kód nem aktív.",
+        "not_started": "A kód még nem érvényes.",
+        "expired": "A kód lejárt.",
+        "min_cart": "A kosár minimális értéke {amount}.",
+        "limit_reached": "A kódot már túl sokszor használták.",
+        "customer_limit": "Ezt a kódot már a megengedett számú alkalommal használtad.",
+        "no_eligible": "A kód nem vonatkozik a kosárban lévő termékekre.",
+        "not_combinable": "A kód nem vonható össze akciós termékekkel vagy mennyiségi kedvezménnyel.",
+        "rate_limited": "Túl sok próbálkozás. Próbáld újra egy perc múlva.",
+        "empty": "Előbb tegyél termékeket a kosárba."
+      }
+    },
+    "volume": {
+      "summary": "Mennyiségi kedvezmény ({percent}%)",
+      "next": "Tegyél még {amount} értékben a kosárba, és {percent}% kedvezményt kapsz."
+    },
+    "points": {
+      "title": "Hűségpontok",
+      "label": "Felhasznált pontok",
+      "apply": "Felhasználom",
+      "remove": "Pontok nélkül",
+      "applied": "{points} pontot használsz fel (−{amount})",
+      "balance": "{points} hűségpontod van ({amount})",
+      "pending": "{points} pont függőben (a kézbesítés után 14 nappal használható)",
+      "earn": "Ezzel a rendeléssel {points} pontot szerzel.",
+      "range": "{min} és {max} pont között",
+      "notEnough": "Pontot {min} ponttól használhatsz fel, a kosár értékének korlátján belül.",
+      "summary": "Hűségpontok",
+      "guestEarn": "Ezzel a rendeléssel {points} hűségpontot szerzel.",
+      "guestLogin": "Jelentkezz be, hogy gyűjtsd és felhasználd őket.",
+      "reason": {
+        "below_minimum": "Legalább {min} pontot használhatsz fel.",
+        "above_maximum": "Ebben a kosárban legfeljebb {max} pontot használhatsz fel.",
+        "invalid": "Egész számú pontot adj meg.",
+        "not_signed_in": "Jelentkezz be a pontok felhasználásához.",
+        "empty": "Előbb tegyél termékeket a kosárba."
+      }
+    }
+  },
+  "checkout": {
+    "metaTitle": "Pénztár",
+    "title": "Rendelés véglegesítése",
+    "sections": {
+      "contact": "Kapcsolattartási adatok",
+      "address": "Szállítási cím",
+      "shipping": "Szállítási mód",
+      "payment": "Fizetési mód"
+    },
+    "fields": {
+      "firstName": "Keresztnév",
+      "lastName": "Vezetéknév",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "phoneHint": "Pl.: 0721 234 567 vagy +40 721 234 567",
+      "county": "Megye (Județ)",
+      "countyPlaceholder": "Válassz megyét",
+      "city": "Település",
+      "street": "Utca és házszám",
+      "details": "Épület / Lépcsőház / Lakás (nem kötelező)",
+      "postalCode": "Irányítószám",
+      "postalHint": "6 számjegy"
+    },
+    "errors": {
+      "required": "Töltsd ki ezt a mezőt.",
+      "invalid": "Ellenőrizd a megadott értéket.",
+      "too_long": "A szöveg túl hosszú.",
+      "terms": "A folytatáshoz el kell fogadnod az ÁSZF-et és az adatkezelési tájékoztatót."
+    },
+    "shippingEta": "{min}–{max} munkanap",
+    "shippingFree": "Ingyenes",
+    "payment": {
+      "COD": "Utánvét (fizetés átvételkor)",
+      "CARD": "Bankkártya",
+      "codFee": "Utánvétdíj: {amount}",
+      "codNote": "A csomag átvételekor fizetsz a futárnak."
+    },
+    "terms": "Elolvastam és elfogadom az <terms>Általános szerződési feltételeket</terms> és az <privacy>Adatkezelési tájékoztatót</privacy>.",
+    "newsletter": "Szeretnék ajánlatokat és híreket kapni e-mailben (nem kötelező).",
+    "submit": "Megrendelés fizetési kötelezettséggel",
+    "submitting": "Rendelés küldése…",
+    "summary": {
+      "title": "Rendelésed",
+      "codFee": "Utánvétdíj",
+      "quantity": "Mennyiség: {count}",
+      "edit": "Kosár módosítása",
+      "subtotalLabel": "Részösszeg",
+      "shippingLabel": "Szállítás",
+      "totalLabel": "Összesen",
+      "couponLabel": "Kupon {code}",
+      "couponFreeShipping": "Ingyenes szállítás",
+      "volumeLabel": "Mennyiségi kedvezmény",
+      "pointsLabel": "Hűségpontok"
+    },
+    "failures": {
+      "empty_cart": "A kosarad üres vagy lejárt.",
+      "cart_issues": "Néhány termék már nem érhető el a kiválasztott mennyiségben. Ellenőrizd a kosarat.",
+      "invalid_shipping": "A kiválasztott szállítási mód már nem érhető el.",
+      "invalid_payment": "A kiválasztott fizetési mód már nem érhető el.",
+      "conflict": "A rendelést már elküldtük, vagy a kosár megváltozott. Ellenőrizd a kosarat.",
+      "rate_limited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
+      "generic": "Nem sikerült leadni a rendelést. Próbáld újra.",
+      "coupon_invalid": "A kuponkód már nem érvényes erre a kosárra. Ellenőrizd a kosarat.",
+      "points_invalid": "A hűségpontok ebben az összegben már nem használhatók fel. Ellenőrizd a kosarat."
+    },
+    "errorSummary": "Ellenőrizd a megjelölt mezőket."
+  },
+  "confirmation": {
+    "metaTitle": "A rendelés leadva",
+    "title": "Köszönjük a rendelésedet!",
+    "orderNumber": "Rendelésszám: {number}",
+    "emailNote": "A visszaigazolást e-mailben küldjük a(z) {email} címre.",
+    "deliveryEta": "Várható kézbesítés legkésőbb: {date}",
+    "paymentCod": "Fizetés átvételkor: {amount}. A csomag átvételekor fizetsz a futárnak.",
+    "paymentCard": "Bankkártyával kifizetve.",
+    "paymentPending": "A fizetés megerősítésére várunk.",
+    "items": "Termékek",
+    "address": "Szállítási cím",
+    "totals": "Összegzés",
+    "subtotal": "Részösszeg",
+    "shipping": "Szállítás",
+    "codFee": "Utánvétdíj",
+    "total": "Összesen",
+    "free": "Ingyenes",
+    "quantity": "Mennyiség: {count}",
+    "withdrawalTitle": "Elállás és visszaküldés",
+    "withdrawalText": "Tudnivalók a visszaküldésről és az elállási nyilatkozat:",
+    "withdrawalForm": "Elállási nyilatkozat",
+    "returnsInfo": "Visszaküldés és visszatérítés",
+    "continue": "Vásárlás folytatása",
+    "notFound": "A rendelés nem található.",
+    "awaitingTitle": "Még egy lépés: fizesd ki a rendelést"
+  },
+  "payment": {
+    "title": "Fizetés bankkártyával",
+    "amount": "Fizetendő összeg: {amount}",
+    "pay": "Fizetés: {amount}",
+    "paying": "A fizetés feldolgozása…",
+    "failed": "A fizetés nem sikerült. Ellenőrizd a kártyaadatokat, vagy próbálj másik kártyát.",
+    "declined": "A kártyát elutasították. Próbálj másik kártyát.",
+    "unavailable": "A kártyás fizetés jelenleg nem érhető el. Kérjük, vedd fel velünk a kapcsolatot a rendelésszám megadásával.",
+    "mockNotice": "Teszt mód: valódi fizetés nem történik. Teszt kártya: 4242 4242 4242 4242 (sikeres) vagy 4000 0000 0000 0002 (elutasított).",
+    "cardNumber": "Kártyaszám (teszt)",
+    "secure": "A fizetést a Stripe dolgozza fel biztonságosan; a kártyaadatok nem jutnak el hozzánk."
+  },
+  "account": {
+    "metaTitle": "Fiókom",
+    "nav": {
+      "label": "Fiókom",
+      "overview": "Áttekintés",
+      "orders": "Rendelések",
+      "addresses": "Címek",
+      "favorites": "Kedvencek",
+      "settings": "Beállítások",
+      "logout": "Kijelentkezés",
+      "loyalty": "Hűségpontok"
+    },
+    "login": {
+      "metaTitle": "Belépés",
+      "title": "Belépés",
+      "email": "E-mail",
+      "password": "Jelszó",
+      "submit": "Belépés",
+      "submitting": "Ellenőrzés…",
+      "forgot": "Elfelejtetted a jelszavad?",
+      "noAccount": "Még nincs fiókod?",
+      "register": "Fiók létrehozása",
+      "guestNote": "Fiók nélkül is rendelhetsz.",
+      "errors": {
+        "invalid": "Hibás e-mail-cím vagy jelszó."
+      }
+    },
+    "register": {
+      "metaTitle": "Fiók létrehozása",
+      "title": "Fiók létrehozása",
+      "firstName": "Keresztnév",
+      "lastName": "Vezetéknév",
+      "email": "E-mail",
+      "password": "Jelszó",
+      "passwordHint": "Legalább 10 karakter.",
+      "terms": "Elolvastam és elfogadom az Általános szerződési feltételeket és az Adatkezelési tájékoztatót.",
+      "termsLabel": "Elolvastam és elfogadom az <terms>Általános szerződési feltételeket</terms> és az <privacy>Adatkezelési tájékoztatót</privacy>.",
+      "submit": "Fiók létrehozása",
+      "submitting": "Fiók létrehozása…",
+      "haveAccount": "Már van fiókod?",
+      "login": "Belépés",
+      "errors": {
+        "required": "Töltsd ki ezt a mezőt.",
+        "invalid": "Ellenőrizd a megadott értéket.",
+        "too_long": "A szöveg túl hosszú.",
+        "too_short": "A jelszó legalább 10 karakter legyen.",
+        "same_as_email": "A jelszó nem lehet az e-mail-cím.",
+        "termsAccepted": "A folytatáshoz el kell fogadnod a feltételeket és az adatkezelési tájékoztatót.",
+        "email_taken": "Ezzel az e-mail-címmel már van fiók. Lépj be, vagy állítsd vissza a jelszót.",
+        "rate_limited": "Túl sok próbálkozás. Próbáld újra később.",
+        "signin": "A fiók létrejött, de a belépés nem sikerült. Lépj be.",
+        "generic": "Nem sikerült létrehozni a fiókot. Próbáld újra."
+      },
+      "passwordTooLong": "A jelszó túl hosszú."
+    },
+    "forgot": {
+      "metaTitle": "Elfelejtett jelszó",
+      "title": "Elfelejtetted a jelszavad?",
+      "text": "Add meg a fiókod e-mail-címét, és küldünk egy linket az új jelszó megadásához.",
+      "email": "E-mail",
+      "submit": "Link küldése",
+      "done": "Ha van fiók ezzel az e-mail-címmel, elküldtük a teendőket. Nézd meg a levélszemét mappát is.",
+      "back": "Vissza a belépéshez"
+    },
+    "reset": {
+      "metaTitle": "Új jelszó",
+      "title": "Új jelszó megadása",
+      "password": "Új jelszó",
+      "submit": "Jelszó mentése",
+      "invalid": "A link már nem érvényes. Kérj újat.",
+      "requestNew": "Új link kérése",
+      "done": "A jelszavad megváltozott. Most már beléphetsz.",
+      "goLogin": "Belépés",
+      "errors": {
+        "too_short": "A jelszó legalább 10 karakter legyen.",
+        "too_long": "A jelszó túl hosszú.",
+        "same_as_email": "A jelszó nem lehet az e-mail-cím.",
+        "invalid_token": "A link már nem érvényes. Kérj újat."
+      }
+    },
+    "overview": {
+      "metaTitle": "Fiókom",
+      "title": "Fiókom",
+      "hello": "Szia {name}!",
+      "helloAnonymous": "Üdv újra!",
+      "lastOrders": "Legutóbbi rendelések",
+      "noOrders": "Még nem adtál le rendelést.",
+      "viewAll": "Összes rendelés",
+      "startShopping": "Termékek böngészése",
+      "shortcuts": "Gyors elérés"
+    },
+    "orders": {
+      "metaTitle": "Rendeléseim",
+      "title": "Rendeléseim",
+      "empty": "Még nem adtál le rendelést.",
+      "orderNumber": "{number}. számú rendelés",
+      "placedOn": "Leadva: {date}",
+      "total": "Összesen",
+      "view": "Részletek",
+      "track": "Csomagkövetés",
+      "moreItems": "+{count} termék",
+      "status": {
+        "NEW": "Új",
+        "AWAITING_PAYMENT": "Fizetésre vár",
+        "CONFIRMED": "Visszaigazolva",
+        "FORWARDED": "Előkészítés alatt",
+        "SUPPLIER_CONFIRMED": "Előkészítés alatt",
+        "SHIPPED": "Feladva",
+        "DELIVERED": "Kézbesítve",
+        "CLOSED": "Lezárva",
+        "CANCELLED": "Lemondva",
+        "RETURN_IN_PROGRESS": "Visszaküldés folyamatban",
+        "REFUNDED": "Visszatérítve"
+      }
+    },
+    "order": {
+      "metaTitle": "{number}. számú rendelés",
+      "title": "{number}. számú rendelés",
+      "back": "Vissza a rendelésekhez",
+      "status": "Állapot",
+      "payment": "Fizetés",
+      "carrier": "Futár",
+      "tracking": "Követési szám",
+      "trackLink": "Csomagkövetés",
+      "delivery": "Várható kézbesítés legkésőbb: {date}",
+      "withdrawal": "Elállási nyilatkozat"
+    },
+    "addresses": {
+      "metaTitle": "Címeim",
+      "title": "Címeim",
+      "empty": "Még nincs mentett címed.",
+      "add": "Új cím felvétele",
+      "edit": "Szerkesztés",
+      "delete": "Törlés",
+      "deleteConfirm": "Biztosan törlöd ezt a címet?",
+      "default": "Alapértelmezett",
+      "makeDefault": "Legyen ez az alapértelmezett cím",
+      "save": "Cím mentése",
+      "saving": "Mentés…",
+      "cancel": "Mégse",
+      "tooMany": "Legfeljebb 10 címet menthetsz.",
+      "saved": "A cím elmentve.",
+      "deleted": "A cím törölve.",
+      "generic": "Nem sikerült menteni a címet. Próbáld újra."
+    },
+    "favorites": {
+      "metaTitle": "Kedvencek",
+      "title": "Kedvencek",
+      "empty": "Még nincsenek kedvenceid. A termékeken a szívre kattintva mentheted ide őket.",
+      "browse": "Termékek böngészése",
+      "count": "{count} termék"
+    },
+    "favorite": {
+      "add": "Hozzáadás a kedvencekhez",
+      "remove": "Eltávolítás a kedvencek közül",
+      "added": "Elmentve a kedvencek közé.",
+      "removed": "Eltávolítva a kedvencek közül.",
+      "loginRequired": "Lépj be, hogy kedvencekbe menthesd a termékeket.",
+      "login": "Belépés",
+      "moveToFavorites": "Áthelyezés a kedvencekbe",
+      "moved": "A terméket a kedvencek közé tettük.",
+      "error": "Nem sikerült frissíteni a kedvenceket."
+    },
+    "settings": {
+      "metaTitle": "Fiókbeállítások",
+      "title": "Fiókbeállítások",
+      "profile": "Személyes adatok",
+      "email": "E-mail",
+      "emailHint": "Az e-mail-cím itt nem módosítható.",
+      "firstName": "Keresztnév",
+      "lastName": "Vezetéknév",
+      "phone": "Telefon (opcionális)",
+      "language": "Előnyben részesített nyelv",
+      "languages": {
+        "ro": "Română",
+        "hu": "Magyar",
+        "en": "English"
+      },
+      "newsletter": "Szeretnék ajánlatokat és híreket kapni e-mailben.",
+      "save": "Mentés",
+      "saving": "Mentés…",
+      "saved": "A módosítások elmentve.",
+      "generic": "Nem sikerült menteni a módosításokat.",
+      "privacy": "Adataid (GDPR)",
+      "privacyText": "Letöltheted a rólad tárolt összes adatot, vagy kérheted a fiókod törlését.",
+      "export": "Adatok letöltése (JSON)",
+      "deletion": "Fiók törlése",
+      "deletionText": "A törlési kérés után a fiókot anonimizáljuk. A már leadott rendeléseket a számviteli előírások miatt megőrizzük.",
+      "deletionRequest": "Fiók törlésének kérése",
+      "deletionRequested": "A fiók törlését {date} napon kérted. Megerősítés céljából felvesszük veled a kapcsolatot.",
+      "deletionCancel": "Kérés visszavonása"
+    },
+    "errors": {
+      "required": "Töltsd ki ezt a mezőt.",
+      "invalid": "Ellenőrizd a megadott értéket.",
+      "too_long": "A szöveg túl hosszú."
+    },
+    "logoutDone": "Kijelentkeztél.",
+    "loyalty": {
+      "metaTitle": "Hűségpontok",
+      "title": "Hűségpontok",
+      "disabled": "A hűségprogram jelenleg nem aktív.",
+      "intro": "A kifizetett összeg {percent}%-át pontban kapod vissza; egy pont értéke {value}. A pontok a kézbesítés után {days} nappal használhatók fel.",
+      "available": "Felhasználható pontok",
+      "pending": "Függő pontok",
+      "pendingHint": "A kézbesítés után {days} nappal válnak felhasználhatóvá",
+      "history": "Előzmények",
+      "empty": "Még nincs pontod. Minden rendelés után kapsz.",
+      "availableOn": "felhasználható: {date}",
+      "expiresOn": "érvényes: {date}",
+      "type": {
+        "EARN_PENDING": "Szerzett pontok",
+        "EARN_AVAILABLE": "Szerzett pontok",
+        "REDEEM": "Felhasznált pontok",
+        "EXPIRE": "Lejárt pontok",
+        "REVERT": "Visszavont pontok",
+        "ADJUST": "Korrekció"
+      },
+      "reason": {
+        "registration_bonus": "Regisztrációs bónusz",
+        "order_cancelled": "Lemondott rendelés",
+        "expired": "Lejárt pontok"
+      }
+    }
+  },
+  "pages": {
+    "romanianPrevails": "A román nyelvű változat az irányadó.",
+    "sellerTitle": "Az eladó adatai",
+    "name": "Eladó",
+    "address": "Cím",
+    "taxId": "Adószám",
+    "vatId": "Közösségi adószám",
+    "exId": "EX azonosító",
+    "contactEmail": "E-mail",
+    "contactPhone": "Telefon",
+    "notSet": "[kitöltendő]"
+  },
+  "withdrawal": {
+    "title": "Elállási szándék bejelentése",
+    "intro": "Add meg a rendelés adatait. Másolatot kapsz e-mailben, és jelentkezünk a további lépésekkel.",
+    "name": "Teljes név",
+    "email": "A rendeléskor megadott e-mail",
+    "orderNumber": "Rendelésszám",
+    "orderNumberHint": "A visszaigazoló e-mailben találod, például 1042.",
+    "items": "Termékek (nem kötelező)",
+    "itemsHint": "Ha üresen hagyod, a teljes rendelésre vonatkozik.",
+    "reason": "Indok (nem kötelező)",
+    "submit": "Küldés",
+    "submitting": "Küldés…",
+    "success": "Megkaptuk a bejelentésedet. Másolatot küldtünk e-mailben.",
+    "sendFailed": "A bejelentést most nem sikerült elküldeni. Próbáld újra, vagy írj a kapcsolati címre.",
+    "rateLimited": "Túl sok próbálkozás. Próbáld újra néhány perc múlva.",
+    "download": "Mintanyilatkozat letöltése (.txt)",
+    "sampleTitle": "Elállási nyilatkozat",
+    "errors": {
+      "required": "Kötelező mező.",
+      "invalid": "Érvénytelen érték.",
+      "too_long": "Túl hosszú szöveg."
+    }
+  },
+  "newsletter": {
+    "footerTitle": "Hírlevél",
+    "footerText": "Ajánlatok és újdonságok közvetlenül e-mailben.",
+    "label": "E-mail-címed",
+    "placeholder": "cimed@pelda.hu",
+    "submit": "Feliratkozom",
+    "notice": "Megerősítő levelet küldünk. Bármikor leiratkozhatsz.",
+    "success": "Nézd meg a postaládádat: elküldtük a megerősítő linket.",
+    "errors": {
+      "invalid": "Adj meg érvényes e-mail-címet.",
+      "rate_limited": "Túl sok próbálkozás. Próbáld újra később."
+    },
+    "confirm": {
+      "title": "Hírlevél-feliratkozás",
+      "ok": "Köszönjük! A feliratkozásodat megerősítettük.",
+      "invalid": "A link már nem érvényes.",
+      "expired": "A link lejárt. Kérjük, iratkozz fel újra.",
+      "home": "Vissza a webshopba"
+    },
+    "unsubscribe": {
+      "title": "Leiratkozás a hírlevélről",
+      "ok": "Leiratkoztál. Nem küldünk több levelet.",
+      "invalid": "A link nem érvényes.",
+      "home": "Vissza a webshopba"
+    }
+  },
+  "reviews": {
+    "title": "Értékelések",
+    "ratingLabel": "{average} az 5-ből, {count} értékelés",
+    "summary": "{count, plural, one {# értékelés} other {# értékelés}}",
+    "none": "Ehhez a termékhez még nincs értékelés.",
+    "verifiedNote": "Értékelést csak az írhat, aki megkapta a terméket.",
+    "shopReply": "A webshop válasza",
+    "starsLabel": "{count, plural, one {# csillag} other {# csillag}}",
+    "distribution": "{count} értékelés {stars} csillaggal",
+    "orderLink": "Értékelés írása",
+    "orderDone": "Értékelés elküldve",
+    "write": {
+      "metaTitle": "Értékelés írása",
+      "title": "Értékelés írása",
+      "intro": "Írd meg, hogyan vált be a termék.",
+      "rating": "Az értékelésed",
+      "ratingOption": "{count} az 5-ből",
+      "titleLabel": "Cím (nem kötelező)",
+      "body": "Az értékelésed",
+      "bodyHint": "Legalább 10 karakter.",
+      "name": "A neved",
+      "nameHint": "Csak a keresztneved és a vezetékneved kezdőbetűje jelenik meg.",
+      "submit": "Értékelés elküldése",
+      "success": "Köszönjük! Az értékelésed ellenőrzés után jelenik meg.",
+      "back": "Vissza a webshopba",
+      "errors": {
+        "rating": "Válassz 1 és 5 közötti értékelést.",
+        "required": "Kötelező mező.",
+        "too_short": "Túl rövid.",
+        "too_long": "Túl hosszú.",
+        "invalid": "Érvénytelen érték.",
+        "invalid_token": "A link nem érvényes.",
+        "not_delivered": "Értékelést a rendelés megérkezése után írhatsz.",
+        "already_reviewed": "Ehhez a termékhez már elküldtél értékelést.",
+        "no_product": "Ez a termék már nem értékelhető.",
+        "rate_limited": "Túl sok próbálkozás. Próbáld újra később."
+      }
+    }
+  }
+}

@@ -1,0 +1,1203 @@
+// Data model (SPEC chapter 7).
+// Money is ALWAYS an integer: RON in bani (1 RON = 100 bani), HUF in forints. Never floats.
+// Translatable fields live in `*Translation` tables keyed by (entityId, locale); Romanian is required, hu/en fall back to ro.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Locale {
+  ro
+  hu
+  en
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OutOfStockBehavior {
+  HIDE
+  SHOW_SOLD_OUT
+  PREORDER
+}
+
+enum AttributeType {
+  TEXT
+  NUMBER
+  SELECT
+  COLOR
+}
+
+enum OrderStatus {
+  NEW
+  AWAITING_PAYMENT
+  CONFIRMED
+  FORWARDED
+  SUPPLIER_CONFIRMED
+  SHIPPED
+  DELIVERED
+  CLOSED
+  CANCELLED
+  RETURN_IN_PROGRESS
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CARD
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  COD
+}
+
+enum VatMode {
+  HU_SUBJECT_EXEMPT
+  EU_SME_CROSS_BORDER
+  OSS_RO_21
+}
+
+enum OrderEventType {
+  STATUS_CHANGE
+  EMAIL
+  INTEGRATION
+  PAYMENT
+  NOTE
+  SYSTEM
+}
+
+enum AdminRole {
+  OWNER
+  OPERATOR
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_SHIPPING
+}
+
+enum PromotionType {
+  PERCENT
+  FIXED_PRICE
+}
+
+enum LoyaltyEntryType {
+  EARN_PENDING
+  EARN_AVAILABLE
+  REDEEM
+  EXPIRE
+  REVERT
+  ADJUST
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NewsletterStatus {
+  PENDING
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  RECEIVED
+  REFUNDED
+  REJECTED
+}
+
+enum IntegrationType {
+  SUPPLIER
+  INVOICING
+  NEWSLETTER
+  PAYMENT
+}
+
+enum RunStatus {
+  RUNNING
+  SUCCESS
+  ERROR
+}
+
+enum ConsentKind {
+  COOKIES_STATISTICS
+  COOKIES_MARKETING
+  TERMS
+  PRIVACY
+  NEWSLETTER
+}
+
+// ───────────────────────────── Catalog ─────────────────────────────
+
+model Supplier {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  name      String
+  email     String?
+  products  Product[]
+  createdAt DateTime  @default(now())
+}
+
+model VariantGroup {
+  id        String    @id @default(cuid())
+  /// Shared group code, e.g. PPB088. Each variant keeps its own URL, stock and SKU.
+  code      String    @unique
+  /// Variant axes in display order, e.g. ["color", "size"].
+  axes      String[]
+  products  Product[]
+  createdAt DateTime  @default(now())
+}
+
+model Product {
+  id                 String             @id @default(cuid())
+  sku                String             @unique
+  manufacturerSku    String?
+  brand              String
+  status             ProductStatus      @default(DRAFT)
+  variantGroupId     String?
+  variantGroup       VariantGroup?      @relation(fields: [variantGroupId], references: [id], onDelete: SetNull)
+
+  /// Selling price in bani (RON). Display price includes VAT only in OSS mode (order snapshots the mode).
+  priceBani          Int
+  compareAtPriceBani Int?
+  /// Per-product pricing overrides (global rules live in Setting).
+  marginPercentOverride    Int?
+  minMarginPercentOverride Int?
+
+  // Supplier / stock
+  supplierId         String?
+  supplier           Supplier?          @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  supplierSku        String?
+  supplierProductId  String?
+  supplierUrl        String?
+  supplierMappingOk  Boolean            @default(false)
+  /// Supplier prices in forints (HUF).
+  supplierPriceNetHuf   Int?
+  supplierPriceGrossHuf Int?
+  supplierStock      Int                @default(0)
+  supplierStockSyncedAt DateTime?
+  stockBuffer        Int                @default(0)
+  outOfStockBehavior OutOfStockBehavior @default(SHOW_SOLD_OUT)
+
+  // Specifications (first-class fields; also exposed as attributes in the admin)
+  heightCm           Float?
+  widthCm            Float?
+  depthCm            Float?
+  weightKg           Float?
+  volumeL            Float?
+
+  // GPSR (manufacturer / safety). Warnings are translated (ProductTranslation.gpsrWarnings).
+  gpsrManufacturerName    String?
+  gpsrManufacturerAddress String?
+  gpsrManufacturerEmail   String?
+
+  seoCanonical       String?
+  isNewUntil         DateTime?
+  publishedAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  translations       ProductTranslation[]
+  images             ProductImage[]
+  attributeValues    ProductAttributeValue[]
+  categories         ProductCategory[]
+  packaging          ProductPackaging[]
+  priceHistory       PriceHistory[]
+  reviews            Review[]
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
+  wishlistItems      WishlistItem[]
+  promotionTargets   PromotionTarget[]
+  couponTargets      CouponTarget[]
+
+  @@index([status])
+  @@index([variantGroupId])
+  @@index([supplierId, supplierSku])
+}
+
+model ProductTranslation {
+  id               String  @id @default(cuid())
+  productId        String
+  product          Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locale           Locale
+  name             String
+  slug             String
+  descriptionShort String?
+  descriptionLong  String?
+  seoTitle         String?
+  seoDescription   String?
+  gpsrWarnings     String?
+
+  @@unique([productId, locale])
+  @@unique([locale, slug])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Storage key or public URL path.
+  url       String
+  position  Int     @default(0)
+  isOgImage Boolean @default(false)
+  translations ProductImageTranslation[]
+
+  @@index([productId, position])
+}
+
+model ProductImageTranslation {
+  imageId String
+  image   ProductImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  locale  Locale
+  alt     String
+
+  @@id([imageId, locale])
+}
+
+/// Packaging material per piece, for the Romanian EPR report (grams).
+model ProductPackaging {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  material  String
+  grams     Int
+
+  @@index([productId])
+}
+
+model Attribute {
+  id         String        @id @default(cuid())
+  key        String        @unique
+  type       AttributeType
+  unit       String?
+  filterable Boolean       @default(false)
+  /// Used as a variant axis (color, size).
+  isVariantAxis Boolean    @default(false)
+  /// When set, the value comes from a Product column (dimensions, weightKg, volumeL).
+  productField String?
+  position   Int           @default(0)
+
+  translations AttributeTranslation[]
+  options      AttributeOption[]
+  values       ProductAttributeValue[]
+  categories   CategoryAttribute[]
+}
+
+model AttributeTranslation {
+  attributeId String
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  locale      Locale
+  name        String
+
+  @@id([attributeId, locale])
+}
+
+model AttributeOption {
+  id          String    @id @default(cuid())
+  attributeId String
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  key         String
+  /// Swatch color for COLOR attributes (data, not a design token).
+  colorHex    String?
+  position    Int       @default(0)
+
+  translations AttributeOptionTranslation[]
+  values       ProductAttributeValue[]
+
+  @@unique([attributeId, key])
+}
+
+model AttributeOptionTranslation {
+  optionId String
+  option   AttributeOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  locale   Locale
+  name     String
+
+  @@id([optionId, locale])
+}
+
+model ProductAttributeValue {
+  id          String           @id @default(cuid())
+  productId   String
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeId String
+  attribute   Attribute        @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  optionId    String?
+  option      AttributeOption? @relation(fields: [optionId], references: [id], onDelete: SetNull)
+  valueText   String?
+  valueNumber Float?
+
+  @@unique([productId, attributeId, optionId])
+  @@index([attributeId, optionId])
+}
+
+model Category {
+  id       String     @id @default(cuid())
+  /// Stable machine key (seed / integrations), e.g. "cabin-luggage".
+  key      String     @unique
+  parentId String?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+  position Int        @default(0)
+  imageUrl String?
+  showInMenu Boolean  @default(true)
+  enabled  Boolean    @default(true)
+  /// Where it maps on the supplier site (helps product assignment only).
+  sourcePath String?
+
+  translations CategoryTranslation[]
+  products     ProductCategory[]
+  attributes   CategoryAttribute[]
+  promotionTargets PromotionTarget[]
+  couponTargets    CouponTarget[]
+
+  @@index([parentId, position])
+}
+
+model CategoryTranslation {
+  id          String   @id @default(cuid())
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale      Locale
+  name        String
+  slug        String
+  description String?
+  seoTitle    String?
+  seoDescription String?
+
+  @@unique([categoryId, locale])
+  @@index([locale, slug])
+}
+
+model CategoryAttribute {
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  attributeId String
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  position    Int       @default(0)
+
+  @@id([categoryId, attributeId])
+}
+
+model ProductCategory {
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  isPrimary  Boolean  @default(false)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+}
+
+/// Price history for the "lowest price in the last 30 days" (Omnibus) display.
+model PriceHistory {
+  id                 String   @id @default(cuid())
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  priceBani          Int
+  compareAtPriceBani Int?
+  effectiveFrom      DateTime @default(now())
+  source             String   @default("manual")
+
+  @@index([productId, effectiveFrom])
+}
+
+// ───────────────────────────── Customers & cart ─────────────────────────────
+
+model Customer {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  passwordHash         String?
+  firstName            String?
+  lastName             String?
+  phone                String?
+  locale               Locale    @default(ro)
+  tags                 String[]
+  newsletterOptIn      Boolean   @default(false)
+  emailVerifiedAt      DateTime?
+  anonymizedAt         DateTime?
+  deletionRequestedAt  DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  addresses     Address[]
+  wishlist      Wishlist?
+  carts         Cart[]
+  orders        Order[]
+  loyalty       LoyaltyAccount?
+  reviews       Review[]
+  passwordResets PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  firstName   String
+  lastName    String
+  phone       String
+  county      String
+  city        String
+  street      String
+  /// Bloc / Scară / Apartament
+  details     String?
+  postalCode  String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([customerId])
+}
+
+model Wishlist {
+  id         String         @id @default(cuid())
+  customerId String         @unique
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items      WishlistItem[]
+}
+
+model WishlistItem {
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addedAt    DateTime @default(now())
+
+  @@id([wishlistId, productId])
+}
+
+model Cart {
+  id          String     @id @default(cuid())
+  /// Guest carts are identified by this cookie token.
+  token       String     @unique
+  customerId  String?
+  customer    Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  locale      Locale     @default(ro)
+  couponCode  String?
+  pointsToRedeem Int      @default(0)
+  abandonedEmailSentAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  items       CartItem[]
+
+  @@index([customerId])
+  @@index([updatedAt])
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+
+  @@unique([cartId, productId])
+}
+
+// ───────────────────────────── Orders ─────────────────────────────
+
+model Order {
+  id        String      @id @default(cuid())
+  /// Public, unguessable identifier used in URLs (/comanda/{publicId}/confirmare).
+  publicId  String      @unique
+  /// Human readable order number (starts at 1001).
+  number    Int         @unique @default(autoincrement())
+  status    OrderStatus @default(NEW)
+  customerId String?
+  customer  Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  locale    Locale      @default(ro)
+  currency  String      @default("RON")
+
+  email     String
+  phone     String
+
+  // Shipping address (the Romanian consumer). B2C only: there is intentionally no company/CUI field.
+  shipFirstName  String
+  shipLastName   String
+  shipCounty     String
+  shipCity       String
+  shipStreet     String
+  shipDetails    String?
+  shipPostalCode String
+  /// Billing individual; null means same as shipping.
+  billingFirstName String?
+  billingLastName  String?
+  billingCounty    String?
+  billingCity      String?
+  billingStreet    String?
+  billingPostalCode String?
+
+  // VAT snapshot (the mode and rate at the time of the order)
+  vatMode      VatMode
+  vatRateBps   Int      @default(0)
+  vatNote      String   @default("")
+  vatIncludedBani Int   @default(0)
+
+  // Totals in bani
+  subtotalBani        Int
+  promotionDiscountBani Int @default(0)
+  volumeDiscountBani  Int @default(0)
+  couponDiscountBani  Int @default(0)
+  pointsDiscountBani  Int @default(0)
+  shippingBani        Int @default(0)
+  codFeeBani          Int @default(0)
+  totalBani           Int
+  couponCode          String?
+
+  paymentMethod         PaymentMethod
+  paymentStatus         PaymentStatus @default(PENDING)
+  stripePaymentIntentId String?       @unique
+  refundedBani          Int           @default(0)
+
+  shippingMethodCode String
+  shippingMethodName String
+  expectedDeliveryDate DateTime?
+
+  pointsEarned   Int @default(0)
+  pointsRedeemed Int @default(0)
+
+  // Supplier forwarding
+  supplierExternalId  String?
+  supplierForwardedAt DateTime?
+  forwardAttempts     Int       @default(0)
+  forwardError        String?
+  /// Earliest time of the next forwarding attempt (null: now); set after a failed attempt (S1.15).
+  nextForwardAt       DateTime?
+  trackingNumber      String?
+  trackingUrl         String?
+  carrier             String?
+
+  // Invoice
+  invoiceId     String?
+  invoiceNumber String?
+  invoiceUrl    String?
+  invoiceIssuedAt    DateTime?
+  invoiceCancelledAt DateTime?
+  /// Number of the cancelling (storno) document, when the provider gives one.
+  invoiceCancelNumber String?
+
+  internalNote  String?
+  termsAcceptedAt DateTime
+  newsletterOptIn Boolean @default(false)
+  reviewRequestSentAt DateTime?
+
+  placedAt    DateTime  @default(now())
+  paidAt      DateTime?
+  shippedAt   DateTime?
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  items       OrderItem[]
+  events      OrderEvent[]
+  returns     ReturnRequest[]
+  redemptions CouponRedemption[]
+  loyaltyEntries LoyaltyLedgerEntry[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([email])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  /// Snapshots: name, SKU, image, prices, supplier cost and packaging at order time.
+  sku           String
+  supplierSku   String?
+  name          String
+  variantLabel  String?
+  imageUrl      String?
+  quantity      Int
+  unitPriceBani Int
+  unitCompareAtBani Int?
+  lineTotalBani Int
+  discountBani  Int      @default(0)
+  supplierPriceHuf Int?
+  packagingSnapshot Json @default("[]")
+
+  returnItems ReturnItem[]
+  reviews     Review[]
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderEvent {
+  id         String         @id @default(cuid())
+  orderId    String
+  order      Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type       OrderEventType
+  fromStatus OrderStatus?
+  toStatus   OrderStatus?
+  message    String
+  data       Json?
+  /// "system" | "admin" | "customer"
+  actorType  String         @default("system")
+  actorId    String?
+  createdAt  DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model ReturnRequest {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status     ReturnStatus @default(REQUESTED)
+  reason     String
+  note       String?
+  refundBani Int          @default(0)
+  refundedAt DateTime?
+  createdAt  DateTime     @default(now())
+  items      ReturnItem[]
+
+  @@index([orderId])
+}
+
+model ReturnItem {
+  id            String        @id @default(cuid())
+  returnId      String
+  returnRequest ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  orderItemId   String
+  orderItem     OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  quantity      Int
+}
+
+// ───────────────────────────── Marketing ─────────────────────────────
+
+model Coupon {
+  id               String     @id @default(cuid())
+  code             String     @unique
+  type             CouponType
+  /// Percent in basis points (10% = 1000) for PERCENT, bani for FIXED.
+  value            Int        @default(0)
+  minCartBani      Int        @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  maxRedemptions   Int?
+  maxPerCustomer   Int?
+  combinable       Boolean    @default(false)
+  enabled          Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+
+  translations CouponTranslation[]
+  targets      CouponTarget[]
+  redemptions  CouponRedemption[]
+}
+
+model CouponTranslation {
+  couponId    String
+  coupon      Coupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  locale      Locale
+  description String
+
+  @@id([couponId, locale])
+}
+
+model CouponTarget {
+  id         String    @id @default(cuid())
+  couponId   String
+  coupon     Coupon    @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  productId  String?
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+}
+
+model CouponRedemption {
+  id         String   @id @default(cuid())
+  couponId   String
+  coupon     Coupon   @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId String?
+  email      String
+  amountBani Int
+  createdAt  DateTime @default(now())
+
+  @@index([couponId])
+  @@index([couponId, email])
+}
+
+model Promotion {
+  id           String        @id @default(cuid())
+  type         PromotionType
+  /// Percent in basis points for PERCENT; bani for FIXED_PRICE (the sale price).
+  value        Int
+  startsAt     DateTime
+  endsAt       DateTime?
+  showCountdown Boolean      @default(true)
+  enabled      Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+
+  translations PromotionTranslation[]
+  targets      PromotionTarget[]
+}
+
+model PromotionTranslation {
+  promotionId String
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  locale      Locale
+  name        String
+  badgeText   String?
+
+  @@id([promotionId, locale])
+}
+
+model PromotionTarget {
+  id             String    @id @default(cuid())
+  promotionId    String
+  promotion      Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId     String?
+  category       Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  variantGroupCode String?
+}
+
+model VolumeDiscountTier {
+  id          String  @id @default(cuid())
+  minCartBani Int
+  /// Discount in basis points (3% = 300).
+  percentBps  Int
+  enabled     Boolean @default(true)
+}
+
+model LoyaltyAccount {
+  id         String   @id @default(cuid())
+  customerId String   @unique
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  entries    LoyaltyLedgerEntry[]
+}
+
+model LoyaltyLedgerEntry {
+  id          String           @id @default(cuid())
+  accountId   String
+  account     LoyaltyAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  type        LoyaltyEntryType
+  /// Signed points (redeem/expire/revert are negative).
+  points      Int
+  orderId     String?
+  order       Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  /// Pending earnings become redeemable at this time (delivery + 14 days).
+  availableAt DateTime?
+  expiresAt   DateTime?
+  reason      String?
+  adminUserId String?
+  createdAt   DateTime         @default(now())
+
+  @@index([accountId, createdAt])
+  @@index([orderId])
+}
+
+model Review {
+  id          String       @id @default(cuid())
+  productId   String
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId  String?
+  customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  /// A review is only allowed with a verified purchase.
+  orderItemId String?      @unique
+  orderItem   OrderItem?   @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  rating      Int
+  title       String?
+  body        String
+  locale      Locale       @default(ro)
+  authorName  String
+  status      ReviewStatus @default(PENDING)
+  reply       String?
+  /// Set when the loyalty bonus for this review was granted (once).
+  rewardedAt  DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([productId, status])
+}
+
+model NewsletterSubscriber {
+  id               String           @id @default(cuid())
+  email            String           @unique
+  status           NewsletterStatus @default(PENDING)
+  locale           Locale           @default(ro)
+  doubleOptInToken String?          @unique
+  consentAt        DateTime
+  confirmedAt      DateTime?
+  unsubscribedAt   DateTime?
+  source           String           @default("footer")
+  consentText      String?
+  createdAt        DateTime         @default(now())
+}
+
+model ConsentLog {
+  id        String      @id @default(cuid())
+  /// Visitor id, email or customer id.
+  subject   String
+  kind      ConsentKind
+  granted   Boolean
+  /// The exact text the visitor agreed to.
+  text      String
+  locale    Locale
+  createdAt DateTime    @default(now())
+
+  @@index([subject])
+}
+
+// ───────────────────────────── Content ─────────────────────────────
+
+model Page {
+  id        String   @id @default(cuid())
+  /// terms, privacy, cookies, delivery, returns, withdrawal, contact, about
+  key       String   @unique
+  published Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+  translations PageTranslation[]
+}
+
+model PageTranslation {
+  id             String  @id @default(cuid())
+  pageId         String
+  page           Page    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  locale         Locale
+  slug           String
+  title          String
+  body           String
+  seoTitle       String?
+  seoDescription String?
+
+  @@unique([pageId, locale])
+  @@unique([locale, slug])
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  updatedAt DateTime @updatedAt
+  translations EmailTemplateTranslation[]
+}
+
+model EmailTemplateTranslation {
+  templateId String
+  template   EmailTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  locale     Locale
+  subject    String
+  bodyHtml   String
+
+  @@id([templateId, locale])
+}
+
+model HomepageBlock {
+  id        String    @id @default(cuid())
+  /// hero | category_tiles | new_products | promotions | travel_guide | usp | newsletter
+  type      String
+  position  Int
+  /// Rule/config (e.g. product source, count).
+  config    Json      @default("{}")
+  startsAt  DateTime?
+  endsAt    DateTime?
+  enabled   Boolean   @default(true)
+  translations HomepageBlockTranslation[]
+  banners   Banner[]
+}
+
+model HomepageBlockTranslation {
+  blockId String
+  block   HomepageBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  locale  Locale
+  content Json          @default("{}")
+
+  @@id([blockId, locale])
+}
+
+model Banner {
+  id        String         @id @default(cuid())
+  blockId   String?
+  block     HomepageBlock? @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  imageUrl  String?
+  linkTo    String?
+  position  Int            @default(0)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  enabled   Boolean        @default(true)
+  translations BannerTranslation[]
+}
+
+model BannerTranslation {
+  bannerId String
+  banner   Banner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  locale   Locale
+  eyebrow  String?
+  title    String
+  text     String?
+  ctaLabel String?
+  imageAlt String?
+
+  @@id([bannerId, locale])
+}
+
+model AnnouncementBarMessage {
+  id        String    @id @default(cuid())
+  position  Int       @default(0)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  enabled   Boolean   @default(true)
+  translations AnnouncementBarMessageTranslation[]
+}
+
+model AnnouncementBarMessageTranslation {
+  messageId String
+  message   AnnouncementBarMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  locale    Locale
+  text      String
+
+  @@id([messageId, locale])
+}
+
+/// Admin override of a storefront/admin UI string (messages/*.json key).
+model MessageOverride {
+  app    String
+  locale Locale
+  key    String
+  value  String
+
+  @@id([app, locale, key])
+}
+
+// ───────────────────────────── Settings & integrations ─────────────────────────────
+
+model Setting {
+  key       String   @id
+  value     Json
+  /// true: `value` holds an AES-256-GCM ciphertext string.
+  encrypted Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model ExchangeRate {
+  id     String   @id @default(cuid())
+  date   DateTime @db.Date
+  /// e.g. "HUF_RON", "EUR_RON", "EUR_HUF"
+  pair   String
+  /// Units of the quote currency per unit of base (a ratio, not money).
+  rate   Float
+  source String
+
+  @@unique([date, pair, source])
+}
+
+model ShippingMethod {
+  id            String  @id @default(cuid())
+  code          String  @unique
+  priceBani     Int
+  freeOverBani  Int?
+  codFeeBani    Int     @default(0)
+  minDays       Int
+  maxDays       Int
+  /// Order cut-off time of day ("12:00"): orders after it ship the next working day.
+  cutoffTime    String  @default("12:00")
+  handlingDays  Int     @default(1)
+  enabled       Boolean @default(true)
+  position      Int     @default(0)
+  translations  ShippingMethodTranslation[]
+}
+
+model ShippingMethodTranslation {
+  methodId    String
+  method      ShippingMethod @relation(fields: [methodId], references: [id], onDelete: Cascade)
+  locale      Locale
+  name        String
+  description String?
+
+  @@id([methodId, locale])
+}
+
+model PaymentOption {
+  id        String        @id @default(cuid())
+  method    PaymentMethod @unique
+  feeBani   Int           @default(0)
+  enabled   Boolean       @default(true)
+  position  Int           @default(0)
+  translations PaymentOptionTranslation[]
+}
+
+model PaymentOptionTranslation {
+  optionId    String
+  option      PaymentOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  locale      Locale
+  name        String
+  description String?
+
+  @@id([optionId, locale])
+}
+
+model AirlineCabinSize {
+  id          String  @id @default(cuid())
+  airline     String
+  bagType     String
+  maxHeightCm Float
+  maxWidthCm  Float
+  maxDepthCm  Float
+  maxWeightKg Float?
+  position    Int     @default(0)
+  enabled     Boolean @default(true)
+}
+
+model Redirect {
+  id         String   @id @default(cuid())
+  fromPath   String   @unique
+  toPath     String
+  statusCode Int      @default(301)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model IntegrationConnection {
+  id                   String          @id @default(cuid())
+  type                 IntegrationType @unique
+  adapterId            String
+  /// AES-256-GCM ciphertext of the credentials JSON.
+  encryptedCredentials String?
+  config               Json            @default("{}")
+  enabled              Boolean         @default(false)
+  lastTestAt           DateTime?
+  lastTestOk           Boolean?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  runs                 IntegrationRun[]
+  logs                 IntegrationLog[]
+}
+
+model IntegrationRun {
+  id           String                @id @default(cuid())
+  connectionId String
+  connection   IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  job          String
+  status       RunStatus             @default(RUNNING)
+  startedAt    DateTime              @default(now())
+  finishedAt   DateTime?
+  stats        Json?
+  error        String?
+  logs         IntegrationLog[]
+
+  @@index([connectionId, startedAt])
+}
+
+model IntegrationLog {
+  id           String                @id @default(cuid())
+  connectionId String
+  connection   IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  runId        String?
+  run          IntegrationRun?       @relation(fields: [runId], references: [id], onDelete: SetNull)
+  level        String                @default("info")
+  message      String
+  data         Json?
+  createdAt    DateTime              @default(now())
+
+  @@index([connectionId, createdAt])
+}
+
+/// Idempotency for inbound webhooks (Stripe, supplier).
+model ProcessedWebhookEvent {
+  id          String   @id @default(cuid())
+  source      String
+  externalId  String
+  processedAt DateTime @default(now())
+
+  @@unique([source, externalId])
+}
+
+// ───────────────────────────── Admin ─────────────────────────────
+
+model AdminUser {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  name               String
+  passwordHash       String
+  role               AdminRole @default(OPERATOR)
+  locale             Locale    @default(hu)
+  /// AES-256-GCM ciphertext of the TOTP secret; null until 2FA enrolment.
+  totpSecretEncrypted String?
+  totpEnabledAt      DateTime?
+  recoveryCodeHashes String[]
+  /// Last accepted TOTP time step (rejects code replay).
+  lastTotpStep       Int?
+  active             Boolean   @default(true)
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  auditLogs          AuditLog[]
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String?
+  entityId    String?
+  /// State before/after, with secrets redacted.
+  before      Json?
+  after       Json?
+  ip          String?
+  createdAt   DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+/// One line of the announcement bar above the header (SPEC 5.7). Scheduled like banners.
+model TopbarMessage {
+  id        String    @id @default(cuid())
+  position  Int       @default(0)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  enabled   Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  translations TopbarMessageTranslation[]
+}
+
+model TopbarMessageTranslation {
+  messageId String
+  message   TopbarMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  locale    Locale
+  text      String
+
+  @@id([messageId, locale])
+}
