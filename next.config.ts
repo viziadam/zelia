@@ -34,7 +34,7 @@ const config: NextConfig = {
     authInterrupts: true,
     serverActions: { bodySizeLimit: '4mb' },
     // Tailwind CSS is small (~9 kB gzipped): inlined, it no longer blocks the first render (Lighthouse).
-    inlineCss: true,
+    inlineCss: false,
   },
 };
 

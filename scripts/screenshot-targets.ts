@@ -1014,3 +1014,27 @@ SCREENSHOT_TARGETS['S4.4'] = [
   { path: '/admin/reports?tab=cod&month=2032-05', name: 'admin-cod-reconciliation', auth: 'admin' },
   { path: '/admin/settings/shipping', name: 'admin-settings-shipping', auth: 'admin' },
 ];
+
+// ───────────── S4.5: performance (trimmed fonts, lazy desktop header parts, lazy mobile menu) ─────────────
+
+SCREENSHOT_TARGETS['S4.5'] = [
+  { path: '/', name: 'home-ro' },
+  { path: '/genti', name: 'category-ro' },
+  { path: '/p/geanta-de-umar-lina-piele-ecologica-negru-lina-neg', name: 'product-ro' },
+  {
+    path: '/cos',
+    name: 'cart-ro',
+    addProducts: ['/p/geanta-cosmetica-de-calatorie-negru-cosm1-neg'],
+  },
+  {
+    path: '/',
+    name: 'home-menu-open-ro',
+    steps: async (page) => {
+      const menu = page.getByRole('button', { name: 'Meniu', exact: true });
+      if (await menu.isVisible()) {
+        await menu.click();
+        await page.getByRole('dialog').waitFor();
+      }
+    },
+  },
+];
