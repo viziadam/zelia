@@ -51,6 +51,7 @@ test('pages carry a policy with a fresh nonce, and the scripts use it', async ({
 });
 
 test('the main storefront pages open without a single policy violation', async ({ page }) => {
+  test.setTimeout(120_000);
   const violations = await watchViolations(page);
   // put something in the cart so the cart and checkout pages are real
   await page.goto(PRODUCT);

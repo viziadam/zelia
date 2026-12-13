@@ -35,14 +35,7 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: not API routes, Next internals, files with an extension, and not prefetches (no HTML to protect).
-  matcher: [
-    {
-      source: '/((?!api|_next|_vercel|.*\\..*).*)',
-      missing: [
-        { type: 'header', key: 'next-router-prefetch' },
-        { type: 'header', key: 'purpose', value: 'prefetch' },
-      ],
-    },
-  ],
+  // Pages only (not API routes, Next internals, files with an extension). Prefetches must pass through too: the
+  // locale routing (`/` → `/ro`) has to run for them as well, or they never get an answer.
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
 };

@@ -73,7 +73,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.3 | Jogi kiegészítések | kész |
 | S4.4 | Szállítás a valós folyamathoz | kész |
 | S4.5 | Teljesítmény | kész |
-| S4.6 | Script-CSP nonce-okkal | folyamatban |
+| S4.6 | Script-CSP nonce-okkal | kész |
 | S4.7 | Élesítési útmutató | todo |
 
 

@@ -93,3 +93,19 @@ test('the owner signs in to the admin with password and 2FA', async ({ page }) =
     await deleteAdmin(owner.id);
   }
 });
+
+test('the production build serves the main pages with the script-CSP, no violation and no hanging requests (S4.6)', async ({
+  page,
+}) => {
+  // Only a production build prefetches links: this is where a proxy that skips them would hang.
+  const violations: string[] = [];
+  page.on('console', (m) => {
+    if (/content security policy/i.test(m.text())) violations.push(m.text());
+  });
+  for (const path of ['/', '/genti', BAG, '/cos', '/cautare?q=geanta', '/cont/autentificare']) {
+    const res = await page.goto(path);
+    expect(res?.headers()['content-security-policy'], path).toContain("'strict-dynamic'");
+    await page.waitForLoadState('networkidle', { timeout: 20_000 });
+  }
+  expect(violations).toEqual([]);
+});
