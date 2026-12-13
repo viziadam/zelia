@@ -76,6 +76,70 @@ jobs:
             test-results
           if-no-files-found: ignore
 
+  docker-smoke:
+    name: Docker images and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.ci.yml
+      APP_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      AUTH_SECRET: ci-only-auth-secret-not-for-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: '${{ env.PNPM_VERSION }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Write .env
+        run: |
+          cp .env.example .env
+          sed -i "s|^APP_ENCRYPTION_KEY=.*|APP_ENCRYPTION_KEY=${APP_ENCRYPTION_KEY}|" .env
+          sed -i "s|^AUTH_SECRET=.*|AUTH_SECRET=${AUTH_SECRET}|" .env
+      - name: Validate the compose files (including the Caddy profile)
+        run: $COMPOSE --profile proxy config -q
+      - name: Build the images
+        run: $COMPOSE build
+      - name: Migrate and seed the database
+        run: |
+          $COMPOSE run --rm migrate
+          $COMPOSE run --rm migrate pnpm db:seed
+      - name: Start app and worker
+        run: $COMPOSE up -d app worker
+      - name: Wait for /api/health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/health; then echo; exit 0; fi
+            sleep 3
+          done
+          echo "The app did not become healthy in time"
+          $COMPOSE ps
+          $COMPOSE logs --no-color --tail=200 app
+          exit 1
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Smoke test against the containers
+        run: pnpm test:smoke
+        env:
+          CI: 'true'
+          SMOKE_BASE_URL: http://localhost:3000
+          DATABASE_URL: postgresql://shop:shop@127.0.0.1:5432/shop
+      - name: The worker is still running
+        run: |
+          $COMPOSE ps --status running --services | grep -qx worker \
+            || { $COMPOSE logs --no-color --tail=200 worker; exit 1; }
+      - name: Container logs
+        if: failure()
+        run: $COMPOSE logs --no-color --tail=300
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-report
+          path: test-results-smoke
+          if-no-files-found: ignore
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down -v
+
   staging-secrets:
     name: Check staging secrets
     runs-on: ubuntu-latest
@@ -98,7 +162,7 @@ jobs:
 
   deploy-staging:
     name: Deploy to staging
-    needs: [quality, e2e-build, staging-secrets]
+    needs: [quality, e2e-build, docker-smoke, staging-secrets]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.staging-secrets.outputs.configured == 'true'
     runs-on: ubuntu-latest
     environment: staging
