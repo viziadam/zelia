@@ -64,6 +64,18 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S3.6 | Admin angolul és fordításkezelés | kész |
 | S3.7 | Végső minőségi kör | kész |
 
+## R4 – Élesítésre felkészítés
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S4.1 | Ellenőrzés és Docker-próba | todo |
+| S4.2 | Tartalomszerkesztők | todo |
+| S4.3 | Jogi kiegészítések | todo |
+| S4.4 | Szállítás a valós folyamathoz | todo |
+| S4.5 | Teljesítmény | todo |
+| S4.6 | Script-CSP nonce-okkal | todo |
+| S4.7 | Élesítési útmutató | todo |
+
 
 ## Szeletenkénti tervek
 
