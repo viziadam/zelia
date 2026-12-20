@@ -106,7 +106,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S7.1 | AI-adapter és költségkontroll | kész |
 | S7.2 | Márkahang, glosszárium, prompt-regiszter | kész |
-| S7.3 | Minőségkapu | todo |
+| S7.3 | Minőségkapu | kész |
 | S7.4 | Javaslatok-inbox | todo |
 | S7.5 | Claude-fordító | todo |
 
@@ -599,3 +599,8 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Server: `BrandVoice` and `EditFeedback` tables (additive migration); `src/server/ai/brand-voice.ts` (load/save, glossary in Setting `ai.glossary`, `recordEditFeedback`, `loadExamples`); `src/server/ai/prompt.ts` (`assemblePrefix` = system → voice → glossary → examples, `makeTask`) and the versioned prompt registry `src/server/ai/prompts/<task>.v<N>.ts` (+ index).
 - Admin: Brand voice page (editor per language, glossary, approved examples per channel, recent edit feedback), owner edits, operator views; link from the AI page.
 - Tests: unit for selector, rendering, parsing, edit detection and the byte-identical cached prefix across two requests; e2e: edit and save voice + glossary, banned phrases normalised, persists.
+
+- Domain `src/domain/growth/quality-checks.ts` (+ test per checker): field limits (Google title 60, meta 120-160, RSA 30/90, e-mail subject 60, preheader 100, IG 2200), ro diacritics (cedilla forbidden), banned phrases and AI cliches, price/percent claims against DB facts with the Omnibus 30-day reference, own-domain links and UTM, personal data, invented attributes (measures, materials, colours must be in the product facts), `decideGate` (scores < 4 => fix round => needs_changes), `fixFeedback`.
+- Server `src/server/ai/quality-gate.ts`: deterministic checkers, then the Haiku editor (registry prompt `quality_check` v1, structured scores 1-5), at most ONE fix round with the generating model (injected `rewrite`), still failing => `needs_changes` with the reasons; optional injected link probe (own domain only); no provider => deterministic only, editor marked skipped.
+- Tests: unit for every checker; gate with the mock provider: clean pass, deterministic fail then fixed, editor score < 4 then fixed, still bad => needs_changes, editor skipped when not connected, editor cost booked in AiJob.
+- No UI in this slice (callers come in S8.2/S9.x); admin shows the gate result later in the content factory.

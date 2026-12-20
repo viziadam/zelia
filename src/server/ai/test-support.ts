@@ -1,4 +1,25 @@
+import { DEFAULT_BATCH_DISCOUNT_PERCENT, DEFAULT_PRICES } from '@/domain/growth/ai-cost';
+import { createMockProvider } from './mock';
+import type { AiDeps } from './runner';
 import type { AiJobRow, AiJobStore, NewAiJob } from './store';
+
+/** Dependencies for tests of AI callers: mock provider, in-memory job store, the default prices and budget. */
+export function testDeps(provider = createMockProvider()): AiDeps & {
+  provider: ReturnType<typeof createMockProvider>;
+  store: ReturnType<typeof memoryStore>;
+} {
+  return {
+    store: memoryStore(),
+    provider,
+    settings: {
+      budgetMicro: 20_000_000,
+      batchDiscountPercent: DEFAULT_BATCH_DISCOUNT_PERCENT,
+      routes: {},
+      prices: DEFAULT_PRICES,
+    },
+    now: () => new Date('2026-12-10T10:00:00Z'),
+  };
+}
 
 /** In-memory job store for unit tests. */
 export function memoryStore(): AiJobStore & { rows: AiJobRow[] } {

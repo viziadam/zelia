@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { DEFAULT_BATCH_DISCOUNT_PERCENT, DEFAULT_PRICES } from '@/domain/growth/ai-cost';
 import { defaultVoice, parseBrandVoice } from '@/domain/growth/brand-voice';
-import { createMockProvider } from './mock';
 import { assemblePrefix, makeTask, type PromptContext } from './prompt';
 import type { PromptDef } from './prompts/types';
-import { runAiMany, type AiDeps } from './runner';
-import { memoryStore } from './test-support';
+import { runAiMany } from './runner';
+import { testDeps } from './test-support';
 
 const def: PromptDef<{ sku: string }, { title: string }> = {
   kind: 'meta',
@@ -54,22 +52,7 @@ describe('assemblePrefix', () => {
 });
 
 describe('cached prefix across requests', () => {
-  const deps = (
-    provider = createMockProvider(),
-  ): AiDeps & {
-    provider: ReturnType<typeof createMockProvider>;
-    store: ReturnType<typeof memoryStore>;
-  } => ({
-    store: memoryStore(),
-    provider,
-    settings: {
-      budgetMicro: 20_000_000,
-      batchDiscountPercent: DEFAULT_BATCH_DISCOUNT_PERCENT,
-      routes: {},
-      prices: DEFAULT_PRICES,
-    },
-    now: () => new Date('2026-12-10T10:00:00Z'),
-  });
+  const deps = testDeps;
 
   it('is byte-identical between two requests of the task, only the item part differs', async () => {
     const d = deps();

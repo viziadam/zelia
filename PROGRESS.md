@@ -523,3 +523,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 36 új unit (hangleírás, szószedet-űrlap, példaválasztás, regiszter, prefix-stabilitás és cache-olvasás a második híváson), 1 e2e – zöld
 - Megnézhető: docs/progress/S7.2/
 - Nyitott: TODO(owner-decision) román megszólítás ("tu") és a márkahang-alapértékek jóváhagyása → Döntésre vár; a szószedet egy közös Setting (nem nyelvenkénti sor)
+
+## S7.3 – Quality gate (2026-12-20)
+- Kész: minőségkapu két lépésben: determinisztikus ellenőrzők (mezőnkénti karakterkorlát, román cedillás diakritika tiltása, tiltott kifejezések és AI-közhelyek, ár- és százalékállítások a DB-tényekkel és az Omnibus 30 napos referenciaárral, saját domain + UTM + élő link, személyes adat, kitalált méret/anyag/szín), majd a Haiku-szerkesztő (`quality_check` v1, 1–5 pont négy szempontra); legfeljebb egy javító kör a generáló modellel, utána `needs_changes` okokkal
+- Tesztek: 45 új unit (minden ellenőrzőre, a kapu folyamatára mock AI-val: átmegy / javítással átmegy / bukik / nincs szerkesztő / elfogyott keret), 0 valós hívás – zöld
+- Megnézhető: kód + tesztek (nincs felület: az eredményt a S8.2/S9.x hívja és jeleníti meg), docs/progress/ nem releváns
+- Nyitott: a nem élő link ellenőrzését a hívó adja át (`probeLink`), az éles `probeOwnLink` csak saját domainre HEAD-et küld
