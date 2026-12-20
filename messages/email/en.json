@@ -7,7 +7,8 @@
     "newsletter_confirm": "Confirm your newsletter subscription",
     "abandoned_cart": "You left items in your cart",
     "review_request": "How was your order? Write a review",
-    "invoice": "The invoice for your order no. {number}"
+    "invoice": "The invoice for your order no. {number}",
+    "withdrawal_received": "We received your withdrawal – order no. {number}"
   },
   "preheader": {
     "order_confirmation": "Thank you for your order! Here are the details.",
@@ -17,7 +18,8 @@
     "newsletter_confirm": "One click and you are subscribed.",
     "abandoned_cart": "Your cart is waiting.",
     "review_request": "Your opinion helps other customers.",
-    "invoice": "The invoice is attached to this message."
+    "invoice": "The invoice is attached to this message.",
+    "withdrawal_received": "We confirm receipt and tell you how to send the parcel back."
   },
   "greeting": "Hello {name},",
   "confirmation": {
@@ -87,5 +89,15 @@
     "introNoPdf": "Thank you for your order! The invoice for order no. {number} has been issued.",
     "numberLabel": "Invoice number"
   },
-  "footerInvoice": "You are receiving this message because you ordered from {brand}."
+  "footerInvoice": "You are receiving this message because you ordered from {brand}.",
+  "withdrawal_received": {
+    "intro": "We received your withdrawal from the contract for order no. {number}. This e-mail confirms receipt.",
+    "deadline": "Send the products back within 14 days of the day you told us you are withdrawing.",
+    "addressTitle": "Return address",
+    "instructionsTitle": "How to return the parcel",
+    "instructionsDefault": "Pack the products in the original packaging and hand them to the courier (GLS) for the address above. Keep the proof of dispatch.",
+    "costCustomer": "You bear the direct cost of returning the products.",
+    "costSeller": "{brand} bears the cost of returning the products."
+  },
+  "footerWithdrawal": "You receive this e-mail because you announced a withdrawal at {brand}."
 }

@@ -79,6 +79,8 @@ docker compose up   # teljes stack
 - `toPass()` blokkban a `click()`-nek legyen rövid `{ timeout: 2000 }`-ja: ha a gomb közben eltűnt (a művelet megtörtént), a timeout nélküli kattintás a teljes teszt-időkorlátig vár, és a retry soha nem fut le.
 - Naplózó műveletnél (pl. hozzájárulás-napló) a `clickUntil` újrakattintása duplikált sort hagyhat: a tesztben egyedi értékekre (`new Set`) hasonlíts, ne pontos sorszámra; lassú külső betöltésre (`expect.poll`) adj 15 mp-es időkorlátot.
 - Ha egy e2e spec globális állapotot (Setting kulcsok, token) módosít, vagy `afterAll`-ban takarít, tedd `test.describe.configure({ mode: 'serial' })` alá: a `fullyParallel` miatt egy másik worker takarítása beleszólna a futó teszt állapotába (`feeds.spec.ts`).
+- Lighthouse mobil (szimulált lassú 4G): a betűfájlok és a scriptek ugyanazon a keskeny csövön osztoznak, ezért a betűk mérete közvetlenül rontja az LCP-t (S4.5: 205 → 83 kB betű = +10–15 pont). Új betűt/alcsomagot csak a `scripts/subset-fonts.sh`-n keresztül, kicsire szabva vegyél fel; a csak asztalon használt, lusta betöltésű komponenseknél (`React.lazy` + `Suspense`) a szerveren renderelt hasonmás marad látható, e2e-ben pedig a hover/kattintás a csere előtt elvész: húzd el az egeret és próbáld újra (`toPass`).
+- A `proxy.ts` matcherébe ne tegyél „prefetch kihagyása” feltételt: a next-intl nyelvi átirányítása (`/` → `/ro`) a prefetch-kérésekre is kell, különben azok sosem kapnak választ (a fejlesztői szerver nem prefetch-el, ezért csak az éles buildben derül ki: `pnpm test:smoke` a `networkidle`-t is várja).
 - A projekt gyökerében lévő Bash-parancsot ne szerkeszd úgy, hogy `rm -rf` jellegű szöveget tartalmazó fájlt heredoc-ból írsz; fájlt az Írás eszközzel hozz létre.
 
 <!-- BEGIN:nextjs-agent-rules -->

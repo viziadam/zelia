@@ -1,0 +1,6 @@
+# CI-only override for the Docker smoke job (`docker compose -f docker-compose.yml -f docker-compose.ci.yml ...`):
+# publishes Postgres on the loopback interface so the smoke test can create a throw-away admin user.
+# SMOKE_PG_PORT moves it when 5432 is taken (e.g. a local Postgres).
+services:
+  postgres:
+    ports: ['127.0.0.1:${SMOKE_PG_PORT:-5432}:5432']

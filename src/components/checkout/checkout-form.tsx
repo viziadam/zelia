@@ -57,6 +57,7 @@ type Props = {
   vatNote: string;
   termsHref: React.ComponentProps<typeof Link>['href'];
   privacyHref: React.ComponentProps<typeof Link>['href'];
+  returnsHref: React.ComponentProps<typeof Link>['href'];
   /** Pre-filled values for a signed-in customer (profile and default address). */
   initial?: Partial<Omit<CheckoutInput, 'shippingMethod' | 'paymentMethod' | 'termsAccepted'>>;
 };
@@ -87,6 +88,7 @@ export function CheckoutForm({
   vatNote,
   termsHref,
   privacyHref,
+  returnsHref,
   initial,
 }: Props) {
   const t = useTranslations('checkout');
@@ -324,6 +326,15 @@ export function CheckoutForm({
               ),
             })}
           />
+          <p className="text-body-sm text-text-muted" data-testid="withdrawal-info">
+            {t.rich('withdrawalInfo', {
+              returns: (chunks) => (
+                <Link href={returnsHref} target="_blank" className="underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
           <Checkbox
             name="newsletter"
             checked={values.newsletter}

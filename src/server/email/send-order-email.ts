@@ -1,10 +1,11 @@
 import type { Prisma } from '@/generated/prisma/client';
 import { renderOrderEmail, type OrderEmailData, type OrderEmailKind } from '@/domain/order-email';
 import { DEFAULT_LOCALE, routing, type AppLocale } from '@/i18n/routing';
-import { getStoreInfo } from '@/server/store-settings';
+import { resolveTrackingUrl } from '@/domain/order-tracking';
+import { getGlsTrackingTemplate, getStoreInfo } from '@/server/store-settings';
 import { prisma } from '@/server/db';
 import { STATIC_PAGE_SLUGS } from '@/data/static-pages';
-import { emailColors, emailTranslator } from './shared';
+import { emailColors, loadEmailTranslator } from './shared';
 import { resolveMail } from './transport';
 
 /** Absolute URL of a static page (framework-free, so it also works outside a request, e.g. in the worker). */
@@ -87,14 +88,14 @@ export async function sendOrderEmail(
         : null,
       carrier: order.carrier,
       trackingNumber: order.trackingNumber,
-      trackingUrl: order.trackingUrl,
+      trackingUrl: resolveTrackingUrl(order, await getGlsTrackingTemplate()),
     };
     const { brandName: brand, siteUrl } = await getStoreInfo();
     const mail = renderOrderEmail(kind, data, {
       brand,
       withdrawalFormUrl: pageUrl(siteUrl, locale, 'withdrawal'),
       returnsUrl: pageUrl(siteUrl, locale, 'returns'),
-      t: emailTranslator(locale),
+      t: await loadEmailTranslator(locale),
       formatDate: (iso) =>
         new Intl.DateTimeFormat(locale, {
           weekday: 'long',

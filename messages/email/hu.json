@@ -7,7 +7,8 @@
     "newsletter_confirm": "Erősítsd meg a hírlevél-feliratkozást",
     "abandoned_cart": "Termékek maradtak a kosaradban",
     "review_request": "Milyen volt a rendelésed? Írj értékelést",
-    "invoice": "A(z) {number}. számú rendelésed számlája"
+    "invoice": "A(z) {number}. számú rendelésed számlája",
+    "withdrawal_received": "Megkaptuk az elállásodat – {number}. számú rendelés"
   },
   "preheader": {
     "order_confirmation": "Köszönjük a rendelésedet! Az alábbiakban találod a részleteket.",
@@ -17,7 +18,8 @@
     "newsletter_confirm": "Egyetlen kattintás, és feliratkoztál.",
     "abandoned_cart": "A kosarad vár rád.",
     "review_request": "A véleményed segít a többi vásárlónak.",
-    "invoice": "A számlát mellékeltük ehhez a levélhez."
+    "invoice": "A számlát mellékeltük ehhez a levélhez.",
+    "withdrawal_received": "Visszaigazoljuk az elállást, és leírjuk, hogyan küldheted vissza a csomagot."
   },
   "greeting": "Szia {name}!",
   "confirmation": {
@@ -87,5 +89,15 @@
     "introNoPdf": "Köszönjük a rendelésed! A(z) {number}. számú rendelés számlája elkészült.",
     "numberLabel": "Számlaszám"
   },
-  "footerInvoice": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban."
+  "footerInvoice": "Azért kapod ezt a levelet, mert rendeltél a {brand} webshopban.",
+  "withdrawal_received": {
+    "intro": "Megkaptuk az elállási nyilatkozatodat a(z) {number}. számú rendelésre. Ez a levél a beérkezés visszaigazolása.",
+    "deadline": "A termékeket az elállás bejelentésétől számított legkésőbb 14 napon belül küldd vissza.",
+    "addressTitle": "Visszaküldési cím",
+    "instructionsTitle": "Hogyan küldd vissza a csomagot",
+    "instructionsDefault": "Csomagold be a termékeket az eredeti csomagolásba, és add fel a futárnál (GLS) a fenti címre. Őrizd meg a feladás igazolását.",
+    "costCustomer": "A termékek visszaküldésének közvetlen költségét te viseled.",
+    "costSeller": "A termékek visszaküldésének költségét a(z) {brand} viseli."
+  },
+  "footerWithdrawal": "Azért kapod ezt a levelet, mert elállást jelentettél be a(z) {brand} boltjában."
 }

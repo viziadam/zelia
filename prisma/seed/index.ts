@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { CATEGORY_SEED } from '../../src/data/categories';
-import { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS } from '../../src/data/static-pages';
+import { STATIC_PAGE_KEYS, STATIC_PAGE_SLUGS, placeholderBody } from '../../src/data/static-pages';
 import type { PrismaClient } from '../../src/generated/prisma/client';
 import { slugify } from '../../src/lib/slug';
 import {
@@ -471,7 +471,7 @@ async function seedPages(prisma: PrismaClient) {
         slug: STATIC_PAGE_SLUGS[key][locale],
         title: titles[key]![locale],
         // Legal text is never generated: placeholder only (AGENTS.md).
-        body: '<p>[JOGÁSZ TÖLTI KI]</p>',
+        body: placeholderBody(key),
       })),
     });
   }

@@ -1,3 +1,4 @@
+import { DEFAULT_CARRIER } from '@/domain/order-tracking';
 import type { SupplierOrderState } from '@/domain/shoprenter';
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/db';
@@ -117,7 +118,8 @@ export async function applySupplierOrderState(
   if (state.kind === 'shipped') {
     const r = await changeOrderStatus(null, orderId, 'SHIPPED', {
       trackingNumber: state.trackingNumber,
-      carrier: state.carrier,
+      // The supplier ships with GLS; its `shippingMethodName` is a shop method, not a carrier name.
+      carrier: DEFAULT_CARRIER,
       trackingUrl: '',
     });
     return r.ok ? 'shipped' : 'refused';

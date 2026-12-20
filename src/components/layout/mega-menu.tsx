@@ -8,9 +8,7 @@ import type { CategoryNode } from '@/data/categories';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { CategoryLink } from './category-link';
-
-const navLink =
-  'inline-flex h-11 items-center px-3 text-body-sm font-medium hover:underline underline-offset-8 decoration-2';
+import { navLink } from './mega-menu-static';
 
 /**
  * Desktop navigation. Top-level items are links; a chevron button opens the mega panel with the

@@ -18,6 +18,7 @@
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
+    "test:smoke": "playwright test -c playwright.smoke.config.ts --trace off",
     "tokens": "tsx scripts/generate-tokens.ts && prettier --write src/styles/tokens.css",
     "screenshots": "tsx scripts/screenshots.ts",
     "check:env": "tsx scripts/check-env.ts",

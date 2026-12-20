@@ -55,7 +55,7 @@ export default async function CheckoutPage({ params }: Props) {
   const { vat } = cart!;
   const vatNote =
     cart!.vatNoteOverride ?? tv(vat.noteKey, { rate: formatRatePercent(vat.rateBps) });
-  const page = (key: 'terms' | 'privacy') =>
+  const page = (key: 'terms' | 'privacy' | 'returns') =>
     ({ pathname: '/pages/[slug]', params: { slug: STATIC_PAGE_SLUGS[key][locale] } }) as never;
 
   return (
@@ -93,6 +93,7 @@ export default async function CheckoutPage({ params }: Props) {
           vatNote={vatNote}
           termsHref={page('terms')}
           privacyHref={page('privacy')}
+          returnsHref={page('returns')}
           initial={initial}
         />
       </div>

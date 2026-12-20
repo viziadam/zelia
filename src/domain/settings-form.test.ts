@@ -338,24 +338,38 @@ describe('validateMiscForm', () => {
     const r = validateMiscForm({
       holidays: '2026-12-25, 2026-12-01\n2026-12-25 2027-01-01',
       limitedThreshold: '3',
+      glsTrackingUrl: '',
     });
     expect(r.data).toEqual({
       holidays: ['2026-12-01', '2026-12-25', '2027-01-01'],
       limitedThreshold: 3,
+      glsTrackingUrl: null,
     });
   });
   it('rejects impossible dates and thresholds out of range', () => {
     expect(
-      validateMiscForm({ holidays: '2026-02-30', limitedThreshold: '3' }).errors.holidays,
+      validateMiscForm({ holidays: '2026-02-30', limitedThreshold: '3', glsTrackingUrl: '' }).errors
+        .holidays,
     ).toBe('invalid');
-    expect(validateMiscForm({ holidays: 'Christmas', limitedThreshold: '3' }).errors.holidays).toBe(
-      'invalid',
-    );
-    expect(validateMiscForm({ holidays: '', limitedThreshold: '-1' }).errors.limitedThreshold).toBe(
-      'out_of_range',
-    );
     expect(
-      validateMiscForm({ holidays: '', limitedThreshold: '3.5' }).errors.limitedThreshold,
+      validateMiscForm({ holidays: 'Christmas', limitedThreshold: '3', glsTrackingUrl: '' }).errors
+        .holidays,
     ).toBe('invalid');
+    expect(
+      validateMiscForm({ holidays: '', limitedThreshold: '-1', glsTrackingUrl: '' }).errors
+        .limitedThreshold,
+    ).toBe('out_of_range');
+    expect(
+      validateMiscForm({ holidays: '', limitedThreshold: '3.5', glsTrackingUrl: '' }).errors
+        .limitedThreshold,
+    ).toBe('invalid');
+  });
+  it('validates the GLS tracking link template', () => {
+    const base = { holidays: '', limitedThreshold: '3' };
+    const ok = validateMiscForm({ ...base, glsTrackingUrl: ' https://gls.example/t?m={number} ' });
+    expect(ok.data?.glsTrackingUrl).toBe('https://gls.example/t?m={number}');
+    expect(validateMiscForm({ ...base, glsTrackingUrl: 'https://gls.example/t' }).errors).toEqual({
+      glsTrackingUrl: 'invalid',
+    });
   });
 });

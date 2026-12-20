@@ -945,3 +945,96 @@ SCREENSHOT_TARGETS['S3.6'] = [
     steps: switchToEnglish,
   },
 ];
+
+// ───────────── S4.2: content editors ─────────────
+
+SCREENSHOT_TARGETS['S4.2'] = [
+  { path: '/admin/content', name: 'admin-content-hub', auth: 'admin' },
+  { path: '/admin/content/pages', name: 'admin-content-pages', auth: 'admin' },
+  {
+    path: '/admin/content/pages',
+    name: 'admin-content-page-editor',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByTestId('page-about').getByRole('link').click();
+      await page.waitForURL(/\/admin\/content\/pages\/.+/);
+      await page.getByTestId('ro.body-preview').waitFor();
+    },
+  },
+  { path: '/admin/content/texts?ns=footer', name: 'admin-content-texts', auth: 'admin' },
+  {
+    path: '/admin/content/emails/order_confirmation',
+    name: 'admin-content-email-editor',
+    auth: 'admin',
+    steps: async (page) => {
+      await page.getByTestId('email-preview-frame').waitFor();
+    },
+  },
+  { path: '/admin/translations?type=pages', name: 'admin-translations-pages', auth: 'admin' },
+];
+
+// ───────────── S4.3: legal additions ─────────────
+
+SCREENSHOT_TARGETS['S4.3'] = [
+  { path: '/pagini/retur-si-rambursare', name: 'returns-page-ro' },
+  { path: '/pagini/formular-de-retragere', name: 'withdrawal-page-ro' },
+  { path: '/hu/oldalak/visszakuldes-es-visszateritees', name: 'returns-page-hu' },
+  {
+    path: '/cont/comenzi',
+    name: 'account-order-withdraw',
+    auth: 'customer',
+    steps: async (page) => {
+      await page.locator('a[href*="/cont/comenzi/"]').first().click();
+      await page.waitForURL(/\/cont\/comenzi\/.+/);
+      await page.getByTestId('withdraw-section').scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    path: '/finalizare-comanda',
+    name: 'checkout-withdrawal-info',
+    addProducts: ['/p/geanta-cosmetica-de-calatorie-negru-cosm1-neg'],
+  },
+  { path: '/admin/settings/returns', name: 'admin-settings-returns', auth: 'admin' },
+];
+
+// ───────────── S4.4: shipping for the real flow ─────────────
+// Needs demo data: the first two seeded orders carry a GLS tracking number, and delivered COD orders
+// exist in 2032-05 (the screenshot run prepares and removes them, see the S4.4 progress note).
+
+SCREENSHOT_TARGETS['S4.4'] = [
+  {
+    path: '/cont/comenzi',
+    name: 'account-order-gls-tracking',
+    auth: 'customer',
+    steps: async (page) => {
+      await page.locator('a[href*="/cont/comenzi/"]').first().click();
+      await page.waitForURL(/\/cont\/comenzi\/.+/);
+    },
+  },
+  { path: '/admin/reports?tab=cod&month=2032-05', name: 'admin-cod-reconciliation', auth: 'admin' },
+  { path: '/admin/settings/shipping', name: 'admin-settings-shipping', auth: 'admin' },
+];
+
+// ───────────── S4.5: performance (trimmed fonts, lazy desktop header parts, lazy mobile menu) ─────────────
+
+SCREENSHOT_TARGETS['S4.5'] = [
+  { path: '/', name: 'home-ro' },
+  { path: '/genti', name: 'category-ro' },
+  { path: '/p/geanta-de-umar-lina-piele-ecologica-negru-lina-neg', name: 'product-ro' },
+  {
+    path: '/cos',
+    name: 'cart-ro',
+    addProducts: ['/p/geanta-cosmetica-de-calatorie-negru-cosm1-neg'],
+  },
+  {
+    path: '/',
+    name: 'home-menu-open-ro',
+    steps: async (page) => {
+      const menu = page.getByRole('button', { name: 'Meniu', exact: true });
+      if (await menu.isVisible()) {
+        await menu.click();
+        await page.getByRole('dialog').waitFor();
+      }
+    },
+  },
+];

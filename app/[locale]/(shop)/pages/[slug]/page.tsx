@@ -10,7 +10,7 @@ import { seoLinks } from '@/domain/seo';
 import { getPathname } from '@/i18n/navigation';
 import { getStaticPage } from '@/server/legal/pages';
 import { ogBase } from '@/server/seo/meta';
-import { getStoreInfo } from '@/server/store-settings';
+import { getReturnsInfo, getStoreInfo } from '@/server/store-settings';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -51,6 +51,9 @@ export default async function StaticPage({ params }: Props) {
   if (!page) notFound();
   const t = await getTranslations('pages');
   const store = await getStoreInfo();
+  const showReturns = page.key === 'withdrawal' || page.key === 'returns';
+  const returns = showReturns ? await getReturnsInfo(locale) : null;
+  const tw = showReturns ? await getTranslations('withdrawal') : null;
   const notSet = t('notSet');
   const rows: [string, string][] =
     page.key === 'contact'
@@ -99,6 +102,37 @@ export default async function StaticPage({ params }: Props) {
                 </div>
               ))}
             </dl>
+          </section>
+        ) : null}
+        {returns && tw ? (
+          <section
+            aria-labelledby="returns-info-title"
+            className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-sand p-5"
+            data-testid="returns-info"
+          >
+            <h2 id="returns-info-title" className="text-h4">
+              {tw('infoTitle')}
+            </h2>
+            <p className="text-body-sm">{tw('periodNote')}</p>
+            {returns.address ? (
+              <div>
+                <h3 className="text-body font-semibold">{tw('returnTitle')}</h3>
+                <p className="text-body-sm whitespace-pre-line" data-testid="return-address">
+                  {returns.address}
+                </p>
+              </div>
+            ) : null}
+            <div>
+              <h3 className="text-body font-semibold">{tw('instructionsTitle')}</h3>
+              <p className="text-body-sm whitespace-pre-line">
+                {returns.instructions || tw('defaultInstructions')}
+              </p>
+            </div>
+            <p className="text-body-sm" data-testid="return-cost">
+              {returns.costBearer === 'SELLER'
+                ? tw('costSeller', { brand: store.brandName })
+                : tw('costCustomer')}
+            </p>
           </section>
         ) : null}
         {page.key === 'cookies' ? (

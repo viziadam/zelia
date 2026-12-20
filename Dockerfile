@@ -13,11 +13,13 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 # Tools image: sources + dev dependencies, used for migrations and seeding (`docker compose run --rm migrate pnpm db:seed`).
 FROM deps AS tools
 COPY . .
+# src/generated (the Prisma client) is not in git or the build context: generate it for this image.
+RUN pnpm exec prisma generate
 
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm build
+RUN pnpm exec prisma generate && pnpm build
 
 FROM node:22-bookworm-slim AS runner
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0

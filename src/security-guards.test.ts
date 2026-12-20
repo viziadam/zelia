@@ -74,8 +74,13 @@ describe('injection sinks', () => {
       .sort();
     expect(offenders).toEqual([
       'app/[locale]/(shop)/pages/[slug]/page.tsx',
+      // the admin's live preview of a page body: sanitised with the same function as the shop page
+      'src/components/admin/content/page-editor.tsx',
       'src/components/seo/json-ld.tsx',
     ]);
+    expect(read(join(ROOT, 'src/components/admin/content/page-editor.tsx'))).toMatch(
+      /__html: sanitizePageHtml\(/,
+    );
     expect(read(join(ROOT, 'src/components/seo/json-ld.tsx'))).toContain(
       "replace(/</g, '\\\\u003c')",
     );

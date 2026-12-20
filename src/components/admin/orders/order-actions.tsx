@@ -101,6 +101,7 @@ export function OrderActions(p: OrderActionsProps) {
         type="url"
         defaultValue={p.tracking.url}
         error={err('trackingUrl')}
+        hint={t('orders.tracking.urlHint')}
         maxLength={320}
       />
     </div>
