@@ -19,6 +19,15 @@ export async function ensureInvoicingConnection() {
   });
 }
 
+/** The Anthropic (AI) connection row, created on first use (S7.1). */
+export async function ensureAnthropicConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'ANTHROPIC' },
+    update: {},
+    create: { type: 'ANTHROPIC', adapterId: 'anthropic', config: {}, enabled: true },
+  });
+}
+
 /** The Google connection row, created on first use (S6.1). */
 export async function ensureGoogleConnection() {
   return prisma.integrationConnection.upsert({
@@ -31,7 +40,7 @@ export async function ensureGoogleConnection() {
 /** One integration run with its outcome (shown on the Integrations page). Never throws. */
 export async function recordRun(a: {
   /** Which connection the run belongs to (the supplier by default). */
-  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE';
+  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE' | 'ANTHROPIC';
   job: string;
   ok: boolean;
   stats?: Record<string, unknown>;
@@ -44,7 +53,9 @@ export async function recordRun(a: {
         ? await ensureInvoicingConnection()
         : a.connection === 'GOOGLE'
           ? await ensureGoogleConnection()
-          : await ensureSupplierConnection();
+          : a.connection === 'ANTHROPIC'
+            ? await ensureAnthropicConnection()
+            : await ensureSupplierConnection();
     const now = new Date();
     const run = await prisma.integrationRun.create({
       data: {

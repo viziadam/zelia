@@ -18,6 +18,6 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // Small pages so the seed (a few dozen products) exercises pagination and "load more".
-    env: { CATALOG_PAGE_SIZE: '4', GOOGLE_OAUTH_MOCK: '1' },
+    env: { CATALOG_PAGE_SIZE: '4', GOOGLE_OAUTH_MOCK: '1', AI_MOCK: '1' },
   },
 });

@@ -1,8 +1,10 @@
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
+import { AnthropicCard } from '@/components/admin/integrations/anthropic-card';
 import { GoogleCard } from '@/components/admin/integrations/google-card';
 import { InvoicingCard } from '@/components/admin/integrations/invoicing-card';
 import { SupplierCard } from '@/components/admin/integrations/supplier-card';
 import { getIntegrationsView } from '@/server/admin/integrations';
+import { getAiView } from '@/server/admin/ai';
 import { getGoogleView } from '@/server/admin/google';
 import { getInvoicingView } from '@/server/admin/invoicing';
 import { requireAdmin } from '@/server/admin-guard';
@@ -14,10 +16,11 @@ export default async function IntegrationsPage({
 }) {
   const me = await requireAdmin({ area: 'integrations' });
   const t = createTranslator(me.locale, await loadAdminMessages(me.locale));
-  const [view, invoicing, google] = await Promise.all([
+  const [view, invoicing, google, ai] = await Promise.all([
     getIntegrationsView(),
     getInvoicingView(),
     getGoogleView(),
+    getAiView(),
   ]);
   const flash = (await searchParams).google;
   return (
@@ -35,6 +38,7 @@ export default async function IntegrationsPage({
             : undefined
         }
       />
+      <AnthropicCard view={ai} />
     </div>
   );
 }

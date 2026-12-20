@@ -14,6 +14,7 @@ import {
   gscCollectJob,
   rumPruneJob,
   speedCollectJob,
+  aiJob,
   digestJob,
   merchantCollectJob,
   seoAuditJob,
@@ -53,6 +54,7 @@ async function tick() {
     await speedCollectJob(log).catch((e) => fail('speed-collect', e));
     await merchantCollectJob(log).catch((e) => fail('merchant-collect', e));
     await digestJob(log).catch((e) => fail('digest', e));
+    await aiJob(log).catch((e) => fail('ai', e));
     await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;

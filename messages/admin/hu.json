@@ -43,7 +43,8 @@
     "growthGroup": "Növekedés",
     "seo": "SEO",
     "guides": "Útmutatók",
-    "growthOverview": "Áttekintés"
+    "growthOverview": "Áttekintés",
+    "aiSettings": "AI és költség"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1496,6 +1497,30 @@
           "no_token": "A Google nem adott hozzáférést, kapcsold újra."
         }
       }
+    },
+    "anthropic": {
+      "title": "Anthropic (AI)",
+      "hint": "A Claude API kulcsa az AI-funkciókhoz. Titkosítva tároljuk, és soha nem jelenik meg újra. Hívás csak a havi kereten belül indul.",
+      "key": {
+        "admin": "Az adminban megadott kulcs van használatban.",
+        "env": "A szerver környezeti változójából (ANTHROPIC_API_KEY) származó kulcs van használatban.",
+        "none": "Nincs kulcs: az AI nincs bekötve."
+      },
+      "mock": "Próbamód (mock) aktív: nincs valós hívás, nem kell kulcs.",
+      "apiKey": "Anthropic API-kulcs",
+      "apiKeyHint": "Üresen hagyva a mentett kulcs megmarad.",
+      "clear": "A mentett kulcs törlése",
+      "test": "Kapcsolat tesztelése",
+      "testHint": "Ingyenes ellenőrzés (tokenszámlálás), nem fogyaszt keretet.",
+      "testOk": "Kapcsolat rendben.",
+      "lastTest": "Utolsó teszt: {at}",
+      "testError": {
+        "not_connected": "Nincs kulcs megadva.",
+        "auth": "A kulcsot az Anthropic elutasította.",
+        "network": "Az Anthropic nem érhető el.",
+        "error": "A teszt nem sikerült."
+      },
+      "open": "AI-beállítások és költség"
     }
   },
   "redirects": {
@@ -2720,5 +2745,116 @@
     "lastFailed": "Az utolsó automatikus küldés ({day}) nem sikerült: {reason}",
     "neverSent": "Automatikus küldés még nem volt.",
     "previewTitle": "E-mail előnézete"
+  },
+  "ai": {
+    "title": "AI-beállítások és költség",
+    "intro": "A Claude-alapú funkciók (szövegek, fordítás, SEO-javaslatok) itt kapcsolhatók, és itt látszik, mennyibe kerülnek. Kulcs nélkül semmi sem fut, és semmi nem megy ki az ügyfeleknek jóváhagyás nélkül.",
+    "status": {
+      "title": "Állapot",
+      "mode": {
+        "live": "Éles: Anthropic API",
+        "mock": "Próbamód (mock): nincs valós hívás",
+        "not_connected": "Nincs bekötve: kulcs nélkül nem fut AI"
+      },
+      "connectHint": "Az API-kulcsot az Integrációk oldalon, az Anthropic kártyán lehet megadni."
+    },
+    "budget": {
+      "title": "Havi keret",
+      "spent": "Ebben a hónapban ({month}): {spent} / {budget} USD ({percent}%)",
+      "state": {
+        "ok": "A keret rendben van.",
+        "warn": "A keret 80%-a elfogyott: figyelmeztető e-mail ment a tulajdonosnak.",
+        "exhausted": "A keret elfogyott: minden AI-feladat áll a hónap végéig, hacsak a keretet meg nem emeli."
+      }
+    },
+    "report": {
+      "title": "Költség-riport (ebben a hónapban)",
+      "byDay": "Naponta",
+      "byTask": "Feladatonként",
+      "byModel": "Modellenként",
+      "empty": "Ebben a hónapban még nem futott AI-feladat.",
+      "col": {
+        "key": "Tétel",
+        "jobs": "Feladat",
+        "tokens": "Token",
+        "cost": "Költség (USD)"
+      },
+      "recent": "Legutóbbi feladatok",
+      "recentCol": {
+        "at": "Idő",
+        "task": "Feladat",
+        "model": "Modell",
+        "mode": "Mód",
+        "status": "Állapot",
+        "cost": "Költség (USD)"
+      },
+      "statusLabel": {
+        "PENDING": "Folyamatban",
+        "SUCCEEDED": "Kész",
+        "FAILED": "Hiba"
+      },
+      "modeLabel": {
+        "SYNC": "Azonnal",
+        "BATCH": "Batch"
+      }
+    },
+    "task": {
+      "quality_check": "Minőség-ellenőrzés",
+      "classify": "Osztályozás",
+      "alt_text": "Alt-szöveg",
+      "learning_note": "Tanulság-jegyzet",
+      "daily_summary": "Napi összefoglaló",
+      "meta": "Meta title/description",
+      "product_copy": "Termékleírás",
+      "category_text": "Kategóriaszöveg",
+      "email": "E-mail",
+      "social": "Közösségi poszt",
+      "ad_creative": "Hirdetési kreatív",
+      "translation": "Fordítás",
+      "seo_daily": "Napi SEO-javaslatok",
+      "weekly_report": "Heti jelentés",
+      "strategy": "Havi stratégia"
+    },
+    "settings": {
+      "title": "Keret, modellek és árak",
+      "hint": "A modell-útválasztás alapértékei a költségre vannak optimalizálva; csak mérlegelve módosítsa. Az árakat a szolgáltató árlistájából kell frissíteni.",
+      "budget": "Havi keret (USD)",
+      "budgetHint": "0: az AI kikapcsolva a hónap hátralévő részére.",
+      "discount": "Batch-kedvezmény (%)",
+      "discountHint": "Az aszinkron (batch) kérések kedvezménye az árlista szerint.",
+      "routes": "Modell-útválasztás feladatonként",
+      "route": {
+        "task": "Feladat",
+        "model": "Modell",
+        "effort": "Effort",
+        "mode": "Mód",
+        "maxTokens": "Max. token",
+        "mode_sync": "Azonnal",
+        "mode_batch": "Batch"
+      },
+      "prices": "Árak (USD / millió token)",
+      "price": {
+        "model": "Modell",
+        "input": "Bemenet",
+        "output": "Kimenet",
+        "cacheRead": "Cache-olvasás",
+        "cacheWrite": "Cache-írás"
+      },
+      "ownerOnly": "A keretet és az árakat csak a tulajdonos módosíthatja."
+    },
+    "alert": {
+      "warn": {
+        "subject": "AI-keret: elérte a(z) {percent}%-ot",
+        "lead": "A havi AI-keret {percent}%-a elfogyott ({spent} / {budget} USD).",
+        "advice": "100%-nál minden AI-feladat leáll a hónap végéig, hacsak meg nem emeli a keretet."
+      },
+      "exhausted": {
+        "subject": "AI-keret: elfogyott, a feladatok leálltak",
+        "lead": "A havi AI-keret elfogyott ({spent} / {budget} USD), ezért minden AI-feladat áll a hónap végéig.",
+        "advice": "A keretet az AI-beállítások oldalon emelheti meg; addig a bolt AI nélkül is működik tovább."
+      },
+      "footer": "Automatikus értesítés az AI-költségkeretről.",
+      "open": "AI-beállítások megnyitása"
+    }
   }
 }

@@ -13,6 +13,8 @@ export type FieldProps = {
   label: string;
   error?: string;
   hint?: string;
+  /** Keeps the label for screen readers only (dense tables where the column header names the field). */
+  hideLabel?: boolean;
   className?: string;
 };
 
@@ -21,6 +23,7 @@ export function Field({
   label,
   error,
   hint,
+  hideLabel,
   className,
   children,
 }: FieldProps & {
@@ -30,7 +33,10 @@ export function Field({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-body-sm font-medium text-text">
+      <label
+        htmlFor={id}
+        className={cn('text-body-sm font-medium text-text', hideLabel && 'sr-only')}
+      >
         {label}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}

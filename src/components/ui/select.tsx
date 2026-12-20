@@ -8,11 +8,11 @@ export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'classNa
 
 /** Native select (best mobile UX and accessibility), styled like Input. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { label, error, hint, className, selectClassName, children, ...rest },
+  { label, error, hint, hideLabel, className, selectClassName, children, ...rest },
   ref,
 ) {
   return (
-    <Field label={label} error={error} hint={hint} className={className}>
+    <Field label={label} error={error} hint={hint} hideLabel={hideLabel} className={className}>
       {({ id, describedBy, invalid }) => (
         <div className="relative">
           <select

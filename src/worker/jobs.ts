@@ -10,6 +10,8 @@ import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
 import { pruneRum } from '@/server/rum';
+import { checkBudgetAlert } from '@/server/ai/budget';
+import { collectBatches } from '@/server/ai/runner';
 import { isDigestDue, sendDigest } from '@/server/growth/digest';
 import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
 import {
@@ -247,4 +249,12 @@ export async function digestJob(log: JobLog, now = new Date()): Promise<void> {
     r.ok ? 'morning digest sent' : 'morning digest failed',
     r.ok ? { findings: r.findings } : { reason: r.reason },
   );
+}
+
+/** AI layer (S7.1): collects finished batches, expires stuck jobs, warns the owner about the monthly budget. */
+export async function aiJob(log: JobLog, now = new Date()): Promise<void> {
+  const r = await collectBatches();
+  if (r.finished || r.failed || r.expired) log('ai batches collected', r);
+  const sent = await checkBudgetAlert(now);
+  if (sent) log('ai budget e-mail sent', { level: sent });
 }

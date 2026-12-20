@@ -287,7 +287,7 @@ test('the owner adds a write-only API key, collects CrUX and PageSpeed and sees 
 
     // The key is write-only: neither the page nor the database nor the audit trail holds it in clear.
     await expect(page.locator('body')).not.toContainText(API_KEY);
-    expect(await page.locator('input[name="apiKey"]').inputValue()).toBe('');
+    expect(await page.getByLabel('Google API-kulcs').inputValue()).toBe('');
     const stored = await db.query(
       `SELECT "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'GOOGLE'`,
     );

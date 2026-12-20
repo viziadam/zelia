@@ -1522,3 +1522,36 @@ SCREENSHOT_TARGETS['S6.7'] = [
     after: withMerchantSnapshot(false),
   },
 ];
+
+// AI jobs of this month for the cost report (S7.1).
+const withAiJobs = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "AiJob" WHERE id LIKE 'shot-ai-%'`);
+  if (!on) return;
+  const rows: [string, string, string, number, number, string][] = [
+    ['1', 'meta', 'claude-sonnet-5-5', 1_480_000, 0, 'SUCCEEDED'],
+    ['2', 'translation', 'claude-sonnet-5-5', 3_120_000, 1, 'SUCCEEDED'],
+    ['3', 'quality_check', 'claude-haiku-5-5', 64_000, 1, 'SUCCEEDED'],
+    ['4', 'seo_daily', 'claude-sonnet-5-5', 910_000, 2, 'SUCCEEDED'],
+    ['5', 'meta', 'claude-sonnet-5-5', 12_000, 2, 'FAILED'],
+  ];
+  for (const [id, kind, model, cost, ago, status] of rows)
+    await db.query(
+      `INSERT INTO "AiJob" (id, kind, model, effort, mode, status, "promptVersion", "inputHash",
+         "tokensIn", "tokensOut", "cacheReadTokens", "cacheWriteTokens", "costMicroUsd", "createdAt", "finishedAt")
+       VALUES ($1, $2, $3, 'medium', 'BATCH', $4::"AiJobStatus", 1, $1, 2400, 1800, 9000, 0, $5,
+         now() - ($6::int || ' days')::interval, now())`,
+      [`shot-ai-${id}`, kind, model, status, cost, ago],
+    );
+};
+
+SCREENSHOT_TARGETS['S7.1'] = [
+  {
+    path: '/admin/growth/ai',
+    name: 'admin-growth-ai',
+    auth: 'admin',
+    before: withAiJobs(true),
+    after: withAiJobs(false),
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-anthropic', auth: 'admin' },
+];

@@ -104,7 +104,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S7.1 | AI-adapter és költségkontroll | todo |
+| S7.1 | AI-adapter és költségkontroll | kész |
 | S7.2 | Márkahang, glosszárium, prompt-regiszter | todo |
 | S7.3 | Minőségkapu | todo |
 | S7.4 | Javaslatok-inbox | todo |
@@ -588,3 +588,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fájlok: `src/domain/growth/merchant.ts` (+teszt: válasz értelmezése, állapot-összegzés), `src/domain/feeds.ts` (+teszt: jelölés a XML-ben), `src/server/connectors/merchant/` (valós + mock + fixture), `src/server/growth/merchant-*.ts`, worker-job, admin tab + kártya, hu/en üzenetek.
 - Teszt: fixture-alapú unit; e2e (mock): gyűjtés → Merchant fül listája, ismételt futás nem duplikál; a Digest `merchantErrors` forrása ugyanez (`productErrors`).
 - Nem része: az AI-jelölő kapcsoló a termékszerkesztőben (R7: az AI-író állítja be).
+
+- Domain `src/domain/growth/ai-cost.ts` (+ test): integer price table (micro-USD per million tokens), `costMicroUsd` from `usage` (input, output, cache read, cache write separately; batch discount), budget state (ok / warn 80% / exhausted 100%), task kinds, default routes and the model router with overrides.
+- Server `src/server/ai/`: `AiProvider` interface, real Anthropic adapter (official SDK, `messages.parse` + `zodOutputFormat`, Batch API, cache_control on the stable prefix, retries), mock provider (no network, simulated usage), `runAi` (input-hash dedupe, budget gate, 429/529 to batch, `AiJob` log with cost) and `collectBatches` (poll, match by `custom_id`).
+- Migration (additive): `IntegrationType.ANTHROPIC`, `AiJob` table; prices, routes, budget and the write-only API key in Settings / the Anthropic connection.
+- Admin: AI settings page (budget, models per task, prices, key) and cost report (day / task / model) under Growth; Anthropic card on Integrations; worker job polls batches and sends the 80% warning once a month.
+- Tests: unit (cost, budget, router, runner with the mock incl. batch flow end to end, adapter request shape with an injected fake client); e2e: settings save + report page with seeded jobs. No real call anywhere.

@@ -138,6 +138,8 @@ enum IntegrationType {
   PAYMENT
   /// Google account of the owner: Search Console, Analytics, Merchant (S6.1).
   GOOGLE
+  /// Anthropic API key for the AI layer (S7.1).
+  ANTHROPIC
 }
 
 enum RunStatus {
@@ -1350,4 +1352,46 @@ model MetricDaily {
   @@unique([source, metric, dimsKey, date])
   @@index([date])
   @@index([source, date])
+}
+
+enum AiJobStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum AiJobMode {
+  SYNC
+  BATCH
+}
+
+/// One AI request and what it cost (S7.1). In a batch the `id` is the request's `custom_id`. Money is micro-USD.
+model AiJob {
+  id               String      @id @default(cuid())
+  /// The task, e.g. `meta` or `quality_check` (src/domain/growth/ai-cost.ts).
+  kind             String
+  model            String
+  effort           String
+  mode             AiJobMode
+  batchId          String?
+  status           AiJobStatus @default(PENDING)
+  promptVersion    Int         @default(1)
+  /// Hash of the full prompt: the same input is never paid twice.
+  inputHash        String
+  tokensIn         Int         @default(0)
+  tokensOut        Int         @default(0)
+  cacheReadTokens  Int         @default(0)
+  cacheWriteTokens Int         @default(0)
+  costMicroUsd     Int         @default(0)
+  /// Worst-case cost held back while a request is pending, so a burst cannot overshoot the budget.
+  reservedMicroUsd Int         @default(0)
+  /// The validated structured output; carries no personal data (the AI never receives any).
+  output           Json?
+  error            String?
+  createdAt        DateTime    @default(now())
+  finishedAt       DateTime?
+
+  @@index([createdAt])
+  @@index([kind, inputHash])
+  @@index([batchId])
 }

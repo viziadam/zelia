@@ -43,7 +43,8 @@
     "growthGroup": "Growth",
     "seo": "SEO",
     "guides": "Guides",
-    "growthOverview": "Overview"
+    "growthOverview": "Overview",
+    "aiSettings": "AI & cost"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1496,6 +1497,30 @@
           "no_token": "Google gave no access, reconnect."
         }
       }
+    },
+    "anthropic": {
+      "title": "Anthropic (AI)",
+      "hint": "The Claude API key for the AI features. It is stored encrypted and never shown again. Calls only start within the monthly budget.",
+      "key": {
+        "admin": "The key entered in the admin is in use.",
+        "env": "The key from the server environment (ANTHROPIC_API_KEY) is in use.",
+        "none": "No key: AI is not connected."
+      },
+      "mock": "Test mode (mock) is on: no real calls, no key needed.",
+      "apiKey": "Anthropic API key",
+      "apiKeyHint": "Leave empty to keep the stored key.",
+      "clear": "Remove the stored key",
+      "test": "Test connection",
+      "testHint": "A free check (token counting) that does not use the budget.",
+      "testOk": "Connection works.",
+      "lastTest": "Last test: {at}",
+      "testError": {
+        "not_connected": "No key entered.",
+        "auth": "Anthropic rejected the key.",
+        "network": "Anthropic cannot be reached.",
+        "error": "The test failed."
+      },
+      "open": "AI settings and cost"
     }
   },
   "redirects": {
@@ -2720,5 +2745,116 @@
     "lastFailed": "The last automatic send ({day}) failed: {reason}",
     "neverSent": "No automatic send yet.",
     "previewTitle": "E-mail preview"
+  },
+  "ai": {
+    "title": "AI settings and cost",
+    "intro": "Claude-based features (copy, translation, SEO suggestions) are switched on here, and this is where you see what they cost. Nothing runs without a key, and nothing goes out to customers without approval.",
+    "status": {
+      "title": "Status",
+      "mode": {
+        "live": "Live: Anthropic API",
+        "mock": "Test mode (mock): no real calls",
+        "not_connected": "Not connected: no AI runs without a key"
+      },
+      "connectHint": "Enter the API key on the Integrations page, in the Anthropic card."
+    },
+    "budget": {
+      "title": "Monthly budget",
+      "spent": "This month ({month}): {spent} / {budget} USD ({percent}%)",
+      "state": {
+        "ok": "The budget is fine.",
+        "warn": "80% of the budget is used: a warning e-mail went to the owner.",
+        "exhausted": "The budget is used up: every AI job is paused until the end of the month unless you raise it."
+      }
+    },
+    "report": {
+      "title": "Cost report (this month)",
+      "byDay": "By day",
+      "byTask": "By task",
+      "byModel": "By model",
+      "empty": "No AI job has run this month yet.",
+      "col": {
+        "key": "Item",
+        "jobs": "Jobs",
+        "tokens": "Tokens",
+        "cost": "Cost (USD)"
+      },
+      "recent": "Latest jobs",
+      "recentCol": {
+        "at": "Time",
+        "task": "Task",
+        "model": "Model",
+        "mode": "Mode",
+        "status": "Status",
+        "cost": "Cost (USD)"
+      },
+      "statusLabel": {
+        "PENDING": "In progress",
+        "SUCCEEDED": "Done",
+        "FAILED": "Failed"
+      },
+      "modeLabel": {
+        "SYNC": "Immediate",
+        "BATCH": "Batch"
+      }
+    },
+    "task": {
+      "quality_check": "Quality check",
+      "classify": "Classification",
+      "alt_text": "Alt text",
+      "learning_note": "Learning note",
+      "daily_summary": "Daily summary",
+      "meta": "Meta title/description",
+      "product_copy": "Product copy",
+      "category_text": "Category text",
+      "email": "E-mail",
+      "social": "Social post",
+      "ad_creative": "Ad creative",
+      "translation": "Translation",
+      "seo_daily": "Daily SEO suggestions",
+      "weekly_report": "Weekly report",
+      "strategy": "Monthly strategy"
+    },
+    "settings": {
+      "title": "Budget, models and prices",
+      "hint": "The routing defaults are tuned for cost; change them only on purpose. Prices must be kept in line with the provider price list.",
+      "budget": "Monthly budget (USD)",
+      "budgetHint": "0: AI is switched off for the rest of the month.",
+      "discount": "Batch discount (%)",
+      "discountHint": "The discount for asynchronous (batch) requests, per the price list.",
+      "routes": "Model routing per task",
+      "route": {
+        "task": "Task",
+        "model": "Model",
+        "effort": "Effort",
+        "mode": "Mode",
+        "maxTokens": "Max tokens",
+        "mode_sync": "Immediate",
+        "mode_batch": "Batch"
+      },
+      "prices": "Prices (USD per million tokens)",
+      "price": {
+        "model": "Model",
+        "input": "Input",
+        "output": "Output",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write"
+      },
+      "ownerOnly": "Only the owner can change the budget and the prices."
+    },
+    "alert": {
+      "warn": {
+        "subject": "AI budget: {percent}% reached",
+        "lead": "{percent}% of the monthly AI budget is used ({spent} / {budget} USD).",
+        "advice": "At 100% every AI job stops until the end of the month unless you raise the budget."
+      },
+      "exhausted": {
+        "subject": "AI budget used up: jobs stopped",
+        "lead": "The monthly AI budget is used up ({spent} / {budget} USD), so every AI job is paused until the end of the month.",
+        "advice": "You can raise the budget on the AI settings page; the shop keeps working without AI in the meantime."
+      },
+      "footer": "Automatic notice about the AI cost budget.",
+      "open": "Open AI settings"
+    }
   }
 }

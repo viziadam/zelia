@@ -17,6 +17,7 @@ import {
   ScrollText,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   Star,
   Ticket,
   TrendingUp,
@@ -49,4 +50,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   settings: Settings,
   'scroll-text': ScrollText,
   'trending-up': TrendingUp,
+  sparkles: Sparkles,
 };
