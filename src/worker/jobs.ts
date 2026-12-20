@@ -9,6 +9,8 @@ import { latestRates, refreshBnrRates } from '@/server/fx';
 import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
+import { isAuditDue, runAudit } from '@/server/seo/audit-run';
+import { getStoreInfo } from '@/server/store-settings';
 import { runForwardingPass } from '@/server/suppliers/forward';
 
 export type JobLog = (msg: string, extra?: Record<string, unknown>) => void;
@@ -123,4 +125,22 @@ export async function shoprenterJob(log: JobLog, now = new Date()): Promise<void
     );
   const poll = await pollSupplierOrderStatuses(now);
   if (poll) log('shoprenter order statuses checked', { ...poll });
+}
+
+/**
+ * Nightly SEO audit of the shop's own pages (S5.6). It crawls only our own site at a gentle pace and
+ * needs no key. Without `AUDIT_BASE_URL` it uses the public site URL and stays off for a local one.
+ */
+let lastAuditAttempt = 0;
+const AUDIT_RETRY_MS = 30 * 60_000;
+
+export async function seoAuditJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastAuditAttempt < AUDIT_RETRY_MS) return;
+  if (!(await isAuditDue(now))) return;
+  lastAuditAttempt = now.getTime();
+  const explicit = process.env.AUDIT_BASE_URL?.trim();
+  const baseUrl = explicit || (await getStoreInfo()).siteUrl;
+  if (!explicit && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(baseUrl)) return;
+  const r = await runAudit({ baseUrl, trigger: 'scheduled', now });
+  log(r.ok ? 'seo audit done' : 'seo audit not run', r.ok ? { id: r.id } : { code: r.code });
 }

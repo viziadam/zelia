@@ -2278,7 +2278,8 @@
     },
     "title": "SEO",
     "tabs": {
-      "404": "404s"
+      "404": "404s",
+      "audit": "Audit"
     },
     "notFound": {
       "intro": "Addresses someone asked for that do not exist in the shop. The most requested come first: redirect one to an existing page with a single click (301).",
@@ -2291,6 +2292,76 @@
       "target": "New address",
       "redirect": "Redirect",
       "dismiss": "Dismiss"
+    },
+    "audit": {
+      "intro": "Crawls the pages of your own sitemap every night (or on demand) and reports common SEO problems. It only downloads your own shop at a gentle pace; on a large shop each run checks a different slice.",
+      "run": "Run now",
+      "running": "Running…",
+      "never": "No audit has run yet.",
+      "last": "Last run: {date} ({trigger}), status: {status}.",
+      "trigger": {
+        "manual": "manual",
+        "scheduled": "scheduled"
+      },
+      "status": {
+        "RUNNING": "running",
+        "DONE": "done",
+        "FAILED": "failed"
+      },
+      "stat": {
+        "score": "Score",
+        "pages": "Pages checked",
+        "errors": "Errors",
+        "warnings": "Warnings",
+        "infos": "Notes"
+      },
+      "rulesTitle": "By rule",
+      "clean": "Nothing found: every checked page is fine.",
+      "pagesTitle": "Worst pages",
+      "col": {
+        "page": "Page",
+        "score": "Score",
+        "findings": "Findings"
+      },
+      "severity": {
+        "error": "Error",
+        "warning": "Warning",
+        "info": "Note"
+      },
+      "historyTitle": "Scores of earlier runs",
+      "error": {
+        "already_running": "An audit is already running; wait for it to finish.",
+        "failed": "The audit failed. Try again later."
+      },
+      "settings": {
+        "title": "Settings",
+        "hint": "The nightly run starts between 01:00 and 05:00 UTC, once a day.",
+        "enabled": "Nightly audit switched on",
+        "maxPages": "Pages per run",
+        "maxPagesHint": "10–500; on a larger shop the runs rotate through slices of the sitemap."
+      },
+      "rule": {
+        "status_error": "The page does not answer 200 although it is in the sitemap",
+        "sitemap_redirect": "A redirected address is listed in the sitemap",
+        "title_missing": "Missing title",
+        "title_length": "Title length is not ideal (30–60 characters)",
+        "title_duplicate": "Duplicate title",
+        "description_missing": "Missing meta description",
+        "description_length": "Description length is not ideal (120–160 characters)",
+        "description_duplicate": "Duplicate description",
+        "h1_missing": "Missing H1",
+        "h1_multiple": "More than one H1",
+        "img_alt_missing": "Images without alt text",
+        "canonical_missing": "Missing canonical",
+        "canonical_external": "Canonical points to another domain",
+        "noindex_unexpected": "Unexpected noindex on a sitemap page",
+        "hreflang_no_self": "hreflang does not include the page itself",
+        "hreflang_not_reciprocal": "hreflang is not reciprocal",
+        "missing_translation": "Untranslated (same title as Romanian) indexable page",
+        "link_broken": "Broken internal link",
+        "link_redirect": "Internal link goes through a redirect",
+        "redirect_chain": "Internal link goes through a redirect chain"
+      }
     }
   },
   "guides": {

@@ -2278,7 +2278,8 @@
     },
     "title": "SEO",
     "tabs": {
-      "404": "404-ek"
+      "404": "404-ek",
+      "audit": "Audit"
     },
     "notFound": {
       "intro": "Olyan címek, amelyeket valaki kért, de a boltban nincsenek. A legtöbbször kért van elöl: egy kattintással átirányíthatod őket egy meglévő oldalra (301).",
@@ -2291,6 +2292,76 @@
       "target": "Új cím",
       "redirect": "Átirányítás",
       "dismiss": "Eldobás"
+    },
+    "audit": {
+      "intro": "Éjszakánként (vagy kézzel) bejárja a saját sitemap oldalait, és jelzi a gyakori SEO-hibákat. Csak a saját áruházat tölti le, mérsékelt tempóban; nagy áruháznál minden futás más szeletet néz.",
+      "run": "Futtatás most",
+      "running": "Fut…",
+      "never": "Még nem futott audit.",
+      "last": "Utolsó futás: {date} ({trigger}), állapot: {status}.",
+      "trigger": {
+        "manual": "kézi",
+        "scheduled": "ütemezett"
+      },
+      "status": {
+        "RUNNING": "fut",
+        "DONE": "kész",
+        "FAILED": "sikertelen"
+      },
+      "stat": {
+        "score": "Pontszám",
+        "pages": "Vizsgált oldal",
+        "errors": "Hiba",
+        "warnings": "Figyelmeztetés",
+        "infos": "Megjegyzés"
+      },
+      "rulesTitle": "Szabályok szerint",
+      "clean": "Nincs találat: minden vizsgált oldal rendben.",
+      "pagesTitle": "Legrosszabb oldalak",
+      "col": {
+        "page": "Oldal",
+        "score": "Pontszám",
+        "findings": "Találatok"
+      },
+      "severity": {
+        "error": "Hiba",
+        "warning": "Figyelmeztetés",
+        "info": "Megjegyzés"
+      },
+      "historyTitle": "Korábbi futások pontszáma",
+      "error": {
+        "already_running": "Már fut egy audit, várd meg a végét.",
+        "failed": "Az audit nem sikerült. Próbáld újra később."
+      },
+      "settings": {
+        "title": "Beállítások",
+        "hint": "Az éjszakai futás 1–5 óra (UTC) között indul, naponta egyszer.",
+        "enabled": "Éjszakai audit bekapcsolva",
+        "maxPages": "Oldalak száma futásonként",
+        "maxPagesHint": "10–500; nagyobb áruháznál a futások forognak a sitemap szeletein."
+      },
+      "rule": {
+        "status_error": "Az oldal nem 200-as választ ad a sitemapben",
+        "sitemap_redirect": "A sitemapben átirányított cím szerepel",
+        "title_missing": "Hiányzó title",
+        "title_length": "A title hossza nem ideális (30–60 karakter)",
+        "title_duplicate": "Ismétlődő title",
+        "description_missing": "Hiányzó meta description",
+        "description_length": "A description hossza nem ideális (120–160 karakter)",
+        "description_duplicate": "Ismétlődő description",
+        "h1_missing": "Hiányzó H1",
+        "h1_multiple": "Több H1 az oldalon",
+        "img_alt_missing": "Alt szöveg nélküli képek",
+        "canonical_missing": "Hiányzó canonical",
+        "canonical_external": "A canonical másik domainre mutat",
+        "noindex_unexpected": "Véletlen noindex a sitemapben szereplő oldalon",
+        "hreflang_no_self": "A hreflang nem tartalmazza az oldalt magát",
+        "hreflang_not_reciprocal": "A hreflang nem kölcsönös",
+        "missing_translation": "Fordítatlan (a román címmel azonos) indexelhető oldal",
+        "link_broken": "Törött belső link",
+        "link_redirect": "Átirányított belső link",
+        "redirect_chain": "Átirányítási lánc a belső linkben"
+      }
     }
   },
   "guides": {

@@ -22,6 +22,7 @@ import type { ReturnsData } from '@/domain/withdrawal';
 import { writeAudit } from '@/server/audit';
 import { AIRLINE_PAGES_KEY } from '@/domain/airline-pages';
 import { encryptSecret } from '@/server/crypto';
+import { AUDIT_ENABLED_KEY, AUDIT_MAX_PAGES_KEY, DEFAULT_MAX_PAGES } from '@/server/seo/audit-run';
 import { prisma } from '@/server/db';
 import { deleteUploadByUrl, saveImage, sniffImage } from '@/server/files';
 import { latestRates, refreshBnrRates, storeRates, type FxResult } from '@/server/fx';
@@ -263,6 +264,17 @@ export async function saveIndexing(adminId: string, d: IndexingData): Promise<vo
 export async function saveAirlinePages(adminId: string, enabled: boolean): Promise<void> {
   await writeSettings(adminId, 'settings.airlinePages', [
     { key: AIRLINE_PAGES_KEY, value: enabled ? true : null },
+  ]);
+}
+
+/** The nightly SEO audit switch (on = default, stored as off) and its page limit (default removes the row). */
+export async function saveAuditSettings(
+  adminId: string,
+  d: { enabled: boolean; maxPages: number },
+): Promise<void> {
+  await writeSettings(adminId, 'settings.seoAudit', [
+    { key: AUDIT_ENABLED_KEY, value: d.enabled ? null : false },
+    { key: AUDIT_MAX_PAGES_KEY, value: d.maxPages === DEFAULT_MAX_PAGES ? null : d.maxPages },
   ]);
 }
 

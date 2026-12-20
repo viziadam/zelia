@@ -433,3 +433,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1147 unit (guides, airline-pages), új e2e `e2e/guides.spec.ts` (3 nyelv, JSON-LD, vázlat 404, sitemap, légitársaság-oldal és a méretbe illő lista) + regressziós e2e – zöld; additív migráció (`Guide`, `GuideTranslation`, `AirlineCabinSize.updatedAt`)
 - Megnézhető: docs/progress/S5.5/
 - Nyitott: TODO(owner-decision) – a légitársaság-oldalak alapból kikapcsolva; a tulajdonos ellenőrzi a Kabinméretek táblát (a mintaadatok csak helyőrzők), majd bekapcsolja → Döntésre vár
+
+## S5.6 – SEO-audit motor (2026-12-20)
+- Kész: SEO-audit motor — a saját sitemap forgó mintáját járja be (max N oldal/futás, 150 ms szünet, belső linkek korlátozott ellenőrzésével), 20 szabály (hiányzó/ismétlődő/hosszú title és description, H1 pontosan egy, alt nélküli kép, canonical, véletlen noindex, hreflang önhivatkozás és kölcsönösség, fordítatlan oldal, törött/átirányított belső link, átirányítási lánc), súlyosság és oldalankénti pontszám
+- Admin: Növekedés → SEO → Audit (összpontszám, szabályonkénti összesítő, legrosszabb oldalak, korábbi futások, „Futtatás most”, ki/be és oldalszám-korlát); éjszakai worker-feladat (UTC 1–5, naponta egyszer, helyi címen kikapcsolva); az admin gomb csak a bolt vagy loopback hostját járja be (`resolveAuditBase`)
+- Tesztek: 1180 unit (parser, minden szabály, mintavétel, bejáró mock fetcherrel), e2e `e2e/seo-audit.spec.ts` (a seed-bolton a futás lefut, a beállítás ellenőrzött) + regressziós e2e – zöld; additív migráció (`SeoAuditRun`)
+- Megnézhető: docs/progress/S5.6/ (fixture-jelentés a kép kedvéért; az éles bejárást az e2e fedi)
+- Nyitott: nincs

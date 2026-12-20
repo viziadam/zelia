@@ -3,5 +3,5 @@ import { requireAdmin } from '@/server/admin-guard';
 
 export default async function SeoIndex() {
   await requireAdmin({ area: 'growth' });
-  redirect('/admin/seo/404');
+  redirect('/admin/seo/audit');
 }

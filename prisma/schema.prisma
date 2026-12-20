@@ -1267,3 +1267,20 @@ model NotFoundLog {
 
   @@index([lastSeenAt])
 }
+
+/// One run of the SEO audit crawler (S5.6). The report holds the per-page findings; old runs are pruned.
+model SeoAuditRun {
+  id           String    @id @default(cuid())
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  /// RUNNING | DONE | FAILED
+  status       String    @default("RUNNING")
+  /// manual | scheduled
+  trigger      String    @default("manual")
+  pagesChecked Int       @default(0)
+  score        Int?
+  report       Json?
+  error        String?
+
+  @@index([startedAt])
+}

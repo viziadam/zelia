@@ -1139,3 +1139,60 @@ SCREENSHOT_TARGETS['S5.5'] = [
   },
   { path: '/admin/guides/new', name: 'admin-guide-new', auth: 'admin' },
 ];
+
+// A fixture report: the screenshot checks the layout, not a live crawl (that is covered by the e2e run).
+const S56_RUN_ID = 'shot-audit-run';
+const withAuditRun = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SeoAuditRun" WHERE id = $1`, [S56_RUN_ID]);
+  if (!on) return;
+  const report = {
+    score: 82,
+    counts: { error: 2, warning: 5, info: 3 },
+    summary: [
+      { rule: 'link_broken', severity: 'error', count: 1 },
+      { rule: 'h1_missing', severity: 'error', count: 1 },
+      { rule: 'description_missing', severity: 'warning', count: 3 },
+      { rule: 'title_length', severity: 'warning', count: 2 },
+      { rule: 'description_length', severity: 'info', count: 3 },
+    ],
+    pages: [
+      {
+        path: '/genti/genti-de-umar',
+        locale: 'ro',
+        score: 65,
+        findings: [
+          { rule: 'link_broken', severity: 'error', detail: '/p/vechi' },
+          { rule: 'title_length', severity: 'warning', detail: '72' },
+        ],
+      },
+      {
+        path: '/hu/taskak',
+        locale: 'hu',
+        score: 75,
+        findings: [{ rule: 'h1_missing', severity: 'error', detail: null }],
+      },
+      {
+        path: '/pagini/contact',
+        locale: 'ro',
+        score: 90,
+        findings: [{ rule: 'description_missing', severity: 'warning', detail: null }],
+      },
+    ],
+  };
+  await db.query(
+    `INSERT INTO "SeoAuditRun" (id, "startedAt", "finishedAt", status, trigger, "pagesChecked", score, report)
+     VALUES ($1, now() + interval '1 day', now() + interval '1 day', 'DONE', 'scheduled', 60, 82, $2::jsonb)`,
+    [S56_RUN_ID, JSON.stringify(report)],
+  );
+};
+
+SCREENSHOT_TARGETS['S5.6'] = [
+  {
+    path: '/admin/seo/audit',
+    name: 'admin-seo-audit',
+    auth: 'admin',
+    before: withAuditRun(true),
+    after: withAuditRun(false),
+  },
+];

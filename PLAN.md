@@ -85,7 +85,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S5.3 | Feltérképezés és indexelés | kész |
 | S5.4 | Kategória-tartalom és belső linkek | kész |
 | S5.5 | Útmutatók (blog) és légitársaság-oldalak | kész |
-| S5.6 | SEO-audit motor | todo |
+| S5.6 | SEO-audit motor | kész |
 | S5.7 | Valós felhasználói mérés (RUM) | todo |
 
 ## R6 – Mérés és Növekedés-irányítópult
@@ -537,3 +537,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Útvonalak: `/ghiduri`, `/ghiduri/[slug]` (hu `/utmutatok`, en `/guides`), Article + BreadcrumbList JSON-LD, hreflang csak lefordított nyelveken, sitemap és IndexNow ping; légitársaság-oldal ugyanazon az útvonalon (`bagaj-de-mana-{airline}` / `kezipoggyasz-` / `cabin-baggage-`), beállítással kapcsolható (alapból ki, amíg a tulajdonos nem ellenőrizte az adatokat)
 - Admin (Növekedés → Útmutatók): lista, szerkesztő nyelvi fülekkel (meglévő HTML-eszköztár), kapcsolódó termékek SKU-listával, kapcsolódó kategóriák, közzététel; mentés/törlés naplózva
 - Üzenetek ro/hu/en + hu/en admin; E2E: útmutató és légitársaság-oldal mindhárom nyelven, vázlat 404, a méretbe illő lista helyes
+
+- Additív migráció: `SeoAuditRun` (állapot, oldalszám, pontszám, eredmények JSON-ban; az utolsó 30 futás marad); beállítások `seo.audit.enabled` (alapból be, csak saját oldalt jár be) és `seo.audit.maxPages`
+- Domain (teszt előbb, szabályonként): `seo-audit-parse.ts` (HTML → title, description, robots, canonical, hreflang, H1-szám, alt nélküli képek, belső linkek) és `seo-audit.ts` (oldalszabályok + oldalközi: duplikáció, hreflang-kölcsönösség, törött/átirányított belső link, nem fordított indexelhető oldal; súlyosság és oldalankénti pontszám)
+- Szerver: `AuditFetcher` adapter (HTTP + mock), bejárás a saját sitemapből (forgó szakasz, max N oldal, sebességkorlát), belső link-ellenőrzés korláttal, futás mentése; admin gomb a kérés host-ján, worker éjszaka (UTC 1–4, naponta egyszer)
+- Admin: SEO → Audit fül (összpontszám, szabályonkénti összesítő, legrosszabb oldalak, Futtatás most, be/ki és oldalszám-korlát)
+- Teszt: unit minden szabályra + bejáró mock fetcherrel; e2e: a seed-adatokon a futás befejeződik és hibalistát ad; regresszió: admin-auth, a11y, indexing
