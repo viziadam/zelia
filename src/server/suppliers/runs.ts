@@ -19,10 +19,19 @@ export async function ensureInvoicingConnection() {
   });
 }
 
+/** The Google connection row, created on first use (S6.1). */
+export async function ensureGoogleConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'GOOGLE' },
+    update: {},
+    create: { type: 'GOOGLE', adapterId: 'google', config: {}, enabled: true },
+  });
+}
+
 /** One integration run with its outcome (shown on the Integrations page). Never throws. */
 export async function recordRun(a: {
   /** Which connection the run belongs to (the supplier by default). */
-  connection?: 'SUPPLIER' | 'INVOICING';
+  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE';
   job: string;
   ok: boolean;
   stats?: Record<string, unknown>;
@@ -33,7 +42,9 @@ export async function recordRun(a: {
     const conn =
       a.connection === 'INVOICING'
         ? await ensureInvoicingConnection()
-        : await ensureSupplierConnection();
+        : a.connection === 'GOOGLE'
+          ? await ensureGoogleConnection()
+          : await ensureSupplierConnection();
     const now = new Date();
     const run = await prisma.integrationRun.create({
       data: {

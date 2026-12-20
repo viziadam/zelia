@@ -136,6 +136,8 @@ enum IntegrationType {
   INVOICING
   NEWSLETTER
   PAYMENT
+  /// Google account of the owner: Search Console, Analytics, Merchant (S6.1).
+  GOOGLE
 }
 
 enum RunStatus {

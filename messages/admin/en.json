@@ -1375,6 +1375,53 @@
         "timeout": "timeout",
         "network": "network error"
       }
+    },
+    "google": {
+      "title": "Google (Search Console, Analytics, Merchant)",
+      "hint": "The Growth module reads its data (search performance, traffic, product status) from your own Google account, read-only. The connection is made in your name on Google's sign-in page; we never see your password.",
+      "status": {
+        "no_client": "Not connected: enter the OAuth client ID and secret (guide: docs/growth/google-setup.md).",
+        "disconnected": "Client saved, the account is not connected yet.",
+        "needs_scopes": "Connected, but not every permission was granted: reconnect and tick them all.",
+        "needs_selection": "Connected: choose the Search Console site, GA4 property and Merchant account below.",
+        "ready": "Connection OK."
+      },
+      "mock": "Test mode: a built-in simulation answers instead of Google (no real calls).",
+      "clientId": "OAuth client ID",
+      "clientSecret": "OAuth client secret",
+      "clientSecretHint": "Write-only; it is not shown after saving. Leave empty to keep the stored one.",
+      "secretStored": "(saved)",
+      "fromEnv": "(from the server environment)",
+      "clientTitle": "Google OAuth client",
+      "redirectHint": "Redirect URI for the Google Cloud client:",
+      "connect": "Connect with Google",
+      "reconnect": "Reconnect",
+      "disconnect": "Disconnect",
+      "testOk": "The connection is fine.",
+      "testDetail": {
+        "not_connected": "not connected",
+        "invalid_grant": "access was revoked, reconnect",
+        "auth": "Google refused the access",
+        "quota": "too many requests, try later",
+        "network": "Google is unreachable",
+        "http": "unexpected Google response",
+        "error": "error"
+      },
+      "flash": {
+        "connected": "The Google account is connected.",
+        "denied": "You cancelled or denied the connection.",
+        "state": "The request expired or is not valid, try again.",
+        "no_client": "Save the OAuth client details first.",
+        "exchange": "Google did not accept the connection (check the client details and the redirect URI).",
+        "no_refresh": "Google gave no lasting access: reconnect and allow every request."
+      },
+      "selectTitle": "Selected sources",
+      "selectHint": "All optional; the collectors skip what you leave out.",
+      "gscSite": "Search Console site",
+      "ga4Property": "GA4 property",
+      "merchantId": "Merchant Center account",
+      "none": "– none –",
+      "listFailed": "The list could not be loaded (the API must be enabled in the Google Cloud project)."
     }
   },
   "redirects": {

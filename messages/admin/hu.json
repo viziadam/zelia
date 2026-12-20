@@ -1375,6 +1375,53 @@
         "timeout": "időtúllépés",
         "network": "hálózati hiba"
       }
+    },
+    "google": {
+      "title": "Google (Search Console, Analytics, Merchant)",
+      "hint": "A Növekedés modul adatai (keresési teljesítmény, látogatottság, termékállapotok) a saját Google-fiókodból érkeznek, csak olvasási joggal. A kapcsolat a fiókod nevében, a Google bejelentkező oldalán jön létre; a jelszavadat nem látjuk.",
+      "status": {
+        "no_client": "Nincs bekötve: add meg az OAuth-kliens azonosítóját és titkát (útmutató: docs/growth/google-setup.md).",
+        "disconnected": "A kliens mentve, a fiók még nincs összekapcsolva.",
+        "needs_scopes": "Kapcsolva, de nem minden engedélyt adtál meg: kapcsold újra, és jelöld be mindet.",
+        "needs_selection": "Kapcsolva: válaszd ki lent a Search Console-oldalt, a GA4-property-t és a Merchant-fiókot.",
+        "ready": "Kapcsolat rendben."
+      },
+      "mock": "Teszt mód: a Google helyett egy beépített szimuláció válaszol (nincs valós hívás).",
+      "clientId": "OAuth-kliens azonosító",
+      "clientSecret": "OAuth-kliens titok",
+      "clientSecretHint": "Csak beírni lehet; mentés után nem látszik. Üresen hagyva a mentett marad.",
+      "secretStored": "(mentve)",
+      "fromEnv": "(a szerver környezetéből)",
+      "clientTitle": "Google OAuth-kliens",
+      "redirectHint": "Átirányítási URI a Google Cloud-kliensben:",
+      "connect": "Kapcsolás Google-fiókkal",
+      "reconnect": "Újrakapcsolás",
+      "disconnect": "Leválasztás",
+      "testOk": "A kapcsolat rendben van.",
+      "testDetail": {
+        "not_connected": "nincs kapcsolva",
+        "invalid_grant": "a hozzáférést visszavonták, kapcsold újra",
+        "auth": "a Google elutasította a hozzáférést",
+        "quota": "túl sok kérés, próbáld később",
+        "network": "a Google nem érhető el",
+        "http": "váratlan Google-válasz",
+        "error": "hiba"
+      },
+      "flash": {
+        "connected": "A Google-fiók összekapcsolva.",
+        "denied": "A kapcsolást megszakítottad vagy elutasítottad.",
+        "state": "A kapcsolási kérés lejárt vagy nem érvényes, próbáld újra.",
+        "no_client": "Előbb mentsd el az OAuth-kliens adatait.",
+        "exchange": "A Google nem fogadta el a kapcsolást (ellenőrizd a kliens adatait és az átirányítási URI-t).",
+        "no_refresh": "A Google nem adott tartós hozzáférést: kapcsold újra, és engedélyezd az összes kérést."
+      },
+      "selectTitle": "Kiválasztott források",
+      "selectHint": "Mindegyik elhagyható; amit nem választasz ki, azt a gyűjtők kihagyják.",
+      "gscSite": "Search Console-oldal",
+      "ga4Property": "GA4-property",
+      "merchantId": "Merchant Center-fiók",
+      "none": "– nincs –",
+      "listFailed": "A lista nem tölthető be (a Google Cloud-projektben engedélyezni kell az API-t)."
     }
   },
   "redirects": {

@@ -92,7 +92,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S6.1 | Google-kapcsolat | todo |
+| S6.1 | Google-kapcsolat | kész |
 | S6.2 | Search Console gyűjtő | todo |
 | S6.3 | GA4 és saját rendelés-attribúció | todo |
 | S6.4 | Sebesség-gyűjtő | todo |
@@ -549,3 +549,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Additív migráció `RumBucket` (nap × metrika × oldaltípus × eszköz × vödör → darab); `/api/rum` IP-nkénti rate limit, szigorú validáció, név nélküli adat (nincs süti, azonosító, IP tárolás); 90 napos megőrzés a workerben
 - Admin: SEO → Sebesség fül (p75 oldaltípus × eszköz, 7/28 nap, minta-darabszám, jó/gyenge színezés, napi LCP-trend)
 - Teszt: unit p75/vödör/validáció; e2e: az oldal elküldi a mérést, az API érvényteleneket elutasít és korlátoz; Lighthouse mobil a 4 oldalon összevetve
+
+- Domain (teszt előbb): `src/domain/growth/google.ts` — OAuth-URL építés (offline, prompt=consent, scope-ok), token-válasz értelmezése, lejárat/megújítás, hiányzó scope-ok, property-kiválasztás validálása, kapcsolat-állapot
+- Additív migráció: `IntegrationType` új értéke `GOOGLE`; a kliens-azonosító/titok és a refresh token egy titkosított blobban (`encryptSecret`), a kiválasztott GSC-oldal / GA4 / Merchant ID a `config`-ban; env tartalék (`GOOGLE_OAUTH_CLIENT_ID/SECRET`)
+- Adapter: `src/server/connectors/google/` — `GoogleApi` interfész, valós (fetch) és mock megvalósítás (`GOOGLE_OAUTH_MOCK=1`, éles módban figyelmen kívül marad); aláírt, admin-hoz kötött, lejáró `state`
+- Admin: Integrációk → Google kártya (kliens-azonosító/titok write-only, Kapcsolás, property-választó, Kapcsolat tesztelése, Leválasztás); callback `/api/google/callback`; `docs/growth/google-setup.md`
+- Teszt: unit a domainre és a mock-adapterre; e2e mockkal: kliens mentése → kapcsolás → property választás → „Kapcsolat rendben”; titok sehol nem látszik

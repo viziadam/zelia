@@ -1237,3 +1237,46 @@ SCREENSHOT_TARGETS['S5.7'] = [
     after: withRumFixture(false),
   },
 ];
+
+// A connected Google account with chosen sources (S6.1). The mock stands in for Google
+// (`GOOGLE_OAUTH_MOCK=1 pnpm screenshots S6.1`); the stored row only holds fake credentials.
+const withGoogleConnection = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  const { encryptSecret } = await import('../src/server/crypto');
+  await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'GOOGLE'`);
+  if (!on) return;
+  const sealed = encryptSecret(
+    JSON.stringify({
+      clientId: 'screenshot-client-1234567.apps.googleusercontent.com',
+      clientSecret: 'screenshot-secret',
+      refreshToken: 'mock-refresh-token',
+    }),
+  );
+  const config = {
+    selection: { gscSite: 'sc-domain:zellia.ro', ga4Property: '123456789', merchantId: '' },
+    scopes: [
+      'openid',
+      'email',
+      'https://www.googleapis.com/auth/webmasters.readonly',
+      'https://www.googleapis.com/auth/analytics.readonly',
+      'https://www.googleapis.com/auth/content',
+    ],
+    email: 'owner@example.test',
+    connectedAt: new Date().toISOString(),
+  };
+  await db.query(
+    `INSERT INTO "IntegrationConnection" (id, type, "adapterId", "encryptedCredentials", config, enabled, "updatedAt")
+     VALUES ('shot-google', 'GOOGLE', 'google', $1, $2, true, now())`,
+    [sealed, JSON.stringify(config)],
+  );
+};
+
+SCREENSHOT_TARGETS['S6.1'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-integrations-google',
+    auth: 'admin',
+    before: withGoogleConnection(true),
+    after: withGoogleConnection(false),
+  },
+];

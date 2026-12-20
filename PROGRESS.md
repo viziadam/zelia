@@ -455,3 +455,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Adatbázis:** öt additív migráció (kategória-tartalom, útmutatók, SEO-audit, 404-napló, RUM); meglévő adatot nem érint, a modulok kulcs nélkül is működnek, külső szolgáltatás nélkül.
 - **Indítás/telepítés:** a meglévő `docs/go-live.md` lépései; az új migrációkat a `./scripts/deploy.sh` futtatja. A `pnpm worker` végzi az éjszakai auditot és a RUM-adatok takarítását (az audit csak valós `SITE_URL`/`AUDIT_BASE_URL` mellett fut).
 - **Döntésre vár (új):** a légitársaság-oldalak bekapcsolása a Kabinméretek ellenőrzése után; a RUM jogi besorolása (névtelen, sütimentes); a SPEC-GROWTH 10. fejezet tulajdonosi teendői (lásd fent).
+
+## S6.1 – Google-kapcsolat (2026-12-20)
+- Kész: Google-kapcsolat: OAuth 2 offline hozzáféréssel (csak olvasási scope-ok), kliens-azonosító/titok és refresh token egyetlen titkosított blobban, aláírt + adminhoz kötött + 15 perces `state`, callback `/api/google/callback`, automatikus access-token megújítás (`getGoogleAccessToken` a következő gyűjtőknek), visszavont hozzáférés felismerése; Integrációk → Google kártya (kliens mentése, kapcsolás, GSC/GA4/Merchant választó, teszt, leválasztás); `docs/growth/google-setup.md`
+- Tesztek: 21 új unit (domain: URL, token, scope-ok, választás, állapot, state; adapter: valós kérések fake fetch-csel, mock), 2 e2e mockkal (kliens → kapcsolás → választás → „Kapcsolat rendben”, titok sehol nem látszik; hibás state/névtelen elutasítva) – zöld; regresszió (a11y, admin-auth, számlázó, beszállító, biztonság) zöld
+- Megnézhető: docs/progress/S6.1/ (mock Google: `GOOGLE_OAUTH_MOCK=1`, éles módban figyelmen kívül marad); additív migráció (`IntegrationType.GOOGLE`)
+- Nyitott: a tulajdonos létrehozza a Google Cloud-projektet és az OAuth-klienst (`docs/growth/google-setup.md`) → Döntésre vár (már felvéve)
