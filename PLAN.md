@@ -93,7 +93,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S6.1 | Google-kapcsolat | kész |
-| S6.2 | Search Console gyűjtő | todo |
+| S6.2 | Search Console gyűjtő | kész |
 | S6.3 | GA4 és saját rendelés-attribúció | todo |
 | S6.4 | Sebesség-gyűjtő | todo |
 | S6.5 | Növekedés → Áttekintés | todo |
@@ -555,3 +555,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Adapter: `src/server/connectors/google/` — `GoogleApi` interfész, valós (fetch) és mock megvalósítás (`GOOGLE_OAUTH_MOCK=1`, éles módban figyelmen kívül marad); aláírt, admin-hoz kötött, lejáró `state`
 - Admin: Integrációk → Google kártya (kliens-azonosító/titok write-only, Kapcsolás, property-választó, Kapcsolat tesztelése, Leválasztás); callback `/api/google/callback`; `docs/growth/google-setup.md`
 - Teszt: unit a domainre és a mock-adapterre; e2e mockkal: kliens mentése → kapcsolás → property választás → „Kapcsolat rendben”; titok sehol nem látszik
+
+- Domain (teszt előbb): `src/domain/growth/gsc.ts` — nyelv az URL-ből (ro alap, /hu, /en), sor-normalizálás (CTR ×10000, pozíció ×100, útvonal az URL-ből), gyűjtési ablak (16 hónapos visszatöltés oldalról-napra, 3 napos átfedés, napi korlát egy futásra), kvóta-hiba felismerése
+- Additív migráció `SearchQueryDaily` (date × page × query × country × device egyedi, indexek: date; page+date; query+date); a gyűjtő a napot törli-és-újraírja, így az ismételt futás nem duplikál
+- Adapter `src/server/connectors/gsc/`: `GscApi` interfész, valós (`searchAnalytics.query`, lapozás) és mock (determinisztikus fixture, szimulálható kvóta-hiba); gyűjtő `src/server/growth/gsc.ts` tároló-interfésszel (a logika memóriabeli tárolóval tesztelhető): napi sorkorlát, kvóta-hibánál megáll és a kurzorról folytat
+- Worker: napi gyűjtés Bukarest szerint 03:00 után (egyszer naponta, a „Google” kapcsolat és a kiválasztott GSC-oldal megléte esetén); Integrációk → Google kártyán „Gyűjtés most” és az utolsó gyűjtés állapota
+- Teszt: unit (domain, gyűjtő mock adapterrel és memóriás tárolóval: visszatöltés, átfedés, nincs duplikáció, kvóta → folytatás); e2e mockkal: gyűjtés most → a tábla feltöltődik, kétszeri futás után ugyanannyi sor

@@ -1421,7 +1421,26 @@
       "ga4Property": "GA4-property",
       "merchantId": "Merchant Center-fiók",
       "none": "– nincs –",
-      "listFailed": "A lista nem tölthető be (a Google Cloud-projektben engedélyezni kell az API-t)."
+      "listFailed": "A lista nem tölthető be (a Google Cloud-projektben engedélyezni kell az API-t).",
+      "search": {
+        "title": "Search Console-adatok",
+        "hint": "Naponta 03:00 után a rendszer letölti a keresési lekérdezések, oldalak, országok és eszközök napi teljesítményét. Az első futások a 16 hónapos előzményt töltik vissza, éjszakánként legfeljebb 40 napot, a Google kvótáját kímélve. Az adat a legtöbb kattintást hozó sorokat tartalmazza, nem a teljes hosszú farkat.",
+        "status": "{rows} sor, {from} és {to} között.",
+        "empty": "Még nincs letöltött adat.",
+        "lastRun": "utolsó gyűjtés: {at}",
+        "collect": "Gyűjtés most",
+        "done": "{days} nap letöltve, {rows} sor.",
+        "stopped": {
+          "quota": "a Google kvótája elfogyott, a következő futás folytatja",
+          "auth": "a Google elutasította a hozzáférést, kapcsold újra",
+          "error": "hiba történt"
+        },
+        "code": {
+          "not_connected": "A Google nincs összekapcsolva.",
+          "no_site": "Nincs kiválasztott Search Console-oldal.",
+          "no_token": "A hozzáférés lejárt, kapcsold újra a Google-fiókot."
+        }
+      }
     }
   },
   "redirects": {

@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/settings/form-kit';
 import type { GoogleView } from '@/server/admin/google';
 import {
+  collectSearchNowAction,
   connectGoogleAction,
   disconnectGoogleAction,
   saveGoogleClientAction,
@@ -59,6 +60,19 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
           ? t('integrations.google.testOk')
           : `${t('integrations.test.failed')} (${t(`integrations.google.testDetail.${r.detail}`)})`,
       });
+      router.refresh();
+    });
+  const [collectMsg, setCollectMsg] = useState<string | null>(null);
+  const collect = () =>
+    start(async () => {
+      setCollectMsg(null);
+      const r = await collectSearchNowAction();
+      setCollectMsg(
+        r.ok
+          ? t('integrations.google.search.done', { days: r.days, rows: r.rows }) +
+              (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
+          : t(`integrations.google.search.code.${r.code}`),
+      );
       router.refresh();
     });
   const disconnect = () =>
@@ -180,6 +194,45 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
           ) : null}
         </div>
       </SettingsCard>
+
+      {view.status === 'ready' && view.selection.gscSite ? (
+        <SettingsCard
+          title={t('integrations.google.search.title')}
+          hint={t('integrations.google.search.hint')}
+        >
+          <p className="text-body-sm" data-testid="gsc-status">
+            {view.search.rows > 0
+              ? t('integrations.google.search.status', {
+                  rows: view.search.rows,
+                  from: view.search.firstDay ?? '–',
+                  to: view.search.lastDay ?? '–',
+                })
+              : t('integrations.google.search.empty')}
+            {view.search.lastRunAt
+              ? ` · ${t('integrations.google.search.lastRun', { at: fmt(view.search.lastRunAt) })}`
+              : ''}
+            {view.search.lastRunStopped
+              ? ` (${t(`integrations.google.search.stopped.${view.search.lastRunStopped}`)})`
+              : ''}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              loading={busy}
+              onClick={collect}
+              data-testid="gsc-collect"
+            >
+              {t('integrations.google.search.collect')}
+            </Button>
+            {collectMsg ? (
+              <span role="status" className="text-body-sm" data-testid="gsc-collect-result">
+                {collectMsg}
+              </span>
+            ) : null}
+          </div>
+        </SettingsCard>
+      ) : null}
 
       {connected && choices ? (
         <form

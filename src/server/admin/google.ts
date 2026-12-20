@@ -11,6 +11,8 @@ import {
   saveGoogleSelection,
   type GoogleChoices,
 } from '@/server/connectors/google/connection';
+import { searchDataStatus } from '@/server/growth/gsc-store';
+import { runGscCollection } from '@/server/growth/gsc-run';
 import { ensureGoogleConnection, recordRun } from '@/server/suppliers/runs';
 
 export type GoogleView = {
@@ -26,11 +28,24 @@ export type GoogleView = {
   mock: boolean;
   lastTestAt: string | null;
   lastTestOk: boolean | null;
+  /** What the Search Console collector has stored so far (S6.2). */
+  search: {
+    rows: number;
+    firstDay: string | null;
+    lastDay: string | null;
+    lastRunAt: string | null;
+    lastRunStopped: string | null;
+  };
 };
 
 export async function getGoogleView(): Promise<GoogleView> {
   const setup = await getGoogleSetup();
   const connected = !!setup.secrets.refreshToken;
+  const lastRun = await prisma.integrationRun.findFirst({
+    where: { job: 'gsc-collect', connection: { type: 'GOOGLE' } },
+    orderBy: { startedAt: 'desc' },
+  });
+  const stopped = (lastRun?.stats as { stopped?: unknown } | null)?.stopped;
   return {
     status: setup.status,
     clientSource: setup.clientSource,
@@ -43,7 +58,26 @@ export async function getGoogleView(): Promise<GoogleView> {
     mock: googleMockEnabled(),
     lastTestAt: setup.lastTestAt?.toISOString() ?? null,
     lastTestOk: setup.lastTestOk,
+    search: {
+      ...(await searchDataStatus()),
+      lastRunAt: lastRun?.startedAt.toISOString() ?? null,
+      lastRunStopped: typeof stopped === 'string' ? stopped : null,
+    },
   };
+}
+
+export type CollectNowResult =
+  { ok: true; days: number; rows: number; stopped: string | null } | { ok: false; code: string };
+
+export async function collectSearchNow(adminId: string): Promise<CollectNowResult> {
+  const r = await runGscCollection();
+  await writeAudit({
+    adminUserId: adminId,
+    action: 'integration.google.gsc_collect',
+    entityType: 'IntegrationConnection',
+    after: r.ok ? { days: r.days, rows: r.rows, stopped: r.stopped } : { code: r.code },
+  });
+  return r.ok ? { ok: true, days: r.days, rows: r.rows, stopped: r.stopped } : r;
 }
 
 type Errors = { ok: false; errors: Record<string, string> };

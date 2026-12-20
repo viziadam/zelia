@@ -10,6 +10,7 @@ import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
 import { pruneRum } from '@/server/rum';
+import { isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
 import { runForwardingPass } from '@/server/suppliers/forward';
@@ -155,4 +156,18 @@ export async function rumPruneJob(log: JobLog, now = new Date()): Promise<void> 
   lastRumPrune = day;
   const removed = await pruneRum(now);
   if (removed > 0) log('rum pruned', { removed });
+}
+
+/** Nightly Search Console collection (S6.2); a failed attempt is not repeated before the next day. */
+let lastGscAttempt = 0;
+
+export async function gscCollectJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastGscAttempt < 30 * 60_000) return;
+  if (!(await isGscDue(now))) return;
+  lastGscAttempt = now.getTime();
+  const r = await runGscCollection(now);
+  log(
+    r.ok ? 'gsc collected' : 'gsc not run',
+    r.ok ? { days: r.days, rows: r.rows, stopped: r.stopped } : { code: r.code },
+  );
 }

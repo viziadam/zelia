@@ -28,6 +28,8 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'GOOGLE'`);
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  await db.query(`DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay')`);
 });
 
 test('the owner connects Google (mock), picks the sources and sees "connection OK"', async ({
@@ -83,6 +85,49 @@ test('the owner connects Google (mock), picks the sources and sees "connection O
       5000,
     );
     await expect(page.getByTestId('google-last-test')).toContainText('sikeres');
+
+    // Search Console collection (mock data): the first run backfills 40 days, a repeated run adds no duplicates.
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay')`);
+    await page.reload();
+    await expect(page.getByTestId('gsc-status')).toContainText('Még nincs letöltött adat.', {
+      timeout: 30_000,
+    });
+    await clickUntil(
+      page.getByTestId('gsc-collect'),
+      page.getByTestId('gsc-collect-result').filter({ hasText: '40 nap letöltve' }),
+      10_000,
+    );
+    const count = async () =>
+      (
+        await db.query<{ n: number; d: number; first: string }>(
+          `SELECT count(*)::int AS n,
+                  count(DISTINCT (date, page, query, country, device))::int AS d,
+                  min(date)::text AS first FROM "SearchQueryDaily"`,
+        )
+      ).rows[0]!;
+    const first = await count();
+    expect(first.n).toBeGreaterThan(40);
+    expect(first.d).toBe(first.n);
+    await expect(page.getByTestId('gsc-status')).toContainText(`${first.n} sor`);
+    // Caught up: running again re-fetches the last days and replaces them.
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    await db.query(`UPDATE "Setting" SET value = to_jsonb($1::text) WHERE key = 'gsc.cursor'`, [
+      yesterday,
+    ]);
+    const before = (await count()).n;
+    await clickUntil(
+      page.getByTestId('gsc-collect'),
+      page.getByTestId('gsc-collect-result').filter({ hasText: /\d+ nap letöltve/ }),
+      10_000,
+    );
+    const after = await count();
+    expect(after.d).toBe(after.n);
+    expect(after.n).toBeGreaterThanOrEqual(before);
+    const locales = await db.query<{ locale: string }>(
+      `SELECT DISTINCT locale FROM "SearchQueryDaily" ORDER BY locale`,
+    );
+    expect(locales.rows.map((r) => r.locale)).toContain('hu');
 
     // No secret is ever rendered, stored in clear text or written to the audit log.
     expect(await page.content()).not.toContain(CLIENT_SECRET);

@@ -1421,7 +1421,26 @@
       "ga4Property": "GA4 property",
       "merchantId": "Merchant Center account",
       "none": "– none –",
-      "listFailed": "The list could not be loaded (the API must be enabled in the Google Cloud project)."
+      "listFailed": "The list could not be loaded (the API must be enabled in the Google Cloud project).",
+      "search": {
+        "title": "Search Console data",
+        "hint": "Every day after 03:00 the system downloads the daily performance of search queries, pages, countries and devices. The first runs backfill 16 months of history, at most 40 days a night, to spare Google's quota. The data holds the rows with the most clicks, not the whole long tail.",
+        "status": "{rows} rows, between {from} and {to}.",
+        "empty": "No data downloaded yet.",
+        "lastRun": "last collection: {at}",
+        "collect": "Collect now",
+        "done": "{days} days downloaded, {rows} rows.",
+        "stopped": {
+          "quota": "Google's quota ran out, the next run continues",
+          "auth": "Google refused the access, reconnect",
+          "error": "an error occurred"
+        },
+        "code": {
+          "not_connected": "Google is not connected.",
+          "no_site": "No Search Console site selected.",
+          "no_token": "The access expired, reconnect the Google account."
+        }
+      }
     }
   },
   "redirects": {

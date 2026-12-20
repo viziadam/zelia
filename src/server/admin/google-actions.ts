@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/server/admin-guard';
 import type { SettingsState } from '@/server/admin/settings-actions';
 import {
+  collectSearchNow,
+  type CollectNowResult,
   saveGoogleClientFromAdmin,
   saveGoogleSelectionFromAdmin,
   testGoogleConnection,
@@ -59,4 +61,12 @@ export async function disconnectGoogleAction(): Promise<void> {
     entityType: 'IntegrationConnection',
   });
   revalidatePath('/admin/integrations');
+}
+
+/** "Collect now" for Search Console: the next days of data (the first runs are the 16-month backfill). */
+export async function collectSearchNowAction(): Promise<CollectNowResult> {
+  const admin = await requireAdmin({ area: 'integrations' });
+  const r = await collectSearchNow(admin.id);
+  revalidatePath('/admin/integrations');
+  return r;
 }

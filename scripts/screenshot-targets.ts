@@ -1280,3 +1280,31 @@ SCREENSHOT_TARGETS['S6.1'] = [
     after: withGoogleConnection(false),
   },
 ];
+
+// The Google card with collected Search Console data (S6.2): a few fixture rows next to the fake connection.
+const withSearchData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await withGoogleConnection(on)();
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-gsc-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'gsc.lastRunDay'`);
+  if (!on) return;
+  for (let d = 1; d <= 30; d += 1)
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, (now() at time zone 'utc')::date - $2::int, '/genti', 'geanta de mana', 'ROU', 'MOBILE', 'ro', 3, 120, 250, 740)`,
+      [`shot-gsc-${d}`, d],
+    );
+  await db.query(
+    `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{selection,gscSite}', '"sc-domain:zellia.ro"') WHERE type = 'GOOGLE'`,
+  );
+};
+
+SCREENSHOT_TARGETS['S6.2'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-integrations-gsc',
+    auth: 'admin',
+    before: withSearchData(true),
+    after: withSearchData(false),
+  },
+];

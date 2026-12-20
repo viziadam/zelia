@@ -1301,3 +1301,25 @@ model RumBucket {
   @@unique([day, metric, pageType, device, bucket])
   @@index([day])
 }
+
+/// Search Console performance per day, page, query, country and device (S6.2). The top rows by clicks only
+/// (the API does not return the long tail). CTR is stored × 10000 and the position × 100 as integers.
+model SearchQueryDaily {
+  id          String   @id @default(cuid())
+  date        DateTime @db.Date
+  page        String
+  query       String
+  country     String
+  device      String
+  /// ro | hu | en, derived from the URL prefix.
+  locale      String
+  clicks      Int
+  impressions Int
+  ctr         Int
+  position    Int
+
+  @@unique([date, page, query, country, device])
+  @@index([date])
+  @@index([page, date])
+  @@index([query, date])
+}

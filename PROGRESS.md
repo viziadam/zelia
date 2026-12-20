@@ -461,3 +461,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 21 új unit (domain: URL, token, scope-ok, választás, állapot, state; adapter: valós kérések fake fetch-csel, mock), 2 e2e mockkal (kliens → kapcsolás → választás → „Kapcsolat rendben”, titok sehol nem látszik; hibás state/névtelen elutasítva) – zöld; regresszió (a11y, admin-auth, számlázó, beszállító, biztonság) zöld
 - Megnézhető: docs/progress/S6.1/ (mock Google: `GOOGLE_OAUTH_MOCK=1`, éles módban figyelmen kívül marad); additív migráció (`IntegrationType.GOOGLE`)
 - Nyitott: a tulajdonos létrehozza a Google Cloud-projektet és az OAuth-klienst (`docs/growth/google-setup.md`) → Döntésre vár (már felvéve)
+
+## S6.2 – Search Console gyűjtő (2026-12-20)
+- Kész: Search Console gyűjtő: `SearchQueryDaily` (additív migráció, egyedi date×page×query×country×device), nap-szintű lekérdezés (oldal × lekérdezés × ország × eszköz, napi 5000 sor), nyelv az URL-ből, CTR ×10000 / pozíció ×100 egészként, 16 hónapos visszatöltés éjszakánként 40 nappal, az utolsó 3 nap újraletöltése, a nap törlés-és-újraírással cserélődik (nincs duplikáció); kvótahibánál megáll és a kurzorról folytat; napi worker-job (03:00 után, Bukarest); Integrációk → Google: Gyűjtés most + állapot
+- Tesztek: 24 új unit (domain, gyűjtő memóriás tárolóval és mockkal: visszatöltés, átfedés, kvóta → folytatás, auth-hiba; valós kérés fake fetch-csel), e2e mockkal (gyűjtés → sorok, nincs duplikáció, hu nyelv levezetve) – zöld
+- Megnézhető: docs/progress/S6.2/ (fixture sorok, `GOOGLE_OAUTH_MOCK=1 pnpm screenshots S6.2`)
+- Nyitott: a Search Console-oldal (`sc-domain:zellia.ro`) tulajdonjogának igazolása a tulajdonosra vár → Döntésre vár (már felvéve)
