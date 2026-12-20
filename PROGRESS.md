@@ -481,3 +481,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 18 új unit (domain + gyűjtő, ismételt futás nem duplikál), 1 új e2e (kulcs soha nem látszik, nincs tiszta szövegben DB-ben/auditban, gyűjtés, összevetés) – zöld
 - Megnézhető: docs/progress/S6.4/
 - Nyitott: TODO(owner-decision) Google Cloud API-kulcs (CrUX + PageSpeed API engedélyezve) → Döntésre vár
+
+## S6.5 – Növekedés → Áttekintés (2026-12-20)
+- Kész: Növekedés → Áttekintés (`/admin/growth`, új menüpont): KPI-kártyák az előző időszakkal (organikus kattintás, megjelenés, CTR, átlagpozíció, munkamenet, konverziós arány, bevétel), nyelvi szűrő, 7/28/90 napos időszak, napi kattintás-grafikon akció-annotációkkal, bevétel csatornánként, CWV p75, top lekérdezések/oldalak, „Mai teendők”, CSV-export (napi, lekérdezések, oldalak; auditálva, csak `growth` jogosultsággal)
+- Tesztek: 13 új unit (a számok egyeznek a forrássorok összegével, időszakok, delta, rangsor, CSV), 1 új e2e (kártyák, nyelvi szűrő, CSV, jogosultság) + a11y az új oldalra – zöld
+- Megnézhető: docs/progress/S6.5/
+- Nyitott: a napi AI-összefoglaló (R7) és a függő jóváhagyások a „Mai teendők”-ben (S7.4) később érkeznek

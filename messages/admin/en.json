@@ -42,7 +42,8 @@
     "translations": "Translations",
     "growthGroup": "Growth",
     "seo": "SEO",
-    "guides": "Guides"
+    "guides": "Guides",
+    "growthOverview": "Overview"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -2564,6 +2565,79 @@
       "none": "No airline has complete data (all three dimensions and an enabled row are needed).",
       "enabled": "Airline pages switched on",
       "save": "Save"
+    }
+  },
+  "growth": {
+    "title": "Growth – overview",
+    "intro": "Traffic from search and paid channels, orders and site speed in one place. The numbers come from Google Search Console, GA4 and the shop's own orders.",
+    "period": "Period",
+    "days": "{days} days",
+    "language": "Language",
+    "lang": {
+      "all": "All",
+      "ro": "Romanian",
+      "hu": "Hungarian",
+      "en": "English"
+    },
+    "range": "{from} – {to}, compared with {pfrom} – {pto}",
+    "noSearch": "No search data yet. Connect the Google account and it appears here after the collection.",
+    "toIntegrations": "Integrations",
+    "kpi": {
+      "clicks": "Organic clicks",
+      "impressions": "Impressions",
+      "ctr": "CTR",
+      "position": "Average position",
+      "sessions": "Sessions",
+      "conversion": "Conversion rate",
+      "revenue": "Revenue"
+    },
+    "vsPrevious": "{delta} vs. the previous period",
+    "noCompare": "Nothing to compare with",
+    "chartTitle": "Daily organic clicks",
+    "chartPoint": "{date}: {clicks} clicks",
+    "note": {
+      "promotion": "Sale started: {name}"
+    },
+    "channelsTitle": "Revenue by channel",
+    "channel": {
+      "organic": "Organic search",
+      "paid": "Paid",
+      "email": "E-mail",
+      "social": "Social",
+      "direct": "Direct",
+      "referral": "Referral",
+      "unknown": "Unknown"
+    },
+    "noOrders": "No completed orders in the period.",
+    "cwvTitle": "Speed (mobile, own measurement)",
+    "cwvHint": "75th percentile from visitors' browsers.",
+    "cwvEmpty": "No speed data measured yet.",
+    "cwvMore": "Details on SEO → Speed",
+    "topQueries": "Top queries",
+    "topPages": "Top pages",
+    "col": {
+      "query": "Query",
+      "page": "Page",
+      "clicks": "Clicks",
+      "impressions": "Impressions",
+      "ctr": "CTR",
+      "position": "Position",
+      "change": "Change",
+      "channel": "Channel",
+      "orders": "Orders",
+      "revenue": "Revenue"
+    },
+    "new": "new",
+    "todosTitle": "To do today",
+    "todosNone": "Nothing to do.",
+    "todo": {
+      "newOrders": "{count} new orders waiting to be processed"
+    },
+    "exportTitle": "CSV export",
+    "export": {
+      "daily": "Daily summary",
+      "query": "Queries",
+      "page": "Pages"
     }
   }
 }

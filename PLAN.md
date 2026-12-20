@@ -96,7 +96,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S6.2 | Search Console gyűjtő | kész |
 | S6.3 | GA4 és saját rendelés-attribúció | kész |
 | S6.4 | Sebesség-gyűjtő | kész |
-| S6.5 | Növekedés → Áttekintés | todo |
+| S6.5 | Növekedés → Áttekintés | kész |
 | S6.6 | Anomáliák és napi e-mail (AI nélkül) | todo |
 | S6.7 | Merchant API | todo |
 
@@ -572,3 +572,8 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Adapter `src/server/connectors/crux/` és `psi/` (valós + mock + hibák), gyűjtő tároló-interfésszel: CrUX naponta (origin + 3 kulcsoldal, PHONE/DESKTOP), PSI hetente (4 kulcsoldal × mobil/asztali); nap-csere a `MetricDaily`-ben (source `crux` / `psi`), worker-jobok, „Gyűjtés most” gombok
 - Admin SEO → Sebesség fül: „Összevetés” blokk (saját RUM p75 mobil vs CrUX phone, PSI lab-pontszámok a kulcsoldalakra)
 - Teszt: unit (értelmezők fixture-rel, sorépítés, összevetés, gyűjtők mockkal); e2e mockkal: kulcs mentése → gyűjtés → Sebesség fül megmutatja az összevetést
+
+- Mit: Növekedés → Áttekintés (`/admin/growth`): KPI-kártyák (organikus kattintás, megjelenés, CTR, átlagpozíció, munkamenet, konverziós arány, bevétel csatornánként, CWV p75) az előző időszakkal, nyelvi szűrő (összes/ro/hu/en), időszak (7/28/90 nap), napi kattintás-grafikon annotációkkal (akciók kezdete), top lekérdezések/oldalak, „Mai teendők”, CSV export.
+- Fájlok: `src/domain/growth/overview.ts` (+teszt: időszakok, összegzés, delta, top lista, konverzió, csatornák), `src/server/growth/overview.ts` (SQL-összesítés), `src/components/admin/growth/*`, `app/admin/(panel)/growth/page.tsx`, `app/api/admin/growth/export/route.ts`, nav (`growthOverview`), hu/en üzenetek.
+- Teszt: unit – a számok egyeznek a forrás-sorok összegével; e2e – fixture sorokból a kártyák és a CSV; a11y az új oldalra.
+- Nem része: napi AI-összefoglaló (R7), függő jóváhagyások (S7.4).

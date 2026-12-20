@@ -42,7 +42,8 @@
     "translations": "Fordítások",
     "growthGroup": "Növekedés",
     "seo": "SEO",
-    "guides": "Útmutatók"
+    "guides": "Útmutatók",
+    "growthOverview": "Áttekintés"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -2564,6 +2565,79 @@
       "none": "Nincs teljes adatú légitársaság (mindhárom méret és engedélyezett sor kell).",
       "enabled": "Légitársaság-oldalak bekapcsolva",
       "save": "Mentés"
+    }
+  },
+  "growth": {
+    "title": "Növekedés – áttekintés",
+    "intro": "A keresésből és a hirdetett csatornákból érkező forgalom, a rendelések és az oldal sebessége egy helyen. A számok a Google Search Console, a GA4 és a saját rendelések adataiból állnak össze.",
+    "period": "Időszak",
+    "days": "{days} nap",
+    "language": "Nyelv",
+    "lang": {
+      "all": "Összes",
+      "ro": "Román",
+      "hu": "Magyar",
+      "en": "Angol"
+    },
+    "range": "{from} – {to}, összevetve ezzel: {pfrom} – {pto}",
+    "noSearch": "Még nincs keresési adat. Kösd be a Google-fiókot, és a gyűjtés után itt jelenik meg.",
+    "toIntegrations": "Integrációk",
+    "kpi": {
+      "clicks": "Organikus kattintás",
+      "impressions": "Megjelenés",
+      "ctr": "CTR",
+      "position": "Átlagpozíció",
+      "sessions": "Munkamenet",
+      "conversion": "Konverziós arány",
+      "revenue": "Bevétel"
+    },
+    "vsPrevious": "{delta} az előző időszakhoz képest",
+    "noCompare": "Nincs mihez viszonyítani",
+    "chartTitle": "Napi organikus kattintás",
+    "chartPoint": "{date}: {clicks} kattintás",
+    "note": {
+      "promotion": "Akció indult: {name}"
+    },
+    "channelsTitle": "Bevétel csatornánként",
+    "channel": {
+      "organic": "Organikus keresés",
+      "paid": "Fizetett",
+      "email": "E-mail",
+      "social": "Közösségi",
+      "direct": "Közvetlen",
+      "referral": "Hivatkozás",
+      "unknown": "Ismeretlen"
+    },
+    "noOrders": "Az időszakban nem volt teljesített rendelés.",
+    "cwvTitle": "Sebesség (mobil, saját mérés)",
+    "cwvHint": "75. percentilis a látogatók böngészőjéből.",
+    "cwvEmpty": "Még nincs mért sebességadat.",
+    "cwvMore": "Részletek a SEO → Sebesség fülön",
+    "topQueries": "Top lekérdezések",
+    "topPages": "Top oldalak",
+    "col": {
+      "query": "Lekérdezés",
+      "page": "Oldal",
+      "clicks": "Kattintás",
+      "impressions": "Megjelenés",
+      "ctr": "CTR",
+      "position": "Pozíció",
+      "change": "Változás",
+      "channel": "Csatorna",
+      "orders": "Rendelés",
+      "revenue": "Bevétel"
+    },
+    "new": "új",
+    "todosTitle": "Mai teendők",
+    "todosNone": "Nincs teendő.",
+    "todo": {
+      "newOrders": "{count} új rendelés vár feldolgozásra"
+    },
+    "exportTitle": "CSV-export",
+    "export": {
+      "daily": "Napi összesítés",
+      "query": "Lekérdezések",
+      "page": "Oldalak"
     }
   }
 }

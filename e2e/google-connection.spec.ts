@@ -306,3 +306,76 @@ test('the owner adds a write-only API key, collects CrUX and PageSpeed and sees 
     await deleteAdmin(admin.id);
   }
 });
+
+test('Growth overview: the cards equal the stored sums, the language filter and the CSV agree, anonymous visitors are refused', async ({
+  page,
+  request,
+}) => {
+  const admin = await createAdmin('OWNER', { enrolled: true });
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const row = (n: number, ago: number, locale: string, clicks: number, imp: number, pos: number) =>
+    db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, ${today} - $2::int, $3, $4, 'rou', 'mobile', $5, $6, $7, 0, $8)`,
+      [
+        `e2e-growth-${n}`,
+        ago,
+        `/e2e-growth-${locale}`,
+        'e2e growth query',
+        locale,
+        clicks,
+        imp,
+        pos,
+      ],
+    );
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  // Current 7 days: 14 clicks / 300 impressions. The 7 days before: 5 clicks.
+  await row(1, 2, 'ro', 10, 200, 500);
+  await row(2, 2, 'hu', 4, 100, 1000);
+  await row(3, 9, 'ro', 5, 100, 400);
+  await db.query(
+    `INSERT INTO "Promotion" (id, type, value, "startsAt", enabled) VALUES ('e2e-growth-promo', 'PERCENT', 1000, now() - interval '3 days', true)`,
+  );
+  await db.query(
+    `INSERT INTO "PromotionTranslation" ("promotionId", locale, name) VALUES ('e2e-growth-promo', 'ro', 'E2E Winter sale')`,
+  );
+  try {
+    await login(page, admin.email, admin.secret);
+    await page.goto('/admin/growth?days=7&locale=all');
+    const value = (k: string) => page.getByTestId(`kpi-${k}-value`);
+    await expect(value('clicks')).toHaveText('14', { timeout: 30_000 });
+    await expect(value('impressions')).toHaveText('300');
+    await expect(value('ctr')).toHaveText('4,67%');
+    await expect(value('position')).toHaveText('6,7');
+    await expect(page.getByTestId('kpi-clicks')).toContainText('+180%');
+    await expect(page.getByTestId('top-query')).toContainText('e2e growth query');
+    await expect(page.getByTestId('chart-notes')).toContainText('E2E Winter sale');
+    await expect(page.getByTestId('chart-note').first()).toBeAttached();
+
+    await page.goto('/admin/growth?days=7&locale=hu');
+    await expect(value('clicks')).toHaveText('4');
+    await expect(page.getByTestId('top-page')).toContainText('/e2e-growth-hu');
+    await expect(page.getByTestId('top-page')).not.toContainText('/e2e-growth-ro');
+
+    // The CSV holds the same numbers (the session cookie is shared with the page's request context).
+    const daily = await page.request.get('/api/admin/growth/export?kind=daily&days=7&locale=all');
+    expect(daily.status()).toBe(200);
+    expect(daily.headers()['content-type']).toContain('text/csv');
+    const lines = (await daily.text()).replace(/^﻿/, '').trim().split('\r\n');
+    expect(lines[0]).toBe('date;clicks;impressions;ctr_percent;position;sessions;orders;revenue');
+    expect(lines).toHaveLength(8);
+    const clicks = lines.slice(1).reduce((a, l) => a + Number(l.split(';')[1]), 0);
+    expect(clicks).toBe(14);
+    const queries = await page.request.get('/api/admin/growth/export?kind=query&days=7&locale=all');
+    expect(await queries.text()).toContain('e2e growth query;14;300;4.67;6.67;5');
+    expect((await page.request.get('/api/admin/growth/export?kind=nope')).status()).toBe(404);
+
+    // Anonymous visitors get nothing.
+    const anon = await request.get('/api/admin/growth/export?kind=daily');
+    expect(anon.status()).toBe(401);
+  } finally {
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "Promotion" WHERE id = 'e2e-growth-promo'`);
+    await deleteAdmin(admin.id);
+  }
+});

@@ -1393,3 +1393,55 @@ SCREENSHOT_TARGETS['S6.4'] = [
   },
   { path: '/admin/integrations', name: 'admin-integrations-speed-key', auth: 'admin' },
 ];
+
+// Growth overview with fixture search data, a sale annotation and orders (S6.5).
+const withOverviewData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-ov-%'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 'shot-ov-%'`);
+  await db.query(`DELETE FROM "Promotion" WHERE id = 'shot-ov-promo'`);
+  if (!on) return;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const queries = ['geanta cabina', 'rucsac laptop', 'troler 55 cm', 'valiza mare'];
+  for (let ago = 1; ago <= 56; ago += 1)
+    for (const [i, q] of queries.entries()) {
+      const locale = i === 3 ? 'hu' : 'ro';
+      const clicks = Math.max(0, 12 - i * 3 + (ago % 5) - (ago > 28 ? 4 : 0));
+      await db.query(
+        `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+         VALUES ($1, ${today} - $2::int, $3, $4, 'rou', 'mobile', $5, $6, $7, 0, $8)`,
+        [
+          `shot-ov-${ago}-${i}`,
+          ago,
+          `/${q.split(' ')[0]}`,
+          q,
+          locale,
+          clicks,
+          clicks * 18 + 40,
+          400 + i * 350,
+        ],
+      );
+    }
+  for (let ago = 1; ago <= 56; ago += 1)
+    await db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", locale, value)
+       VALUES ($1, ${today} - $2::int, 'ga4', 'sessions', '{"channel":"organic","landing":"/"}', 'channel=organic|landing=/', 'ro', $3)`,
+      [`shot-ov-${ago}`, ago, 60 + (ago % 9)],
+    );
+  await db.query(
+    `INSERT INTO "Promotion" (id, type, value, "startsAt", enabled) VALUES ('shot-ov-promo', 'PERCENT', 1500, now() - interval '12 days', true)`,
+  );
+  await db.query(
+    `INSERT INTO "PromotionTranslation" ("promotionId", locale, name) VALUES ('shot-ov-promo', 'ro', 'Winter sale -15%')`,
+  );
+};
+
+SCREENSHOT_TARGETS['S6.5'] = [
+  {
+    path: '/admin/growth?days=28&locale=all',
+    name: 'admin-growth-overview',
+    auth: 'admin',
+    before: withOverviewData(true),
+    after: withOverviewData(false),
+  },
+];
