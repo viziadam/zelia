@@ -199,7 +199,10 @@
     },
     "meta": {
       "fallbackDescription": "{name} – vásárolj online, {brand}. Szállítás egész Romániában."
-    }
+    },
+    "aboutCategory": "Tudnivalók: {name}",
+    "relatedCategories": "Kapcsolódó kategóriák",
+    "popularSearches": "Népszerű keresések"
   },
   "product": {
     "code": "Cikkszám: {sku}",
@@ -285,7 +288,8 @@
       "from": "{amount} feletti kosárnál"
     },
     "earnPoints": "{points} hűségpontot szerzel",
-    "reviewsLink": "{count} értékelés"
+    "reviewsLink": "{count} értékelés",
+    "moreInCategory": "Ebben a kategóriában még"
   },
   "search": {
     "metaTitle": "Keresés: {query}",

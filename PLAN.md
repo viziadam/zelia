@@ -83,7 +83,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S5.1 | SEO-sablonok és meta | kész |
 | S5.2 | Strukturált adatok bővítése | kész |
 | S5.3 | Feltérképezés és indexelés | kész |
-| S5.4 | Kategória-tartalom és belső linkek | todo |
+| S5.4 | Kategória-tartalom és belső linkek | kész |
 | S5.5 | Útmutatók (blog) és légitársaság-oldalak | todo |
 | S5.6 | SEO-audit motor | todo |
 | S5.7 | Valós felhasználói mérés (RUM) | todo |
@@ -525,3 +525,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - `NotFoundLog` tábla (additív migráció), naplózás a `not-found` oldalról (proxy `x-pathname` fejléc), új admin menücsoport „Növekedés” → SEO → 404-ek listája egy kattintásos 301-gyel (új `growth` jogosultsági terület).
 - IndexNow: adapter (valós + mock), kulcsfájl a gyökérben (`/{kulcs}.txt` rewrite), ping termék/kategória/oldal mentésekor; kulcs nélkül „nincs bekötve”.
 - Teszt: unit a domain-részekre és az adapterre; e2e: szűrt URL noindex, sitemap képekkel, archivált termék 301, 404-lista → átirányítás létrehozása.
+
+- Additív migráció: `CategoryTranslation.categoryBottomText` (lenyitható alsó SEO-szöveg), `CategoryTranslation.popularSearches text[]`, `Category.relatedCategoryIds text[]`; a lista feletti bevezető a meglévő `description` mező marad (nincs duplikált mező)
+- `src/domain/internal-links.ts` (teszt előbb): kapcsolódó kategóriák feloldása (letiltott/hiányzó kihagyva), népszerű keresések tisztítása, termékoldali „Ebben a kategóriában még” linkek (testvér + kapcsolódó, max 6)
+- `category-form.ts` + admin szerkesztő: új mezők nyelvenként (alsó szöveg, népszerű keresések soronként) és kapcsolódó kategóriák kijelölése; mentés validációval
+- Kategóriaoldal: bevezető felül, alul `<details>` alsó szöveg, „Kapcsolódó kategóriák” és „Népszerű keresések” blokk; termékoldal: „Ebben a kategóriában még” blokk; üres blokk nem jelenik meg
+- Üzenetek ro/hu/en shop + hu/en admin; E2E: szövegek mindhárom nyelven, üres blokk nincs; regresszió: category, product, admin-taxonomy, i18n

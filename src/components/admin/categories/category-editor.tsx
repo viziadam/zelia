@@ -21,6 +21,8 @@ type Props = {
   imageUrl: string | null;
   parents: { id: string; label: string }[];
   attributes: { id: string; name: string }[];
+  /** Other categories that can be linked as related. */
+  relatedOptions: { id: string; label: string }[];
   justCreated: boolean;
 };
 
@@ -30,6 +32,7 @@ export function CategoryEditor({
   imageUrl,
   parents,
   attributes,
+  relatedOptions,
   justCreated,
 }: Props) {
   const t = useAdminT();
@@ -164,6 +167,21 @@ export function CategoryEditor({
             rows={3}
             error={err(`translations.${l}.description`)}
           />
+          <TextArea
+            name={`tr.${l}.categoryBottomText`}
+            label={t('categories.field.bottomText')}
+            hint={t('categories.field.bottomTextHint')}
+            defaultValue={initial.translations[l].categoryBottomText}
+            rows={5}
+            error={err(`translations.${l}.categoryBottomText`)}
+          />
+          <TextArea
+            name={`tr.${l}.popularSearches`}
+            label={t('categories.field.popularSearches')}
+            hint={t('categories.field.popularSearchesHint')}
+            defaultValue={initial.translations[l].popularSearches}
+            rows={3}
+          />
           <Input
             name={`tr.${l}.seoTitle`}
             label={t('categories.field.seoTitle')}
@@ -202,6 +220,27 @@ export function CategoryEditor({
                   value={a.id}
                   label={a.name}
                   defaultChecked={initial.attributeIds.includes(a.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-2 rounded-lg border border-border-subtle p-4">
+        <legend className="px-1 text-body-sm font-semibold">{t('categories.field.related')}</legend>
+        <p className="text-caption text-text-muted">{t('categories.field.relatedHint')}</p>
+        {relatedOptions.length === 0 ? (
+          <p className="text-body-sm text-text-muted">{t('categories.field.noRelatedOptions')}</p>
+        ) : (
+          <ul className="grid gap-x-6 sm:grid-cols-2">
+            {relatedOptions.map((c) => (
+              <li key={c.id}>
+                <Checkbox
+                  name="relatedCategoryIds"
+                  value={c.id}
+                  label={c.label}
+                  defaultChecked={initial.relatedCategoryIds.includes(c.id)}
                 />
               </li>
             ))}
@@ -317,12 +356,14 @@ function TextArea({
   label,
   defaultValue,
   rows,
+  hint,
   error,
 }: {
   name: string;
   label: string;
   defaultValue: string;
   rows: number;
+  hint?: string;
   error?: string;
 }) {
   const id = useId();
@@ -342,6 +383,7 @@ function TextArea({
           (error ? 'border-error' : 'border-border-control')
         }
       />
+      {hint ? <p className="text-caption text-text-muted">{hint}</p> : null}
       {error ? <p className="text-caption text-error">{error}</p> : null}
     </div>
   );

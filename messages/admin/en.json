@@ -454,7 +454,7 @@
       "name": "Name",
       "slug": "URL slug",
       "slugHint": "Built from the name when left empty.",
-      "description": "Description",
+      "description": "Intro text (above the list, short)",
       "seoTitle": "SEO title",
       "seoDescription": "SEO description",
       "attributes": "Filters (attribute set)",
@@ -465,7 +465,14 @@
       "imageRemove": "Remove image",
       "imageHint": "JPG, PNG or WebP, up to 5 MB.",
       "noImage": "No image",
-      "saveFirst": "Save the category first, then you can upload an image."
+      "saveFirst": "Save the category first, then you can upload an image.",
+      "bottomText": "Bottom SEO text (below the list, collapsible)",
+      "bottomTextHint": "Paragraphs separated by a blank line. Shown only in its own language.",
+      "popularSearches": "Popular searches",
+      "popularSearchesHint": "One search term per line (up to 8); shown on the category page as search links.",
+      "related": "Related categories",
+      "relatedHint": "Shown as links on the category page and on product pages.",
+      "noRelatedOptions": "There is no other category."
     },
     "lang": {
       "ro": "Romanian (base, required)",

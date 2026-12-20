@@ -369,6 +369,8 @@ model Category {
   enabled  Boolean    @default(true)
   /// Where it maps on the supplier site (helps product assignment only).
   sourcePath String?
+  /// Admin-chosen categories linked from this one ("Related categories"); stale ids are skipped at render time.
+  relatedCategoryIds String[] @default([])
 
   translations CategoryTranslation[]
   products     ProductCategory[]
@@ -389,6 +391,10 @@ model CategoryTranslation {
   description String?
   seoTitle    String?
   seoDescription String?
+  /// Collapsible SEO text below the product list (the intro above it is `description`).
+  categoryBottomText String?
+  /// Search terms linked from the category page, one chip each.
+  popularSearches String[] @default([])
 
   @@unique([categoryId, locale])
   @@index([locale, slug])

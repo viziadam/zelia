@@ -21,6 +21,7 @@ export default async function NewCategoryPage({
       imageUrl={null}
       parents={categoryLabels(rows)}
       attributes={attributes}
+      relatedOptions={categoryLabels(rows)}
       justCreated={false}
     />
   );

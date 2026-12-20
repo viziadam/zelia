@@ -454,7 +454,7 @@
       "name": "Név",
       "slug": "URL-szakasz (slug)",
       "slugHint": "Üresen hagyva a névből készül.",
-      "description": "Leírás",
+      "description": "Bevezető szöveg (a lista felett, röviden)",
       "seoTitle": "SEO-cím",
       "seoDescription": "SEO-leírás",
       "attributes": "Szűrők (attribútumkészlet)",
@@ -465,7 +465,14 @@
       "imageRemove": "Kép törlése",
       "imageHint": "JPG, PNG vagy WebP, legfeljebb 5 MB.",
       "noImage": "Nincs kép",
-      "saveFirst": "Előbb mentsd el a kategóriát, utána tölthetsz fel képet."
+      "saveFirst": "Előbb mentsd el a kategóriát, utána tölthetsz fel képet.",
+      "bottomText": "Alsó SEO-szöveg (a lista alatt, lenyitható)",
+      "bottomTextHint": "Üres sorral tagolt bekezdések. Csak a saját nyelvén jelenik meg.",
+      "popularSearches": "Népszerű keresések",
+      "popularSearchesHint": "Soronként egy keresőkifejezés (legfeljebb 8); a kategóriaoldalon keresési linkként jelenik meg.",
+      "related": "Kapcsolódó kategóriák",
+      "relatedHint": "A kategóriaoldalon és a termékoldalon linkként jelennek meg.",
+      "noRelatedOptions": "Nincs másik kategória."
     },
     "lang": {
       "ro": "Román (alap, kötelező)",

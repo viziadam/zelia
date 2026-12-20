@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { buildCategoryTree, type CategoryNode } from '@/data/categories';
 import type { AppLocale } from '@/i18n/routing';
+import { moreInCategory, resolveRelated } from '@/domain/internal-links';
 import { prisma } from '@/server/db';
 
 export type CategoryView = Omit<CategoryNode, 'children'> & {
@@ -8,6 +9,12 @@ export type CategoryView = Omit<CategoryNode, 'children'> & {
   description: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Collapsible SEO text below the list (S5.4). */
+  bottomText: string | null;
+  /** Search terms linked from the category page. */
+  popularSearches: string[];
+  /** Admin-chosen related category ids (resolve with the tree; stale ids are skipped). */
+  relatedIds: string[];
   showInMenu: boolean;
   /** Slug path per locale, for hreflang alternates. */
   paths: Record<AppLocale, string[]>;
@@ -22,6 +29,7 @@ type Row = {
   parentId: string | null;
   position: number;
   showInMenu: boolean;
+  relatedCategoryIds: string[];
   translations: {
     locale: AppLocale;
     name: string;
@@ -29,6 +37,8 @@ type Row = {
     description: string | null;
     seoTitle: string | null;
     seoDescription: string | null;
+    categoryBottomText: string | null;
+    popularSearches: string[];
   }[];
 };
 
@@ -70,6 +80,10 @@ export function buildCategoryViews(rows: Row[], locale: AppLocale): CategoryView
             description: own.description,
             seoTitle: own.seoTitle,
             seoDescription: own.seoDescription,
+            // The Romanian fallback applies to names and slugs; SEO texts are shown only in their own language.
+            bottomText: r.translations.find((t) => t.locale === locale)?.categoryBottomText ?? null,
+            popularSearches: r.translations.find((t) => t.locale === locale)?.popularSearches ?? [],
+            relatedIds: r.relatedCategoryIds,
             showInMenu: r.showInMenu,
             children: build(r.id, paths),
           },
@@ -88,6 +102,7 @@ export const getCategoryTree = cache(async (locale: AppLocale): Promise<Category
       parentId: true,
       position: true,
       showInMenu: true,
+      relatedCategoryIds: true,
       translations: {
         select: {
           locale: true,
@@ -96,6 +111,8 @@ export const getCategoryTree = cache(async (locale: AppLocale): Promise<Category
           description: true,
           seoTitle: true,
           seoDescription: true,
+          categoryBottomText: true,
+          popularSearches: true,
         },
       },
     },
@@ -175,4 +192,33 @@ export function findTrailById(
     if (deeper) return deeper;
   }
   return null;
+}
+
+/** Flat id → category map of a tree (for resolving related categories). */
+export function categoryIndex(nodes: CategoryView[]): Map<string, CategoryView> {
+  const map = new Map<string, CategoryView>();
+  const walk = (list: CategoryView[]) => {
+    for (const n of list) {
+      map.set(n.id, n);
+      walk(n.children);
+    }
+  };
+  walk(nodes);
+  return map;
+}
+
+/** Product page block "More in this category": related, sub- and sibling categories of the primary category. */
+export async function getMoreInCategory(
+  trail: CategoryView[],
+  locale: AppLocale,
+): Promise<CategoryView[]> {
+  const primary = trail.at(-1);
+  if (!primary) return [];
+  const tree = await getCategoryTree(locale);
+  return moreInCategory({
+    selfId: primary.id,
+    related: resolveRelated(primary.relatedIds, categoryIndex(tree), primary.id),
+    children: primary.children,
+    siblings: trail.at(-2)?.children ?? tree,
+  });
 }

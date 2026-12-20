@@ -418,3 +418,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1122 unit (indexing, sitemap képek, IndexNow adapter), 5 új e2e (`e2e/indexing.spec.ts`) + regressziós e2e – zöld; additív migráció (`NotFoundLog`)
 - Megnézhető: docs/progress/S5.3/
 - Nyitott: TODO(owner-decision) – az IndexNow kulcsot a tulajdonos állítja be (Beállítások → SEO), kulcs nélkül „nincs bekötve”
+
+## S5.4 – Kategória-tartalom és belső linkek (2026-12-20)
+- Kész: kategória-bevezető (a meglévő leírás mező, a lista felett), lenyitható alsó SEO-szöveg (`<details>`, a szöveg a HTML-ben marad), „Kapcsolódó kategóriák” (adminban kijelölhető) és „Népszerű keresések” (soronként, keresési linkek) blokk; termékoldalon „Ebben a kategóriában még” linkek (kapcsolódó + alkategória + testvér, max. 6); üres blokk nem jelenik meg
+- Admin: kategóriaszerkesztőben nyelvenként alsó szöveg és népszerű keresések, valamint kapcsolódó kategóriák jelölőnégyzetek; additív migráció (`categoryBottomText`, `popularSearches`, `relatedCategoryIds`)
+- Tesztek: 1135 unit (internal-links, category-form, nézet), új e2e `e2e/category-content.spec.ts` (ro/hu/en szövegek, üres blokk nincs, termékoldali linkek) + regressziós e2e (69) – zöld
+- Megnézhető: docs/progress/S5.4/
+- Nyitott: döntés – a „bevezető” nem külön mező, hanem a meglévő `description`; az SEO-szövegek csak a saját nyelvükön jelennek meg (nincs román tartalék)

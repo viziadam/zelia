@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Breadcrumbs } from '@/components/catalog/breadcrumbs';
+import { LinkChips } from '@/components/catalog/link-chips';
+import { categoryHref } from '@/components/layout/category-link';
+import { getMoreInCategory } from '@/server/catalog/categories';
 import { AlternateLocales } from '@/components/layout/alternate-locales';
 import { BuyBox } from '@/components/product/buy-box';
 import { ProductGallery } from '@/components/product/gallery';
@@ -103,6 +106,7 @@ export default async function ProductPage({ params }: Props) {
   const base = (await getStoreInfo()).siteUrl;
   const url = `${base}${productPath(locale, p.slug)}`;
   const related = await getRelatedCards(p.id, p.trail, locale, await getCardLabels(locale));
+  const moreLinks = await getMoreInCategory(p.trail, locale);
   const { summary: reviewSummary, reviews } = await loadProductReviews(p.id);
   const pct = p.compareAtBani ? discountPercent(p.compareAtBani, p.priceBani) : 0;
 
@@ -383,6 +387,16 @@ export default async function ProductPage({ params }: Props) {
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {moreLinks.length ? (
+        <div className="container-shop pb-10">
+          <LinkChips
+            id="more-in-category"
+            heading={t('moreInCategory')}
+            items={moreLinks.map((c) => ({ key: c.id, href: categoryHref(c), label: c.name }))}
+          />
+        </div>
       ) : null}
 
       <RecentlyViewed currentId={p.id} />

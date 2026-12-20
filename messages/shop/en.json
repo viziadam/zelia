@@ -199,7 +199,10 @@
     },
     "meta": {
       "fallbackDescription": "{name} – buy online from {brand}. Delivery across Romania."
-    }
+    },
+    "aboutCategory": "About {name}",
+    "relatedCategories": "Related categories",
+    "popularSearches": "Popular searches"
   },
   "product": {
     "code": "Product code: {sku}",
@@ -285,7 +288,8 @@
       "from": "Cart from {amount}"
     },
     "earnPoints": "You earn {points} loyalty points",
-    "reviewsLink": "{count, plural, one {# review} other {# reviews}}"
+    "reviewsLink": "{count, plural, one {# review} other {# reviews}}",
+    "moreInCategory": "More in this category"
   },
   "search": {
     "metaTitle": "Search: {query}",

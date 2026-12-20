@@ -1052,3 +1052,37 @@ SCREENSHOT_TARGETS['S5.3'] = [
   { path: '/admin/seo/404', name: 'admin-seo-404', auth: 'admin' },
   { path: '/admin/settings/seo', name: 'admin-settings-seo-indexing', auth: 'admin' },
 ];
+
+const S54_TEXT =
+  'Geantă de umăr: alegerea potrivită pentru oraș și călătorii scurte.\n\nGențile de umăr din colecția noastră sunt ușoare, încăpătoare și se potrivesc cu ținute de zi cu zi.';
+const withCategoryContent = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  const travel = (await db.query<{ id: string }>(`SELECT id FROM "Category" WHERE key = 'travel'`))
+    .rows[0]!.id;
+  await db.query(`UPDATE "Category" SET "relatedCategoryIds" = $1 WHERE key = 'shoulder-bags'`, [
+    on ? [travel] : [],
+  ]);
+  await db.query(
+    `UPDATE "CategoryTranslation" SET "categoryBottomText" = $1, "popularSearches" = $2
+      WHERE locale = 'ro' AND "categoryId" = (SELECT id FROM "Category" WHERE key = 'shoulder-bags')`,
+    [on ? S54_TEXT : null, on ? ['geantă de umăr piele', 'geantă crossbody'] : []],
+  );
+};
+
+SCREENSHOT_TARGETS['S5.4'] = [
+  {
+    path: '/genti/genti-de-umar',
+    name: 'category-content-ro',
+    before: withCategoryContent(true),
+    after: withCategoryContent(false),
+    steps: async (page) => {
+      await page.locator('details summary').last().click();
+    },
+  },
+  {
+    path: '/p/geanta-de-umar-lina-piele-ecologica-negru-lina-neg',
+    name: 'product-more-in-category-ro',
+    before: withCategoryContent(true),
+    after: withCategoryContent(false),
+  },
+];

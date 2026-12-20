@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Breadcrumbs } from '@/components/catalog/breadcrumbs';
 import { CatalogBrowser } from '@/components/catalog/catalog-browser';
+import { CategorySeoText } from '@/components/catalog/category-seo-text';
 import { ExpandableText } from '@/components/catalog/expandable-text';
+import { LinkChips } from '@/components/catalog/link-chips';
 import { Pagination } from '@/components/catalog/pagination';
 import { ProductGrid } from '@/components/catalog/product-grid';
 import { SubcategoryChips } from '@/components/catalog/subcategory-chips';
@@ -23,7 +25,8 @@ import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { seoLinks } from '@/domain/seo';
 import { getCardLabels } from '@/server/catalog/actions';
 import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
-import { getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
+import { categoryIndex, getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
+import { resolveRelated } from '@/domain/internal-links';
 import { catalogPageSize, getCategoryFacets, getListing } from '@/server/catalog/listing';
 import { listingIndexing } from '@/domain/indexing';
 import { itemList } from '@/domain/structured-data';
@@ -126,6 +129,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     ? (await getListing(category, facets, emptyQuery(), locale, labels, 4)).cards
     : [];
 
+  const related = resolveRelated(
+    category.relatedIds,
+    categoryIndex(await getCategoryTree(locale)),
+    category.id,
+  );
   const siteUrl = (await getStoreInfo()).siteUrl;
   const listJsonLd = {
     '@context': 'https://schema.org',
@@ -196,6 +204,24 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </>
         )}
       </CatalogBrowser>
+
+      <div className="container-shop flex flex-col gap-8 pb-10">
+        <CategorySeoText text={category.bottomText} title={category.name} />
+        <LinkChips
+          id="related-categories"
+          heading={t('relatedCategories')}
+          items={related.map((c) => ({ key: c.id, href: categoryHref(c), label: c.name }))}
+        />
+        <LinkChips
+          id="popular-searches"
+          heading={t('popularSearches')}
+          items={category.popularSearches.map((q) => ({
+            key: q,
+            href: { pathname: '/search', query: { q } } as never,
+            label: q,
+          }))}
+        />
+      </div>
     </>
   );
 }

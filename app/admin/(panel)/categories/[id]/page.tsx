@@ -31,6 +31,7 @@ export default async function EditCategoryPage({
       imageUrl={edit.imageUrl}
       parents={categoryLabels(rows).filter((p) => p.id !== edit.id)}
       attributes={attributes}
+      relatedOptions={categoryLabels(rows).filter((p) => p.id !== edit.id)}
       justCreated={created === '1'}
     />
   );

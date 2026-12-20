@@ -199,7 +199,10 @@
     },
     "meta": {
       "fallbackDescription": "{name} – cumpără online de la {brand}. Livrare în toată România."
-    }
+    },
+    "aboutCategory": "Despre {name}",
+    "relatedCategories": "Categorii înrudite",
+    "popularSearches": "Căutări populare"
   },
   "product": {
     "code": "Cod produs: {sku}",
@@ -285,7 +288,8 @@
       "from": "Coș de la {amount}"
     },
     "earnPoints": "Câștigi {points} puncte de fidelitate",
-    "reviewsLink": "{count, plural, one {# recenzie} other {# recenzii}}"
+    "reviewsLink": "{count, plural, one {# recenzie} other {# recenzii}}",
+    "moreInCategory": "Mai multe în această categorie"
   },
   "search": {
     "metaTitle": "Căutare: {query}",
