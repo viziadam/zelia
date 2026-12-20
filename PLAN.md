@@ -98,7 +98,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S6.4 | Sebesség-gyűjtő | kész |
 | S6.5 | Növekedés → Áttekintés | kész |
 | S6.6 | Anomáliák és napi e-mail (AI nélkül) | kész |
-| S6.7 | Merchant API | todo |
+| S6.7 | Merchant API | kész |
 
 ## R7 – AI-mag
 
@@ -582,3 +582,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fájlok: domain + unit teszt minden szabályra; `src/server/growth/digest.ts` (bemenet-betöltés, küldés a meglévő `resolveMail`-lel, napi 07:00 után egyszer, alapból KI – a tulajdonos kapcsolja be), worker-job; admin `/admin/growth/digest`: anomáliák, e-mail előnézet (iframe srcDoc), be/ki kapcsoló, „Küldés nekem most”.
 - Adatforrás-hiány: az indexelt oldalak, Merchant-hibák és kampány-ROAS forrása később jön (S6.7, R8); a szabály addig „nincs adat”-tal csendben kimarad.
 - Teszt: unit szabályonként + e-mail; e2e: oldal, előnézet, kapcsoló, tesztküldés (mock transport).
+
+- Mit: Merchant API v1 termékállapotok és diagnosztika beolvasása (napi gyűjtés, `MetricDaily` source `merchant`, a hibás termékek listája pillanatképként), SEO → Merchant fül hibalistával termékre linkelve, Google-kártyán „Gyűjtés most”; a Google-feed AI-jelölése (`structured_title`, `structured_description`, `digital_source_type=trained_algorithmic_media`) az AI-írt mezőknél.
+- Migráció (additív): `ProductTranslation.nameAi`, `descriptionAi` Boolean alapérték false.
+- Fájlok: `src/domain/growth/merchant.ts` (+teszt: válasz értelmezése, állapot-összegzés), `src/domain/feeds.ts` (+teszt: jelölés a XML-ben), `src/server/connectors/merchant/` (valós + mock + fixture), `src/server/growth/merchant-*.ts`, worker-job, admin tab + kártya, hu/en üzenetek.
+- Teszt: fixture-alapú unit; e2e (mock): gyűjtés → Merchant fül listája, ismételt futás nem duplikál; a Digest `merchantErrors` forrása ugyanez (`productErrors`).
+- Nem része: az AI-jelölő kapcsoló a termékszerkesztőben (R7: az AI-író állítja be).

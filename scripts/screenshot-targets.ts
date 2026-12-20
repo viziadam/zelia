@@ -1469,3 +1469,56 @@ SCREENSHOT_TARGETS['S6.6'] = [
     after: withDigestData(false),
   },
 ];
+
+// The Merchant tab with a fixture snapshot of product statuses and problems (S6.7).
+const withMerchantSnapshot = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Setting" WHERE key = 'merchant.snapshot'`);
+  if (!on) return;
+  const skus = (await db.query(`SELECT sku FROM "Product" ORDER BY sku LIMIT 3`)).rows.map(
+    (r: { sku: string }) => r.sku,
+  );
+  const issue = (code: string, severity: string, attribute: string, description: string) => ({
+    code,
+    severity,
+    attribute,
+    description,
+    resolution: 'merchant_action',
+    documentation: 'https://support.google.com/merchants/answer/6098295',
+  });
+  const value = {
+    day: new Date().toISOString().slice(0, 10),
+    summary: { total: 42, approved: 37, demoted: 2, disapproved: 2, pending: 1, productErrors: 2 },
+    products: [
+      {
+        offerId: skus[0] ?? 'SKU-1',
+        locale: 'ro',
+        status: 'disapproved',
+        issues: [
+          issue('image_link_broken', 'disapproved', 'image_link', 'Invalid image [image_link]'),
+        ],
+      },
+      {
+        offerId: skus[1] ?? 'SKU-2',
+        locale: 'ro',
+        status: 'demoted',
+        issues: [issue('missing_gtin', 'demoted', 'gtin', 'Missing value [gtin]')],
+      },
+      { offerId: skus[2] ?? 'SKU-3', locale: 'ro', status: 'pending', issues: [] },
+    ],
+  };
+  await db.query(
+    `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('merchant.snapshot', $1::jsonb, now())`,
+    [JSON.stringify(value)],
+  );
+};
+
+SCREENSHOT_TARGETS['S6.7'] = [
+  {
+    path: '/admin/seo/merchant',
+    name: 'admin-seo-merchant',
+    auth: 'admin',
+    before: withMerchantSnapshot(true),
+    after: withMerchantSnapshot(false),
+  },
+];

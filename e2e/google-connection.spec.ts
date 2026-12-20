@@ -37,9 +37,9 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'GOOGLE'`);
   await db.query(`DELETE FROM "SearchQueryDaily"`);
-  await db.query(`DELETE FROM "MetricDaily" WHERE source IN ('ga4', 'crux', 'psi')`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE source IN ('ga4', 'crux', 'psi', 'merchant')`);
   await db.query(
-    `DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay', 'ga4.cursor', 'ga4.lastRunDay', 'crux.lastRunDay')`,
+    `DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay', 'ga4.cursor', 'ga4.lastRunDay', 'crux.lastRunDay', 'merchant.snapshot', 'merchant.lastRunDay')`,
   );
 });
 
@@ -172,6 +172,35 @@ test('the owner connects Google (mock), picks the sources and sees "connection O
     const g2 = await ga4();
     expect(g2.n).toBe(g1.n);
     expect(g2.d).toBe(g2.n);
+
+    // Merchant Center statuses (mock): counts, the problem list on the SEO tab; a repeated run replaces the day.
+    await db.query(`DELETE FROM "MetricDaily" WHERE source = 'merchant'`);
+    await clickUntil(
+      page.getByTestId('merchant-collect'),
+      page.getByTestId('merchant-collect-result').filter({ hasText: /Kész: \d+ termék/ }),
+      15_000,
+    );
+    const merchantRows = async () =>
+      Number(
+        (await db.query(`SELECT count(*)::int AS n FROM "MetricDaily" WHERE source = 'merchant'`))
+          .rows[0].n,
+      );
+    const m1 = await merchantRows();
+    expect(m1).toBe(6); // total, approved, demoted, disapproved, pending, productErrors
+    await clickUntil(
+      page.getByTestId('merchant-collect'),
+      page.getByTestId('merchant-collect-result').filter({ hasText: /Kész: \d+ termék/ }),
+      15_000,
+    );
+    expect(await merchantRows()).toBe(m1);
+    await page.goto('/admin/seo/merchant');
+    await expect(page.getByTestId('merchant-disapproved')).toContainText('1', { timeout: 30_000 });
+    await expect(page.getByTestId('merchant-issues')).toContainText('image_link');
+    await expect(page.getByTestId('merchant-product-link').first()).toHaveAttribute(
+      'href',
+      /\/admin\/products\/.+/,
+    );
+    await page.goto('/admin/integrations');
 
     // No secret is ever rendered, stored in clear text or written to the audit log.
     expect(await page.content()).not.toContain(CLIENT_SECRET);

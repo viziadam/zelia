@@ -13,6 +13,7 @@ import {
 import type { GoogleView } from '@/server/admin/google';
 import {
   collectGa4NowAction,
+  collectMerchantNowAction,
   collectSpeedNowAction,
   saveGoogleApiKeyAction,
   collectSearchNowAction,
@@ -107,6 +108,19 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
             (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
           : t(`integrations.google.speed.code.${r.code}`),
       }));
+      router.refresh();
+    });
+  const [merchantMsg, setMerchantMsg] = useState<string | null>(null);
+  const collectMerchant = () =>
+    start(async () => {
+      setMerchantMsg(null);
+      const r = await collectMerchantNowAction();
+      setMerchantMsg(
+        r.ok
+          ? t('integrations.google.merchant.done', { products: r.products, errors: r.errors }) +
+              (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
+          : t(`integrations.google.merchant.code.${r.code}`),
+      );
       router.refresh();
     });
   const disconnect = () =>
@@ -301,6 +315,45 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
             {ga4Msg ? (
               <span role="status" className="text-body-sm" data-testid="ga4-collect-result">
                 {ga4Msg}
+              </span>
+            ) : null}
+          </div>
+        </SettingsCard>
+      ) : null}
+
+      {view.status === 'ready' && view.selection.merchantId ? (
+        <SettingsCard
+          title={t('integrations.google.merchant.title')}
+          hint={t('integrations.google.merchant.hint')}
+        >
+          <p className="text-body-sm" data-testid="merchant-status">
+            {view.merchant.products !== null
+              ? t('integrations.google.merchant.status', {
+                  products: view.merchant.products,
+                  errors: view.merchant.errors ?? 0,
+                  day: view.merchant.day ?? '–',
+                })
+              : t('integrations.google.merchant.empty')}
+            {view.merchant.lastRunAt
+              ? ` · ${t('integrations.google.search.lastRun', { at: fmt(view.merchant.lastRunAt) })}`
+              : ''}
+            {view.merchant.lastRunStopped
+              ? ` (${t(`integrations.google.search.stopped.${view.merchant.lastRunStopped}`)})`
+              : ''}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              loading={busy}
+              onClick={collectMerchant}
+              data-testid="merchant-collect"
+            >
+              {t('integrations.google.search.collect')}
+            </Button>
+            {merchantMsg ? (
+              <span role="status" className="text-body-sm" data-testid="merchant-collect-result">
+                {merchantMsg}
               </span>
             ) : null}
           </div>

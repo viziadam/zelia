@@ -5,6 +5,8 @@ import { requireAdmin } from '@/server/admin-guard';
 import type { SettingsState } from '@/server/admin/settings-actions';
 import {
   collectGa4Now,
+  collectMerchantNow,
+  type CollectMerchantResult,
   collectSpeedNow,
   type CollectSpeedResult,
   saveGoogleApiKeyFromAdmin,
@@ -102,5 +104,14 @@ export async function collectSpeedNowAction(kind: 'crux' | 'psi'): Promise<Colle
   const r = await collectSpeedNow(admin.id, kind === 'psi' ? 'psi' : 'crux');
   revalidatePath('/admin/integrations');
   revalidatePath('/admin/seo/speed');
+  return r;
+}
+
+/** "Collect now" for Merchant Center: the status of every listed product. */
+export async function collectMerchantNowAction(): Promise<CollectMerchantResult> {
+  const admin = await requireAdmin({ area: 'integrations' });
+  const r = await collectMerchantNow(admin.id);
+  revalidatePath('/admin/integrations');
+  revalidatePath('/admin/seo/merchant');
   return r;
 }

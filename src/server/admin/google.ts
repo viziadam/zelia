@@ -18,6 +18,8 @@ import { searchDataStatus } from '@/server/growth/gsc-store';
 import { runGscCollection } from '@/server/growth/gsc-run';
 import { ga4DataStatus } from '@/server/growth/ga4-store';
 import { runGa4Collection } from '@/server/growth/ga4-run';
+import { runMerchantCollection } from '@/server/growth/merchant-run';
+import { loadMerchantSnapshot } from '@/server/growth/merchant-store';
 import { runCruxCollection, runPsiCollection } from '@/server/growth/speed-run';
 import { ensureGoogleConnection, recordRun } from '@/server/suppliers/runs';
 
@@ -47,6 +49,14 @@ export type GoogleView = {
     rows: number;
     firstDay: string | null;
     lastDay: string | null;
+    lastRunAt: string | null;
+    lastRunStopped: string | null;
+  };
+  /** The Merchant Center collector (S6.7). */
+  merchant: {
+    day: string | null;
+    products: number | null;
+    errors: number | null;
     lastRunAt: string | null;
     lastRunStopped: string | null;
   };
@@ -86,6 +96,12 @@ export async function getGoogleView(): Promise<GoogleView> {
     orderBy: { startedAt: 'desc' },
   });
   const ga4Stopped = (lastGa4?.stats as { stopped?: unknown } | null)?.stopped;
+  const lastMerchant = await prisma.integrationRun.findFirst({
+    where: { job: 'merchant-collect', connection: { type: 'GOOGLE' } },
+    orderBy: { startedAt: 'desc' },
+  });
+  const merchantStopped = (lastMerchant?.stats as { stopped?: unknown } | null)?.stopped;
+  const merchantSnap = await loadMerchantSnapshot();
   return {
     status: setup.status,
     clientSource: setup.clientSource,
@@ -107,6 +123,13 @@ export async function getGoogleView(): Promise<GoogleView> {
       ...(await ga4DataStatus()),
       lastRunAt: lastGa4?.startedAt.toISOString() ?? null,
       lastRunStopped: typeof ga4Stopped === 'string' ? ga4Stopped : null,
+    },
+    merchant: {
+      day: merchantSnap?.day ?? null,
+      products: merchantSnap?.summary.total ?? null,
+      errors: merchantSnap?.summary.productErrors ?? null,
+      lastRunAt: lastMerchant?.startedAt.toISOString() ?? null,
+      lastRunStopped: typeof merchantStopped === 'string' ? merchantStopped : null,
     },
     speed: {
       keySource: (await getGoogleApiKey()).source,
@@ -259,4 +282,19 @@ export async function collectSpeedNow(
     after: r.ok ? { stored: r.stored, noData: r.noData, stopped: r.stopped } : { code: r.code },
   });
   return r.ok ? { ok: true, stored: r.stored, noData: r.noData, stopped: r.stopped } : r;
+}
+
+export type CollectMerchantResult =
+  | { ok: true; products: number; errors: number; stopped: string | null }
+  | { ok: false; code: string };
+
+export async function collectMerchantNow(adminId: string): Promise<CollectMerchantResult> {
+  const r = await runMerchantCollection();
+  await writeAudit({
+    adminUserId: adminId,
+    action: 'integration.google.merchant_collect',
+    entityType: 'IntegrationConnection',
+    after: r.ok ? { products: r.products, errors: r.errors, stopped: r.stopped } : { code: r.code },
+  });
+  return r.ok ? { ok: true, products: r.products, errors: r.errors, stopped: r.stopped } : r;
 }

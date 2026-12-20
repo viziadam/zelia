@@ -42,6 +42,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Rendelés-attribúció (S6.3) – az első érintést (UTM-értékek, hivatkozó domain) a böngésző süti nélkül, sessionStorage-ban őrzi a munkamenet végéig, és a rendeléssel együtt menti; azonosítót nem tartalmaz. A jogi besorolást és az adatvédelmi tájékoztató mondatát a jogász adja meg (`[JOGÁSZ TÖLTI KI]`)
 - **Google Cloud API-kulcs (S6.4):** a CrUX és a PageSpeed Insights API-t engedélyezni kell a Google Cloud projektben, és a kulcsot az Integrációk → Sebesség-adatok mezőben kell megadni (vagy `GOOGLE_PSI_API_KEY`); kulcs nélkül a gyűjtő nincs bekötve.
 - **Reggeli összefoglaló e-mail (S6.6):** alapból ki van kapcsolva; a tulajdonos a Növekedés → Áttekintés → Reggeli összefoglaló oldalon kapcsolja be (előtte a „Próbaküldés nekem” gombbal nézze meg). A küldő cím és a címzettek (aktív tulajdonosok) a meglévő e-mail-beállításokból jönnek; a küszöbök (−30% kattintás stb.) a `ANOMALY_DEFAULTS`-ban vannak.
+- **Google Merchant Center fiók (S6.7):** a Merchant-kapcsolathoz Merchant Center fiók kell, amelyhez a tulajdonos Google-fiókja hozzáfér (Google-kapcsolat → Merchant Center-fiók választó); a termékfeed beküldése és a fiók ellenőrzése a tulajdonos dolga. Az AI-jelölés csak akkor kerül a feedbe, ha az AI-író (R7) a `nameAi`/`descriptionAi` jelzőt beállítja.
 
 ## Napló
 
@@ -494,3 +495,17 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 12 unit (minden szabály + sorrend) + 4 unit (e-mail, HTML-escape), 1 e2e (szabály → figyelmeztetés, előnézet, kapcsoló, tesztküldés, operátor csak megnézheti) + a11y – zöld
 - Megnézhető: docs/progress/S6.6/
 - Nyitott: az indexelt-oldal, Merchant-hiba és kampány-ROAS adatforrása később (S6.7, R8): addig a szabály csendben kimarad; TODO(owner-decision) az e-mail bekapcsolása → Döntésre vár
+
+## S6.7 – Merchant API és Google-feed AI-jelölés (2026-12-20)
+- Kész: Merchant API v1 gyűjtő (valós + mock adapter, napi 03:00 után, „Gyűjtés most” a Google-kártyán), `MetricDaily` source `merchant` (a reggeli összefoglaló „Merchant-hibák” szabálya ezt olvassa), SEO → Merchant fül (összesítő kártyák, hibalista termékre linkelve, Google-súgó link); Google-feed AI-jelölés: `structured_title` / `structured_description` + `digital_source_type=trained_algorithmic_media` az AI-írt mezőknél (`ProductTranslation.nameAi/descriptionAi`, additív migráció)
+- Tesztek: 7 domain + 5 gyűjtő/adapter (valós adapter injektált fetch-csel) + 2 feed-jelölés unit; e2e a Google-spec bővítésével (gyűjtés, ismétlés nem duplikál, fül, termék-link) + a11y – zöld
+- Megnézhető: docs/progress/S6.7/
+- Nyitott: az AI-jelölő kapcsolót az R7 AI-író állítja be (nincs kézi kapcsoló a termékszerkesztőben); Merchant-fiók és a Content scope a tulajdonos Google-fiókjától függ (Döntésre vár: Merchant Center fiók)
+
+## R6 – Mérés és Növekedés-irányítópult: kiadás-összefoglaló (2026-12-20)
+- **Mi készült:** S6.1 Google-kapcsolat (OAuth 2, titkosított refresh token, GSC/GA4/Merchant választó); S6.2 Search Console gyűjtő (16 hónapos visszatöltés, nap-csere, kvótakezelés); S6.3 GA4 gyűjtő és saját rendelés-attribúció (első érintés süti nélkül, csatorna-besorolás a rendelésen); S6.4 sebesség-gyűjtő (CrUX napi, PageSpeed heti, a saját RUM-mal összevetve); S6.5 Növekedés → Áttekintés (KPI-k az előző időszakkal, nyelvi szűrő, grafikon akció-annotációkkal, top lekérdezések/oldalak, CSV); S6.6 anomália-szabályok és reggeli összefoglaló e-mail (AI nélkül); S6.7 Merchant API termékállapotok és a Google-feed AI-jelölése.
+- **Admin:** Növekedés → Áttekintés és Reggeli összefoglaló; SEO → Sebesség (összevetés), Merchant; Integrációk → Google kártya (kapcsolat, választók, Gyűjtés most a GSC/GA4/Merchant/CrUX/PSI-hez, write-only API-kulcs).
+- **Tesztek:** 1337 unit/DB teszt; teljes e2e futás (dev szerver) 201 zöld + a két bukó teszt (egy sporadikus fiók-teszt és egy új, kétértelmű címke miatt elromlott számlázó-teszt, utóbbi javítva) külön futtatva zöld; a minőségkapu (lint, typecheck, unit) minden szeletnél zöld. A GitHub Actions továbbra is zárolt, a teljes kaput helyben futtattam. Külső Google-hívás tesztben nincs: mock adapterek és fixture-ök, a valós adapterek injektált fetch-csel tesztelve.
+- **Adatbázis:** négy additív migráció (Google-kapcsolat típus, `SearchQueryDaily`, `Order` attribúció + `MetricDaily`, `ProductTranslation` AI-jelzők); meglévő adatot nem érint. Kulcs/kapcsolat nélkül minden gyűjtő „nincs bekötve”, a worker csendben kihagyja.
+- **Indítás/telepítés:** a meglévő `docs/go-live.md` lépései + `docs/growth/google-setup.md` (Google Cloud projekt, OAuth-kliens, API-kulcs, Search Console tulajdonjog igazolása). A `pnpm worker` végzi a 03:00 utáni gyűjtést és a 07:00 utáni reggeli e-mailt (utóbbi alapból ki van kapcsolva).
+- **Döntésre vár (új):** Google Cloud projekt/OAuth-kliens és API-kulcs; Search Console-tulajdonjog; Merchant Center fiók; a sessionStorage-os első érintés és a RUM jogi besorolása; a reggeli e-mail bekapcsolása.

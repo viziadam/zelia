@@ -1483,6 +1483,18 @@
           "no_key": "No API key.",
           "not_public": "The site address is not public (localhost): Google cannot reach it."
         }
+      },
+      "merchant": {
+        "title": "Merchant Center product statuses",
+        "hint": "Reads daily which products Google accepted, limited or disapproved. Uses the Merchant API (read only).",
+        "status": "{products} products, {errors} disapproved (data from {day})",
+        "empty": "No data downloaded yet.",
+        "done": "Done: {products} products, {errors} disapproved",
+        "code": {
+          "not_connected": "The Google account is not connected.",
+          "no_merchant": "No Merchant account selected.",
+          "no_token": "Google gave no access, reconnect."
+        }
       }
     }
   },
@@ -2389,7 +2401,8 @@
     "tabs": {
       "404": "404s",
       "audit": "Audit",
-      "speed": "Speed"
+      "speed": "Speed",
+      "merchant": "Merchant"
     },
     "notFound": {
       "intro": "Addresses someone asked for that do not exist in the shop. The most requested come first: redirect one to an existing page with a single click (301).",
@@ -2521,6 +2534,33 @@
         "device": "Device",
         "perf": "Score"
       }
+    },
+    "merchant": {
+      "intro": "The state of your products in Google Merchant Center: which are shown, which are disapproved or limited, and why. Updated daily from the Merchant API.",
+      "empty": "No Merchant data yet. Pick the Merchant account in the Google connection and run the collection.",
+      "count": {
+        "total": "All products",
+        "approved": "Approved",
+        "demoted": "Limited",
+        "disapproved": "Disapproved",
+        "pending": "Processing"
+      },
+      "day": "Data from: {day}",
+      "issuesTitle": "Errors and warnings",
+      "col": {
+        "product": "Product",
+        "status": "Status",
+        "issues": "Problem"
+      },
+      "status": {
+        "approved": "Approved",
+        "demoted": "Limited",
+        "disapproved": "Disapproved",
+        "pending": "Processing"
+      },
+      "noIssue": "No named issue.",
+      "help": "Help",
+      "clean": "No disapproved or limited products."
     }
   },
   "guides": {

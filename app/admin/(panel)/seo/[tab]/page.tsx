@@ -3,16 +3,18 @@ import { notFound } from 'next/navigation';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { AuditRunButton, AuditSettingsForm } from '@/components/admin/seo/audit-controls';
 import { SPEED_RANGES, SpeedTab } from '@/components/admin/seo/speed-tab';
+import { MerchantTab } from '@/components/admin/seo/merchant-tab';
 import { NotFoundTable } from '@/components/admin/seo/not-found-table';
 import { requireAdmin } from '@/server/admin-guard';
 import { listNotFound } from '@/server/admin/seo-404';
 import { AUDIT_RULES, type AuditRule, type Severity } from '@/domain/seo-audit';
+import { getMerchantView } from '@/server/growth/merchant-view';
 import { getSpeedCompareData } from '@/server/growth/speed-view';
 import { getRumSummary } from '@/server/rum';
 import { getAuditHistory, getAuditSettings, getLatestAudit } from '@/server/seo/audit-run';
 
 /** SEO hub tabs; later slices add the audit, keywords, pages, speed and merchant tabs. */
-const TABS = ['audit', 'speed', '404'] as const;
+const TABS = ['audit', 'speed', 'merchant', '404'] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function SeoPage({
@@ -59,6 +61,7 @@ export default async function SeoPage({
           )}
         />
       ) : null}
+      {current === 'merchant' ? <MerchantTab t={t} view={await getMerchantView()} /> : null}
       {current === '404' ? (
         <>
           <p className="text-body-sm text-text-muted">{t('seo.notFound.intro')}</p>

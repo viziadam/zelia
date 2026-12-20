@@ -19,6 +19,7 @@ import {
   runPsiCollection,
 } from '@/server/growth/speed-run';
 import { isGscDue, runGscCollection } from '@/server/growth/gsc-run';
+import { isMerchantDue, runMerchantCollection } from '@/server/growth/merchant-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
 import { runForwardingPass } from '@/server/suppliers/forward';
@@ -191,6 +192,20 @@ export async function ga4CollectJob(log: JobLog, now = new Date()): Promise<void
   log(
     r.ok ? 'ga4 collected' : 'ga4 not run',
     r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
+  );
+}
+
+let lastMerchantAttempt = 0;
+
+/** Daily Merchant Center product statuses (S6.7); one attempt per 30 minutes at most. */
+export async function merchantCollectJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastMerchantAttempt < 30 * 60_000) return;
+  if (!(await isMerchantDue(now))) return;
+  lastMerchantAttempt = now.getTime();
+  const r = await runMerchantCollection(now);
+  log(
+    r.ok ? 'merchant collected' : 'merchant not run',
+    r.ok ? { products: r.products, errors: r.errors, stopped: r.stopped } : { code: r.code },
   );
 }
 

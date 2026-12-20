@@ -1483,6 +1483,18 @@
           "no_key": "Nincs API-kulcs.",
           "not_public": "A webhely címe nem nyilvános (localhost): a Google nem éri el."
         }
+      },
+      "merchant": {
+        "title": "Merchant Center termékállapotok",
+        "hint": "Naponta beolvassa, hogy a Google melyik termékedet fogadta el, melyiket korlátozta vagy utasította el. A Merchant API-t használja (csak olvasás).",
+        "status": "{products} termék, ebből {errors} elutasítva (adat napja: {day})",
+        "empty": "Még nincs letöltött adat.",
+        "done": "Kész: {products} termék, {errors} elutasítva",
+        "code": {
+          "not_connected": "Nincs összekapcsolva a Google-fiók.",
+          "no_merchant": "Nincs kiválasztva Merchant-fiók.",
+          "no_token": "A Google nem adott hozzáférést, kapcsold újra."
+        }
       }
     }
   },
@@ -2389,7 +2401,8 @@
     "tabs": {
       "404": "404-ek",
       "audit": "Audit",
-      "speed": "Sebesség"
+      "speed": "Sebesség",
+      "merchant": "Merchant"
     },
     "notFound": {
       "intro": "Olyan címek, amelyeket valaki kért, de a boltban nincsenek. A legtöbbször kért van elöl: egy kattintással átirányíthatod őket egy meglévő oldalra (301).",
@@ -2521,6 +2534,33 @@
         "device": "Eszköz",
         "perf": "Pontszám"
       }
+    },
+    "merchant": {
+      "intro": "A Google Merchant Center termékeinek állapota: melyik termék jelenik meg, melyik van letiltva vagy korlátozva, és miért. Naponta frissül, a Merchant API-ból.",
+      "empty": "Még nincs Merchant-adat. Válaszd ki a Merchant-fiókot a Google-kapcsolatnál, és futtasd a gyűjtést.",
+      "count": {
+        "total": "Összes termék",
+        "approved": "Jóváhagyva",
+        "demoted": "Korlátozva",
+        "disapproved": "Elutasítva",
+        "pending": "Feldolgozás alatt"
+      },
+      "day": "Az adat napja: {day}",
+      "issuesTitle": "Hibák és figyelmeztetések",
+      "col": {
+        "product": "Termék",
+        "status": "Állapot",
+        "issues": "Probléma"
+      },
+      "status": {
+        "approved": "Jóváhagyva",
+        "demoted": "Korlátozva",
+        "disapproved": "Elutasítva",
+        "pending": "Feldolgozás alatt"
+      },
+      "noIssue": "Nincs megnevezett hiba.",
+      "help": "Súgó",
+      "clean": "Nincs hibás vagy korlátozott termék."
     }
   },
   "guides": {

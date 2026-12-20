@@ -254,6 +254,9 @@ model ProductTranslation {
   seoTitle         String?
   seoDescription   String?
   gpsrWarnings     String?
+  /// The name / the description of this language was written by AI (marked in the Google feed).
+  nameAi           Boolean @default(false)
+  descriptionAi    Boolean @default(false)
 
   @@unique([productId, locale])
   @@unique([locale, slug])
