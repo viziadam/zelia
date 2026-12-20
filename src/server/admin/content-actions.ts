@@ -1,5 +1,6 @@
 'use server';
 
+import { pingPage } from '@/server/seo/indexnow';
 import { revalidatePath } from 'next/cache';
 import { isEmailTemplateKind, type MessageApp } from '@/domain/content';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
@@ -33,6 +34,7 @@ export async function savePageAction(fd: FormData): Promise<SettingsState> {
   if (!r.ok) return { ok: false, errors: r.errors };
   revalidatePath('/admin/content/pages');
   revalidatePath('/', 'layout');
+  void pingPage(id);
   return { ok: true };
 }
 

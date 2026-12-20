@@ -411,3 +411,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 13 új unit + 1 a `saleState`-re (összesen 1105 zöld); új e2e `structured-data.spec.ts` (4): minden JSON-LD blokk érvényes JSON és megvannak a kötelező mezők (termék/kategória/főoldal), shipping/returns/priceValidUntil, logó+sameAs mentés után megjelenik; 70+ meglévő e2e zöld (kategória, termék, főoldal, SEO, promóció, a11y, CSP).
 - Megnézhető: docs/progress/S5.2/ (admin „Online jelenlét” 390/1440 px).
 - Nyitott: a logó feltöltése még URL-megadás (nincs fájlfeltöltés); a Rich Results Test-tel való éles ellenőrzés a bevezetés után a tulajdonosra vár. A dev adatbázis seed-promóciója lejárt (a teszt a seed idejétől függ): a helyi DB-ben meghosszabbítottam.
+
+## S5.3 – Feltérképezés és indexelés (2026-12-20)
+- Kész: szűrt listaoldalak noindex + kanonikus, termékképek és pontos lastmod a sitemapben (kategóriánál az alkategóriák legfrissebbje), archivált termék 301 (elsődleges kategóriára) vagy 410 (beállítható), 404-napló egykattintásos 301-átirányítással, IndexNow adapter (mock/élő) + kulcsfájl, szerkesztéskor automatikus ping
+- Admin: új „Növekedés” menücsoport (`growth` jogosultsági terület), SEO → 404-napló oldal; Beállítások → SEO fülön „Indexelés” kártya (eltávolított termék viselkedése, IndexNow kulcs)
+- Tesztek: 1122 unit (indexing, sitemap képek, IndexNow adapter), 5 új e2e (`e2e/indexing.spec.ts`) + regressziós e2e – zöld; additív migráció (`NotFoundLog`)
+- Megnézhető: docs/progress/S5.3/
+- Nyitott: TODO(owner-decision) – az IndexNow kulcsot a tulajdonos állítja be (Beállítások → SEO), kulcs nélkül „nincs bekötve”

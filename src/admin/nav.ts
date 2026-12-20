@@ -49,6 +49,10 @@ export const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
+    key: 'growthGroup',
+    items: [{ key: 'seo', href: '/admin/seo', area: 'growth', icon: 'trending-up' }],
+  },
+  {
     key: 'systemGroup',
     items: [
       { key: 'reports', href: '/admin/reports', area: 'reports', icon: 'bar-chart' },

@@ -1047,3 +1047,8 @@ SCREENSHOT_TARGETS['S5.1'] = [
 SCREENSHOT_TARGETS['S5.2'] = [
   { path: '/admin/settings/store', name: 'admin-store-presence', auth: 'admin' },
 ];
+
+SCREENSHOT_TARGETS['S5.3'] = [
+  { path: '/admin/seo/404', name: 'admin-seo-404', auth: 'admin' },
+  { path: '/admin/settings/seo', name: 'admin-settings-seo-indexing', auth: 'admin' },
+];

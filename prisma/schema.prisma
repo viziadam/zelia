@@ -1211,3 +1211,15 @@ model TopbarMessageTranslation {
 
   @@id([messageId, locale])
 }
+
+/// Missing storefront pages that someone asked for (S5.3): the 404 list in the admin offers a one-click 301.
+model NotFoundLog {
+  id          String   @id @default(cuid())
+  path        String   @unique
+  count       Int      @default(1)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  referrer    String?
+
+  @@index([lastSeenAt])
+}

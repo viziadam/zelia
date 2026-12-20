@@ -82,7 +82,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S5.1 | SEO-sablonok és meta | kész |
 | S5.2 | Strukturált adatok bővítése | kész |
-| S5.3 | Feltérképezés és indexelés | todo |
+| S5.3 | Feltérképezés és indexelés | kész |
 | S5.4 | Kategória-tartalom és belső linkek | todo |
 | S5.5 | Útmutatók (blog) és légitársaság-oldalak | todo |
 | S5.6 | SEO-audit motor | todo |
@@ -516,3 +516,12 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Új admin-kártya (Beállítások → Bolt és eladó → „Online jelenlét”): logó-URL és közösségi profilok (`sameAs`), a `Setting` táblában (nincs migráció).
 - Oldalak: termék (Offer bővítés), kategória (ItemList), főoldal (Organization), Breadcrumbs marad mindkettőn.
 - Teszt: unit az építőkre és a validálásra; e2e: minden JSON-LD blokk érvényes JSON, a típusonkénti kötelező mezők megvannak.
+
+### S5.3 – Feltérképezés és indexelés
+Állapot: kész
+- `src/domain/seo.ts` + `src/domain/indexing.ts` (+tesztek): kép-sitemap (`image:image`), kategória-listázás indexelési döntése (szűrt/rendezett = `noindex,follow` + canonical a szűretlenre; lapozott oldal önálló canonical), eltávolított termék szabálya, 404-naplózási szűrő, IndexNow-kérés építése.
+- Sitemap: termékképek, pontos `lastmod` (kategória: legfrissebb termékéből; főoldal: a legfrissebb módosításból).
+- Eltávolított (archivált) termék: a proxy 301-gyel a kategóriára (vagy 410-zel) irányít, beállítható (Beállítások → SEO-sablonok → „Indexelés”); nincs oldal-szintű változás.
+- `NotFoundLog` tábla (additív migráció), naplózás a `not-found` oldalról (proxy `x-pathname` fejléc), új admin menücsoport „Növekedés” → SEO → 404-ek listája egy kattintásos 301-gyel (új `growth` jogosultsági terület).
+- IndexNow: adapter (valós + mock), kulcsfájl a gyökérben (`/{kulcs}.txt` rewrite), ping termék/kategória/oldal mentésekor; kulcs nélkül „nincs bekötve”.
+- Teszt: unit a domain-részekre és az adapterre; e2e: szűrt URL noindex, sitemap képekkel, archivált termék 301, 404-lista → átirányítás létrehozása.

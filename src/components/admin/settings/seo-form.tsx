@@ -10,8 +10,8 @@ import {
   type SeoTemplates,
 } from '@/domain/seo-templates';
 import { LOCALES, type AppLocale } from '@/i18n/routing';
-import { Input } from '@/components/ui';
-import { saveSeoTemplatesAction } from '@/server/admin/settings-actions';
+import { Input, Select } from '@/components/ui';
+import { saveIndexingAction, saveSeoTemplatesAction } from '@/server/admin/settings-actions';
 import { SnippetCard } from '../seo/seo-snippet';
 import { FormStatus, SaveButton, SettingsCard, textarea, useSettingsForm } from './form-kit';
 
@@ -141,6 +141,53 @@ export function SeoTemplatesForm({
             ))}
           </div>
         ))}
+      </SettingsCard>
+      <SaveButton pending={pending} />
+    </form>
+  );
+}
+
+/** What an archived product's address answers, and the IndexNow key (S5.3). */
+export function IndexingForm({
+  values,
+  indexNowConfigured,
+}: {
+  values: { removedProducts: 'redirect' | 'gone'; indexNowKey: string };
+  indexNowConfigured: boolean;
+}) {
+  const t = useAdminT();
+  const { onSubmit, pending, message, err } = useSettingsForm(saveIndexingAction);
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4"
+      aria-label={t('settings.indexing.title')}
+    >
+      <FormStatus message={message} />
+      <SettingsCard title={t('settings.indexing.title')} hint={t('settings.indexing.hint')}>
+        <Select
+          label={t('settings.indexing.removed')}
+          name="removedProducts"
+          defaultValue={values.removedProducts}
+          error={err('removedProducts')}
+          hint={t('settings.indexing.removedHint')}
+        >
+          <option value="redirect">{t('settings.indexing.removedRedirect')}</option>
+          <option value="gone">{t('settings.indexing.removedGone')}</option>
+        </Select>
+        <Input
+          label={t('settings.indexing.indexNow')}
+          name="indexNowKey"
+          defaultValue={values.indexNowKey}
+          error={err('indexNowKey')}
+          hint={t('settings.indexing.indexNowHint')}
+          maxLength={128}
+        />
+        <p className="text-caption text-text-muted" data-testid="indexnow-status">
+          {indexNowConfigured
+            ? t('settings.indexing.indexNowOn')
+            : t('settings.indexing.indexNowOff')}
+        </p>
       </SettingsCard>
       <SaveButton pending={pending} />
     </form>

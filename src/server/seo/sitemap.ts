@@ -8,13 +8,13 @@ import {
 import { localizedPath } from '@/i18n/paths';
 import { LOCALES, type AppLocale } from '@/i18n/routing';
 import { prisma } from '@/server/db';
+import { loadCategoryPaths } from '@/server/seo/paths';
 import { getStoreInfo } from '@/server/store-settings';
 
 type Paths = Partial<Record<AppLocale, string>>;
 
 const homePath = (l: AppLocale) => localizedPath(l, '/');
 const productPath = (l: AppLocale, slug: string) => localizedPath(l, '/p/[slug]', { slug });
-const categoryPath = (l: AppLocale, path: string[]) => localizedPath(l, '/[...path]', { path });
 const pagePath = (l: AppLocale, slug: string) => localizedPath(l, '/pages/[slug]', { slug });
 
 export function isSitemapFile(name: string): AppLocale | null {
@@ -49,41 +49,58 @@ export async function sitemapEntries(locale: AppLocale): Promise<SitemapEntry[]>
     if (e) out.push(e);
   };
 
-  add(entry(Object.fromEntries(LOCALES.map((l) => [l, homePath(l)])) as Paths));
-
-  // Categories (enabled, every ancestor enabled).
-  const cats = await prisma.category.findMany({
-    where: { enabled: true },
-    select: {
-      id: true,
-      parentId: true,
-      translations: { select: { locale: true, name: true, slug: true } },
-    },
+  // The home page shows the newest products, so it changes when the newest product does.
+  const newestProduct = await prisma.product.aggregate({
+    where: { status: 'ACTIVE' },
+    _max: { updatedAt: true },
   });
-  const byId = new Map(cats.map((c) => [c.id, c]));
-  const slugChain = (id: string, l: AppLocale): string[] | null => {
-    const c = byId.get(id);
-    if (!c) return null; // disabled or missing ancestor
-    const t = c.translations.find((x) => x.locale === l && x.name.trim() !== '');
-    if (!t) return null;
-    if (!c.parentId) return [t.slug];
-    const up = slugChain(c.parentId, l);
-    return up ? [...up, t.slug] : null;
-  };
-  for (const c of cats) {
-    const paths: Paths = {};
-    for (const l of LOCALES) {
-      const chain = slugChain(c.id, l);
-      if (chain) paths[l] = categoryPath(l, chain);
+  add(
+    entry(
+      Object.fromEntries(LOCALES.map((l) => [l, homePath(l)])) as Paths,
+      newestProduct._max.updatedAt ?? undefined,
+    ),
+  );
+
+  // Categories (enabled, every ancestor enabled). Their lastmod is the newest change among their products.
+  const catPaths = await loadCategoryPaths();
+  const catUpdated = new Map<string, Date>();
+  for (const r of await prisma.$queryRaw<{ categoryId: string; updatedAt: Date }[]>`
+    SELECT pc."categoryId" AS "categoryId", MAX(p."updatedAt") AS "updatedAt"
+    FROM "ProductCategory" pc JOIN "Product" p ON p.id = pc."productId"
+    WHERE p.status = 'ACTIVE' GROUP BY pc."categoryId"`) {
+    catUpdated.set(r.categoryId, r.updatedAt);
+  }
+  // A parent category lists its subcategories' products too: it changed when any descendant did.
+  const parents = new Map(
+    (await prisma.category.findMany({ select: { id: true, parentId: true } })).map((c) => [
+      c.id,
+      c.parentId,
+    ]),
+  );
+  for (const [id, mod] of [...catUpdated]) {
+    for (let up = parents.get(id); up; up = parents.get(up)) {
+      const cur = catUpdated.get(up);
+      if (!cur || cur < mod) catUpdated.set(up, mod);
     }
+  }
+  for (const [id, paths] of catPaths) {
+    const mod = catUpdated.get(id);
     // A category always exists in Romanian; the others only when translated.
-    if (paths.ro) add(entry(paths));
+    if (paths.ro) add(entry(paths, mod));
   }
 
   // Products
   const products = await prisma.product.findMany({
     where: { status: 'ACTIVE' },
-    select: { updatedAt: true, translations: true },
+    select: {
+      updatedAt: true,
+      translations: true,
+      images: {
+        orderBy: { position: 'asc' },
+        take: 10,
+        select: { url: true, translations: { select: { locale: true, alt: true } } },
+      },
+    },
     orderBy: { sku: 'asc' },
   });
   for (const p of products) {
@@ -92,7 +109,18 @@ export async function sitemapEntries(locale: AppLocale): Promise<SitemapEntry[]>
       const t = p.translations.find((x) => x.locale === l);
       if (isTranslated(t)) paths[l] = productPath(l, t!.slug);
     }
-    if (paths.ro) add(entry(paths, p.updatedAt));
+    const e = paths.ro ? entry(paths, p.updatedAt) : null;
+    if (e) {
+      const images = p.images.map((i) => ({
+        loc: i.url.startsWith('http') ? i.url : abs(i.url),
+        title:
+          i.translations.find((t) => t.locale === locale)?.alt?.trim() ||
+          i.translations.find((t) => t.locale === 'ro')?.alt?.trim() ||
+          undefined,
+      }));
+      if (images.length) e.images = images;
+      add(e);
+    }
   }
 
   // Static pages

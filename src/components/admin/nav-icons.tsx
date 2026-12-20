@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
   Star,
   Ticket,
+  TrendingUp,
   Undo2,
   Users,
   type LucideIcon,
@@ -47,4 +48,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   plug: Plug,
   settings: Settings,
   'scroll-text': ScrollText,
+  'trending-up': TrendingUp,
 };

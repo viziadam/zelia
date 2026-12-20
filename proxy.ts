@@ -3,6 +3,7 @@ import createMiddleware from 'next-intl/middleware';
 import { buildCsp, newNonce } from '@/domain/csp';
 import { routing } from '@/i18n/routing';
 import { findRedirect } from '@/server/seo/redirects';
+import { findRemovedProduct } from '@/server/seo/removed-products';
 
 const intl = createMiddleware(routing);
 
@@ -17,6 +18,8 @@ export default async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);
   headers.set('Content-Security-Policy', csp);
+  // The 404 page reads the requested address from here to log it (S5.3).
+  headers.set('x-pathname', request.nextUrl.pathname);
   const withNonce = new NextRequest(request, { headers });
 
   let response: NextResponse;
@@ -26,9 +29,20 @@ export default async function proxy(request: NextRequest) {
   } else {
     // Admin-managed redirects (SPEC 10: 301 manager) run before locale routing.
     const hit = await findRedirect(path);
-    response = hit
-      ? NextResponse.redirect(new URL(hit.toPath, request.url), hit.statusCode)
-      : intl(withNonce);
+    // An archived product's address answers 301 (its category) or 410, so the index drops it cleanly.
+    const removed = hit ? null : await findRemovedProduct(path);
+    if (hit) {
+      response = NextResponse.redirect(new URL(hit.toPath, request.url), hit.statusCode);
+    } else if (removed?.status === 301) {
+      response = NextResponse.redirect(new URL(removed.toPath, request.url), 301);
+    } else if (removed) {
+      response = new NextResponse('Gone', {
+        status: 410,
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      });
+    } else {
+      response = intl(withNonce);
+    }
   }
   response.headers.set('Content-Security-Policy', csp);
   return response;

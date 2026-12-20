@@ -12,6 +12,9 @@ import type {
   TrackingData,
   VatData,
 } from '@/domain/settings-form';
+import { parseRemovedProductMode, type IndexingData } from '@/domain/indexing';
+import { INDEXNOW_KEY_SETTING } from '@/server/seo/indexnow';
+import { clearRemovedProductsCache, REMOVED_PRODUCTS_KEY } from '@/server/seo/removed-products';
 import type { PresenceData } from '@/domain/structured-data';
 import { compactSeoTemplates, mergeSeoTemplates, type SeoTemplates } from '@/domain/seo-templates';
 import { formatBaniInput } from '@/domain/product-form';
@@ -114,6 +117,10 @@ export async function getSettingsView() {
       sellerEprNumber: str(plain(K.sellerEprNumber)),
     },
     seo: { templates: mergeSeoTemplates(plain(K.seoTemplates)) },
+    indexing: {
+      removedProducts: parseRemovedProductMode(plain(REMOVED_PRODUCTS_KEY)),
+      indexNowKey: str(plain(INDEXNOW_KEY_SETTING)),
+    },
     presence: {
       logoUrl: str(plain(K.logoUrl)),
       socialLinks: Array.isArray(plain(K.sameAs)) ? (plain(K.sameAs) as string[]).join('\n') : '',
@@ -242,6 +249,15 @@ export async function saveSeoTemplates(adminId: string, data: SeoTemplates): Pro
 }
 
 /** Logo and social profile links (S5.2); blanks remove the rows. */
+/** What archived products answer (301/410) and the IndexNow key; the default mode removes the row. */
+export async function saveIndexing(adminId: string, d: IndexingData): Promise<void> {
+  await writeSettings(adminId, 'settings.indexing', [
+    { key: REMOVED_PRODUCTS_KEY, value: d.removedProducts === 'gone' ? 'gone' : null },
+    { key: INDEXNOW_KEY_SETTING, value: d.indexNowKey },
+  ]);
+  clearRemovedProductsCache();
+}
+
 export async function savePresence(adminId: string, d: PresenceData): Promise<void> {
   await writeSettings(adminId, 'settings.presence', [
     { key: K.logoUrl, value: d.logoUrl },

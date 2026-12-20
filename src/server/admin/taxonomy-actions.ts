@@ -1,5 +1,6 @@
 'use server';
 
+import { pingCategory } from '@/server/seo/indexnow';
 import { redirect } from 'next/navigation';
 import { validateAttributeForm, type AttributeFormErrors } from '@/domain/attribute-form';
 import { validateCategoryForm, type CategoryFormErrors } from '@/domain/category-form';
@@ -44,6 +45,7 @@ export async function saveCategoryAction(
       slugLocale: r.code === 'slug_taken' ? r.locale : undefined,
     };
   }
+  void pingCategory(r.id);
   if (!id) redirect(`/admin/categories/${r.id}?created=1`);
   return { ok: true };
 }

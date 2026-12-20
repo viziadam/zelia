@@ -1,5 +1,6 @@
 'use server';
 
+import { pingProduct } from '@/server/seo/indexnow';
 import { redirect } from 'next/navigation';
 import { isRounding } from '@/domain/margin';
 import { validateProductForm, type ProductFormErrors } from '@/domain/product-form';
@@ -45,6 +46,7 @@ export async function saveProductAction(
       slugLocale: result.code === 'slug_taken' ? result.locale : undefined,
     };
   }
+  void pingProduct(result.id);
   if (!productId) redirect(`/admin/products/${result.id}?created=1`);
   return { ok: true };
 }

@@ -39,7 +39,9 @@
     "audit": "Napló",
     "redirects": "Átirányítások",
     "returns": "Visszaküldések",
-    "translations": "Fordítások"
+    "translations": "Fordítások",
+    "growthGroup": "Növekedés",
+    "seo": "SEO"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1150,6 +1152,18 @@
       "logoUrlHint": "Teljes https:// cím vagy a boltról induló útvonal (pl. /uploads/logo.png). A Google négyzet alakú vagy legalább 112×112 képet szeret.",
       "socialLinks": "Közösségi profilok (soronként egy)",
       "socialLinksHint": "Csak https:// hivatkozások, pl. a Facebook-oldal és az Instagram-profil címe."
+    },
+    "indexing": {
+      "title": "Indexelés",
+      "hint": "Mit válaszoljon a bolt az archivált termékek régi címére, és értesítse-e azonnal a keresőket (IndexNow) a módosításokról.",
+      "removed": "Archivált termék címe",
+      "removedHint": "Az átirányítás a termék kategóriájára viszi a látogatót és a Google-t; a 410 azt jelzi, hogy az oldal végleg megszűnt.",
+      "removedRedirect": "301 átirányítás a kategóriára",
+      "removedGone": "410 – az oldal megszűnt",
+      "indexNow": "IndexNow-kulcs (nem kötelező)",
+      "indexNowHint": "8–128 karakter: betű, szám, kötőjel. A kulcsfájl automatikusan elérhető a bolt gyökerében (/kulcs.txt).",
+      "indexNowOn": "Az IndexNow be van kötve: a termék-, kategória- és oldalmentések után a bolt jelzi a változást.",
+      "indexNowOff": "Az IndexNow nincs bekötve (kulcs nélkül nem küld semmit)."
     }
   },
   "integrations": {
@@ -2252,6 +2266,22 @@
       "preview": "Google-találat előnézet",
       "noTitle": "(nincs cím)",
       "noDescription": "(nincs leírás)"
+    },
+    "title": "SEO",
+    "tabs": {
+      "404": "404-ek"
+    },
+    "notFound": {
+      "intro": "Olyan címek, amelyeket valaki kért, de a boltban nincsenek. A legtöbbször kért van elöl: egy kattintással átirányíthatod őket egy meglévő oldalra (301).",
+      "empty": "Nincs naplózott 404.",
+      "path": "Cím",
+      "count": "Kérések",
+      "lastSeen": "Utoljára",
+      "referrer": "Honnan jött",
+      "action": "Teendő",
+      "target": "Új cím",
+      "redirect": "Átirányítás",
+      "dismiss": "Eldobás"
     }
   }
 }

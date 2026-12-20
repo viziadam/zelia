@@ -39,7 +39,9 @@
     "audit": "Audit log",
     "redirects": "Redirects",
     "returns": "Returns",
-    "translations": "Translations"
+    "translations": "Translations",
+    "growthGroup": "Growth",
+    "seo": "SEO"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1150,6 +1152,18 @@
       "logoUrlHint": "A full https:// address or a path on the shop (e.g. /uploads/logo.png). Google prefers a square image of at least 112×112.",
       "socialLinks": "Social profiles (one per line)",
       "socialLinksHint": "https:// links only, e.g. the Facebook page and the Instagram profile."
+    },
+    "indexing": {
+      "title": "Indexing",
+      "hint": "What the shop answers for the old address of an archived product, and whether search engines are told about changes right away (IndexNow).",
+      "removed": "Archived product address",
+      "removedHint": "A redirect sends visitors and Google to the product's category; 410 tells them the page is gone for good.",
+      "removedRedirect": "301 redirect to the category",
+      "removedGone": "410 – the page is gone",
+      "indexNow": "IndexNow key (optional)",
+      "indexNowHint": "8–128 characters: letters, digits, dashes. The key file is served automatically at the shop root (/key.txt).",
+      "indexNowOn": "IndexNow is connected: the shop reports changes after product, category and page saves.",
+      "indexNowOff": "IndexNow is not connected (without a key nothing is sent)."
     }
   },
   "integrations": {
@@ -2252,6 +2266,22 @@
       "preview": "Google result preview",
       "noTitle": "(no title)",
       "noDescription": "(no description)"
+    },
+    "title": "SEO",
+    "tabs": {
+      "404": "404s"
+    },
+    "notFound": {
+      "intro": "Addresses someone asked for that do not exist in the shop. The most requested come first: redirect one to an existing page with a single click (301).",
+      "empty": "No 404s logged.",
+      "path": "Address",
+      "count": "Requests",
+      "lastSeen": "Last seen",
+      "referrer": "Referrer",
+      "action": "Action",
+      "target": "New address",
+      "redirect": "Redirect",
+      "dismiss": "Dismiss"
     }
   }
 }

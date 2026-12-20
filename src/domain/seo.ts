@@ -75,6 +75,8 @@ export type SitemapEntry = {
   lastmod?: Date;
   /** hreflang -> absolute URL. */
   alternates?: Record<string, string>;
+  /** Images on the page (image sitemap); at most 1000 per URL are allowed, product pages have a handful. */
+  images?: { loc: string; title?: string }[];
 };
 
 const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -89,12 +91,20 @@ export function sitemapUrlsetXml(entries: SitemapEntry[]): string {
         )
         .join('');
       const mod = e.lastmod ? `<lastmod>${e.lastmod.toISOString().slice(0, 10)}</lastmod>` : '';
-      return `<url><loc>${xmlEscape(e.loc)}</loc>${mod}${alt}</url>`;
+      const img = (e.images ?? [])
+        .map(
+          (i) =>
+            `<image:image><image:loc>${xmlEscape(i.loc)}</image:loc>${
+              i.title ? `<image:title>${xmlEscape(i.title)}</image:title>` : ''
+            }</image:image>`,
+        )
+        .join('');
+      return `<url><loc>${xmlEscape(e.loc)}</loc>${mod}${alt}${img}</url>`;
     })
     .join('\n');
   return (
     XML_HEAD +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     (body ? body + '\n' : '') +
     '</urlset>\n'
   );

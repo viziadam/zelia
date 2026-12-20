@@ -3,6 +3,7 @@
 import { validateTaxLimits } from '@/domain/dashboard';
 import { LOCALES } from '@/i18n/routing';
 import { SEO_PAGE_TYPES, validateSeoTemplates } from '@/domain/seo-templates';
+import { parseIndexingForm } from '@/domain/indexing';
 import { parsePresenceForm } from '@/domain/structured-data';
 import { validateReturnsForm } from '@/domain/withdrawal';
 import {
@@ -26,6 +27,7 @@ import {
   saveEmail,
   saveAnpcImage,
   saveMisc,
+  saveIndexing,
   savePresence,
   saveReturns,
   saveSeoTemplates,
@@ -257,5 +259,14 @@ export async function savePresenceAction(fd: FormData): Promise<SettingsState> {
   if (!v.ok) return { ok: false, errors: v.errors };
   await savePresence(admin.id, v.data);
   revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+/** Archived-product answer (301/410) and the IndexNow key (S5.3). */
+export async function saveIndexingAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const v = parseIndexingForm(read(fd, ['removedProducts', 'indexNowKey'] as const));
+  if (!v.ok) return { ok: false, errors: v.errors };
+  await saveIndexing(admin.id, v.data);
   return { ok: true };
 }

@@ -25,6 +25,7 @@ import { getCardLabels } from '@/server/catalog/actions';
 import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
 import { getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
 import { catalogPageSize, getCategoryFacets, getListing } from '@/server/catalog/listing';
+import { listingIndexing } from '@/domain/indexing';
 import { itemList } from '@/domain/structured-data';
 import { JsonLd } from '@/components/seo/json-ld';
 import { getStoreInfo } from '@/server/store-settings';
@@ -65,9 +66,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     >,
     category.translated,
   );
+  const indexing = listingIndexing({
+    page: query.page,
+    hasRefinement,
+    indexable: seo.indexable,
+  });
   const canonical =
-    seo.canonical +
-    (seo.indexable && query.page > 1 && !hasRefinement ? `?pagina=${query.page}` : '');
+    seo.canonical + (indexing.canonicalPage ? `?pagina=${indexing.canonicalPage}` : '');
   const m = await pageMeta({
     type: 'category',
     locale,
@@ -90,7 +95,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     },
     twitter: m.twitter,
     // Filtered and re-sorted lists are for people, not for the index (the base category is canonical).
-    robots: hasRefinement || !seo.indexable ? { index: false, follow: true } : undefined,
+    robots: indexing.index ? undefined : { index: false, follow: true },
   };
 }
 
