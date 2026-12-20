@@ -57,7 +57,7 @@ const emptyCell = (): RumCell => ({ p75: null, samples: 0 });
 export async function getRumSummary(days: number, now = new Date()): Promise<RumSummary> {
   const today = utcDay(now);
   const from = new Date(today.getTime() - (days - 1) * 86_400_000);
-  const rows = await prisma.rumBucket.findMany({ where: { day: { gte: from } } });
+  const rows = await prisma.rumBucket.findMany({ where: { day: { gte: from, lte: today } } });
 
   const group = new Map<string, { bucket: number; count: number }[]>();
   const trendRows = new Map<string, { bucket: number; count: number }[]>();

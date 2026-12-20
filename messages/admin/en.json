@@ -2638,6 +2638,47 @@
       "daily": "Daily summary",
       "query": "Queries",
       "page": "Pages"
+    },
+    "digestLink": "Morning summary",
+    "anomaly": {
+      "clicks_drop": "Organic clicks fell {percent}%: {current} instead of {previous} in the previous 7 days.",
+      "indexed_drop": "Indexed pages fell {percent}%: {current} instead of {previous} a week ago.",
+      "cwv_worse": "The {metric} speed metric got worse: now {value} ({rating}).",
+      "merchant_errors": "{count} product errors are open in Merchant Center.",
+      "feed_problems": "{count} products are kept out of the product feed because of a problem.",
+      "campaign_roas": "The campaign \"{name}\" returns {roasPercent}%, the threshold is {minPercent}%."
     }
+  },
+  "digest": {
+    "title": "Morning summary",
+    "intro": "A short daily e-mail to the owner: the numbers of the last 7 days, notable changes and things to do. Built with simple rules, without AI.",
+    "subject": "{brand} – morning summary, {day}",
+    "preheaderFindings": "{count} warnings in today's summary",
+    "preheaderQuiet": "No warnings, everything is within the usual range",
+    "period": "The last 7 days: {from} – {to}",
+    "greeting": "Good morning!",
+    "findingsTitle": "Warnings",
+    "noAnomalies": "No warnings: the numbers are within the usual range.",
+    "severity": {
+      "warning": "Warning",
+      "critical": "Critical"
+    },
+    "newOrders": "{count} new orders are waiting to be processed.",
+    "open": "Open in the admin",
+    "footer": "The webshop sends this message to the owner. It can be switched off here:",
+    "settingsTitle": "Sending",
+    "settingsHint": "Off by default. When on, it goes out once every morning after 7:00 to the active owners, using the shop's e-mail settings.",
+    "enabled": "Send the daily summary",
+    "test": "Send a test to me",
+    "testSent": "Sent to your own address.",
+    "reason": {
+      "no_transport": "E-mail sending is not set up.",
+      "no_recipient": "No recipient.",
+      "error": "An error occurred."
+    },
+    "lastOk": "Last automatic send: {day}, with {count} warnings.",
+    "lastFailed": "The last automatic send ({day}) failed: {reason}",
+    "neverSent": "No automatic send yet.",
+    "previewTitle": "E-mail preview"
   }
 }

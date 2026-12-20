@@ -10,6 +10,7 @@ import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
 import { pruneRum } from '@/server/rum';
+import { isDigestDue, sendDigest } from '@/server/growth/digest';
 import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
 import {
   isCruxDue,
@@ -216,4 +217,19 @@ export async function speedCollectJob(log: JobLog, now = new Date()): Promise<vo
       r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
     );
   }
+}
+
+/** The morning summary to the owners: once a day from 07:00 when switched on; a failed attempt is retried after 30 minutes. */
+let lastDigestAttempt = 0;
+const DIGEST_RETRY_MS = 30 * 60_000;
+
+export async function digestJob(log: JobLog, now = new Date()): Promise<void> {
+  if (!(await isDigestDue(now))) return;
+  if (now.getTime() - lastDigestAttempt < DIGEST_RETRY_MS) return;
+  lastDigestAttempt = now.getTime();
+  const r = await sendDigest({ scheduled: true, now });
+  log(
+    r.ok ? 'morning digest sent' : 'morning digest failed',
+    r.ok ? { findings: r.findings } : { reason: r.reason },
+  );
 }

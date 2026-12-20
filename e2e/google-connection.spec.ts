@@ -379,3 +379,66 @@ test('Growth overview: the cards equal the stored sums, the language filter and 
     await deleteAdmin(admin.id);
   }
 });
+
+test('Morning summary: findings from the rules, a preview, the owner switches it on and sends a test to themselves', async ({
+  page,
+  browser,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const operator = await createAdmin('OPERATOR', { enrolled: true });
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const row = (n: number, ago: number, clicks: number) =>
+    db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, ${today} - $2::int, '/e2e-digest', 'e2e digest', 'rou', 'mobile', 'ro', $3, 1000, 0, 500)`,
+      [`e2e-digest-${n}`, ago, clicks],
+    );
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  await db.query(`DELETE FROM "Setting" WHERE key LIKE 'growth.digest%'`);
+  await row(1, 3, 20); // the last 7 days: 20 clicks
+  await row(2, 10, 100); // the 7 days before: 100 clicks -> -80 %
+  try {
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/growth/digest');
+    const findings = page.getByTestId('digest-findings');
+    await expect(findings).toContainText('80%-kal esett', { timeout: 30_000 });
+    await expect(findings.locator('[data-severity="critical"]')).toHaveCount(1);
+    await expect(page.getByTestId('digest-subject')).toContainText('reggeli összefoglaló');
+    await expect(page.getByTestId('digest-preview')).toBeVisible();
+    await expect(page.getByTestId('digest-last')).toContainText('még nem volt');
+
+    // Off by default; the owner switches it on.
+    const enabled = page.getByLabel('Napi összefoglaló küldése');
+    await expect(enabled).not.toBeChecked();
+    await enabled.check();
+    await clickUntil(
+      page.getByTestId('digest-form').getByRole('button', { name: 'Mentés' }),
+      page.getByTestId('digest-form').getByText('Mentve'),
+      5000,
+    );
+    await page.reload();
+    await expect(page.getByLabel('Napi összefoglaló küldése')).toBeChecked();
+
+    // A test goes to the signed-in owner only (the mock transport outside production).
+    await clickUntil(
+      page.getByTestId('digest-test'),
+      page.getByTestId('digest-test-result'),
+      15_000,
+    );
+    await expect(page.getByTestId('digest-test-result')).toContainText('Elküldve');
+
+    // An operator may look, not switch it on.
+    const ctx = await browser.newContext();
+    const opPage = await ctx.newPage();
+    await login(opPage, operator.email, operator.secret);
+    await opPage.goto('/admin/growth/digest');
+    await expect(opPage.getByTestId('digest-findings')).toBeVisible({ timeout: 30_000 });
+    await expect(opPage.getByTestId('digest-form')).toHaveCount(0);
+    await ctx.close();
+  } finally {
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "Setting" WHERE key LIKE 'growth.digest%'`);
+    await deleteAdmin(owner.id);
+    await deleteAdmin(operator.id);
+  }
+});

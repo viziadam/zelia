@@ -41,6 +41,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Valós felhasználói mérés (S5.7) – névtelen, sütimentes, csak számlálókat tárol (nincs azonosító, nincs IP), ezért hozzájárulás nélkül fut; az adatvédelmi tájékoztatóba kerülő mondatot a jogász írja meg (`[JOGÁSZ TÖLTI KI]`)
 - Rendelés-attribúció (S6.3) – az első érintést (UTM-értékek, hivatkozó domain) a böngésző süti nélkül, sessionStorage-ban őrzi a munkamenet végéig, és a rendeléssel együtt menti; azonosítót nem tartalmaz. A jogi besorolást és az adatvédelmi tájékoztató mondatát a jogász adja meg (`[JOGÁSZ TÖLTI KI]`)
 - **Google Cloud API-kulcs (S6.4):** a CrUX és a PageSpeed Insights API-t engedélyezni kell a Google Cloud projektben, és a kulcsot az Integrációk → Sebesség-adatok mezőben kell megadni (vagy `GOOGLE_PSI_API_KEY`); kulcs nélkül a gyűjtő nincs bekötve.
+- **Reggeli összefoglaló e-mail (S6.6):** alapból ki van kapcsolva; a tulajdonos a Növekedés → Áttekintés → Reggeli összefoglaló oldalon kapcsolja be (előtte a „Próbaküldés nekem” gombbal nézze meg). A küldő cím és a címzettek (aktív tulajdonosok) a meglévő e-mail-beállításokból jönnek; a küszöbök (−30% kattintás stb.) a `ANOMALY_DEFAULTS`-ban vannak.
 
 ## Napló
 
@@ -487,3 +488,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 13 új unit (a számok egyeznek a forrássorok összegével, időszakok, delta, rangsor, CSV), 1 új e2e (kártyák, nyelvi szűrő, CSV, jogosultság) + a11y az új oldalra – zöld
 - Megnézhető: docs/progress/S6.5/
 - Nyitott: a napi AI-összefoglaló (R7) és a függő jóváhagyások a „Mai teendők”-ben (S7.4) később érkeznek
+
+## S6.6 – Anomáliák és napi e-mail (2026-12-20)
+- Kész: anomália-szabályok AI nélkül (organikus kattintás −30%/−50% min. küszöbbel, indexelt oldalak, CWV-romlás, Merchant-hibák, feed-hiány, kampány-ROAS), magyar reggeli összefoglaló e-mail (`/admin/growth/digest`: figyelmeztetések, e-mail előnézet, tulajdonosi be/ki kapcsoló – alapból KI, „Próbaküldés nekem”), napi 07:00 utáni worker-küldés a meglévő SMTP-adapteren
+- Tesztek: 12 unit (minden szabály + sorrend) + 4 unit (e-mail, HTML-escape), 1 e2e (szabály → figyelmeztetés, előnézet, kapcsoló, tesztküldés, operátor csak megnézheti) + a11y – zöld
+- Megnézhető: docs/progress/S6.6/
+- Nyitott: az indexelt-oldal, Merchant-hiba és kampány-ROAS adatforrása később (S6.7, R8): addig a szabály csendben kimarad; TODO(owner-decision) az e-mail bekapcsolása → Döntésre vár

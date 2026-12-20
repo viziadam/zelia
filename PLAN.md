@@ -97,7 +97,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S6.3 | GA4 és saját rendelés-attribúció | kész |
 | S6.4 | Sebesség-gyűjtő | kész |
 | S6.5 | Növekedés → Áttekintés | kész |
-| S6.6 | Anomáliák és napi e-mail (AI nélkül) | todo |
+| S6.6 | Anomáliák és napi e-mail (AI nélkül) | kész |
 | S6.7 | Merchant API | todo |
 
 ## R7 – AI-mag
@@ -577,3 +577,8 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fájlok: `src/domain/growth/overview.ts` (+teszt: időszakok, összegzés, delta, top lista, konverzió, csatornák), `src/server/growth/overview.ts` (SQL-összesítés), `src/components/admin/growth/*`, `app/admin/(panel)/growth/page.tsx`, `app/api/admin/growth/export/route.ts`, nav (`growthOverview`), hu/en üzenetek.
 - Teszt: unit – a számok egyeznek a forrás-sorok összegével; e2e – fixture sorokból a kártyák és a CSV; a11y az új oldalra.
 - Nem része: napi AI-összefoglaló (R7), függő jóváhagyások (S7.4).
+
+- Mit: anomália-szabályok és reggeli összefoglaló e-mail (AI nélkül): szabályok a `src/domain/growth/anomalies.ts`-ben (organikus kattintás −30% 7 nap vs előző 7 min. küszöbbel, indexelt oldalak csökkenése, CWV-romlás, Merchant-hibák, feed-hiba, kampány ROAS < küszöb), magyar e-mail a `src/domain/growth/digest-email.ts`-ben.
+- Fájlok: domain + unit teszt minden szabályra; `src/server/growth/digest.ts` (bemenet-betöltés, küldés a meglévő `resolveMail`-lel, napi 07:00 után egyszer, alapból KI – a tulajdonos kapcsolja be), worker-job; admin `/admin/growth/digest`: anomáliák, e-mail előnézet (iframe srcDoc), be/ki kapcsoló, „Küldés nekem most”.
+- Adatforrás-hiány: az indexelt oldalak, Merchant-hibák és kampány-ROAS forrása később jön (S6.7, R8); a szabály addig „nincs adat”-tal csendben kimarad.
+- Teszt: unit szabályonként + e-mail; e2e: oldal, előnézet, kapcsoló, tesztküldés (mock transport).

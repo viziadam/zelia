@@ -282,7 +282,7 @@ export default async function GrowthOverviewPage({
                     <span
                       className={`tabular-nums ${rating === 'good' ? 'text-accent-pine' : 'text-accent-clay-text'}`}
                     >
-                      {m === 'CLS' ? dec(v / 1000, 2) : `${num(Math.round(v))} ms`}
+                      {m === 'CLS' ? dec(v, 2) : `${num(Math.round(v))} ms`}
                       <span className="sr-only"> ({t(`seo.speed.rating.${rating}`)})</span>
                     </span>
                   </li>
@@ -332,6 +332,13 @@ export default async function GrowthOverviewPage({
           ) : (
             <p className="text-body-sm text-text-muted">{t('growth.todosNone')}</p>
           )}
+          <Link
+            href="/admin/growth/digest"
+            className="text-body-sm underline"
+            data-testid="digest-link"
+          >
+            {t('growth.digestLink')}
+          </Link>
         </section>
         <section aria-labelledby="g-export" className={card}>
           <h2 id="g-export" className="text-h5">

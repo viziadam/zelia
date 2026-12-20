@@ -2638,6 +2638,47 @@
       "daily": "Napi összesítés",
       "query": "Lekérdezések",
       "page": "Oldalak"
+    },
+    "digestLink": "Reggeli összefoglaló",
+    "anomaly": {
+      "clicks_drop": "Az organikus kattintás {percent}%-kal esett: {current} az előző 7 napi {previous} helyett.",
+      "indexed_drop": "Az indexelt oldalak száma {percent}%-kal csökkent: {current} a héttel korábbi {previous} helyett.",
+      "cwv_worse": "A(z) {metric} sebességmutató romlott: most {value} ({rating}).",
+      "merchant_errors": "A Merchant Centerben {count} termékhiba van nyitva.",
+      "feed_problems": "{count} termék kimaradt a termékfeedből egy hiba miatt.",
+      "campaign_roas": "A(z) „{name}” kampány megtérülése {roasPercent}%, a küszöb {minPercent}%."
     }
+  },
+  "digest": {
+    "title": "Reggeli összefoglaló",
+    "intro": "Naponta egy rövid e-mail a tulajdonosnak: az elmúlt 7 nap számai, a feltűnő változások és a teendők. Mesterséges intelligencia nélkül, egyszerű szabályokkal készül.",
+    "subject": "{brand} – reggeli összefoglaló, {day}",
+    "preheaderFindings": "{count} figyelmeztetés a mai összefoglalóban",
+    "preheaderQuiet": "Nincs figyelmeztetés, minden a megszokott sávban van",
+    "period": "Az elmúlt 7 nap: {from} – {to}",
+    "greeting": "Jó reggelt!",
+    "findingsTitle": "Figyelmeztetések",
+    "noAnomalies": "Nincs figyelmeztetés: a számok a megszokott sávban vannak.",
+    "severity": {
+      "warning": "Figyelmeztetés",
+      "critical": "Kritikus"
+    },
+    "newOrders": "{count} új rendelés vár feldolgozásra.",
+    "open": "Megnyitás az adminban",
+    "footer": "Ezt az üzenetet a webshop küldi a tulajdonosnak. Kikapcsolható itt:",
+    "settingsTitle": "Küldés",
+    "settingsHint": "Alapból ki van kapcsolva. Bekapcsolva minden reggel 7 óra után egyszer megy ki az aktív tulajdonosoknak, a bolt e-mail-beállításaival.",
+    "enabled": "Napi összefoglaló küldése",
+    "test": "Próbaküldés nekem",
+    "testSent": "Elküldve a saját címedre.",
+    "reason": {
+      "no_transport": "Nincs beállítva e-mail-küldés.",
+      "no_recipient": "Nincs címzett.",
+      "error": "Hiba történt."
+    },
+    "lastOk": "Utolsó automatikus küldés: {day}, {count} figyelmeztetéssel.",
+    "lastFailed": "Az utolsó automatikus küldés ({day}) nem sikerült: {reason}",
+    "neverSent": "Automatikus küldés még nem volt.",
+    "previewTitle": "E-mail előnézete"
   }
 }

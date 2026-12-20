@@ -1445,3 +1445,27 @@ SCREENSHOT_TARGETS['S6.5'] = [
     after: withOverviewData(false),
   },
 ];
+
+// The morning summary page with a drop in organic clicks (S6.6).
+const withDigestData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-dg-%'`);
+  if (!on) return;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  for (let ago = 1; ago <= 14; ago += 1)
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, ${today} - $2::int, '/geanta', 'geanta cabina', 'rou', 'mobile', 'ro', $3, 900, 0, 600)`,
+      [`shot-dg-${ago}`, ago, ago <= 7 ? 6 : 14],
+    );
+};
+
+SCREENSHOT_TARGETS['S6.6'] = [
+  {
+    path: '/admin/growth/digest',
+    name: 'admin-growth-digest',
+    auth: 'admin',
+    before: withDigestData(true),
+    after: withDigestData(false),
+  },
+];

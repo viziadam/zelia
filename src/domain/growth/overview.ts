@@ -170,7 +170,7 @@ export type OverviewInput = {
   search: SearchAgg[];
   sessions: SessionAgg[];
   orders: OrderAgg[];
-  /** The own-RUM p75 values (stored units: ms; CLS × 1000), when there are any. */
+  /** The own-RUM p75 values (natural units: ms; CLS as a number), when there are any. */
   cwv: Partial<Record<RumMetric, number>>;
 };
 
