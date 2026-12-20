@@ -110,3 +110,16 @@ export const pingPage = (pageId: string) =>
         .map((r) => localizedPath(r.locale, '/pages/[slug]', { slug: r.slug })),
     );
   });
+
+export const pingGuide = (guideId: string) =>
+  safely(async () => {
+    const rows = await prisma.guideTranslation.findMany({
+      where: { guideId, guide: { published: true } },
+      select: { locale: true, slug: true },
+    });
+    await notifyIndexNow(
+      rows
+        .filter((r) => LOCALES.includes(r.locale))
+        .map((r) => localizedPath(r.locale, '/guides/[slug]', { slug: r.slug })),
+    );
+  });

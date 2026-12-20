@@ -82,6 +82,8 @@ test('no axe violations: the admin (Hungarian and English)', async ({ page }) =>
       '/admin/settings/store',
       '/admin/settings/seo',
       '/admin/seo/404',
+      '/admin/guides',
+      '/admin/guides/new',
       '/admin/integrations',
     ];
     const found: Record<string, unknown> = {};

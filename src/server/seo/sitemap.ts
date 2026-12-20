@@ -7,7 +7,9 @@ import {
 } from '@/domain/seo';
 import { localizedPath } from '@/i18n/paths';
 import { LOCALES, type AppLocale } from '@/i18n/routing';
+import { airlinePageSlug } from '@/domain/airline-pages';
 import { prisma } from '@/server/db';
+import { listAirlinePages } from '@/server/guides';
 import { loadCategoryPaths } from '@/server/seo/paths';
 import { getStoreInfo } from '@/server/store-settings';
 
@@ -15,6 +17,8 @@ type Paths = Partial<Record<AppLocale, string>>;
 
 const homePath = (l: AppLocale) => localizedPath(l, '/');
 const productPath = (l: AppLocale, slug: string) => localizedPath(l, '/p/[slug]', { slug });
+const guidesPath = (l: AppLocale) => localizedPath(l, '/guides');
+const guidePath = (l: AppLocale, slug: string) => localizedPath(l, '/guides/[slug]', { slug });
 const pagePath = (l: AppLocale, slug: string) => localizedPath(l, '/pages/[slug]', { slug });
 
 export function isSitemapFile(name: string): AppLocale | null {
@@ -139,6 +143,35 @@ export async function sitemapEntries(locale: AppLocale): Promise<SitemapEntry[]>
       if (t && t.title.trim() !== '' && t.body.trim() !== '') paths[l] = pagePath(l, t.slug);
     }
     if (paths.ro) add(entry(paths, pg.updatedAt));
+  }
+
+  // Guides: each language lists the guides that exist in it. The index appears once something is published.
+  const guides = await prisma.guide.findMany({
+    where: { published: true },
+    select: { updatedAt: true, translations: { select: { locale: true, slug: true } } },
+    orderBy: { publishedAt: 'desc' },
+  });
+  const airlines = await listAirlinePages();
+  if (guides.length > 0 || airlines.length > 0) {
+    const newest = guides.reduce<Date | undefined>(
+      (m, g) => (!m || g.updatedAt > m ? g.updatedAt : m),
+      undefined,
+    );
+    add(entry(Object.fromEntries(LOCALES.map((l) => [l, guidesPath(l)])) as Paths, newest));
+  }
+  for (const g of guides) {
+    const paths: Paths = {};
+    for (const l of LOCALES) {
+      const t = g.translations.find((x) => x.locale === l);
+      if (t) paths[l] = guidePath(l, t.slug);
+    }
+    add(entry(paths, g.updatedAt));
+  }
+  for (const a of airlines) {
+    const paths = Object.fromEntries(
+      LOCALES.map((l) => [l, guidePath(l, airlinePageSlug(l, a.slug))]),
+    ) as Paths;
+    add(entry(paths, a.updatedAt));
   }
   return out;
 }

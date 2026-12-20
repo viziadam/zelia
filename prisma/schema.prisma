@@ -920,6 +920,42 @@ model PageTranslation {
   @@unique([locale, slug])
 }
 
+/// Blog-style guide (SPEC-GROWTH S5.5). Shown per language only when that language has a translation.
+model Guide {
+  id          String   @id @default(cuid())
+  published   Boolean  @default(false)
+  publishedAt DateTime?
+  author      String?
+  coverImageUrl String?
+  /// Product ids and category ids linked from the guide; stale ids are skipped at render time.
+  relatedProductIds  String[] @default([])
+  relatedCategoryIds String[] @default([])
+  /// Written with AI help (reported in the growth dashboard, SPEC-GROWTH 3).
+  aiGenerated Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  translations GuideTranslation[]
+
+  @@index([published, publishedAt])
+}
+
+model GuideTranslation {
+  id             String  @id @default(cuid())
+  guideId        String
+  guide          Guide   @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  locale         Locale
+  slug           String
+  title          String
+  excerpt        String?
+  /// Page-HTML subset, sanitised on render (same rules as static pages).
+  body           String
+  seoTitle       String?
+  seoDescription String?
+
+  @@unique([guideId, locale])
+  @@unique([locale, slug])
+}
+
 model EmailTemplate {
   id        String   @id @default(cuid())
   key       String   @unique
@@ -1091,6 +1127,8 @@ model AirlineCabinSize {
   maxWeightKg Float?
   position    Int     @default(0)
   enabled     Boolean @default(true)
+  /// Shown as "last updated" on the airline's cabin-baggage page.
+  updatedAt   DateTime @default(now()) @updatedAt
 }
 
 model Redirect {

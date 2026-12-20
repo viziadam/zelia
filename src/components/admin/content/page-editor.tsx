@@ -44,7 +44,7 @@ function wrapSelection(el: HTMLTextAreaElement, tool: Tool, sampleText: string) 
   return { next, from, to: from + selected.length };
 }
 
-function BodyEditor({
+export function BodyEditor({
   name,
   value,
   onChange,

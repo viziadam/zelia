@@ -37,6 +37,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - GLS követőlink pontos címe – ideiglenesen `https://gls-group.com/EU/en/parcel-tracking?match={number}` (nem élesben ellenőrzött); Beállítások → Szállítás → „GLS csomagkövetési link” (`{number}` = követőszám). A beszállítói szinkron minden szállítmányt GLS-ként rögzít (TODO(owner-decision))
 - **R5–R9 tulajdonosi teendők (SPEC-GROWTH 10. fejezet; a fejlesztés nem vár rájuk, mockkal halad):** (1) Anthropic API-kulcs (platform.claude.com) és a havi AI-keret jóváhagyása (alap 20 USD); (2) Search Console: a zellia.ro domain-tulajdon igazolása (DNS TXT) és a sitemap beküldése; (3) Google Cloud projekt + OAuth kliens (útmutató: `docs/growth/google-setup.md`, az S6.1-ben készül); (4) GA4 property és mérési azonosító (a meglévő követőkód-beállításba); (5) Google Merchant Center fiók és a meglévő Google-feed beküldése; (6) Meta: Facebook-oldal, Instagram professional fiók, Meta app (saját fiókra Standard Access elég); (7) Google Ads fiók és API-hozzáférés (ha hirdetni akar; a kulcsszótervezőhöz Basic kell); (8) Brevo: marketing-küldéshez az ingyenes napi 300 levél kevés lehet, csomagváltás a forgalom szerint; (9) márkahang alapdöntések: megszólítás nyelvenként (ideiglenesen ro: tu, hu: tegezés, en: you) és 3–6 saját példaszöveg.
 - **R5–R9 jogi (jogász):** a Brevo, a Meta, a Google és az Anthropic adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba; a marketing e-mailek hozzájárulási szövegei (Legea 506/2004) jogászi átnézést kérnek.
+- **Légitársaság-oldalak (R5/S5.5):** kapcsold be a Növekedés → Útmutatók oldalon, miután ellenőrizted a Beállítások → Kabinméretek adatait (a seed mintasorai csak helyőrzők). `TODO(owner-decision)`
 
 ## Napló
 
@@ -425,3 +426,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1135 unit (internal-links, category-form, nézet), új e2e `e2e/category-content.spec.ts` (ro/hu/en szövegek, üres blokk nincs, termékoldali linkek) + regressziós e2e (69) – zöld
 - Megnézhető: docs/progress/S5.4/
 - Nyitott: döntés – a „bevezető” nem külön mező, hanem a meglévő `description`; az SEO-szövegek csak a saját nyelvükön jelennek meg (nincs román tartalék)
+
+## S5.5 – Útmutatók és légitársaság-oldalak (2026-12-20)
+- Kész: `Guide` modul (adminszerkesztő nyelvi fülekkel és HTML-eszköztárral, kapcsolódó termékek SKU-listával, kapcsolódó kategóriák, közzététel; mentés/törlés naplózva), nyilvános útvonalak `/ghiduri`, `/hu/utmutatok`, `/en/guides` (index + `[slug]`), Article és BreadcrumbList JSON-LD, hreflang csak a lefordított nyelveken, sitemap és IndexNow ping
+- Légitársaság-oldalak: az `AirlineCabinSize` táblából (`bagaj-de-mana-{airline}` / `kezipoggyasz-` / `cabin-baggage-`): méretek, súly, utolsó frissítés, a legnagyobb engedélybe illő bőröndök; csak teljes adatú, engedélyezett sorból, és csak ha a tulajdonos bekapcsolta (Növekedés → Útmutatók)
+- Tesztek: 1147 unit (guides, airline-pages), új e2e `e2e/guides.spec.ts` (3 nyelv, JSON-LD, vázlat 404, sitemap, légitársaság-oldal és a méretbe illő lista) + regressziós e2e – zöld; additív migráció (`Guide`, `GuideTranslation`, `AirlineCabinSize.updatedAt`)
+- Megnézhető: docs/progress/S5.5/
+- Nyitott: TODO(owner-decision) – a légitársaság-oldalak alapból kikapcsolva; a tulajdonos ellenőrzi a Kabinméretek táblát (a mintaadatok csak helyőrzők), majd bekapcsolja → Döntésre vár

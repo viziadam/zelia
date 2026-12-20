@@ -1086,3 +1086,56 @@ SCREENSHOT_TARGETS['S5.4'] = [
     after: withCategoryContent(false),
   },
 ];
+
+const S55_GUIDE_ID = 'shot-guide';
+const S55_AIRLINE_ID = 'shot-airline';
+const withGuides = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Guide" WHERE id = $1`, [S55_GUIDE_ID]);
+  await db.query(`DELETE FROM "AirlineCabinSize" WHERE id = $1`, [S55_AIRLINE_ID]);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'guides.airlinePages'`);
+  if (!on) return;
+  await db.query(
+    `INSERT INTO "Guide" (id, published, "publishedAt", author, "relatedProductIds", "updatedAt")
+     VALUES ($1, true, now(), 'Echipa editorială', ARRAY[(SELECT id FROM "Product" WHERE sku = 'PPB088-NEG-S')], now())`,
+    [S55_GUIDE_ID],
+  );
+  await db.query(
+    `INSERT INTO "GuideTranslation" (id, "guideId", locale, slug, title, excerpt, body)
+     VALUES ('shot-guide-ro', $1, 'ro', 'cum-alegi-un-troler-de-cabina', 'Cum alegi un troler de cabină',
+       'Dimensiuni, greutate și materiale: ce contează când zbori cu bagaj de mână.',
+       '<p>Un troler de cabină bun este ușor, rezistent și respectă dimensiunile companiei aeriene.</p><h2>Dimensiuni</h2><p>Verifică înălțimea, lățimea și adâncimea înainte de a cumpăra.</p><h2>Materiale</h2><ul><li>Polipropilenă: ușoară și rezistentă</li><li>Poliester: flexibilă</li></ul>')`,
+    [S55_GUIDE_ID],
+  );
+  await db.query(
+    `INSERT INTO "AirlineCabinSize" (id, airline, "bagType", "maxHeightCm", "maxWidthCm", "maxDepthCm", "maxWeightKg", position, enabled)
+     VALUES ($1, 'Wizz Air', 'bagaj de cabină', 55, 40, 23, 10, 998, true)`,
+    [S55_AIRLINE_ID],
+  );
+  await db.query(
+    `INSERT INTO "Setting" (key, value, encrypted, "updatedAt") VALUES ('guides.airlinePages', 'true'::jsonb, false, now())`,
+  );
+};
+
+SCREENSHOT_TARGETS['S5.5'] = [
+  {
+    path: '/ghiduri/cum-alegi-un-troler-de-cabina',
+    name: 'guide-ro',
+    before: withGuides(true),
+    after: withGuides(false),
+  },
+  {
+    path: '/ghiduri/bagaj-de-mana-wizz-air',
+    name: 'airline-ro',
+    before: withGuides(true),
+    after: withGuides(false),
+  },
+  {
+    path: '/admin/guides',
+    name: 'admin-guides',
+    auth: 'admin',
+    before: withGuides(true),
+    after: withGuides(false),
+  },
+  { path: '/admin/guides/new', name: 'admin-guide-new', auth: 'admin' },
+];

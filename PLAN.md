@@ -84,7 +84,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S5.2 | Strukturált adatok bővítése | kész |
 | S5.3 | Feltérképezés és indexelés | kész |
 | S5.4 | Kategória-tartalom és belső linkek | kész |
-| S5.5 | Útmutatók (blog) és légitársaság-oldalak | todo |
+| S5.5 | Útmutatók (blog) és légitársaság-oldalak | kész |
 | S5.6 | SEO-audit motor | todo |
 | S5.7 | Valós felhasználói mérés (RUM) | todo |
 
@@ -531,3 +531,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - `category-form.ts` + admin szerkesztő: új mezők nyelvenként (alsó szöveg, népszerű keresések soronként) és kapcsolódó kategóriák kijelölése; mentés validációval
 - Kategóriaoldal: bevezető felül, alul `<details>` alsó szöveg, „Kapcsolódó kategóriák” és „Népszerű keresések” blokk; termékoldal: „Ebben a kategóriában még” blokk; üres blokk nem jelenik meg
 - Üzenetek ro/hu/en shop + hu/en admin; E2E: szövegek mindhárom nyelven, üres blokk nincs; regresszió: category, product, admin-taxonomy, i18n
+
+- Additív migráció: `Guide` + `GuideTranslation` (slug, cím, kivonat, törzs HTML, SEO, cover, szerző, kapcsolódó termékek/kategóriák, `aiGenerated`), `AirlineCabinSize.updatedAt`
+- Domain (teszt előbb): `guides.ts` (űrlap-validáció, SKU-lista), `airline-pages.ts` (légitársaság-csoportosítás, teljes adatú sorok, méretbe illő termékek a legnagyobb engedményre, slug minták nyelvenként)
+- Útvonalak: `/ghiduri`, `/ghiduri/[slug]` (hu `/utmutatok`, en `/guides`), Article + BreadcrumbList JSON-LD, hreflang csak lefordított nyelveken, sitemap és IndexNow ping; légitársaság-oldal ugyanazon az útvonalon (`bagaj-de-mana-{airline}` / `kezipoggyasz-` / `cabin-baggage-`), beállítással kapcsolható (alapból ki, amíg a tulajdonos nem ellenőrizte az adatokat)
+- Admin (Növekedés → Útmutatók): lista, szerkesztő nyelvi fülekkel (meglévő HTML-eszköztár), kapcsolódó termékek SKU-listával, kapcsolódó kategóriák, közzététel; mentés/törlés naplózva
+- Üzenetek ro/hu/en + hu/en admin; E2E: útmutató és légitársaság-oldal mindhárom nyelven, vázlat 404, a méretbe illő lista helyes

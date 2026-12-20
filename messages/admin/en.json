@@ -41,7 +41,8 @@
     "returns": "Returns",
     "translations": "Translations",
     "growthGroup": "Growth",
-    "seo": "SEO"
+    "seo": "SEO",
+    "guides": "Guides"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1070,7 +1071,8 @@
       "unknown": "Unknown text.",
       "notFound": "Not found.",
       "unknown_variable": "Unknown variable (allowed: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
-      "too_many": "At most 10 links are allowed."
+      "too_many": "At most 10 links are allowed.",
+      "slug_taken": "This address is already taken in this language."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -2289,6 +2291,50 @@
       "target": "New address",
       "redirect": "Redirect",
       "dismiss": "Dismiss"
+    }
+  },
+  "guides": {
+    "title": "Guides",
+    "intro": "Blog-style guides per language. Only published language versions appear in the shop and the sitemap.",
+    "new": "New guide",
+    "newTitle": "New guide",
+    "editTitle": "Edit guide",
+    "created": "The guide was created.",
+    "empty": "There are no guides yet.",
+    "form": "Guide form",
+    "common": "Shared settings",
+    "langRo": "Romanian (default). At least one language needs a title and a text.",
+    "langOptional": "Optional: with a title the guide also appears in this language.",
+    "published": "Published",
+    "draft": "Draft",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this guide with all its language versions?",
+    "col": {
+      "title": "Title",
+      "languages": "Languages",
+      "status": "Status",
+      "updated": "Updated"
+    },
+    "field": {
+      "title": "Title",
+      "slug": "Address (slug)",
+      "slugHint": "Left empty, it is made from the title.",
+      "excerpt": "Excerpt (list and search results)",
+      "author": "Author",
+      "cover": "Cover image address",
+      "coverHint": "An https:// address or a /uploads/… path.",
+      "relatedSkus": "Related products (SKUs)",
+      "relatedSkusHint": "One SKU per line; shown as product cards at the end of the guide.",
+      "relatedCategories": "Related categories",
+      "published": "Published (visible in the shop)"
+    },
+    "airline": {
+      "title": "Airline pages",
+      "intro": "One page per airline is built from Settings → Cabin sizes (sizes, weight, last update, matching suitcases). Switch it on once you have checked the sizes.",
+      "ready": "{count, plural, one {# airline} other {# airlines}} with complete data: {names}",
+      "none": "No airline has complete data (all three dimensions and an enabled row are needed).",
+      "enabled": "Airline pages switched on",
+      "save": "Save"
     }
   }
 }

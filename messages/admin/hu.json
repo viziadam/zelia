@@ -41,7 +41,8 @@
     "returns": "Visszaküldések",
     "translations": "Fordítások",
     "growthGroup": "Növekedés",
-    "seo": "SEO"
+    "seo": "SEO",
+    "guides": "Útmutatók"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1070,7 +1071,8 @@
       "unknown": "Ismeretlen szöveg.",
       "notFound": "Nem található.",
       "unknown_variable": "Ismeretlen változó (használható: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
-      "too_many": "Legfeljebb 10 hivatkozás adható meg."
+      "too_many": "Legfeljebb 10 hivatkozás adható meg.",
+      "slug_taken": "Ez a cím már foglalt ebben a nyelven."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -2289,6 +2291,50 @@
       "target": "Új cím",
       "redirect": "Átirányítás",
       "dismiss": "Eldobás"
+    }
+  },
+  "guides": {
+    "title": "Útmutatók",
+    "intro": "Blogszerű útmutatók nyelvenként. Csak a közzétett nyelvi változatok jelennek meg az áruházban és a sitemapben.",
+    "new": "Új útmutató",
+    "newTitle": "Új útmutató",
+    "editTitle": "Útmutató szerkesztése",
+    "created": "Az útmutató létrejött.",
+    "empty": "Még nincs útmutató.",
+    "form": "Útmutató űrlap",
+    "common": "Közös beállítások",
+    "langRo": "Román (alap). Legalább egy nyelven kötelező a cím és a szöveg.",
+    "langOptional": "Nem kötelező: címet adva az útmutató ezen a nyelven is megjelenik.",
+    "published": "Közzétéve",
+    "draft": "Vázlat",
+    "delete": "Törlés",
+    "deleteConfirm": "Biztosan törlöd az útmutatót minden nyelvi változatával?",
+    "col": {
+      "title": "Cím",
+      "languages": "Nyelvek",
+      "status": "Állapot",
+      "updated": "Módosítva"
+    },
+    "field": {
+      "title": "Cím",
+      "slug": "Cím a webcímben (slug)",
+      "slugHint": "Üresen hagyva a címből készül.",
+      "excerpt": "Kivonat (listában és a keresőben)",
+      "author": "Szerző",
+      "cover": "Borítókép címe",
+      "coverHint": "https:// cím vagy /uploads/… útvonal.",
+      "relatedSkus": "Kapcsolódó termékek (cikkszámok)",
+      "relatedSkusHint": "Soronként egy cikkszám; az útmutató alján termékkártyaként jelennek meg.",
+      "relatedCategories": "Kapcsolódó kategóriák",
+      "published": "Közzétéve (látható az áruházban)"
+    },
+    "airline": {
+      "title": "Légitársaság-oldalak",
+      "intro": "A Beállítások → Kabinméretek táblázatból légitársaságonként egy oldal készül (méretek, súly, frissítés dátuma, a méretbe illő bőröndök). Kapcsold be, ha ellenőrizted a méreteket.",
+      "ready": "{count, plural, one {# légitársaság} other {# légitársaság}} teljes adattal: {names}",
+      "none": "Nincs teljes adatú légitársaság (mindhárom méret és engedélyezett sor kell).",
+      "enabled": "Légitársaság-oldalak bekapcsolva",
+      "save": "Mentés"
     }
   }
 }

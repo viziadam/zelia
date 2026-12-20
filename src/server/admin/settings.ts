@@ -20,6 +20,7 @@ import { compactSeoTemplates, mergeSeoTemplates, type SeoTemplates } from '@/dom
 import { formatBaniInput } from '@/domain/product-form';
 import type { ReturnsData } from '@/domain/withdrawal';
 import { writeAudit } from '@/server/audit';
+import { AIRLINE_PAGES_KEY } from '@/domain/airline-pages';
 import { encryptSecret } from '@/server/crypto';
 import { prisma } from '@/server/db';
 import { deleteUploadByUrl, saveImage, sniffImage } from '@/server/files';
@@ -256,6 +257,13 @@ export async function saveIndexing(adminId: string, d: IndexingData): Promise<vo
     { key: INDEXNOW_KEY_SETTING, value: d.indexNowKey },
   ]);
   clearRemovedProductsCache();
+}
+
+/** Switches the airline cabin-baggage pages on or off (off removes the row, so the default stays off). */
+export async function saveAirlinePages(adminId: string, enabled: boolean): Promise<void> {
+  await writeSettings(adminId, 'settings.airlinePages', [
+    { key: AIRLINE_PAGES_KEY, value: enabled ? true : null },
+  ]);
 }
 
 export async function savePresence(adminId: string, d: PresenceData): Promise<void> {

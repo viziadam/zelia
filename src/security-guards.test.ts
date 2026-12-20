@@ -73,6 +73,8 @@ describe('injection sinks', () => {
       .map(rel)
       .sort();
     expect(offenders).toEqual([
+      // guide bodies: `getGuide` sanitises them with sanitizePageHtml before they reach the page
+      'app/[locale]/(shop)/guides/[slug]/page.tsx',
       'app/[locale]/(shop)/pages/[slug]/page.tsx',
       // the admin's live preview of a page body: sanitised with the same function as the shop page
       'src/components/admin/content/page-editor.tsx',
@@ -85,6 +87,10 @@ describe('injection sinks', () => {
       "replace(/</g, '\\\\u003c')",
     );
     expect(read(join(ROOT, 'app/[locale]/(shop)/pages/[slug]/page.tsx'))).toMatch(/bodyHtml/);
+    expect(read(join(ROOT, 'app/[locale]/(shop)/guides/[slug]/page.tsx'))).toMatch(
+      /__html: guide\.bodyHtml/,
+    );
+    expect(read(join(ROOT, 'src/server/guides.ts'))).toMatch(/bodyHtml: sanitizePageHtml\(/);
   });
 
   it('does not run eval or the Function constructor', () => {
