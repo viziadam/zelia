@@ -1107,7 +1107,13 @@
       "rec_bulk_partial": "Néhány javaslatot nem sikerült alkalmazni; nézd meg a listát.",
       "summary_not_connected": "Az AI nincs bekötve.",
       "summary_budget": "Az AI havi kerete elfogyott.",
-      "summary_failed": "Az összefoglaló nem készült el."
+      "summary_failed": "Az összefoglaló nem készült el.",
+      "tr_not_connected": "Nincs bekötve az AI (Anthropic API-kulcs).",
+      "tr_budget": "A havi AI-keret elfogyott, ezért nem indult fordítás.",
+      "tr_not_found": "A piszkozat nem található.",
+      "tr_not_ready": "Ez a piszkozat már nem várja a döntést.",
+      "tr_name_required": "A név kötelező.",
+      "tr_markup_changed": "A szerkesztés megváltoztatta a címkéket vagy változókat; hagyd meg őket az eredetivel egyezően."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -2312,6 +2318,38 @@
       "payment": "Fizetési módok",
       "coupons": "Kuponok",
       "promotions": "Akciók"
+    },
+    "aiOff": "A Claude-fordítás nincs bekötve (Növekedés → AI: Anthropic API-kulcs).",
+    "ai": {
+      "requestBatch": "Hiányzó termékfordítások kérése Claude-dal ({count})",
+      "requestNow": "Azonnal (legfeljebb 10)",
+      "requested": "{count} fordítási piszkozat elkészült vagy úton van. Jóváhagyásig nem jelenik meg a boltban.",
+      "draftsLink": "Fordítási piszkozatok ({count})",
+      "draftsTitle": "Fordítási piszkozatok",
+      "draftsIntro": "A Claude fordításai. A címkék és változók érintetlenek maradnak; ellenőrizd, szükség esetén javítsd, majd hagyd jóvá. Jóváhagyásig semmi nem kerül a boltba.",
+      "back": "← Vissza a fordításokhoz",
+      "ownerOnly": "Jóváhagyni csak a tulajdonos tud; te megnézheted a piszkozatokat.",
+      "waiting": "{count} fordítás még készül (a köteg legfeljebb egy napig tart).",
+      "noReady": "Nincs jóváhagyásra váró fordítás.",
+      "source": "Forrás ({locale})",
+      "name": "Név",
+      "short": "Rövid leírás",
+      "long": "Hosszú leírás (HTML)",
+      "approve": "Jóváhagyás és közzététel",
+      "reject": "Elutasítás",
+      "failed": "Sikertelen fordítások",
+      "decided": "Legutóbbi döntések",
+      "status": {
+        "approved": "jóváhagyva",
+        "rejected": "elutasítva"
+      },
+      "issue": {
+        "cedilla_diacritics": "Cedillás ş/ţ a román szövegben",
+        "banned_phrase": "Tiltott kifejezés",
+        "ai_cliche": "AI-sablonos fordulat",
+        "personal_data": "Személyes adatnak tűnő szöveg"
+      },
+      "nothingMissing": "Nincs lefordítandó termékszöveg: minden román leírással rendelkező termék kész."
     }
   },
   "content": {

@@ -3,7 +3,10 @@ import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { TRANSLATION_TYPES, LOCALES, type TranslationTypeKey } from '@/domain/translations';
 import { requireAdmin } from '@/server/admin-guard';
 import { getTranslationOverview } from '@/server/admin/translations';
-import { getTranslationProvider } from '@/server/translation';
+import { RequestTranslations } from '@/components/admin/translations/translation-controls';
+import { getAiProvider } from '@/server/ai/config';
+import { liveTranslatorDeps } from '@/server/ai/translation-drafts';
+import { countMissingProductTranslations } from '@/server/ai/translation-requests';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -26,7 +29,10 @@ export default async function TranslationsPage({
   const summaryOf = (k: TranslationTypeKey) => overview.find((o) => o.key === k)!.summary;
   const list = items[current].filter((i) => !onlyMissing || i.missing.length > 0);
   const totalIncomplete = overview.reduce((n, o) => n + o.summary.incomplete, 0);
-  const provider = getTranslationProvider();
+  const aiConnected = (await getAiProvider()) !== null;
+  const readyDrafts = (await (await liveTranslatorDeps()).store.list(['ready'], 500)).length;
+  const missingForAi =
+    aiConnected && current === 'products' ? await countMissingProductTranslations() : 0;
   const query = (type: TranslationTypeKey, missing: boolean) =>
     `/admin/translations?type=${type}${missing ? '&missing=1' : ''}`;
 
@@ -40,9 +46,23 @@ export default async function TranslationsPage({
             {t('translations.allComplete')}
           </p>
         ) : null}
-        {provider.isAvailable() ? null : (
-          <p className="text-caption text-text-muted">{t('translations.providerOff')}</p>
+        {aiConnected ? null : (
+          <p className="text-caption text-text-muted" data-testid="translations-ai-off">
+            {t('translations.aiOff')}
+          </p>
         )}
+        {readyDrafts > 0 ? (
+          <Link
+            href="/admin/translations/drafts"
+            className="text-body-sm font-medium text-primary underline underline-offset-2"
+            data-testid="translations-drafts-link"
+          >
+            {t('translations.ai.draftsLink', { count: readyDrafts })}
+          </Link>
+        ) : null}
+        {aiConnected && current === 'products' ? (
+          <RequestTranslations missing={missingForAi} />
+        ) : null}
       </header>
 
       <nav aria-label={t('translations.typesNav')} className="flex flex-wrap gap-2">

@@ -59,6 +59,9 @@ export function memoryStore(): AiJobStore & { rows: AiJobRow[] } {
       rows.push(row);
       return row;
     },
+    async get(id) {
+      return rows.find((r) => r.id === id) ?? null;
+    },
     async update(id, patch) {
       Object.assign(
         rows.find((r) => r.id === id)!,

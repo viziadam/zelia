@@ -1733,3 +1733,64 @@ SCREENSHOT_TARGETS['S7.4'] = [
   },
   { path: '/admin/growth/ai', name: 'admin-growth-ai-autopilot', auth: 'admin' },
 ];
+
+const withTranslationDrafts = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "TranslationDraft" WHERE id LIKE 'shot-draft-%'`);
+  if (!on) return;
+  const p = (await db.query(`SELECT id FROM "Product" ORDER BY sku DESC LIMIT 2`)).rows;
+  const rows: [string, string, string, string, string | null, string | null, string, object[]][] = [
+    [
+      'shot-draft-1',
+      p[0].id,
+      'hu',
+      'Rucsac de oraș impermeabil',
+      'Városi vízálló hátizsák',
+      '<p>Rucsac <strong>impermeabil</strong> din poliester, cu compartiment pentru laptop.</p>',
+      'Vízálló városi hátizsák poliészterből, laptoptartó rekesszel.',
+      [],
+    ],
+    [
+      'shot-draft-2',
+      p[1].id,
+      'en',
+      'Valiză de cabină rigidă',
+      'Hard cabin suitcase',
+      '<p>Valiză <em>rigidă</em>, 38 L, aprobată pentru zboruri low-cost.</p>',
+      'Hard cabin case, 38 L, approved for low-cost flights.',
+      [{ code: 'ai_cliche', severity: 'warning', detail: 'game-changer' }],
+    ],
+  ];
+  for (const [id, entityId, locale, roName, name, roLong, long, issues] of rows) {
+    await db.query(
+      `INSERT INTO "TranslationDraft" (id, entity, "entityId", locale, "sourceLocale", source, name, "descriptionLong", status, issues)
+       VALUES ($1, 'product', $2, $3::"Locale", 'ro', $4::jsonb, $5, $6, 'ready', $7::jsonb)`,
+      [
+        id,
+        entityId,
+        locale,
+        JSON.stringify({ name: roName, descriptionShort: null, descriptionLong: roLong }),
+        name,
+        long,
+        JSON.stringify(issues),
+      ],
+    );
+  }
+};
+
+SCREENSHOT_TARGETS['S7.5'] = [
+  {
+    path: '/admin/translations/drafts',
+    name: 'admin-translation-drafts',
+    auth: 'admin',
+    before: withTranslationDrafts(true),
+    after: withTranslationDrafts(false),
+  },
+  {
+    path: '/admin/translations?type=products',
+    name: 'admin-translations-products',
+    auth: 'admin',
+    before: withTranslationDrafts(true),
+    after: withTranslationDrafts(false),
+  },
+];

@@ -1107,7 +1107,13 @@
       "rec_bulk_partial": "Some recommendations could not be applied; check the list.",
       "summary_not_connected": "AI is not connected.",
       "summary_budget": "The monthly AI budget is used up.",
-      "summary_failed": "The summary could not be made."
+      "summary_failed": "The summary could not be made.",
+      "tr_not_connected": "AI is not connected (Anthropic API key).",
+      "tr_budget": "The monthly AI budget is used up, so no translation was started.",
+      "tr_not_found": "The draft was not found.",
+      "tr_not_ready": "This draft is no longer waiting for a decision.",
+      "tr_name_required": "The name is required.",
+      "tr_markup_changed": "Your edit changed the tags or variables; keep them identical to the original."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -2312,6 +2318,38 @@
       "payment": "Payment methods",
       "coupons": "Coupons",
       "promotions": "Promotions"
+    },
+    "aiOff": "Claude translation is not connected (Growth → AI: Anthropic API key).",
+    "ai": {
+      "requestBatch": "Request missing product translations from Claude ({count})",
+      "requestNow": "Right now (up to 10)",
+      "requested": "{count} translation drafts are ready or on their way. Nothing appears in the shop until approved.",
+      "draftsLink": "Translation drafts ({count})",
+      "draftsTitle": "Translation drafts",
+      "draftsIntro": "Claude's translations. Tags and variables are kept untouched; review, fix if needed, then approve. Nothing reaches the shop before approval.",
+      "back": "← Back to translations",
+      "ownerOnly": "Only the owner can approve; you can look at the drafts.",
+      "waiting": "{count} translations are still being prepared (a batch takes up to a day).",
+      "noReady": "No translation is waiting for approval.",
+      "source": "Source ({locale})",
+      "name": "Name",
+      "short": "Short description",
+      "long": "Long description (HTML)",
+      "approve": "Approve and publish",
+      "reject": "Reject",
+      "failed": "Failed translations",
+      "decided": "Latest decisions",
+      "status": {
+        "approved": "approved",
+        "rejected": "rejected"
+      },
+      "issue": {
+        "cedilla_diacritics": "Cedilla ş/ţ in Romanian text",
+        "banned_phrase": "Banned phrase",
+        "ai_cliche": "AI cliché",
+        "personal_data": "Text that looks like personal data"
+      },
+      "nothingMissing": "No product text to translate: every product with a Romanian description is done."
     }
   },
   "content": {

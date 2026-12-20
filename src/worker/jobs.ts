@@ -13,6 +13,7 @@ import { pruneRum } from '@/server/rum';
 import { checkBudgetAlert } from '@/server/ai/budget';
 import { generateDailySummary, getDailySummary } from '@/server/ai/daily-summary';
 import { collectBatches } from '@/server/ai/runner';
+import { fillTranslationDrafts } from '@/server/ai/translation-drafts';
 import { isDigestDue, sendDigest } from '@/server/growth/digest';
 import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
 import {
@@ -256,6 +257,8 @@ export async function digestJob(log: JobLog, now = new Date()): Promise<void> {
 export async function aiJob(log: JobLog, now = new Date()): Promise<void> {
   const r = await collectBatches();
   if (r.finished || r.failed || r.expired) log('ai batches collected', r);
+  const drafts = await fillTranslationDrafts();
+  if (drafts) log('translation drafts filled', { drafts });
   const sent = await checkBudgetAlert(now);
   if (sent) log('ai budget e-mail sent', { level: sent });
 }

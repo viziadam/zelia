@@ -1474,3 +1474,31 @@ model Recommendation {
   @@index([area, status])
   @@index([appliedAt])
 }
+
+/// A machine translation waiting for a human (S7.5). Nothing here is visible in the shop: approving writes the
+/// real `ProductTranslation`, marked as AI-written. `source` is the snapshot that was translated.
+model TranslationDraft {
+  id               String    @id @default(cuid())
+  /// Only `product` so far.
+  entity           String
+  entityId         String
+  locale           Locale
+  sourceLocale     Locale    @default(ro)
+  source           Json      @default("{}")
+  name             String?
+  descriptionShort String?
+  descriptionLong  String?
+  /// pending | ready | failed | approved | rejected
+  status           String    @default("pending")
+  error            String?
+  /// Deterministic findings (cedilla, banned phrases, personal data) shown to the reviewer.
+  issues           Json      @default("[]")
+  aiJobId          String?
+  createdAt        DateTime  @default(now())
+  decidedBy        String?
+  decidedAt        DateTime?
+
+  @@index([status, createdAt])
+  @@index([entity, entityId, locale])
+  @@index([aiJobId])
+}

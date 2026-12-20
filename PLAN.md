@@ -108,7 +108,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S7.2 | Márkahang, glosszárium, prompt-regiszter | kész |
 | S7.3 | Minőségkapu | kész |
 | S7.4 | Javaslatok-inbox | kész |
-| S7.5 | Claude-fordító | todo |
+| S7.5 | Claude-fordító | kész |
 
 ## R8 – SEO-optimalizáló
 
@@ -610,3 +610,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Server `src/server/growth/recommendations.ts`: create (autopilot may auto-apply), approve / edit-and-approve, reject, revert (refuses when the live value changed since), expire; appliers for SEO meta, alt text and 404 redirect that save `before` and can undo; audit rows; `daily_summary` prompt + worker job.
 - Admin: `/admin/growth/recommendations` (filters, cards with before/after, approve / edit / reject with reason / undo, bulk approve low-risk, Results tab), autopilot form on the AI page (level 3 disabled where not allowed, enforced server-side), "Mai teendők" pending count, applied recommendations as chart annotations, daily AI summary on the overview.
 - Tests: unit (state machine, bans, appliers with a fake store), e2e: create recommendation -> approve -> value live in DB -> undo -> restored; level 3 refused for e-mail on the server; operator cannot approve.
+
+- Domain `src/domain/growth/translate-protect.ts` (+ test): HTML tags and `{{variables}}` are swapped for numbered tokens before the model sees the text and restored afterwards; a result that loses, duplicates or invents a token is refused (tag and variable preservation is a hard rule, not a hope). Plus the draft state machine (pending -> ready -> approved | rejected, failed) and `uniqueSlug`.
+- Prisma (additive): `TranslationDraft` (entity, locale, source snapshot, translated fields, status, issues, aiJobId). A draft is invisible to the shop until a person approves it.
+- Server: prompt `translation` v1 (glossary of the two languages in the cached prefix, structured output), `ClaudeTranslationProvider` on the existing `TranslationProvider` interface (availability follows the AI connection), `requestProductTranslations` (sync "now" or Batch), `fillTranslationDrafts` in the worker tick after `collectBatches`, deterministic checks on every draft (cedilla, banned phrases, personal data), approve writes the `ProductTranslation` with the AI marks (`nameAi`, `descriptionAi`) and a unique slug.
+- Admin: Translations page gets "Request Claude translations" (batch / now) for the missing hu/en of products; `/admin/translations/drafts` lists drafts with source/translation side by side, edit, approve (owner) and reject.
+- Tests: unit (protection round trip incl. nested/inline tags, variables, tampered output refused, slug), provider with the mock (batch path through `collectBatches`), e2e with the mock: missing hu translation -> draft -> approve -> the Hungarian product page shows it.

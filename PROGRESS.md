@@ -536,3 +536,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 60 új unit (állapotgép, tiltások, folyamat memóriatárral, összefoglaló), 5 + 1 új e2e (jóváhagy → él → visszavon, szerkesztés, elutasítás, 404-átirányítás, tömeges, autopilot-tiltás a szerveren, összefoglaló) – zöld
 - Megnézhető: docs/progress/S7.4/ (inbox, eredmények, áttekintés az összefoglalóval, autopilot-szintek); a menüben most csak a legpontosabb elem van kiemelve
 - Nyitott: a Google-találat előnézet és a bizonyíték-grafikon a kártyákon az S8-ban jön a konkrét javaslat-típusokkal; az autopilot-értesítés az inboxban és a Mai teendőkben jelenik meg (nincs külön e-mail) → Döntésre vár
+
+## S7.5 – Claude-fordító (2026-12-20)
+- Kész: Claude-fordító termékszövegekre: címkék és `{{változók}}` `⟦n⟧` tokenekkel védve (hiányzó/ismétlődő/új token → elutasítva), `translation` v1 prompt (cél márkahang + mindkét nyelv szószedete), piszkozatok (`TranslationDraft`), azonnali vagy kötegelt (fél áras) kérés, a worker tölti ki a kész kötegeket; admin: „Hiányzó termékfordítások kérése”, `/admin/translations/drafts` (forrás ↔ szerkeszthető fordítás, ellenőrzési figyelmeztetések: cedilla, tiltott kifejezés, AI-sablon, személyes adat); jóváhagyás csak tulajdonosnak, a slug a fordított névből egyedi, `nameAi`/`descriptionAi` jelölés, meglévő szöveget nem ír felül
+- Tesztek: 7 + 13 domain, 15 szolgáltatás (memóriás tárral, batch ág is), 2 új e2e (kérés → szerkesztés → jóváhagyás → él a /hu/p oldalon; operátor nem hagyhat jóvá, elutasítás nem ír) – zöld; teljes kapu: 1552 unit
+- Megnézhető: docs/progress/S7.5/
+- Nyitott: a fordítási piszkozat még nem `Recommendation` (az S8-ban kapcsolódik az autopilothoz); a teljes Haiku-szerkesztő kapu a fordításra nem fut, csak a determinisztikus ellenőrzések (a fordítás nem tehet hozzá tényt)

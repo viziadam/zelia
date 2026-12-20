@@ -34,6 +34,7 @@ export interface AiJobStore {
   /** The newest succeeded or pending job for the same prompt (the same input is never paid twice). */
   findReusable(kind: string, promptVersion: number, inputHash: string): Promise<AiJobRow | null>;
   create(job: NewAiJob): Promise<AiJobRow>;
+  get(id: string): Promise<AiJobRow | null>;
   update(id: string, patch: AiJobPatch): Promise<void>;
   /** Pending batch jobs, grouped by batch. */
   pendingBatches(): Promise<{ batchId: string; jobs: AiJobRow[] }[]>;
@@ -57,6 +58,10 @@ export const prismaAiJobStore: AiJobStore = {
   },
   async create(job) {
     return toRow(await prisma.aiJob.create({ data: job }));
+  },
+  async get(id) {
+    const row = await prisma.aiJob.findUnique({ where: { id } });
+    return row ? toRow(row) : null;
   },
   async update(id, patch) {
     const { output, ...rest } = patch;
