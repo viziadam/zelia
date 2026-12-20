@@ -2855,6 +2855,47 @@
       },
       "footer": "Automatikus értesítés az AI-költségkeretről.",
       "open": "AI-beállítások megnyitása"
-    }
+    },
+    "voiceLink": "Márkahang és szószedet"
+  },
+  "voice": {
+    "title": "Márkahang és szószedet",
+    "intro": "Ez adja meg, hogyan ír az AI a nevünkben: nyelvenként hang, megszólítás, tiltott kifejezések és jóváhagyott mintaszövegek, plusz egy közös szószedet. Minden AI-szöveg ugyanezt a leírást kapja, ezért egy módosítás minden jövőbeli szövegre hat.",
+    "ownerOnly": "A márkahangot és a szószedetet csak a tulajdonos módosíthatja.",
+    "language": "{language}",
+    "languageHint": "Soronként egy tétel. A tiltott kifejezések szövegben soha nem maradhatnak.",
+    "languages": {
+      "ro": "Román",
+      "hu": "Magyar",
+      "en": "Angol"
+    },
+    "tone": "Hangnem",
+    "address": "Megszólítás",
+    "addressHint": "Pl. tegezés, magázás, „tu”, „you”.",
+    "doList": "Így írj",
+    "dontList": "Így ne írj",
+    "banned": "Tiltott kifejezések",
+    "bannedHint": "A minőségkapu ezeket kiszűri.",
+    "cliches": "AI-közhelyek (kerülendő)",
+    "clichesHint": "Tipikus, sablonos fordulatok, amelyeket ki kell cserélni.",
+    "examples": "Jóváhagyott mintaszövegek csatornánként",
+    "examplesHint": "Soronként egy minta. A legfrissebb szerkesztői javítások előnyt élveznek a mintákkal szemben.",
+    "channel": {
+      "product_copy": "Termékleírás",
+      "category_text": "Kategóriaszöveg",
+      "meta": "Meta title/description",
+      "page": "Oldal",
+      "guide": "Útmutató",
+      "email": "E-mail",
+      "social_fb": "Facebook-poszt",
+      "social_ig": "Instagram-poszt",
+      "ad_google": "Google-hirdetés",
+      "ad_meta": "Meta-hirdetés"
+    },
+    "glossary": "Szószedet (közös, minden nyelven)",
+    "glossaryHint": "Termékcsoportok és fogalmak kötelező fordításai (pl. hátizsák / rucsac / backpack). Az AI és a fordító ezt követi. Az üres sorok kimaradnak.",
+    "feedbackTitle": "Szerkesztői javítások",
+    "feedbackHint": "Amikor valaki átírja az AI szövegét, a javítás itt gyűlik, és a következő szövegek mintájául szolgál.",
+    "feedbackEmpty": "Még nincs javítás."
   }
 }

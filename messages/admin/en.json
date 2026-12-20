@@ -2855,6 +2855,47 @@
       },
       "footer": "Automatic notice about the AI cost budget.",
       "open": "Open AI settings"
-    }
+    },
+    "voiceLink": "Brand voice and glossary"
+  },
+  "voice": {
+    "title": "Brand voice and glossary",
+    "intro": "This defines how the AI writes in our name: per language the tone, form of address, banned phrases and approved sample texts, plus one shared glossary. Every AI text gets this same brief, so a change affects all future texts.",
+    "ownerOnly": "Only the owner can change the brand voice and the glossary.",
+    "language": "{language}",
+    "languageHint": "One entry per line. Banned phrases must never remain in a text.",
+    "languages": {
+      "ro": "Romanian",
+      "hu": "Hungarian",
+      "en": "English"
+    },
+    "tone": "Tone",
+    "address": "Form of address",
+    "addressHint": "E.g. informal, formal, “tu”, “you”.",
+    "doList": "Write like this",
+    "dontList": "Do not write like this",
+    "banned": "Banned phrases",
+    "bannedHint": "The quality gate filters these out.",
+    "cliches": "AI clichés (avoid)",
+    "clichesHint": "Typical stock phrases that must be replaced.",
+    "examples": "Approved sample texts per channel",
+    "examplesHint": "One sample per line. The newest editor corrections take precedence over the samples.",
+    "channel": {
+      "product_copy": "Product copy",
+      "category_text": "Category text",
+      "meta": "Meta title/description",
+      "page": "Page",
+      "guide": "Guide",
+      "email": "E-mail",
+      "social_fb": "Facebook post",
+      "social_ig": "Instagram post",
+      "ad_google": "Google ad",
+      "ad_meta": "Meta ad"
+    },
+    "glossary": "Glossary (shared, all languages)",
+    "glossaryHint": "Required translations of product groups and terms (e.g. hátizsák / rucsac / backpack). The AI and the translator follow it. Empty rows are skipped.",
+    "feedbackTitle": "Editor corrections",
+    "feedbackHint": "When someone rewrites an AI text, the correction is collected here and serves as an example for later texts.",
+    "feedbackEmpty": "No corrections yet."
   }
 }

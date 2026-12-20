@@ -74,6 +74,9 @@ export default async function AiPage() {
         </Link>
         <h1 className="text-h3">{t('ai.title')}</h1>
         <p className="max-w-3xl text-body-sm text-text-muted">{t('ai.intro')}</p>
+        <Link href="/admin/growth/ai/voice" className="text-body-sm underline" data-testid="ai-voice-link">
+          {t('ai.voiceLink')}
+        </Link>
       </div>
 
       <section aria-labelledby="ai-status" className={card}>

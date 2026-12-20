@@ -1555,3 +1555,25 @@ SCREENSHOT_TARGETS['S7.1'] = [
   },
   { path: '/admin/integrations', name: 'admin-integrations-anthropic', auth: 'admin' },
 ];
+
+// Brand voice with a few editor corrections (S7.2).
+const withVoiceFeedback = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "EditFeedback" WHERE id LIKE 'shot-fb-%'`);
+  if (!on) return;
+  await db.query(
+    `INSERT INTO "EditFeedback" (id, "entityRef", channel, locale, "before", "after", "createdAt")
+     VALUES ('shot-fb-1', 'shot-1', 'meta', 'ro', 'Descoperă colecția noastră unică', 'Rucsacuri pentru oraș, gata de drum', now()),
+            ('shot-fb-2', 'shot-2', 'product_copy', 'hu', 'Egyedi minőség', 'Strapabíró, vízálló anyag, 3 év garancia', now())`,
+  );
+};
+
+SCREENSHOT_TARGETS['S7.2'] = [
+  {
+    path: '/admin/growth/ai/voice',
+    name: 'admin-growth-ai-voice',
+    auth: 'admin',
+    before: withVoiceFeedback(true),
+    after: withVoiceFeedback(false),
+  },
+];

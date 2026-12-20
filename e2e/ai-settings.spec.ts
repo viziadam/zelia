@@ -28,6 +28,8 @@ const cleanup = async () => {
   await db.query(`DELETE FROM "AiJob" WHERE id LIKE 'e2e-ai-%'`);
   await db.query(`DELETE FROM "Setting" WHERE key LIKE 'ai.%'`);
   await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'ANTHROPIC'`);
+  await db.query(`DELETE FROM "BrandVoice"`);
+  await db.query(`DELETE FROM "EditFeedback" WHERE "entityRef" LIKE 'e2e-%'`);
 };
 test.beforeAll(cleanup);
 test.afterAll(cleanup);
@@ -153,5 +155,81 @@ test('Anthropic card: a free connection test, the key is write-only, stored encr
     expect(logged).not.toContain('sk-ant');
   } finally {
     await deleteAdmin(owner.id);
+  }
+});
+
+test('Brand voice: the owner edits the Romanian voice and the glossary, banned phrases are normalised, an operator only looks', async ({
+  page,
+  browser,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const operator = await createAdmin('OPERATOR', { enrolled: true });
+  await db.query(
+    `INSERT INTO "EditFeedback" (id, "entityRef", channel, locale, "before", "after", "createdAt")
+     VALUES ('e2e-fb-1', 'e2e-1', 'meta', 'ro', 'Descoperă colecția noastră unică', 'Rucsacuri pentru oraș, gata de drum', now())`,
+  );
+  try {
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/growth/ai');
+    await clickUntil(page.getByTestId('ai-voice-link'), page.getByTestId('voice-form-ro'), 15_000);
+    const ro = page.getByTestId('voice-form-ro');
+    await expect(ro.getByLabel('Megszólítás')).toHaveValue(/\S/);
+    await ro
+      .getByLabel('Tiltott kifejezések')
+      .fill('  cel mai bun \n\nCEL MAI BUN\nunic pe piață ');
+    await ro.getByLabel('Hangnem').fill('Cald și direct');
+    await clickUntil(ro.getByRole('button', { name: 'Mentés' }), ro.getByText('Mentve'), 5000);
+
+    const gl = page.getByTestId('glossary-form');
+    await gl
+      .getByLabel(/^Román \d+$/)
+      .nth(-3)
+      .fill('rucsac-e2e');
+    await gl
+      .getByLabel(/^Magyar \d+$/)
+      .nth(-3)
+      .fill('hátizsák-e2e');
+    await gl
+      .getByLabel(/^Angol \d+$/)
+      .nth(-3)
+      .fill('backpack-e2e');
+    // Half a row is refused.
+    const lastRo = gl.getByLabel(/^Román \d+$/).nth(-2);
+    await lastRo.fill('valiză');
+    await clickUntil(
+      gl.getByRole('button', { name: 'Mentés' }),
+      gl.getByText('Kötelező.').first(),
+      5000,
+    );
+    await lastRo.fill('');
+    await clickUntil(gl.getByRole('button', { name: 'Mentés' }), gl.getByText('Mentve'), 5000);
+
+    await page.reload();
+    await expect(page.getByTestId('voice-form-ro').getByLabel('Hangnem')).toHaveValue(
+      'Cald și direct',
+      { timeout: 30_000 },
+    );
+    await expect(page.getByTestId('voice-form-ro').getByLabel('Tiltott kifejezések')).toHaveValue(
+      'cel mai bun\nunic pe piață',
+    );
+    await expect(
+      page.getByTestId('glossary-form').locator('input[value="hátizsák-e2e"]'),
+    ).toHaveCount(1);
+    await expect(page.getByTestId('voice-feedback')).toContainText('Rucsacuri pentru oraș');
+    const actions = await auditActions(owner.id);
+    expect(actions).toContain('ai.brand_voice');
+    expect(actions).toContain('ai.glossary');
+
+    const ctx = await browser.newContext();
+    const opPage = await ctx.newPage();
+    await login(opPage, operator.email, operator.secret);
+    await opPage.goto('/admin/growth/ai/voice');
+    await expect(opPage.getByTestId('voice-feedback')).toBeVisible({ timeout: 30_000 });
+    await expect(opPage.getByTestId('voice-form-ro')).toHaveCount(0);
+    await expect(opPage.getByTestId('glossary-form')).toHaveCount(0);
+    await ctx.close();
+  } finally {
+    await deleteAdmin(owner.id);
+    await deleteAdmin(operator.id);
   }
 });

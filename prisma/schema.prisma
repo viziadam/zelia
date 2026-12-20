@@ -1395,3 +1395,33 @@ model AiJob {
   @@index([kind, inputHash])
   @@index([batchId])
 }
+
+/// The brand voice of one language for the AI prompts (S7.2). No row means the built-in defaults.
+model BrandVoice {
+  id            String   @id @default(cuid())
+  /// `ro`, `hu` or `en`.
+  locale        String   @unique
+  tone          String   @default("")
+  addressForm   String   @default("")
+  doList        Json     @default("[]")
+  dontList      Json     @default("[]")
+  bannedPhrases Json     @default("[]")
+  aiCliches     Json     @default("[]")
+  /// Approved sample texts per channel.
+  examples      Json     @default("{}")
+  updatedAt     DateTime @updatedAt
+}
+
+/// A manual correction of an AI text: the prompts learn from the newest ones (S7.2).
+model EditFeedback {
+  id        String   @id @default(cuid())
+  /// The content draft or entity the correction belongs to (`ContentDraft` arrives in R9).
+  entityRef String?
+  channel   String
+  locale    String
+  before    String
+  after     String
+  createdAt DateTime @default(now())
+
+  @@index([channel, locale, createdAt])
+}

@@ -44,6 +44,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Reggeli összefoglaló e-mail (S6.6):** alapból ki van kapcsolva; a tulajdonos a Növekedés → Áttekintés → Reggeli összefoglaló oldalon kapcsolja be (előtte a „Próbaküldés nekem” gombbal nézze meg). A küldő cím és a címzettek (aktív tulajdonosok) a meglévő e-mail-beállításokból jönnek; a küszöbök (−30% kattintás stb.) a `ANOMALY_DEFAULTS`-ban vannak.
 - **Google Merchant Center fiók (S6.7):** a Merchant-kapcsolathoz Merchant Center fiók kell, amelyhez a tulajdonos Google-fiókja hozzáfér (Google-kapcsolat → Merchant Center-fiók választó); a termékfeed beküldése és a fiók ellenőrzése a tulajdonos dolga. Az AI-jelölés csak akkor kerül a feedbe, ha az AI-író (R7) a `nameAi`/`descriptionAi` jelzőt beállítja.
 - Anthropic API-kulcs és havi AI-keret (S7.1): az AI-funkciók (R7–R9) csak kulccsal futnak (Integrációk → Anthropic, vagy `ANTHROPIC_API_KEY`); a havi keret alapértéke 20 USD (80%-nál e-mail, 100%-nál leállás), az AI-beállítások oldalon állítható. Az árlista és a modell-útválasztás alapértékei a SPEC-GROWTH 6. fejezetéből valók, a szolgáltató árlistájával időnként egyeztetni kell.
+- Román megszólítás és márkahang-alapértékek (S7.2): a román szövegek alapból tegeznek („tu”), a magyar tegez, az angol „you”; a tiltott kifejezések listája üres. Az alapértékek a `/admin/growth/ai/voice` oldalon módosíthatók; `TODO(owner-decision)` a `src/domain/growth/brand-voice.ts`-ben.
 
 ## Napló
 
@@ -516,3 +517,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 55 új unit (költség a `usage`-ből cache-olvasás/írás külön, keret, útválasztás, runner + batch-folyamat mockkal, SDK-adapter hamis klienssel, űrlap-validáció, e-mail), 2 új e2e – zöld; valós hívás sehol
 - Megnézhető: docs/progress/S7.1/ (`GOOGLE_OAUTH_MOCK=1 AI_MOCK=1 pnpm screenshots S7.1`); additív migráció (`AiJob`, `IntegrationType.ANTHROPIC`); kulcs nélkül „nincs bekötve", `AI_MOCK=1` csak fejlesztésben
 - Nyitott: TODO(owner-decision) az Anthropic API-kulcs és a havi keret → Döntésre vár; a prompt-regiszter és a márkahang az S7.2 feladata (a runner már `AiTaskDef`-et fogad)
+
+## S7.2 – Brand voice, glossary, prompt registry (2026-12-20)
+- Kész: márkahang nyelvenként (hangnem, megszólítás, do/don't, tiltott kifejezések, AI-közhelyek, jóváhagyott minták), közös szószedet, szerkesztői javítások gyűjtése (`EditFeedback`), verziózott prompt-regiszter, determinisztikus prefix-összeállítás (rendszer → hang → szószedet → minták), admin oldal `/admin/growth/ai/voice`
+- Tesztek: 36 új unit (hangleírás, szószedet-űrlap, példaválasztás, regiszter, prefix-stabilitás és cache-olvasás a második híváson), 1 e2e – zöld
+- Megnézhető: docs/progress/S7.2/
+- Nyitott: TODO(owner-decision) román megszólítás ("tu") és a márkahang-alapértékek jóváhagyása → Döntésre vár; a szószedet egy közös Setting (nem nyelvenkénti sor)

@@ -105,7 +105,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S7.1 | AI-adapter és költségkontroll | kész |
-| S7.2 | Márkahang, glosszárium, prompt-regiszter | todo |
+| S7.2 | Márkahang, glosszárium, prompt-regiszter | kész |
 | S7.3 | Minőségkapu | todo |
 | S7.4 | Javaslatok-inbox | todo |
 | S7.5 | Claude-fordító | todo |
@@ -594,3 +594,8 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Migration (additive): `IntegrationType.ANTHROPIC`, `AiJob` table; prices, routes, budget and the write-only API key in Settings / the Anthropic connection.
 - Admin: AI settings page (budget, models per task, prices, key) and cost report (day / task / model) under Growth; Anthropic card on Integrations; worker job polls batches and sends the 80% warning once a month.
 - Tests: unit (cost, budget, router, runner with the mock incl. batch flow end to end, adapter request shape with an injected fake client); e2e: settings save + report page with seeded jobs. No real call anywhere.
+
+- Domain `src/domain/growth/brand-voice.ts` (+ test): `BrandVoice` type with per-language defaults (tone, address form, do/don't, banned phrases, AI-cliché lists), shared glossary rows (ro/hu/en), `parseBrandVoice`/`parseGlossary` (garbage-safe), `listFromText`, `renderVoiceBlock`/`renderGlossaryBlock`/`renderExamplesBlock` (deterministic), `selectExamples` (newest edits first, then approved examples), `isMeaningfulEdit`.
+- Server: `BrandVoice` and `EditFeedback` tables (additive migration); `src/server/ai/brand-voice.ts` (load/save, glossary in Setting `ai.glossary`, `recordEditFeedback`, `loadExamples`); `src/server/ai/prompt.ts` (`assemblePrefix` = system → voice → glossary → examples, `makeTask`) and the versioned prompt registry `src/server/ai/prompts/<task>.v<N>.ts` (+ index).
+- Admin: Brand voice page (editor per language, glossary, approved examples per channel, recent edit feedback), owner edits, operator views; link from the AI page.
+- Tests: unit for selector, rendering, parsing, edit detection and the byte-identical cached prefix across two requests; e2e: edit and save voice + glossary, banned phrases normalised, persists.
