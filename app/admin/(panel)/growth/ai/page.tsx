@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { AiSettingsForm } from '@/components/admin/growth/ai-settings-form';
+import { AutopilotForm } from '@/components/admin/growth/autopilot-form';
 import { canAccess } from '@/domain/admin-permissions';
 import { microToUsd } from '@/domain/growth/ai-cost';
 import { requireAdmin } from '@/server/admin-guard';
 import { getAiView, type AiReportRow } from '@/server/admin/ai';
 import { getAiSettings } from '@/server/ai/config';
+import { getAutopilot } from '@/server/growth/recommendations';
 
 const card = 'flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-4 md:p-6';
 const th = 'px-2 py-1.5 font-normal';
@@ -15,6 +17,7 @@ export default async function AiPage() {
   const me = await requireAdmin({ area: 'growth' });
   const t = createTranslator(me.locale, await loadAdminMessages(me.locale));
   const view = await getAiView();
+  const autopilot = await getAutopilot();
   const settings = await getAiSettings();
   const isOwner = canAccess(me.role, 'settings');
   const money = (micro: number, max = 3) =>
@@ -74,7 +77,18 @@ export default async function AiPage() {
         </Link>
         <h1 className="text-h3">{t('ai.title')}</h1>
         <p className="max-w-3xl text-body-sm text-text-muted">{t('ai.intro')}</p>
-        <Link href="/admin/growth/ai/voice" className="text-body-sm underline" data-testid="ai-voice-link">
+        <Link
+          href="/admin/growth/recommendations"
+          className="text-body-sm underline"
+          data-testid="ai-reco-link"
+        >
+          {t('reco.title')}
+        </Link>
+        <Link
+          href="/admin/growth/ai/voice"
+          className="text-body-sm underline"
+          data-testid="ai-voice-link"
+        >
           {t('ai.voiceLink')}
         </Link>
       </div>
@@ -177,6 +191,8 @@ export default async function AiPage() {
           </div>
         ) : null}
       </section>
+
+      {isOwner ? <AutopilotForm levels={autopilot} /> : null}
 
       {isOwner ? (
         <AiSettingsForm

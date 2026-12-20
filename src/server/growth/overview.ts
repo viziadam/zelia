@@ -14,6 +14,7 @@ import {
 import { prisma } from '@/server/db';
 import { getRumSummary } from '@/server/rum';
 import { bucharestDay } from './gsc-run';
+import { recommendationCounts } from './recommendations';
 
 const num = (v: unknown) => Number(v ?? 0);
 const localeSql = (locale: LocaleFilter) =>
@@ -121,7 +122,7 @@ export async function loadTop(
   return rankTop(cur, prev, limit);
 }
 
-export type Annotation = { date: string; kind: 'promotion'; label: string };
+export type Annotation = { date: string; kind: 'promotion' | 'recommendation'; label: string };
 
 /** Things the owner did that may explain a change in the chart: sales starting in the period. */
 export async function loadAnnotations(
@@ -153,9 +154,41 @@ export async function loadAnnotations(
     .filter((a) => a.date >= range.from && a.date <= range.to);
 }
 
-/** "Today's to-do" without the AI parts (those arrive with the recommendations inbox, S7.4). */
-export async function loadTodos(): Promise<{ newOrders: number }> {
-  return { newOrders: await prisma.order.count({ where: { status: 'NEW' } }) };
+/** Applied recommendations (by a person or the autopilot) are marked in the chart: they may explain a change. */
+export async function loadRecommendationAnnotations(range: {
+  from: string;
+  to: string;
+}): Promise<Annotation[]> {
+  const rows = await prisma.recommendation.findMany({
+    where: {
+      status: { in: ['applied', 'measured'] },
+      appliedAt: {
+        gte: new Date(`${range.from}T00:00:00Z`),
+        lt: new Date(Date.parse(`${range.to}T00:00:00Z`) + 2 * 86_400_000),
+      },
+    },
+    orderBy: { appliedAt: 'asc' },
+    take: 50,
+  });
+  return rows
+    .map((r) => ({
+      date: bucharestDay(r.appliedAt!),
+      kind: 'recommendation' as const,
+      label: r.title,
+    }))
+    .filter((a) => a.date >= range.from && a.date <= range.to);
+}
+
+export type Todos = { newOrders: number; pendingRecommendations: number; autoApplied: number };
+
+/** "Today's to-do": new orders, recommendations waiting for a decision, and what the autopilot did this week. */
+export async function loadTodos(): Promise<Todos> {
+  const counts = await recommendationCounts();
+  return {
+    newOrders: await prisma.order.count({ where: { status: 'NEW' } }),
+    pendingRecommendations: counts.pending,
+    autoApplied: counts.autoApplied7d,
+  };
 }
 
 export async function getOverview(
@@ -168,7 +201,7 @@ export async function getOverview(
   queries: RankedRow[];
   pages: RankedRow[];
   annotations: Annotation[];
-  todos: { newOrders: number };
+  todos: Todos;
 }> {
   const input = await loadOverviewInput(days, locale, now);
   const overview = buildOverview(input);
@@ -176,7 +209,10 @@ export async function getOverview(
     overview,
     queries: await loadTop('query', days, locale, 10, now),
     pages: await loadTop('page', days, locale, 10, now),
-    annotations: await loadAnnotations(overview.range, adminLocale),
+    annotations: [
+      ...(await loadAnnotations(overview.range, adminLocale)),
+      ...(await loadRecommendationAnnotations(overview.range)),
+    ].sort((a, b) => a.date.localeCompare(b.date)),
     todos: await loadTodos(),
   };
 }

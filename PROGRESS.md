@@ -45,6 +45,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Google Merchant Center fiók (S6.7):** a Merchant-kapcsolathoz Merchant Center fiók kell, amelyhez a tulajdonos Google-fiókja hozzáfér (Google-kapcsolat → Merchant Center-fiók választó); a termékfeed beküldése és a fiók ellenőrzése a tulajdonos dolga. Az AI-jelölés csak akkor kerül a feedbe, ha az AI-író (R7) a `nameAi`/`descriptionAi` jelzőt beállítja.
 - Anthropic API-kulcs és havi AI-keret (S7.1): az AI-funkciók (R7–R9) csak kulccsal futnak (Integrációk → Anthropic, vagy `ANTHROPIC_API_KEY`); a havi keret alapértéke 20 USD (80%-nál e-mail, 100%-nál leállás), az AI-beállítások oldalon állítható. Az árlista és a modell-útválasztás alapértékei a SPEC-GROWTH 6. fejezetéből valók, a szolgáltató árlistájával időnként egyeztetni kell.
 - Román megszólítás és márkahang-alapértékek (S7.2): a román szövegek alapból tegeznek („tu”), a magyar tegez, az angol „you”; a tiltott kifejezések listája üres. Az alapértékek a `/admin/growth/ai/voice` oldalon módosíthatók; `TODO(owner-decision)` a `src/domain/growth/brand-voice.ts`-ben.
+- Autopilot-értesítés (S7.4): az automatikusan alkalmazott javaslatokról az inbox „Eredmények” fülje és a „Mai teendők” szól, külön e-mail nincs; ha kell, az S8.3-ban bekötjük a reggeli összefoglalóba. `TODO(owner-decision)`: kérsz e-mail értesítést is?
 
 ## Napló
 
@@ -529,3 +530,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 45 új unit (minden ellenőrzőre, a kapu folyamatára mock AI-val: átmegy / javítással átmegy / bukik / nincs szerkesztő / elfogyott keret), 0 valós hívás – zöld
 - Megnézhető: kód + tesztek (nincs felület: az eredményt a S8.2/S9.x hívja és jeleníti meg), docs/progress/ nem releváns
 - Nyitott: a nem élő link ellenőrzését a hívó adja át (`probeLink`), az éles `probeOwnLink` csak saját domainre HEAD-et küld
+
+## S7.4 – Recommendations inbox and autopilot (2026-12-20)
+- Kész: `Recommendation` életciklus (új → jóváhagyva → alkalmazva → mérve; elutasítás indokkal, visszavonás, lejárat), típus-regiszter kockázattal, alkalmazók (SEO-meta, alt-szöveg, 404 → 301) `before` mentéssel és a későbbi kézi szerkesztést soha nem felülíró visszavonással; autopilot-szintek: a 3-as csak kis kockázatú típusokra, e-mail/poszt/hirdetés/ár/kedvezmény/jogi oldal soha nem automatikus (UI-ban letiltva, szerveren is elutasítva); admin Javaslatok-inbox (szűrők, szerkeszt és jóváhagy, tömeges jóváhagyás, Eredmények fül), Mai teendők, grafikon-jelölések, napi AI-összefoglaló (Haiku, csak összesített számokból)
+- Tesztek: 60 új unit (állapotgép, tiltások, folyamat memóriatárral, összefoglaló), 5 + 1 új e2e (jóváhagy → él → visszavon, szerkesztés, elutasítás, 404-átirányítás, tömeges, autopilot-tiltás a szerveren, összefoglaló) – zöld
+- Megnézhető: docs/progress/S7.4/ (inbox, eredmények, áttekintés az összefoglalóval, autopilot-szintek); a menüben most csak a legpontosabb elem van kiemelve
+- Nyitott: a Google-találat előnézet és a bizonyíték-grafikon a kártyákon az S8-ban jön a konkrét javaslat-típusokkal; az autopilot-értesítés az inboxban és a Mai teendőkben jelenik meg (nincs külön e-mail) → Döntésre vár

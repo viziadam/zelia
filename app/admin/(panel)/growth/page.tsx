@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { ClicksChart } from '@/components/admin/growth/clicks-chart';
+import { SummaryButton } from '@/components/admin/growth/summary-button';
 import {
   OVERVIEW_LOCALES,
   OVERVIEW_PERIODS,
@@ -10,6 +11,8 @@ import {
 } from '@/domain/growth/overview';
 import { formatMoney } from '@/domain/money';
 import { rateMetric } from '@/domain/rum';
+import { getDailySummary } from '@/server/ai/daily-summary';
+import { bucharestDay } from '@/server/growth/gsc-run';
 import { getOverview } from '@/server/growth/overview';
 import { requireAdmin } from '@/server/admin-guard';
 
@@ -33,6 +36,8 @@ export default async function GrowthOverviewPage({
     params.locale,
     me.locale,
   );
+  const summary = await getDailySummary(me.locale === 'en' ? 'en' : 'hu');
+  const todayDay = bucharestDay(new Date());
   const num = (n: number) => new Intl.NumberFormat(me.locale).format(n);
   const dec = (n: number, digits: number) =>
     new Intl.NumberFormat(me.locale, {
@@ -198,6 +203,30 @@ export default async function GrowthOverviewPage({
         ))}
       </ul>
 
+      <section aria-labelledby="g-summary" className={card}>
+        <h2 id="g-summary" className="text-h5">
+          {t('growth.summary.title')}
+        </h2>
+        {summary ? (
+          <>
+            <p className="text-body-sm" data-testid="daily-summary">
+              {summary.text}
+            </p>
+            <p className="text-caption text-text-muted">
+              {summary.day === todayDay
+                ? t('growth.summary.today')
+                : t('growth.summary.from', { day: day(summary.day) })}{' '}
+              · {t('growth.summary.byAi')}
+            </p>
+          </>
+        ) : (
+          <p className="text-body-sm text-text-muted" data-testid="daily-summary-empty">
+            {t('growth.summary.none')}
+          </p>
+        )}
+        <SummaryButton />
+      </section>
+
       <section aria-labelledby="g-chart" className={card}>
         <h2 id="g-chart" className="text-h5">
           {t('growth.chartTitle')}
@@ -329,9 +358,28 @@ export default async function GrowthOverviewPage({
             <Link href="/admin/orders" className="text-body-sm underline" data-testid="todo-orders">
               {t('growth.todo.newOrders', { count: todos.newOrders })}
             </Link>
-          ) : (
+          ) : null}
+          {todos.pendingRecommendations > 0 ? (
+            <Link
+              href="/admin/growth/recommendations"
+              className="text-body-sm underline"
+              data-testid="todo-recommendations"
+            >
+              {t('growth.todo.recommendations', { count: todos.pendingRecommendations })}
+            </Link>
+          ) : null}
+          {todos.autoApplied > 0 ? (
+            <Link
+              href="/admin/growth/recommendations?view=results"
+              className="text-body-sm underline"
+              data-testid="todo-auto-applied"
+            >
+              {t('growth.todo.autoApplied', { count: todos.autoApplied })}
+            </Link>
+          ) : null}
+          {todos.newOrders + todos.pendingRecommendations + todos.autoApplied === 0 ? (
             <p className="text-body-sm text-text-muted">{t('growth.todosNone')}</p>
-          )}
+          ) : null}
           <Link
             href="/admin/growth/digest"
             className="text-body-sm underline"

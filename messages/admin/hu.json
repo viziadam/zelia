@@ -44,7 +44,8 @@
     "seo": "SEO",
     "guides": "Útmutatók",
     "growthOverview": "Áttekintés",
-    "aiSettings": "AI és költség"
+    "aiSettings": "AI és költség",
+    "recommendations": "Javaslatok"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1083,7 +1084,8 @@
       "notFound": "Nem található.",
       "unknown_variable": "Ismeretlen változó (használható: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
       "too_many": "Legfeljebb 10 hivatkozás adható meg.",
-      "slug_taken": "Ez a cím már foglalt ebben a nyelven."
+      "slug_taken": "Ez a cím már foglalt ebben a nyelven.",
+      "level_not_allowed": "Ezen a területen ez a szint nem engedélyezett."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1092,7 +1094,20 @@
       "unavailable": "A BNR szervere most nem érhető el.",
       "invalid_file": "A letöltött fájl nem használható BNR árfolyamfájl.",
       "tiers_duplicate": "Két sávnak nem lehet ugyanaz a küszöbe.",
-      "tiers_too_many": "Legfeljebb 10 sáv adható meg."
+      "tiers_too_many": "Legfeljebb 10 sáv adható meg.",
+      "rec_not_found": "A javaslat nem található.",
+      "rec_not_allowed": "Ez a lépés az aktuális állapotban nem engedélyezett.",
+      "rec_reason_required": "Az elutasításhoz meg kell adni az okot.",
+      "rec_no_applier": "Ehhez a típushoz nincs automatikus alkalmazás.",
+      "rec_invalid": "A javaslat adatai érvénytelenek.",
+      "rec_target_missing": "A cél (termék, kategória vagy kép) már nem létezik.",
+      "rec_exists": "Ilyen átirányítás már létezik.",
+      "rec_changed_since": "Az érték azóta megváltozott, ezért nem írjuk felül. Ellenőrizd kézzel.",
+      "rec_missing": "Az alkalmazott érték már nem található.",
+      "rec_bulk_partial": "Néhány javaslatot nem sikerült alkalmazni; nézd meg a listát.",
+      "summary_not_connected": "Az AI nincs bekötve.",
+      "summary_budget": "Az AI havi kerete elfogyott.",
+      "summary_failed": "Az összefoglaló nem készült el."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -2661,7 +2676,8 @@
     "chartTitle": "Napi organikus kattintás",
     "chartPoint": "{date}: {clicks} kattintás",
     "note": {
-      "promotion": "Akció indult: {name}"
+      "promotion": "Akció indult: {name}",
+      "recommendation": "Javaslat alkalmazva: {name}"
     },
     "channelsTitle": "Bevétel csatornánként",
     "channel": {
@@ -2696,7 +2712,9 @@
     "todosTitle": "Mai teendők",
     "todosNone": "Nincs teendő.",
     "todo": {
-      "newOrders": "{count} új rendelés vár feldolgozásra"
+      "newOrders": "{count} új rendelés vár feldolgozásra",
+      "recommendations": "{count} javaslat vár döntésre",
+      "autoApplied": "{count} javaslatot az autopilot alkalmazott a héten: nézd át"
     },
     "exportTitle": "CSV-export",
     "export": {
@@ -2712,6 +2730,14 @@
       "merchant_errors": "A Merchant Centerben {count} termékhiba van nyitva.",
       "feed_problems": "{count} termék kimaradt a termékfeedből egy hiba miatt.",
       "campaign_roas": "A(z) „{name}” kampány megtérülése {roasPercent}%, a küszöb {minPercent}%."
+    },
+    "summary": {
+      "title": "Napi összefoglaló",
+      "today": "Mai",
+      "from": "Utolsó összefoglaló: {day}",
+      "byAi": "AI készítette, csak összesített adatokból",
+      "none": "Még nincs összefoglaló: az AI bekötése után naponta reggel készül.",
+      "generate": "Összefoglaló készítése most"
     }
   },
   "digest": {
@@ -2856,7 +2882,33 @@
       "footer": "Automatikus értesítés az AI-költségkeretről.",
       "open": "AI-beállítások megnyitása"
     },
-    "voiceLink": "Márkahang és szószedet"
+    "voiceLink": "Márkahang és szószedet",
+    "autopilot": {
+      "title": "Autopilot-szintek",
+      "hint": "Területenként: mennyire önállóan dolgozhat a rendszer. Az e-mail, a poszt, a hirdetés, az ár, a kedvezmény és a jogi oldal soha nem élesedhet emberi jóváhagyás nélkül.",
+      "level": {
+        "0": "ki",
+        "1": "csak javaslat (alap)",
+        "2": "a piszkozatot elkészíti, jóváhagyás kell",
+        "3": "automatikus alkalmazás értesítéssel és egy kattintásos visszavonással, csak kis kockázatú típusokra"
+      },
+      "levelShort": {
+        "0": "ki",
+        "1": "javaslat",
+        "2": "piszkozat",
+        "3": "automatikus"
+      },
+      "maxTwo": "Itt legfeljebb a 2-es szint választható.",
+      "area": {
+        "seo_meta": "SEO-meta és átirányítás",
+        "alt_text": "Alt-szöveg",
+        "translation": "Fordítás",
+        "category_text": "Kategóriaszöveg",
+        "email": "E-mail",
+        "social": "Közösségi poszt",
+        "ads": "Hirdetés"
+      }
+    }
   },
   "voice": {
     "title": "Márkahang és szószedet",
@@ -2897,5 +2949,63 @@
     "feedbackTitle": "Szerkesztői javítások",
     "feedbackHint": "Amikor valaki átírja az AI szövegét, a javítás itt gyűlik, és a következő szövegek mintájául szolgál.",
     "feedbackEmpty": "Még nincs javítás."
+  },
+  "reco": {
+    "title": "Javaslatok",
+    "intro": "A szabályok és az AI javaslatai egy helyen. Semmi nem lép életbe jóváhagyás nélkül; a kis kockázatú típusokat az autopilot is alkalmazhatja, de azok egy kattintással visszavonhatók.",
+    "tabInbox": "Beérkező",
+    "tabResults": "Eredmények",
+    "filterArea": "Terület",
+    "filterRisk": "Kockázat",
+    "filterStatus": "Állapot",
+    "all": "Mind",
+    "openOnes": "Nyitottak",
+    "filter": "Szűrés",
+    "area": {
+      "seo": "SEO",
+      "content": "Tartalom",
+      "translation": "Fordítás",
+      "email": "E-mail",
+      "social": "Közösségi média",
+      "ads": "Hirdetés",
+      "cro": "Konverzió",
+      "tech": "Technikai"
+    },
+    "risk": {
+      "low": "kicsi",
+      "medium": "közepes",
+      "high": "nagy"
+    },
+    "riskLabel": "Kockázat: {risk}",
+    "status": {
+      "new": "Új",
+      "approved": "Jóváhagyva",
+      "applied": "Alkalmazva",
+      "measured": "Mérve",
+      "rejected": "Elutasítva",
+      "reverted": "Visszavonva",
+      "expired": "Lejárt"
+    },
+    "emptyInbox": "Nincs nyitott javaslat.",
+    "emptyResults": "Még nincs alkalmazott javaslat.",
+    "before": "Eddig",
+    "after": "Javasolt",
+    "empty": "(üres)",
+    "expectedImpact": "Várható hatás",
+    "byAutopilot": "Autopilot alkalmazta",
+    "appliedAt": "Alkalmazva: {at}",
+    "measureAt": "Mérés: {at}",
+    "rejectedBecause": "Elutasítás oka: {reason}",
+    "outcome": "Eredmény",
+    "approve": "Jóváhagy",
+    "edit": "Szerkeszt és jóváhagy",
+    "proposedText": "A javasolt szöveg",
+    "editApprove": "Szerkesztve jóváhagy",
+    "reject": "Elutasít",
+    "rejectReason": "Az elutasítás oka",
+    "rejectConfirm": "Elutasítás",
+    "revert": "Visszavon",
+    "retry": "Alkalmazás újra",
+    "bulk": "Kis kockázatúak jóváhagyása ({count})"
   }
 }

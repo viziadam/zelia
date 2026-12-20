@@ -8,6 +8,7 @@ import {
   Layers,
   LayoutDashboard,
   LayoutTemplate,
+  Lightbulb,
   Mail,
   Package,
   Percent,
@@ -51,4 +52,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   'scroll-text': ScrollText,
   'trending-up': TrendingUp,
   sparkles: Sparkles,
+  lightbulb: Lightbulb,
 };

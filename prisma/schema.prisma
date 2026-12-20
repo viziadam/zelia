@@ -1425,3 +1425,52 @@ model EditFeedback {
 
   @@index([channel, locale, createdAt])
 }
+
+enum RecommendationStatus {
+  new
+  approved
+  applied
+  measured
+  rejected
+  reverted
+  expired
+}
+
+enum RecommendationRisk {
+  low
+  medium
+  high
+}
+
+/// One suggested change in the growth inbox (S7.4): a rule or the AI proposes, a human (or the autopilot, for
+/// low-risk types only) decides. `before` is saved when it is applied so the change can be undone.
+model Recommendation {
+  id             String               @id @default(cuid())
+  /// seo | content | translation | email | social | ads | cro | tech (src/domain/growth/recommendations.ts)
+  area           String
+  type           String
+  status         RecommendationStatus @default(new)
+  risk           RecommendationRisk   @default(low)
+  title          String
+  rationale      String               @default("")
+  evidence       Json                 @default("{}")
+  proposed       Json                 @default("{}")
+  before         Json?
+  applied        Json?
+  expectedImpact String               @default("")
+  /// rule | ai
+  source         String               @default("rule")
+  aiJobId        String?
+  createdAt      DateTime             @default(now())
+  /// An admin id, or `autopilot`.
+  decidedBy      String?
+  decidedAt      DateTime?
+  appliedAt      DateTime?
+  measureAt      DateTime?
+  outcome        Json?
+  rejectReason   String?
+
+  @@index([status, createdAt])
+  @@index([area, status])
+  @@index([appliedAt])
+}

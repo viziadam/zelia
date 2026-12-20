@@ -1577,3 +1577,159 @@ SCREENSHOT_TARGETS['S7.2'] = [
     after: withVoiceFeedback(false),
   },
 ];
+
+// Recommendation inbox, results and the daily summary (S7.4).
+const withRecommendations = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Recommendation" WHERE id LIKE 'shot-rec-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'growth.summary.hu'`);
+  if (!on) return;
+  const t = (
+    await db.query(
+      `SELECT id, "productId", "seoDescription" FROM "ProductTranslation" WHERE locale = 'ro' ORDER BY id LIMIT 1`,
+    )
+  ).rows[0];
+  const meta = (text: string) =>
+    JSON.stringify({
+      kind: 'product',
+      id: t.productId,
+      locale: 'ro',
+      field: 'seoDescription',
+      text,
+    });
+  const rows: [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    object,
+    string,
+    number | null,
+  ][] = [
+    [
+      '1',
+      'missing_meta_description',
+      'seo',
+      'low',
+      'Missing meta description: city backpack',
+      'The page has no description, so Google picks a random snippet of the page.',
+      'new',
+      JSON.parse(
+        meta(
+          'Rucsac impermeabil pentru oraș, 22 L, 0,6 kg. Compartiment pentru laptop, livrare în 2 zile.',
+        ),
+      ),
+      'More clicks from the search results page',
+      null,
+    ],
+    [
+      '2',
+      'meta_rewrite',
+      'seo',
+      'medium',
+      'Rewrite the meta title: weekend bag',
+      'The click-through rate is 1.2% at position 4.1; pages at this position usually get about 6%.',
+      'new',
+      JSON.parse(meta('Geantă de weekend din poliester, 35 L: ușoară, cu curea reglabilă.')),
+      'CTR +2 percentage points',
+      null,
+    ],
+    [
+      '3',
+      'redirect_404',
+      'seo',
+      'low',
+      'Redirect /ro/rucsac-vechi to /ro',
+      'The address was requested 42 times last week and does not exist.',
+      'new',
+      { fromPath: '/ro/rucsac-vechi', toPath: '/ro' },
+      'Fewer lost visitors',
+      null,
+    ],
+    [
+      '4',
+      'email_campaign',
+      'email',
+      'high',
+      'Winter sale e-mail to the newsletter list',
+      'Seasonal peak next week; the last campaign had a 31% open rate.',
+      'new',
+      { subject: 'Iarna vine cu reduceri' },
+      'About 40 orders',
+      null,
+    ],
+    [
+      '5',
+      'missing_meta_description',
+      'seo',
+      'low',
+      'Missing meta description: cabin suitcase',
+      'The page has no description.',
+      'applied',
+      JSON.parse(meta('Valiză de cabină 38 L, 2,6 kg, aprobată pentru zboruri low-cost.')),
+      'More clicks from the search results page',
+      5,
+    ],
+  ];
+  for (const [n, type, area, risk, title, rationale, status, proposed, impact, agoDays] of rows) {
+    await db.query(
+      `INSERT INTO "Recommendation" (id, area, type, risk, title, rationale, proposed, status, "expectedImpact", "appliedAt", "measureAt", "decidedBy", "before", "applied")
+       VALUES ($1, $2, $3, $4::"RecommendationRisk", $5, $6, $7, $8::"RecommendationStatus", $9,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE now() - ($10::int * interval '1 day') END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE now() + ((28 - $10::int) * interval '1 day') END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE 'autopilot' END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE '{"value": null}'::jsonb END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE '{"value": "applied"}'::jsonb END)`,
+      [
+        `shot-rec-${n}`,
+        area,
+        type,
+        risk,
+        title,
+        rationale,
+        JSON.stringify(proposed),
+        status,
+        impact,
+        agoDays,
+      ],
+    );
+  }
+  await db.query(
+    `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('growth.summary.hu', $1, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [
+      JSON.stringify({
+        day: new Date().toISOString().slice(0, 10),
+        text: 'A kattintások az előző 28 naphoz képest 12%-kal nőttek. A megjelenések szinte változatlanok, így a találati arány javult. A legtöbb forgalmat a hátizsák-kategória hozta. Négy javaslat vár a döntésedre, köztük egy kis kockázatú meta-leírás. Ma érdemes ezekkel kezdeni.',
+      }),
+    ],
+  );
+};
+
+SCREENSHOT_TARGETS['S7.4'] = [
+  {
+    path: '/admin/growth/recommendations',
+    name: 'admin-growth-recommendations',
+    auth: 'admin',
+    before: withRecommendations(true),
+    after: withRecommendations(false),
+  },
+  {
+    path: '/admin/growth/recommendations?view=results',
+    name: 'admin-growth-recommendations-results',
+    auth: 'admin',
+    before: withRecommendations(true),
+    after: withRecommendations(false),
+  },
+  {
+    path: '/admin/growth',
+    name: 'admin-growth-summary',
+    auth: 'admin',
+    before: withRecommendations(true),
+    after: withRecommendations(false),
+  },
+  { path: '/admin/growth/ai', name: 'admin-growth-ai-autopilot', auth: 'admin' },
+];

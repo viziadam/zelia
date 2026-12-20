@@ -233,3 +233,52 @@ test('Brand voice: the owner edits the Romanian voice and the glossary, banned p
     await deleteAdmin(operator.id);
   }
 });
+
+test('Autopilot: level 3 is disabled for e-mail, social, ads and category text, and the server refuses it anyway; a valid change is saved and audited', async ({
+  page,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  try {
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/growth/ai');
+    const form = page.getByTestId('autopilot-form');
+    await expect(form).toBeVisible({ timeout: 30_000 });
+    // Everything starts at level 1; the forbidden level 3 options are disabled in the UI.
+    await expect(form.getByLabel('E-mail')).toHaveValue('1');
+    await expect(form.getByLabel('E-mail').locator('option[value="3"]')).toBeDisabled();
+    await expect(form.getByLabel('Hirdetés').locator('option[value="3"]')).toBeDisabled();
+    await expect(
+      form.getByLabel('SEO-meta és átirányítás').locator('option[value="3"]'),
+    ).toBeEnabled();
+
+    // Tamper with the page: enable the option and submit level 3 for e-mail. The server must refuse.
+    await form.getByLabel('E-mail').evaluate((el: HTMLSelectElement) => {
+      for (const o of Array.from(el.options)) o.disabled = false;
+      el.value = '3';
+    });
+    await clickUntil(
+      form.getByRole('button', { name: 'Mentés' }),
+      form.getByText('Ezen a területen ez a szint nem engedélyezett').first(),
+      5000,
+    );
+    const stored = await db.query(`SELECT value FROM "Setting" WHERE key = 'ai.autopilot'`);
+    expect(stored.rowCount).toBe(0);
+
+    // A legal change: SEO meta to 3, alt text to 2, e-mail back to 1.
+    await page.reload();
+    const f2 = page.getByTestId('autopilot-form');
+    await f2.getByLabel('SEO-meta és átirányítás').selectOption('3');
+    await f2.getByLabel('Alt-szöveg').selectOption('2');
+    await clickUntil(f2.getByRole('button', { name: 'Mentés' }), f2.getByText('Mentve'), 5000);
+    const saved = (await db.query(`SELECT value FROM "Setting" WHERE key = 'ai.autopilot'`)).rows[0]
+      .value as Record<string, number>;
+    expect(saved).toMatchObject({ seo_meta: 3, alt_text: 2, email: 1, social: 1, ads: 1 });
+    expect(await auditActions(owner.id)).toContain('ai.autopilot');
+    await page.reload();
+    await expect(
+      page.getByTestId('autopilot-form').getByLabel('SEO-meta és átirányítás'),
+    ).toHaveValue('3');
+  } finally {
+    await deleteAdmin(owner.id);
+  }
+});

@@ -107,7 +107,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S7.1 | AI-adapter és költségkontroll | kész |
 | S7.2 | Márkahang, glosszárium, prompt-regiszter | kész |
 | S7.3 | Minőségkapu | kész |
-| S7.4 | Javaslatok-inbox | todo |
+| S7.4 | Javaslatok-inbox | kész |
 | S7.5 | Claude-fordító | todo |
 
 ## R8 – SEO-optimalizáló
@@ -604,3 +604,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Server `src/server/ai/quality-gate.ts`: deterministic checkers, then the Haiku editor (registry prompt `quality_check` v1, structured scores 1-5), at most ONE fix round with the generating model (injected `rewrite`), still failing => `needs_changes` with the reasons; optional injected link probe (own domain only); no provider => deterministic only, editor marked skipped.
 - Tests: unit for every checker; gate with the mock provider: clean pass, deterministic fail then fixed, editor score < 4 then fixed, still bad => needs_changes, editor skipped when not connected, editor cost booked in AiJob.
 - No UI in this slice (callers come in S8.2/S9.x); admin shows the gate result later in the content factory.
+
+- Domain `src/domain/growth/recommendations.ts` (+ test): type registry (area, risk, autopilot area, auto-apply flag), status state machine (new -> approved -> applied -> measured, reject needs a reason, revert, expire), autopilot levels with the HARD bans (level 3 only for low-risk types; e-mail, social, ads, price, discount, legal never auto-apply), `measureAt` = +28 days.
+- Prisma (additive): `Recommendation` table + enums; migration; Setting `ai.autopilot`.
+- Server `src/server/growth/recommendations.ts`: create (autopilot may auto-apply), approve / edit-and-approve, reject, revert (refuses when the live value changed since), expire; appliers for SEO meta, alt text and 404 redirect that save `before` and can undo; audit rows; `daily_summary` prompt + worker job.
+- Admin: `/admin/growth/recommendations` (filters, cards with before/after, approve / edit / reject with reason / undo, bulk approve low-risk, Results tab), autopilot form on the AI page (level 3 disabled where not allowed, enforced server-side), "Mai teendők" pending count, applied recommendations as chart annotations, daily AI summary on the overview.
+- Tests: unit (state machine, bans, appliers with a fake store), e2e: create recommendation -> approve -> value live in DB -> undo -> restored; level 3 refused for e-mail on the server; operator cannot approve.

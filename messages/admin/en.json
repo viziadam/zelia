@@ -44,7 +44,8 @@
     "seo": "SEO",
     "guides": "Guides",
     "growthOverview": "Overview",
-    "aiSettings": "AI & cost"
+    "aiSettings": "AI & cost",
+    "recommendations": "Recommendations"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1083,7 +1084,8 @@
       "notFound": "Not found.",
       "unknown_variable": "Unknown variable (allowed: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
       "too_many": "At most 10 links are allowed.",
-      "slug_taken": "This address is already taken in this language."
+      "slug_taken": "This address is already taken in this language.",
+      "level_not_allowed": "This level is not allowed for this area."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1092,7 +1094,20 @@
       "unavailable": "The BNR server is not reachable right now.",
       "invalid_file": "The downloaded file is not a usable BNR rates file.",
       "tiers_duplicate": "Two tiers cannot have the same threshold.",
-      "tiers_too_many": "At most 10 tiers are allowed."
+      "tiers_too_many": "At most 10 tiers are allowed.",
+      "rec_not_found": "The recommendation was not found.",
+      "rec_not_allowed": "This step is not allowed in the current status.",
+      "rec_reason_required": "A reason is required to reject.",
+      "rec_no_applier": "There is no automatic apply for this type.",
+      "rec_invalid": "The recommendation data is invalid.",
+      "rec_target_missing": "The target (product, category or image) no longer exists.",
+      "rec_exists": "Such a redirect already exists.",
+      "rec_changed_since": "The value has changed since, so it is not overwritten. Check it by hand.",
+      "rec_missing": "The applied value can no longer be found.",
+      "rec_bulk_partial": "Some recommendations could not be applied; check the list.",
+      "summary_not_connected": "AI is not connected.",
+      "summary_budget": "The monthly AI budget is used up.",
+      "summary_failed": "The summary could not be made."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -2661,7 +2676,8 @@
     "chartTitle": "Daily organic clicks",
     "chartPoint": "{date}: {clicks} clicks",
     "note": {
-      "promotion": "Sale started: {name}"
+      "promotion": "Sale started: {name}",
+      "recommendation": "Recommendation applied: {name}"
     },
     "channelsTitle": "Revenue by channel",
     "channel": {
@@ -2696,7 +2712,9 @@
     "todosTitle": "To do today",
     "todosNone": "Nothing to do.",
     "todo": {
-      "newOrders": "{count} new orders waiting to be processed"
+      "newOrders": "{count} new orders waiting to be processed",
+      "recommendations": "{count} recommendations waiting for a decision",
+      "autoApplied": "The autopilot applied {count} recommendations this week: have a look"
     },
     "exportTitle": "CSV export",
     "export": {
@@ -2712,6 +2730,14 @@
       "merchant_errors": "{count} product errors are open in Merchant Center.",
       "feed_problems": "{count} products are kept out of the product feed because of a problem.",
       "campaign_roas": "The campaign \"{name}\" returns {roasPercent}%, the threshold is {minPercent}%."
+    },
+    "summary": {
+      "title": "Daily summary",
+      "today": "Today",
+      "from": "Last summary: {day}",
+      "byAi": "Written by AI from aggregated numbers only",
+      "none": "No summary yet: it is written every morning once AI is connected.",
+      "generate": "Write the summary now"
     }
   },
   "digest": {
@@ -2856,7 +2882,33 @@
       "footer": "Automatic notice about the AI cost budget.",
       "open": "Open AI settings"
     },
-    "voiceLink": "Brand voice and glossary"
+    "voiceLink": "Brand voice and glossary",
+    "autopilot": {
+      "title": "Autopilot levels",
+      "hint": "Per area: how independently the system may work. E-mail, posts, ads, prices, discounts and legal pages can never go live without human approval.",
+      "level": {
+        "0": "off",
+        "1": "suggestions only (default)",
+        "2": "prepares the draft, approval needed",
+        "3": "applies automatically with a notice and a one-click undo, low-risk types only"
+      },
+      "levelShort": {
+        "0": "off",
+        "1": "suggest",
+        "2": "draft",
+        "3": "automatic"
+      },
+      "maxTwo": "Level 2 is the highest allowed here.",
+      "area": {
+        "seo_meta": "SEO meta and redirects",
+        "alt_text": "Alt text",
+        "translation": "Translation",
+        "category_text": "Category text",
+        "email": "E-mail",
+        "social": "Social post",
+        "ads": "Ads"
+      }
+    }
   },
   "voice": {
     "title": "Brand voice and glossary",
@@ -2897,5 +2949,63 @@
     "feedbackTitle": "Editor corrections",
     "feedbackHint": "When someone rewrites an AI text, the correction is collected here and serves as an example for later texts.",
     "feedbackEmpty": "No corrections yet."
+  },
+  "reco": {
+    "title": "Recommendations",
+    "intro": "Suggestions from the rules and the AI in one place. Nothing goes live without approval; the autopilot may apply low-risk types, and those can be undone in one click.",
+    "tabInbox": "Inbox",
+    "tabResults": "Results",
+    "filterArea": "Area",
+    "filterRisk": "Risk",
+    "filterStatus": "Status",
+    "all": "All",
+    "openOnes": "Open",
+    "filter": "Filter",
+    "area": {
+      "seo": "SEO",
+      "content": "Content",
+      "translation": "Translation",
+      "email": "E-mail",
+      "social": "Social media",
+      "ads": "Ads",
+      "cro": "Conversion",
+      "tech": "Technical"
+    },
+    "risk": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "riskLabel": "Risk: {risk}",
+    "status": {
+      "new": "New",
+      "approved": "Approved",
+      "applied": "Applied",
+      "measured": "Measured",
+      "rejected": "Rejected",
+      "reverted": "Reverted",
+      "expired": "Expired"
+    },
+    "emptyInbox": "No open recommendations.",
+    "emptyResults": "No recommendation has been applied yet.",
+    "before": "Until now",
+    "after": "Proposed",
+    "empty": "(empty)",
+    "expectedImpact": "Expected impact",
+    "byAutopilot": "Applied by the autopilot",
+    "appliedAt": "Applied: {at}",
+    "measureAt": "Measurement: {at}",
+    "rejectedBecause": "Rejected because: {reason}",
+    "outcome": "Outcome",
+    "approve": "Approve",
+    "edit": "Edit and approve",
+    "proposedText": "The proposed text",
+    "editApprove": "Approve edited",
+    "reject": "Reject",
+    "rejectReason": "Reason for rejecting",
+    "rejectConfirm": "Reject",
+    "revert": "Undo",
+    "retry": "Apply again",
+    "bulk": "Approve low-risk ({count})"
   }
 }

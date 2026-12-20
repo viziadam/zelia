@@ -11,6 +11,7 @@ import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
 import { pruneRum } from '@/server/rum';
 import { checkBudgetAlert } from '@/server/ai/budget';
+import { generateDailySummary, getDailySummary } from '@/server/ai/daily-summary';
 import { collectBatches } from '@/server/ai/runner';
 import { isDigestDue, sendDigest } from '@/server/growth/digest';
 import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
@@ -20,7 +21,7 @@ import {
   runCruxCollection,
   runPsiCollection,
 } from '@/server/growth/speed-run';
-import { isGscDue, runGscCollection } from '@/server/growth/gsc-run';
+import { bucharestParts, isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { isMerchantDue, runMerchantCollection } from '@/server/growth/merchant-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
@@ -257,4 +258,24 @@ export async function aiJob(log: JobLog, now = new Date()): Promise<void> {
   if (r.finished || r.failed || r.expired) log('ai batches collected', r);
   const sent = await checkBudgetAlert(now);
   if (sent) log('ai budget e-mail sent', { level: sent });
+}
+
+let lastSummaryAttempt = 0;
+const SUMMARY_RETRY_MS = 30 * 60_000;
+
+/**
+ * The daily AI summary of the growth overview (S7.4): once a day after 06:00 Bucharest time, in both admin
+ * languages. Without an AI connection or budget it does nothing (and costs nothing).
+ */
+export async function dailySummaryJob(log: JobLog, now = new Date()): Promise<void> {
+  const { hour, day } = bucharestParts(now);
+  if (hour < 6) return;
+  if (now.getTime() - lastSummaryAttempt < SUMMARY_RETRY_MS) return;
+  for (const locale of ['hu', 'en'] as const) {
+    if ((await getDailySummary(locale))?.day === day) continue;
+    lastSummaryAttempt = now.getTime();
+    const r = await generateDailySummary(locale, { now });
+    if (r === 'not_connected') return;
+    log('daily summary', { locale, result: r });
+  }
 }
