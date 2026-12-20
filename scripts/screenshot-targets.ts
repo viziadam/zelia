@@ -1043,3 +1043,7 @@ SCREENSHOT_TARGETS['S5.1'] = [
   { path: '/admin/settings/seo', name: 'admin-seo-templates', auth: 'admin' },
   { path: '/', name: 'home-ro' },
 ];
+
+SCREENSHOT_TARGETS['S5.2'] = [
+  { path: '/admin/settings/store', name: 'admin-store-presence', auth: 'admin' },
+];

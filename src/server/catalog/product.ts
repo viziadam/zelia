@@ -54,7 +54,11 @@ export type ProductView = {
   priceBani: number;
   compareAtBani: number | null;
   /** Active promotion: its badge text and when it ends (countdown), if shown. */
-  promotion: { badgeText: string | null; countdownEndsAt: string | null } | null;
+  promotion: {
+    badgeText: string | null;
+    countdownEndsAt: string | null;
+    endsAt: string | null;
+  } | null;
   /** Reference price for the Omnibus note, only when discounted. */
   lowestPriorBani: number | null;
   isNew: boolean;
@@ -319,6 +323,7 @@ export const getProductView = cache(
         ? {
             badgeText: sale.badgeText,
             countdownEndsAt: sale.countdownEndsAt ? sale.countdownEndsAt.toISOString() : null,
+            endsAt: sale.endsAt ? sale.endsAt.toISOString() : null,
           }
         : null,
       lowestPriorBani,

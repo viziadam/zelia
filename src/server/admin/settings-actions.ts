@@ -3,6 +3,7 @@
 import { validateTaxLimits } from '@/domain/dashboard';
 import { LOCALES } from '@/i18n/routing';
 import { SEO_PAGE_TYPES, validateSeoTemplates } from '@/domain/seo-templates';
+import { parsePresenceForm } from '@/domain/structured-data';
 import { validateReturnsForm } from '@/domain/withdrawal';
 import {
   validateCabinForm,
@@ -25,6 +26,7 @@ import {
   saveEmail,
   saveAnpcImage,
   saveMisc,
+  savePresence,
   saveReturns,
   saveSeoTemplates,
   savePaymentOption,
@@ -244,6 +246,16 @@ export async function saveSeoTemplatesAction(fd: FormData): Promise<SettingsStat
   const v = validateSeoTemplates(input);
   if (!v.ok) return { ok: false, errors: v.errors };
   await saveSeoTemplates(admin.id, v.data);
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+/** Logo URL and social profile links for the Organization structured data (S5.2). */
+export async function savePresenceAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const v = parsePresenceForm(read(fd, ['logoUrl', 'socialLinks'] as const));
+  if (!v.ok) return { ok: false, errors: v.errors };
+  await savePresence(admin.id, v.data);
   revalidatePath('/', 'layout');
   return { ok: true };
 }

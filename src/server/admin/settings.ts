@@ -12,6 +12,7 @@ import type {
   TrackingData,
   VatData,
 } from '@/domain/settings-form';
+import type { PresenceData } from '@/domain/structured-data';
 import { compactSeoTemplates, mergeSeoTemplates, type SeoTemplates } from '@/domain/seo-templates';
 import { formatBaniInput } from '@/domain/product-form';
 import type { ReturnsData } from '@/domain/withdrawal';
@@ -113,6 +114,10 @@ export async function getSettingsView() {
       sellerEprNumber: str(plain(K.sellerEprNumber)),
     },
     seo: { templates: mergeSeoTemplates(plain(K.seoTemplates)) },
+    presence: {
+      logoUrl: str(plain(K.logoUrl)),
+      socialLinks: Array.isArray(plain(K.sameAs)) ? (plain(K.sameAs) as string[]).join('\n') : '',
+    },
     returns: {
       address: str(plain(K.returnsAddress)),
       instructionsRo: str(plain(K.returnsInstructions('ro'))),
@@ -233,6 +238,14 @@ export async function saveSeoTemplates(adminId: string, data: SeoTemplates): Pro
   const compact = compactSeoTemplates(data);
   await writeSettings(adminId, 'settings.seo', [
     { key: K.seoTemplates, value: Object.keys(compact).length ? compact : null },
+  ]);
+}
+
+/** Logo and social profile links (S5.2); blanks remove the rows. */
+export async function savePresence(adminId: string, d: PresenceData): Promise<void> {
+  await writeSettings(adminId, 'settings.presence', [
+    { key: K.logoUrl, value: d.logoUrl },
+    { key: K.sameAs, value: d.sameAs.length ? d.sameAs : null },
   ]);
 }
 

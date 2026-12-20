@@ -22,7 +22,8 @@ import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
 import { seoLinks } from '@/domain/seo';
 import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
-import { getStoreInfo } from '@/server/store-settings';
+import { merchantReturnPolicy, shippingDetails } from '@/domain/structured-data';
+import { getReturnsInfo, getShippingSummary, getStoreInfo } from '@/server/store-settings';
 import { loadVolumeTiers } from '@/server/volume-discount';
 import { loadProductReviews } from '@/server/reviews';
 import { ProductReviews } from '@/components/reviews/product-reviews';
@@ -106,6 +107,7 @@ export default async function ProductPage({ params }: Props) {
   const pct = p.compareAtBani ? discountPercent(p.compareAtBani, p.priceBani) : 0;
 
   const price = baniToDecimalString(p.priceBani);
+  const [shipping, returns] = await Promise.all([getShippingSummary(), getReturnsInfo(locale)]);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -142,6 +144,10 @@ export default async function ProductPage({ params }: Props) {
       price,
       availability: AVAILABILITY[p.stock],
       itemCondition: 'https://schema.org/NewCondition',
+      // A running promotion states until when its price holds (Google's sale-price signal).
+      ...(p.promotion?.endsAt ? { priceValidUntil: p.promotion.endsAt.slice(0, 10) } : {}),
+      ...(shipping ? { shippingDetails: shippingDetails(shipping, p.priceBani) } : {}),
+      hasMerchantReturnPolicy: merchantReturnPolicy(returns.costBearer),
       priceSpecification: {
         '@type': 'PriceSpecification',
         price,

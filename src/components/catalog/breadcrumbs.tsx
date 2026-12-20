@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { JsonLd } from '@/components/seo/json-ld';
+import { breadcrumbList } from '@/domain/structured-data';
 import { CategoryLink } from '@/components/layout/category-link';
 import { Link, getPathname } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
@@ -67,18 +68,7 @@ export async function Breadcrumbs({
           ) : null}
         </ol>
       </nav>
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: items.map((it, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            name: it.name,
-            item: it.url,
-          })),
-        }}
-      />
+      <JsonLd data={{ '@context': 'https://schema.org', ...breadcrumbList(items) }} />
     </>
   );
 }

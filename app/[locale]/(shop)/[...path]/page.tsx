@@ -24,7 +24,10 @@ import { seoLinks } from '@/domain/seo';
 import { getCardLabels } from '@/server/catalog/actions';
 import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
 import { getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
-import { getCategoryFacets, getListing } from '@/server/catalog/listing';
+import { catalogPageSize, getCategoryFacets, getListing } from '@/server/catalog/listing';
+import { itemList } from '@/domain/structured-data';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getStoreInfo } from '@/server/store-settings';
 
 type Props = {
   params: Promise<{ locale: string; path: string[] }>;
@@ -118,6 +121,18 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     ? (await getListing(category, facets, emptyQuery(), locale, labels, 4)).cards
     : [];
 
+  const siteUrl = (await getStoreInfo()).siteUrl;
+  const listJsonLd = {
+    '@context': 'https://schema.org',
+    ...itemList(
+      listing.cards.map((c) => ({
+        name: c.name,
+        url: `${siteUrl}${getPathname({ locale, href: c.href as never })}`,
+      })),
+      (query.page - 1) * catalogPageSize(),
+    ),
+  };
+
   return (
     <>
       <AlternateLocales
@@ -132,6 +147,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       />
       <div className="container-shop flex flex-col gap-4 pt-4 pb-6 md:pt-6">
         <Breadcrumbs trail={trail} locale={locale} />
+        {listing.cards.length ? <JsonLd data={listJsonLd} /> : null}
         <h1>{category.name}</h1>
         {category.description ? <ExpandableText text={category.description} /> : null}
         <SubcategoryChips category={category} parent={parent} />

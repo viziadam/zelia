@@ -5,12 +5,15 @@ import { decryptSecret } from '@/server/crypto';
 import { asInt, asString, getSettings } from '@/server/settings';
 import { LIMITED_STOCK_THRESHOLD } from '@/domain/stock';
 import { DEFAULT_GLS_TRACKING_URL, validateTrackingTemplate } from '@/domain/order-tracking';
+import type { ShippingSummary } from '@/domain/structured-data';
 import type { CostBearer } from '@/domain/withdrawal';
 
 /** Keys of every setting the admin edits (S1.14). One place so the form, the readers and the tests agree. */
 export const SETTING_KEYS = {
   brandName: 'store.brandName',
   seoTemplates: 'seo.templates',
+  logoUrl: 'store.logoUrl',
+  sameAs: 'store.sameAs',
   siteUrl: 'store.siteUrl',
   contactEmail: 'store.contactEmail',
   contactPhone: 'store.contactPhone',
@@ -108,6 +111,32 @@ export const getFreeShippingThresholdBani = cache(async (): Promise<number> => {
   });
   const values = methods.map((m) => m.freeOverBani).filter((v): v is number => v !== null);
   return values.length ? Math.min(...values) : getFreeShippingThreshold();
+});
+
+/** Logo and social profile links for the Organization structured data (S5.2). */
+export const getPresence = cache(async (): Promise<{ logoUrl: string; sameAs: string[] }> => {
+  const s = await getSettings([K.logoUrl, K.sameAs]);
+  const list = s[K.sameAs];
+  return {
+    logoUrl: asString(s[K.logoUrl]),
+    sameAs: Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [],
+  };
+});
+
+/** The cheapest enabled shipping method, for the product's shipping structured data. */
+export const getShippingSummary = cache(async (): Promise<ShippingSummary | null> => {
+  const m = await prisma.shippingMethod.findFirst({
+    where: { enabled: true },
+    orderBy: [{ priceBani: 'asc' }, { position: 'asc' }],
+    select: {
+      priceBani: true,
+      freeOverBani: true,
+      minDays: true,
+      maxDays: true,
+      handlingDays: true,
+    },
+  });
+  return m;
 });
 
 /** Public holidays (ISO dates) that do not count as working days in delivery estimates. */

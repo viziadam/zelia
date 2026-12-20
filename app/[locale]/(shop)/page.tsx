@@ -13,7 +13,8 @@ import { seoLinks } from '@/domain/seo';
 import { getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { ogBase, pageMeta } from '@/server/seo/meta';
-import { getStoreInfo } from '@/server/store-settings';
+import { organizationNode } from '@/domain/structured-data';
+import { getPresence, getStoreInfo } from '@/server/store-settings';
 import type { Metadata } from 'next';
 import { getCardLabels } from '@/server/catalog/actions';
 import { loadHome } from '@/server/home';
@@ -53,19 +54,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const blocks = await loadHome(locale, await getCardLabels(locale), now);
   const heroSeen = blocks.some((b) => b.type === 'hero');
   const store = await getStoreInfo();
+  const presence = await getPresence();
   return (
     <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@graph': [
-            {
-              '@type': 'Organization',
+            organizationNode({
               name: store.brandName,
               url: store.siteUrl,
-              ...(store.contactEmail ? { email: store.contactEmail } : {}),
-              ...(store.contactPhone ? { telephone: store.contactPhone } : {}),
-            },
+              logoUrl: presence.logoUrl,
+              sameAs: presence.sameAs,
+              email: store.contactEmail,
+              phone: store.contactPhone,
+            }),
             { '@type': 'WebSite', name: store.brandName, url: store.siteUrl, inLanguage: locale },
           ],
         }}

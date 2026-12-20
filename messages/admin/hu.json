@@ -1060,7 +1060,8 @@
       "notEditable": "Ez a szöveg nem szerkeszthető.",
       "unknown": "Ismeretlen szöveg.",
       "notFound": "Nem található.",
-      "unknown_variable": "Ismeretlen változó (használható: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}')."
+      "unknown_variable": "Ismeretlen változó (használható: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
+      "too_many": "Legfeljebb 10 hivatkozás adható meg."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1141,6 +1142,14 @@
         "store": "Zellia",
         "excerpt": "Könnyű, strapabíró keményfalú bőrönd, kézipoggyásznak is jó."
       }
+    },
+    "presence": {
+      "title": "Online jelenlét (Google)",
+      "hint": "A Google a logót és a közösségi profilokat a bolt adatlapjához (Organization) használja. Nem kötelező.",
+      "logoUrl": "Logó címe",
+      "logoUrlHint": "Teljes https:// cím vagy a boltról induló útvonal (pl. /uploads/logo.png). A Google négyzet alakú vagy legalább 112×112 képet szeret.",
+      "socialLinks": "Közösségi profilok (soronként egy)",
+      "socialLinksHint": "Csak https:// hivatkozások, pl. a Facebook-oldal és az Instagram-profil címe."
     }
   },
   "integrations": {

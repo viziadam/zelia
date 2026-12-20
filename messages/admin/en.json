@@ -1060,7 +1060,8 @@
       "notEditable": "This text cannot be edited.",
       "unknown": "Unknown text.",
       "notFound": "Not found.",
-      "unknown_variable": "Unknown variable (allowed: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}')."
+      "unknown_variable": "Unknown variable (allowed: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
+      "too_many": "At most 10 links are allowed."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1141,6 +1142,14 @@
         "store": "Zellia",
         "excerpt": "Light, durable hard-shell suitcase that also fits as hand luggage."
       }
+    },
+    "presence": {
+      "title": "Online presence (Google)",
+      "hint": "Google uses the logo and the social profiles for the shop's organization data. Optional.",
+      "logoUrl": "Logo URL",
+      "logoUrlHint": "A full https:// address or a path on the shop (e.g. /uploads/logo.png). Google prefers a square image of at least 112×112.",
+      "socialLinks": "Social profiles (one per line)",
+      "socialLinksHint": "https:// links only, e.g. the Facebook page and the Instagram profile."
     }
   },
   "integrations": {

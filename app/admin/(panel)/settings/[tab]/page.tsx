@@ -13,7 +13,7 @@ import {
 } from '@/components/admin/settings/shipping-forms';
 import { ReturnsForm } from '@/components/admin/settings/returns-form';
 import { SeoTemplatesForm } from '@/components/admin/settings/seo-form';
-import { StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
+import { PresenceForm, StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
 import { TaxLimitsForm } from '@/components/admin/settings/tax-limits-form';
 import { VatForm } from '@/components/admin/settings/vat-form';
 import { getTaxLimits } from '@/server/admin/dashboard';
@@ -68,6 +68,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
       {current === 'store' ? (
         <>
           <StoreForm values={view.store} />
+          <PresenceForm values={view.presence} />
           <TrackingForm values={view.tracking} />
         </>
       ) : null}

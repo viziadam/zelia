@@ -81,7 +81,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S5.1 | SEO-sablonok és meta | kész |
-| S5.2 | Strukturált adatok bővítése | todo |
+| S5.2 | Strukturált adatok bővítése | kész |
 | S5.3 | Feltérképezés és indexelés | todo |
 | S5.4 | Kategória-tartalom és belső linkek | todo |
 | S5.5 | Útmutatók (blog) és légitársaság-oldalak | todo |
@@ -508,3 +508,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - `src/server/seo/templates.ts`: a sablonok a `Setting` `seo.templates` kulcsában (JSON, hiányában az alapértékek, amelyek a mostani működést adják); `ogBase`: `og:locale` ro_RO / hu_HU / en_GB + `og:locale:alternate`, Twitter card.
 - Oldalak (főoldal, kategória, termék, oldal) a sablonmotoron át; Beállítások → új „SEO” fül (sablonszerkesztő, élő Google-találat előnézet, hosszjelzés); `SeoSnippet` előnézet a termék-, kategória- és oldalszerkesztőben.
 - Teszt: unit a motorra; e2e: egyedi, nem üres title/description a fő oldaltípusokon mindhárom nyelven, og:locale; admin: sablon mentése látszik a boltban.
+
+### S5.2 – Strukturált adatok bővítése
+Állapot: kész
+- `src/domain/structured-data.ts` (+teszt): tiszta JSON-LD építők (BreadcrumbList, ItemList, Organization logóval és `sameAs`-szal, Offer `shippingDetails`/`hasMerchantReturnPolicy`/`priceValidUntil`, Article) és egy kötelező-mező ellenőrző, amit az e2e is használ.
+- Adatok a beállításokból: a legolcsóbb engedélyezett szállítási mód (díj, ingyenes küszöb, kézbesítési napok), 14 napos visszaküldés + költségviselő (Beállítások → Visszaküldés), akció vége (`SaleState.endsAt`, additív).
+- Új admin-kártya (Beállítások → Bolt és eladó → „Online jelenlét”): logó-URL és közösségi profilok (`sameAs`), a `Setting` táblában (nincs migráció).
+- Oldalak: termék (Offer bővítés), kategória (ItemList), főoldal (Organization), Breadcrumbs marad mindkettőn.
+- Teszt: unit az építőkre és a validálásra; e2e: minden JSON-LD blokk érvényes JSON, a típusonkénti kötelező mezők megvannak.
