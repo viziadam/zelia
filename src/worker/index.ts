@@ -13,6 +13,7 @@ import {
   ga4CollectJob,
   gscCollectJob,
   rumPruneJob,
+  speedCollectJob,
   seoAuditJob,
   type JobLog,
 } from './jobs';
@@ -47,6 +48,7 @@ async function tick() {
     await seoAuditJob(log).catch((e) => fail('seo-audit', e));
     await gscCollectJob(log).catch((e) => fail('gsc-collect', e));
     await ga4CollectJob(log).catch((e) => fail('ga4-collect', e));
+    await speedCollectJob(log).catch((e) => fail('speed-collect', e));
     await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;

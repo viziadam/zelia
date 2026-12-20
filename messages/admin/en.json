@@ -1459,6 +1459,29 @@
           "no_property": "No GA4 property selected.",
           "no_token": "The access expired, reconnect the Google account."
         }
+      },
+      "speed": {
+        "title": "Speed data (CrUX, PageSpeed)",
+        "hint": "Collects Google's real-user (CrUX) and lab (PageSpeed Insights) speed measurements daily and weekly. Needs a Google Cloud API key; without a key it is not connected.",
+        "key": {
+          "none": "Not connected: no API key.",
+          "admin": "API key set (entered here).",
+          "env": "API key set (from the environment)."
+        },
+        "apiKey": "Google API key",
+        "apiKeyHint": "Write-only: not shown after saving. Leave empty to keep the saved key.",
+        "clear": "Delete the saved key",
+        "collect": {
+          "crux": "Collect CrUX now",
+          "psi": "Collect PageSpeed now"
+        },
+        "lastRun": "Last run: {at} · {stored} measurements saved",
+        "never": "Has not run yet.",
+        "done": "Done: {stored} measurements saved, {noData} pages without data",
+        "code": {
+          "no_key": "No API key.",
+          "not_public": "The site address is not public (localhost): Google cannot reach it."
+        }
       }
     }
   },
@@ -2460,7 +2483,8 @@
       "col": {
         "page": "Page type",
         "device": "Device",
-        "samples": "Samples"
+        "samples": "Samples",
+        "metric": "Metric"
       },
       "device": {
         "mobile": "Mobile",
@@ -2482,6 +2506,19 @@
         "search": "Search",
         "account": "Account",
         "other": "Other"
+      },
+      "compareTitle": "Own measurement vs. Google",
+      "compareHint": "The own (RUM) value comes from our visitors' browsers; CrUX is Google's 28-day data from Chrome users. If they differ, Google's value counts for search ranking.",
+      "own": "Own",
+      "cruxEmpty": "No CrUX data yet. Add the Google API key on the Integrations page, or the site does not have enough traffic.",
+      "cruxDay": "CrUX data from: {day}",
+      "psiTitle": "Lab test (PageSpeed Insights)",
+      "psiEmpty": "No lab results yet. The weekly run or the \"Collect now\" button fills this in.",
+      "psiDay": "Last measured: {day}",
+      "psiCol": {
+        "page": "Page",
+        "device": "Device",
+        "perf": "Score"
       }
     }
   },

@@ -95,7 +95,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S6.1 | Google-kapcsolat | kész |
 | S6.2 | Search Console gyűjtő | kész |
 | S6.3 | GA4 és saját rendelés-attribúció | kész |
-| S6.4 | Sebesség-gyűjtő | todo |
+| S6.4 | Sebesség-gyűjtő | kész |
 | S6.5 | Növekedés → Áttekintés | todo |
 | S6.6 | Anomáliák és napi e-mail (AI nélkül) | todo |
 | S6.7 | Merchant API | todo |
@@ -566,3 +566,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Additív migráció: `Order.utmSource/utmMedium/utmCampaign/channel` (nullable) és `MetricDaily` (date × source × metric × dimsKey egyedi, `value` BigInt); az első érintés süti nélkül, sessionStorage-ban (`AttributionCapture` a layoutban), a pénztár elküldi, a szerver újra tisztítja és besorolja, a rendelés elmenti
 - GA4: `src/domain/growth/ga4.ts` (sorok → mérőszámok, bevétel bani-ban, ablak), adapter `src/server/connectors/ga4/` (`runReport`, valós + mock + hibák), gyűjtő tároló-interfésszel (nap-csere, nincs duplikáció, 3 napos átfedés, 90 napos visszatöltés), napi worker-job, „Gyűjtés most” az Integrációk → Google kártyán
 - Teszt: unit (besorolás minden ágra, validálás, GA4 normalizálás, gyűjtő mockkal); e2e: UTM-es belépés → rendelés → a rendelés elmenti az UTM-et és a csatornát; GA4 gyűjtés mockkal
+
+- Domain (teszt előbb): `src/domain/growth/speed.ts` — CrUX-válasz értelmezése (p75: LCP, INP, CLS ×1000, FCP, TTFB; hiányzó metrika/„nincs adat” kezelése), PSI-válasz értelmezése (pontszámok 0–100, LCP/TBT ms, CLS ×1000), `MetricDaily`-sorok építése, RUM–CrUX összevetés (eltérés %, besorolás)
+- API-kulcs (CrUX + PageSpeed, ugyanaz a Google Cloud kulcs): az Integrációk → Google kártyán write-only mező (titkosítva a kapcsolat blobjában), env tartalék `GOOGLE_PSI_API_KEY`; kulcs nélkül „nincs bekötve”
+- Adapter `src/server/connectors/crux/` és `psi/` (valós + mock + hibák), gyűjtő tároló-interfésszel: CrUX naponta (origin + 3 kulcsoldal, PHONE/DESKTOP), PSI hetente (4 kulcsoldal × mobil/asztali); nap-csere a `MetricDaily`-ben (source `crux` / `psi`), worker-jobok, „Gyűjtés most” gombok
+- Admin SEO → Sebesség fül: „Összevetés” blokk (saját RUM p75 mobil vs CrUX phone, PSI lab-pontszámok a kulcsoldalakra)
+- Teszt: unit (értelmezők fixture-rel, sorépítés, összevetés, gyűjtők mockkal); e2e mockkal: kulcs mentése → gyűjtés → Sebesség fül megmutatja az összevetést

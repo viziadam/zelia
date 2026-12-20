@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { RUM_METRICS, rateMetric, type Rating, type RumMetric } from '@/domain/rum';
+import { compareSources } from '@/domain/growth/speed';
+import type { SpeedCompareData } from '@/server/growth/speed-view';
 import type { RumSummary } from '@/server/rum';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
@@ -11,13 +13,23 @@ const RATING_STYLE: Record<Rating, string> = {
 };
 /** The three Core Web Vitals lead the table; FCP and TTFB help to tell where time is lost. */
 const SHOWN: readonly RumMetric[] = RUM_METRICS;
+/** The Chrome UX Report gives the three Core Web Vitals; the other metrics have nothing to compare with. */
+const COMPARED: readonly RumMetric[] = ['LCP', 'INP', 'CLS'];
 export const SPEED_RANGES = [7, 28] as const;
 
 function formatValue(metric: RumMetric, value: number): string {
   return metric === 'CLS' ? value.toFixed(2) : `${Math.round(value)} ms`;
 }
 
-export function SpeedTab({ summary, t }: { summary: RumSummary; t: T }) {
+export function SpeedTab({
+  summary,
+  compare,
+  t,
+}: {
+  summary: RumSummary;
+  compare: SpeedCompareData;
+  t: T;
+}) {
   const max = Math.max(4000, ...summary.trend.map((d) => d.p75 ?? 0));
   return (
     <div className="flex flex-col gap-6" data-testid="speed-tab">
@@ -148,6 +160,140 @@ export function SpeedTab({ summary, t }: { summary: RumSummary; t: T }) {
           </section>
         </>
       )}
+      <section
+        aria-labelledby="speed-compare"
+        className="flex flex-col gap-2"
+        data-testid="speed-compare"
+      >
+        <h2 id="speed-compare" className="text-h5">
+          {t('seo.speed.compareTitle')}
+        </h2>
+        <p className="max-w-3xl text-caption text-text-muted">{t('seo.speed.compareHint')}</p>
+        {compare.cruxDay ? (
+          <div className="overflow-x-auto rounded-lg border border-border-subtle bg-surface">
+            <table className="w-full min-w-[40rem] text-left text-body-sm">
+              <thead className="bg-surface-sand text-caption text-text-muted uppercase">
+                <tr>
+                  <th scope="col" className="px-4 py-2.5">
+                    {t('seo.speed.col.metric')}
+                  </th>
+                  {(['mobile', 'desktop'] as const).flatMap((d) => [
+                    <th key={`${d}-own`} scope="col" className="px-4 py-2.5">
+                      {t('seo.speed.own')} · {t(`seo.speed.device.${d}`)}
+                    </th>,
+                    <th key={`${d}-crux`} scope="col" className="px-4 py-2.5">
+                      CrUX · {t(`seo.speed.device.${d}`)}
+                    </th>,
+                    <th key={`${d}-delta`} scope="col" className="px-4 py-2.5">
+                      Δ
+                    </th>,
+                  ])}
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARED.map((m) => {
+                  const cells = (['mobile', 'desktop'] as const).map((d) => {
+                    const own = Object.fromEntries(
+                      RUM_METRICS.map((k) => [k, summary.overall[d][k].p75]),
+                    );
+                    return compareSources(
+                      own,
+                      compare.crux[d === 'mobile' ? 'phone' : 'desktop'],
+                    ).find((c) => c.metric === m)!;
+                  });
+                  return (
+                    <tr
+                      key={m}
+                      className="border-t border-border-subtle"
+                      data-testid={`compare-row-${m}`}
+                    >
+                      <th scope="row" className="px-4 py-2.5 font-normal">
+                        {m}
+                      </th>
+                      {cells.flatMap((c, i) => [
+                        <td
+                          key={`${i}-own`}
+                          className={`px-4 py-2.5 tabular-nums ${c.rumRating ? RATING_STYLE[c.rumRating] : 'text-text-muted'}`}
+                        >
+                          {c.rum === null ? '–' : formatValue(m, c.rum)}
+                        </td>,
+                        <td
+                          key={`${i}-crux`}
+                          className={`px-4 py-2.5 tabular-nums ${c.cruxRating ? RATING_STYLE[c.cruxRating] : 'text-text-muted'}`}
+                        >
+                          {c.crux === null ? '–' : formatValue(m, c.crux)}
+                        </td>,
+                        <td key={`${i}-delta`} className="px-4 py-2.5 tabular-nums text-text-muted">
+                          {c.deltaPercent === null
+                            ? '–'
+                            : `${c.deltaPercent > 0 ? '+' : ''}${c.deltaPercent}%`}
+                        </td>,
+                      ])}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-body-sm text-text-muted" data-testid="crux-empty">
+            {t('seo.speed.cruxEmpty')}
+          </p>
+        )}
+        {compare.cruxDay ? (
+          <p className="text-caption text-text-muted">
+            {t('seo.speed.cruxDay', { day: compare.cruxDay })}
+          </p>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="speed-psi" className="flex flex-col gap-2" data-testid="speed-psi">
+        <h2 id="speed-psi" className="text-h5">
+          {t('seo.speed.psiTitle')}
+        </h2>
+        {compare.psi.length ? (
+          <>
+            <div className="overflow-x-auto rounded-lg border border-border-subtle bg-surface">
+              <table className="w-full min-w-[40rem] text-left text-body-sm">
+                <thead className="bg-surface-sand text-caption text-text-muted uppercase">
+                  <tr>
+                    {['page', 'device', 'perf', 'LCP', 'TBT', 'CLS'].map((c) => (
+                      <th key={c} scope="col" className="px-4 py-2.5">
+                        {['LCP', 'TBT', 'CLS'].includes(c) ? c : t(`seo.speed.psiCol.${c}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {compare.psi.map((r) => (
+                    <tr key={`${r.page}-${r.strategy}`} className="border-t border-border-subtle">
+                      <td className="px-4 py-2.5 font-mono text-caption">{r.page}</td>
+                      <td className="px-4 py-2.5">{t(`seo.speed.device.${r.strategy}`)}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{r.perf ?? '–'}</td>
+                      <td className="px-4 py-2.5 tabular-nums">
+                        {r.lcp === null ? '–' : `${r.lcp} ms`}
+                      </td>
+                      <td className="px-4 py-2.5 tabular-nums">
+                        {r.tbt === null ? '–' : `${r.tbt} ms`}
+                      </td>
+                      <td className="px-4 py-2.5 tabular-nums">
+                        {r.cls === null ? '–' : (r.cls / 1000).toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-caption text-text-muted">
+              {t('seo.speed.psiDay', { day: compare.psiDay ?? '–' })}
+            </p>
+          </>
+        ) : (
+          <p className="text-body-sm text-text-muted" data-testid="psi-empty">
+            {t('seo.speed.psiEmpty')}
+          </p>
+        )}
+      </section>
     </div>
   );
 }

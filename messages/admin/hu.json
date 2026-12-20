@@ -1459,6 +1459,29 @@
           "no_property": "Nincs kiválasztott GA4-property.",
           "no_token": "A hozzáférés lejárt, kapcsold újra a Google-fiókot."
         }
+      },
+      "speed": {
+        "title": "Sebesség-adatok (CrUX, PageSpeed)",
+        "hint": "A Google valós felhasználói (CrUX) és labor (PageSpeed Insights) sebességmérését gyűjti naponta, illetve hetente. Google Cloud API-kulcs kell hozzá; kulcs nélkül nincs bekötve.",
+        "key": {
+          "none": "Nincs bekötve: nincs API-kulcs.",
+          "admin": "API-kulcs beállítva (itt megadva).",
+          "env": "API-kulcs beállítva (környezeti változóból)."
+        },
+        "apiKey": "Google API-kulcs",
+        "apiKeyHint": "Csak írható: mentés után nem jelenik meg. Üresen hagyva a mentett kulcs marad.",
+        "clear": "Mentett kulcs törlése",
+        "collect": {
+          "crux": "CrUX gyűjtése most",
+          "psi": "PageSpeed gyűjtése most"
+        },
+        "lastRun": "Utolsó futás: {at} · {stored} mentett mérés",
+        "never": "Még nem futott.",
+        "done": "Kész: {stored} mérés mentve, {noData} oldalhoz nincs adat",
+        "code": {
+          "no_key": "Nincs API-kulcs.",
+          "not_public": "A webhely címe nem nyilvános (localhost): a Google nem éri el."
+        }
       }
     }
   },
@@ -2460,7 +2483,8 @@
       "col": {
         "page": "Oldaltípus",
         "device": "Eszköz",
-        "samples": "Minta"
+        "samples": "Minta",
+        "metric": "Mutató"
       },
       "device": {
         "mobile": "Mobil",
@@ -2482,6 +2506,19 @@
         "search": "Keresés",
         "account": "Fiók",
         "other": "Egyéb"
+      },
+      "compareTitle": "Saját mérés és a Google mérése",
+      "compareHint": "A saját (RUM) érték a látogatóink böngészőjéből jön; a CrUX a Google 28 napos, Chrome-felhasználókból gyűjtött adata. Ha eltér, a Google értéke számít a keresési rangsorolásban.",
+      "own": "Saját",
+      "cruxEmpty": "Még nincs CrUX-adat. Add meg a Google API-kulcsot az Integrációk oldalon, vagy a webhelynek nincs elég forgalma.",
+      "cruxDay": "CrUX-adat napja: {day}",
+      "psiTitle": "Laborteszt (PageSpeed Insights)",
+      "psiEmpty": "Még nincs laborteszt-eredmény. A heti futás vagy a „Gyűjtés most” gomb tölti fel.",
+      "psiDay": "Utolsó mérés: {day}",
+      "psiCol": {
+        "page": "Oldal",
+        "device": "Eszköz",
+        "perf": "Pontszám"
       }
     }
   },

@@ -1333,3 +1333,63 @@ SCREENSHOT_TARGETS['S6.3'] = [
     after: withGa4Data(false),
   },
 ];
+
+// The Speed tab with Chrome UX Report and PageSpeed fixtures next to the own measurement (S6.4).
+const withSpeedData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 'shot-speed-%'`);
+  if (!on) return;
+  const insert = async (
+    id: string,
+    source: string,
+    metric: string,
+    dims: Record<string, string>,
+    value: number,
+  ) =>
+    db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", locale, value)
+       VALUES ($1, (now() at time zone 'utc')::date - 1, $2, $3, $4::jsonb, $5, '', $6)`,
+      [
+        id,
+        source,
+        metric,
+        JSON.stringify(dims),
+        Object.entries(dims)
+          .map(([k, v]) => `${k}=${v}`)
+          .join('|'),
+        value,
+      ],
+    );
+  const crux = {
+    phone: { LCP: 2300, INP: 180, CLS: 80 },
+    desktop: { LCP: 1500, INP: 90, CLS: 20 },
+  };
+  for (const [ff, vals] of Object.entries(crux))
+    for (const [m, v] of Object.entries(vals))
+      await insert(`shot-speed-crux-${ff}-${m}`, 'crux', m, { scope: 'origin', formFactor: ff }, v);
+  const psi = [
+    ['/', 'mobile', 97, 1900, 120, 0],
+    ['/', 'desktop', 99, 800, 20, 0],
+    ['/cos', 'mobile', 96, 2000, 150, 10],
+  ] as const;
+  for (const [page, strategy, perf, lcp, tbt, cls] of psi)
+    for (const [m, v] of Object.entries({ perf, lcp, tbt, cls }))
+      await insert(
+        `shot-speed-psi-${page.length}-${strategy}-${m}`,
+        'psi',
+        m,
+        { page, strategy },
+        v,
+      );
+};
+
+SCREENSHOT_TARGETS['S6.4'] = [
+  {
+    path: '/admin/seo/speed',
+    name: 'admin-seo-speed-compare',
+    auth: 'admin',
+    before: withSpeedData(true),
+    after: withSpeedData(false),
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-speed-key', auth: 'admin' },
+];

@@ -5,6 +5,9 @@ import { absoluteUrl } from '@/server/email/send-account-email';
 import { GoogleApiError, getGoogleApi, googleMockEnabled } from '@/server/connectors/google';
 import {
   getGoogleAccessToken,
+  getGoogleApiKey,
+  saveGoogleApiKey,
+  type ApiKeySource,
   getGoogleSetup,
   loadGoogleChoices,
   saveGoogleClient,
@@ -15,6 +18,7 @@ import { searchDataStatus } from '@/server/growth/gsc-store';
 import { runGscCollection } from '@/server/growth/gsc-run';
 import { ga4DataStatus } from '@/server/growth/ga4-store';
 import { runGa4Collection } from '@/server/growth/ga4-run';
+import { runCruxCollection, runPsiCollection } from '@/server/growth/speed-run';
 import { ensureGoogleConnection, recordRun } from '@/server/suppliers/runs';
 
 export type GoogleView = {
@@ -46,7 +50,28 @@ export type GoogleView = {
     lastRunAt: string | null;
     lastRunStopped: string | null;
   };
+  /** The CrUX / PageSpeed collectors (S6.4). The key itself never leaves the server. */
+  speed: {
+    keySource: ApiKeySource;
+    crux: SpeedRunInfo;
+    psi: SpeedRunInfo;
+  };
 };
+
+type SpeedRunInfo = { lastRunAt: string | null; ok: boolean | null; stored: number | null };
+
+async function speedRunInfo(job: string): Promise<SpeedRunInfo> {
+  const run = await prisma.integrationRun.findFirst({
+    where: { job, connection: { type: 'GOOGLE' } },
+    orderBy: { startedAt: 'desc' },
+  });
+  const stored = (run?.stats as { stored?: unknown } | null)?.stored;
+  return {
+    lastRunAt: run?.startedAt.toISOString() ?? null,
+    ok: run ? run.status === 'SUCCESS' : null,
+    stored: typeof stored === 'number' ? stored : null,
+  };
+}
 
 export async function getGoogleView(): Promise<GoogleView> {
   const setup = await getGoogleSetup();
@@ -82,6 +107,11 @@ export async function getGoogleView(): Promise<GoogleView> {
       ...(await ga4DataStatus()),
       lastRunAt: lastGa4?.startedAt.toISOString() ?? null,
       lastRunStopped: typeof ga4Stopped === 'string' ? ga4Stopped : null,
+    },
+    speed: {
+      keySource: (await getGoogleApiKey()).source,
+      crux: await speedRunInfo('crux-collect'),
+      psi: await speedRunInfo('psi-collect'),
     },
   };
 }
@@ -193,4 +223,40 @@ export async function collectGa4Now(adminId: string): Promise<CollectGa4Result> 
     after: r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
   });
   return r.ok ? { ok: true, rows: r.rows, stopped: r.stopped } : r;
+}
+
+export async function saveGoogleApiKeyFromAdmin(
+  adminId: string,
+  input: { apiKey: string; clear: boolean },
+): Promise<{ ok: true } | Errors> {
+  const had = (await getGoogleApiKey()).source === 'admin';
+  const ok = await saveGoogleApiKey(input);
+  if (!ok) return { ok: false, errors: { apiKey: 'invalid' } };
+  // The audit trail says that the key changed, never what it is.
+  await writeAudit({
+    adminUserId: adminId,
+    action: 'integration.google.api_key',
+    entityType: 'IntegrationConnection',
+    before: { set: had },
+    after: { set: input.clear ? false : input.apiKey.trim() ? true : had },
+  });
+  return { ok: true };
+}
+
+export type CollectSpeedResult =
+  | { ok: true; stored: number; noData: number; stopped: string | null }
+  | { ok: false; code: string };
+
+export async function collectSpeedNow(
+  adminId: string,
+  kind: 'crux' | 'psi',
+): Promise<CollectSpeedResult> {
+  const r = kind === 'crux' ? await runCruxCollection() : await runPsiCollection();
+  await writeAudit({
+    adminUserId: adminId,
+    action: `integration.google.${kind}_collect`,
+    entityType: 'IntegrationConnection',
+    after: r.ok ? { stored: r.stored, noData: r.noData, stopped: r.stopped } : { code: r.code },
+  });
+  return r.ok ? { ok: true, stored: r.stored, noData: r.noData, stopped: r.stopped } : r;
 }

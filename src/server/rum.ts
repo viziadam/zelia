@@ -46,6 +46,8 @@ export type RumSummary = {
   days: number;
   /** pageType → device → metric → cell, only for combinations that have samples */
   cells: { pageType: RumPageType; device: RumDevice; metrics: Record<RumMetric, RumCell> }[];
+  /** p75 over all page types, per device (what Google's field data is compared with). */
+  overall: Record<RumDevice, Record<RumMetric, RumCell>>;
   /** Daily mobile LCP p75 (null where a day has no samples), oldest first. */
   trend: { day: string; p75: number | null; samples: number }[];
 };
@@ -89,6 +91,18 @@ export async function getRumSummary(days: number, now = new Date()): Promise<Rum
     }
   }
 
+  const overall = {} as RumSummary['overall'];
+  for (const device of RUM_DEVICES) {
+    overall[device] = {} as Record<RumMetric, RumCell>;
+    for (const metric of RUM_METRICS) {
+      const list = rows.filter((r) => r.device === device && r.metric === metric);
+      overall[device][metric] = {
+        p75: p75FromBuckets(metric, list),
+        samples: list.reduce((a, b) => a + b.count, 0),
+      };
+    }
+  }
+
   const trend: RumSummary['trend'] = [];
   for (let i = 0; i < days; i += 1) {
     const d = new Date(from.getTime() + i * 86_400_000).toISOString().slice(0, 10);
@@ -99,7 +113,7 @@ export async function getRumSummary(days: number, now = new Date()): Promise<Rum
       samples: list.reduce((a, b) => a + b.count, 0),
     });
   }
-  return { days, cells, trend };
+  return { days, cells, overall, trend };
 }
 
 /** Drops buckets older than the retention window; returns the number of rows removed. */

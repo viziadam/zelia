@@ -11,6 +11,12 @@ import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
 import { pruneRum } from '@/server/rum';
 import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
+import {
+  isCruxDue,
+  isPsiDue,
+  runCruxCollection,
+  runPsiCollection,
+} from '@/server/growth/speed-run';
 import { isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
@@ -185,4 +191,29 @@ export async function ga4CollectJob(log: JobLog, now = new Date()): Promise<void
     r.ok ? 'ga4 collected' : 'ga4 not run',
     r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
   );
+}
+
+let lastSpeedAttempt = 0;
+
+/** Daily Chrome UX Report and weekly PageSpeed Insights collection (S6.4); one attempt per 30 minutes at most. */
+export async function speedCollectJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastSpeedAttempt < 30 * 60_000) return;
+  const crux = await isCruxDue(now);
+  const psi = await isPsiDue(now);
+  if (!crux && !psi) return;
+  lastSpeedAttempt = now.getTime();
+  if (crux) {
+    const r = await runCruxCollection(now);
+    log(
+      r.ok ? 'crux collected' : 'crux not run',
+      r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
+    );
+  }
+  if (psi) {
+    const r = await runPsiCollection(now);
+    log(
+      r.ok ? 'psi collected' : 'psi not run',
+      r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
+    );
+  }
 }

@@ -7,6 +7,7 @@ import { NotFoundTable } from '@/components/admin/seo/not-found-table';
 import { requireAdmin } from '@/server/admin-guard';
 import { listNotFound } from '@/server/admin/seo-404';
 import { AUDIT_RULES, type AuditRule, type Severity } from '@/domain/seo-audit';
+import { getSpeedCompareData } from '@/server/growth/speed-view';
 import { getRumSummary } from '@/server/rum';
 import { getAuditHistory, getAuditSettings, getLatestAudit } from '@/server/seo/audit-run';
 
@@ -50,6 +51,7 @@ export default async function SeoPage({
       {current === 'speed' ? (
         <SpeedTab
           t={t}
+          compare={await getSpeedCompareData()}
           summary={await getRumSummary(
             (SPEED_RANGES as readonly number[]).includes(Number((await searchParams).days))
               ? Number((await searchParams).days)

@@ -22,10 +22,20 @@ const CALLBACK_PATH = '/api/google/callback';
 type Secrets = {
   clientId?: string;
   clientSecret?: string;
+  /** Google Cloud API key for the public APIs (Chrome UX Report, PageSpeed Insights). */
+  apiKey?: string;
   refreshToken?: string;
   accessToken?: string;
   expiresAt?: number;
 };
+
+/** The credentials that survive a (re)connect or disconnect: the admin-entered client and the API key. */
+const durable = (setup: { clientSource: 'admin' | 'env' | null; secrets: Secrets }): Secrets => ({
+  ...(setup.clientSource === 'admin'
+    ? { clientId: setup.secrets.clientId, clientSecret: setup.secrets.clientSecret }
+    : {}),
+  ...(setup.secrets.apiKey ? { apiKey: setup.secrets.apiKey } : {}),
+});
 
 const seal = (s: Secrets): string => encryptSecret(JSON.stringify(s));
 function open(sealed: string | null | undefined): Secrets {
@@ -36,6 +46,7 @@ function open(sealed: string | null | undefined): Secrets {
     return {
       clientId: str(raw.clientId),
       clientSecret: str(raw.clientSecret),
+      apiKey: str(raw.apiKey),
       refreshToken: str(raw.refreshToken),
       accessToken: str(raw.accessToken),
       expiresAt: typeof raw.expiresAt === 'number' ? raw.expiresAt : undefined,
@@ -145,6 +156,7 @@ export async function saveGoogleClient(input: {
     {
       clientId,
       clientSecret: secret,
+      ...(setup.secrets.apiKey ? { apiKey: setup.secrets.apiKey } : {}),
       ...(same
         ? {
             refreshToken: stored.refreshToken,
@@ -200,9 +212,7 @@ export async function finishGoogleConnect(
   const email = await api.userEmail(tokens.accessToken).catch(() => null);
   await write(
     {
-      ...(setup.clientSource === 'admin'
-        ? { clientId: setup.secrets.clientId, clientSecret: setup.secrets.clientSecret }
-        : {}),
+      ...durable(setup),
       refreshToken,
       accessToken: tokens.accessToken,
       expiresAt: tokens.expiresAt,
@@ -225,9 +235,7 @@ export async function getGoogleAccessToken(now = Date.now()): Promise<string | n
     const t = await getGoogleApi().refresh({ client, refreshToken: secrets.refreshToken });
     await write(
       {
-        ...(setup.clientSource === 'admin'
-          ? { clientId: secrets.clientId, clientSecret: secrets.clientSecret }
-          : {}),
+        ...durable(setup),
         refreshToken: secrets.refreshToken,
         accessToken: t.accessToken,
         expiresAt: t.expiresAt,
@@ -237,12 +245,7 @@ export async function getGoogleAccessToken(now = Date.now()): Promise<string | n
     return t.accessToken;
   } catch (e) {
     if (e instanceof GoogleApiError && e.code === 'invalid_grant') {
-      await write(
-        setup.clientSource === 'admin'
-          ? { clientId: secrets.clientId, clientSecret: secrets.clientSecret }
-          : {},
-        { ...setup.config, scopes: [], connectedAt: null },
-      );
+      await write(durable(setup), { ...setup.config, scopes: [], connectedAt: null });
     }
     return null;
   }
@@ -284,10 +287,36 @@ export async function disconnectGoogle(): Promise<void> {
   const setup = await getGoogleSetup();
   const token = setup.secrets.refreshToken ?? setup.secrets.accessToken;
   if (token) await getGoogleApi().revoke(token);
-  await write(
-    setup.clientSource === 'admin'
-      ? { clientId: setup.secrets.clientId, clientSecret: setup.secrets.clientSecret }
-      : {},
-    { selection: EMPTY_SELECTION, scopes: [], email: null, connectedAt: null },
-  );
+  await write(durable(setup), {
+    selection: EMPTY_SELECTION,
+    scopes: [],
+    email: null,
+    connectedAt: null,
+  });
+}
+
+export type ApiKeySource = 'admin' | 'env' | null;
+
+/** The Google Cloud API key for the Chrome UX Report and PageSpeed Insights (S6.4); the admin-entered one wins. */
+export async function getGoogleApiKey(): Promise<{ key: string | null; source: ApiKeySource }> {
+  const { secrets } = await getGoogleSetup();
+  if (secrets.apiKey) return { key: secrets.apiKey, source: 'admin' };
+  const env = process.env.GOOGLE_PSI_API_KEY?.trim();
+  return env ? { key: env, source: 'env' } : { key: null, source: null };
+}
+
+/** Stores (or, with an empty value and `clear`, removes) the API key. Returns false for an unusable key. */
+export async function saveGoogleApiKey(input: {
+  apiKey: string;
+  clear: boolean;
+}): Promise<boolean> {
+  const setup = await getGoogleSetup();
+  const key = input.apiKey.trim();
+  if (!input.clear && !key) return true; // empty keeps the stored key
+  if (!input.clear && (key.length < 20 || key.length > 200 || /\s/.test(key))) return false;
+  const secrets: Secrets = { ...setup.secrets };
+  if (input.clear) delete secrets.apiKey;
+  else secrets.apiKey = key;
+  await write(secrets, setup.config);
+  return true;
 }

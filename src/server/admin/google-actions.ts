@@ -5,6 +5,9 @@ import { requireAdmin } from '@/server/admin-guard';
 import type { SettingsState } from '@/server/admin/settings-actions';
 import {
   collectGa4Now,
+  collectSpeedNow,
+  type CollectSpeedResult,
+  saveGoogleApiKeyFromAdmin,
   type CollectGa4Result,
   collectSearchNow,
   type CollectNowResult,
@@ -78,5 +81,26 @@ export async function collectGa4NowAction(): Promise<CollectGa4Result> {
   const admin = await requireAdmin({ area: 'integrations' });
   const r = await collectGa4Now(admin.id);
   revalidatePath('/admin/integrations');
+  return r;
+}
+
+/** The API key is write-only: an empty field keeps the stored one, the checkbox removes it. */
+export async function saveGoogleApiKeyAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin({ area: 'integrations' });
+  const r = await saveGoogleApiKeyFromAdmin(admin.id, {
+    apiKey: str(fd, 'apiKey'),
+    clear: fd.get('clear') === 'on',
+  });
+  if (!r.ok) return { ok: false, errors: r.errors };
+  revalidatePath('/admin/integrations');
+  return { ok: true };
+}
+
+/** "Collect now" for the Chrome UX Report or PageSpeed Insights. */
+export async function collectSpeedNowAction(kind: 'crux' | 'psi'): Promise<CollectSpeedResult> {
+  const admin = await requireAdmin({ area: 'integrations' });
+  const r = await collectSpeedNow(admin.id, kind === 'psi' ? 'psi' : 'crux');
+  revalidatePath('/admin/integrations');
+  revalidatePath('/admin/seo/speed');
   return r;
 }

@@ -13,6 +13,8 @@ import {
 import type { GoogleView } from '@/server/admin/google';
 import {
   collectGa4NowAction,
+  collectSpeedNowAction,
+  saveGoogleApiKeyAction,
   collectSearchNowAction,
   connectGoogleAction,
   disconnectGoogleAction,
@@ -29,6 +31,7 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
   const router = useRouter();
   const clientForm = useSettingsForm(saveGoogleClientAction);
   const selectionForm = useSettingsForm(saveGoogleSelectionAction);
+  const keyForm = useSettingsForm(saveGoogleApiKeyAction, { reset: true });
   const [busy, start] = useTransition();
   const [result, setResult] = useState<{ tone: 'ok' | 'error'; text: string } | null>(
     flash
@@ -87,6 +90,23 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
               (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
           : t(`integrations.google.ga4.code.${r.code}`),
       );
+      router.refresh();
+    });
+  const [speedMsg, setSpeedMsg] = useState<Record<'crux' | 'psi', string | null>>({
+    crux: null,
+    psi: null,
+  });
+  const collectSpeed = (kind: 'crux' | 'psi') =>
+    start(async () => {
+      setSpeedMsg((m) => ({ ...m, [kind]: null }));
+      const r = await collectSpeedNowAction(kind);
+      setSpeedMsg((m) => ({
+        ...m,
+        [kind]: r.ok
+          ? t('integrations.google.speed.done', { stored: r.stored, noData: r.noData }) +
+            (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
+          : t(`integrations.google.speed.code.${r.code}`),
+      }));
       router.refresh();
     });
   const disconnect = () =>
@@ -286,6 +306,75 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
           </div>
         </SettingsCard>
       ) : null}
+
+      <form
+        onSubmit={keyForm.onSubmit}
+        aria-label={t('integrations.google.speed.title')}
+        className="flex flex-col gap-4"
+        data-testid="speed-key-form"
+      >
+        <FormStatus message={keyForm.message} />
+        <SettingsCard
+          title={t('integrations.google.speed.title')}
+          hint={t('integrations.google.speed.hint')}
+        >
+          <p
+            className="text-body-sm"
+            data-testid="speed-key-status"
+            data-source={view.speed.keySource ?? 'none'}
+          >
+            {t(`integrations.google.speed.key.${view.speed.keySource ?? 'none'}`)}
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Input
+              label={t('integrations.google.speed.apiKey')}
+              name="apiKey"
+              type="password"
+              autoComplete="off"
+              placeholder={view.speed.keySource === 'admin' ? '••••••••' : ''}
+              hint={t('integrations.google.speed.apiKeyHint')}
+              error={keyForm.err('apiKey')}
+            />
+            {view.speed.keySource === 'admin' ? (
+              <label className="flex items-center gap-2 self-end text-body-sm">
+                <input type="checkbox" name="clear" />
+                {t('integrations.google.speed.clear')}
+              </label>
+            ) : null}
+          </div>
+          <SaveButton pending={keyForm.pending} />
+          {view.speed.keySource ? (
+            <div className="flex flex-col gap-3">
+              {(['crux', 'psi'] as const).map((kind) => (
+                <div key={kind} className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={busy}
+                    onClick={() => collectSpeed(kind)}
+                    data-testid={`${kind}-collect`}
+                  >
+                    {t(`integrations.google.speed.collect.${kind}`)}
+                  </Button>
+                  <span className="text-caption text-text-muted" data-testid={`${kind}-status`}>
+                    {view.speed[kind].lastRunAt
+                      ? t('integrations.google.speed.lastRun', {
+                          at: fmt(view.speed[kind].lastRunAt),
+                          stored: view.speed[kind].stored ?? 0,
+                        })
+                      : t('integrations.google.speed.never')}
+                  </span>
+                  {speedMsg[kind] ? (
+                    <span role="status" className="text-body-sm" data-testid={`${kind}-result`}>
+                      {speedMsg[kind]}
+                    </span>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </SettingsCard>
+      </form>
 
       {connected && choices ? (
         <form

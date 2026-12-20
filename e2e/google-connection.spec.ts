@@ -21,6 +21,14 @@ async function login(page: Page, email: string, secret: string) {
   await expect(page).toHaveURL(/\/admin$/, { timeout: 30_000 });
 }
 
+const API_KEY = 'AIzaSyE2eFakeKeyForTests_1234567890';
+
+const count = async (source: string) =>
+  Number(
+    (await db.query(`SELECT count(*)::int AS n FROM "MetricDaily" WHERE source = $1`, [source]))
+      .rows[0].n,
+  );
+
 const status = (page: Page) => page.getByTestId('google-status');
 
 test.beforeAll(async () => {
@@ -29,9 +37,9 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'GOOGLE'`);
   await db.query(`DELETE FROM "SearchQueryDaily"`);
-  await db.query(`DELETE FROM "MetricDaily" WHERE source = 'ga4'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE source IN ('ga4', 'crux', 'psi')`);
   await db.query(
-    `DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay', 'ga4.cursor', 'ga4.lastRunDay')`,
+    `DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay', 'ga4.cursor', 'ga4.lastRunDay', 'crux.lastRunDay')`,
   );
 });
 
@@ -217,6 +225,83 @@ test('a callback with a bad or foreign state is refused, and anonymous visitors 
     await page.goto('/api/google/callback?error=access_denied');
     await expect(page).toHaveURL(/google=denied/);
     await expect(page.getByTestId('google-result')).toContainText('megszakítottad');
+  } finally {
+    await deleteAdmin(admin.id);
+  }
+});
+
+test('the owner adds a write-only API key, collects CrUX and PageSpeed and sees them next to the own RUM data', async ({
+  page,
+}) => {
+  const admin = await createAdmin('OWNER', { enrolled: true });
+  try {
+    await login(page, admin.email, admin.secret);
+    await page.goto('/admin/integrations');
+    // Without a key the module is "not connected" and offers no collection.
+    await expect(page.getByTestId('speed-key-status')).toHaveAttribute('data-source', 'none', {
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId('crux-collect')).toHaveCount(0);
+
+    // A malformed key is refused.
+    const form = page.getByRole('form', { name: 'Sebesség-adatok (CrUX, PageSpeed)' });
+    const save = form.getByRole('button', { name: 'Mentés' });
+    await form.getByLabel('Google API-kulcs').fill('short');
+    await clickUntil(save, form.getByText('Érvénytelen érték.'), 5000);
+
+    await form.getByLabel('Google API-kulcs').fill(API_KEY);
+    await clickUntil(
+      save,
+      page.getByTestId('speed-key-status').and(page.locator('[data-source="admin"]')),
+      5000,
+    );
+
+    // The key is write-only: neither the page nor the database nor the audit trail holds it in clear.
+    await expect(page.locator('body')).not.toContainText(API_KEY);
+    expect(await page.locator('input[name="apiKey"]').inputValue()).toBe('');
+    const stored = await db.query(
+      `SELECT "encryptedCredentials" FROM "IntegrationConnection" WHERE type = 'GOOGLE'`,
+    );
+    expect(JSON.stringify(stored.rows)).not.toContain(API_KEY);
+    const audit = await db.query(
+      `SELECT before, after FROM "AuditLog" WHERE action = 'integration.google.api_key'`,
+    );
+    expect(audit.rows.length).toBeGreaterThan(0);
+    expect(JSON.stringify(audit.rows)).not.toContain(API_KEY);
+
+    // Collect now: the mock answers for the origin and the key pages.
+    await clickUntil(page.getByTestId('crux-collect'), page.getByTestId('crux-result'), 15_000);
+    await expect(page.getByTestId('crux-result')).toContainText('Kész', { timeout: 15_000 });
+    const crux = await count('crux');
+    expect(crux).toBeGreaterThan(0);
+    await clickUntil(page.getByTestId('psi-collect'), page.getByTestId('psi-result'), 30_000);
+    await expect(page.getByTestId('psi-result')).toContainText('Kész', { timeout: 30_000 });
+    const psi = await count('psi');
+    expect(psi).toBeGreaterThan(0);
+
+    // Running again replaces the day's rows instead of duplicating them.
+    await page.getByTestId('crux-collect').click();
+    await expect(page.getByTestId('crux-status')).toContainText('Utolsó futás');
+    await expect.poll(() => count('crux'), { timeout: 15_000 }).toBe(crux);
+
+    // The Speed tab compares the own measurement with CrUX and lists the lab results.
+    await page.goto('/admin/seo/speed');
+    await expect(page.getByTestId('speed-compare')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('compare-row-LCP')).toContainText(/\d/);
+    await expect(page.getByTestId('crux-empty')).toHaveCount(0);
+    await expect(page.getByTestId('speed-psi').locator('tbody tr').first()).toBeVisible();
+    await expect(page.getByTestId('psi-empty')).toHaveCount(0);
+
+    // Removing the key returns the module to "not connected".
+    await page.goto('/admin/integrations');
+    await page.getByLabel('Mentett kulcs törlése').check();
+    await clickUntil(
+      page
+        .getByRole('form', { name: 'Sebesség-adatok (CrUX, PageSpeed)' })
+        .getByRole('button', { name: 'Mentés' }),
+      page.getByTestId('speed-key-status').and(page.locator('[data-source="none"]')),
+      5000,
+    );
   } finally {
     await deleteAdmin(admin.id);
   }

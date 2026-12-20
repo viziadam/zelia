@@ -40,6 +40,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Légitársaság-oldalak (R5/S5.5):** kapcsold be a Növekedés → Útmutatók oldalon, miután ellenőrizted a Beállítások → Kabinméretek adatait (a seed mintasorai csak helyőrzők). `TODO(owner-decision)`
 - Valós felhasználói mérés (S5.7) – névtelen, sütimentes, csak számlálókat tárol (nincs azonosító, nincs IP), ezért hozzájárulás nélkül fut; az adatvédelmi tájékoztatóba kerülő mondatot a jogász írja meg (`[JOGÁSZ TÖLTI KI]`)
 - Rendelés-attribúció (S6.3) – az első érintést (UTM-értékek, hivatkozó domain) a böngésző süti nélkül, sessionStorage-ban őrzi a munkamenet végéig, és a rendeléssel együtt menti; azonosítót nem tartalmaz. A jogi besorolást és az adatvédelmi tájékoztató mondatát a jogász adja meg (`[JOGÁSZ TÖLTI KI]`)
+- **Google Cloud API-kulcs (S6.4):** a CrUX és a PageSpeed Insights API-t engedélyezni kell a Google Cloud projektben, és a kulcsot az Integrációk → Sebesség-adatok mezőben kell megadni (vagy `GOOGLE_PSI_API_KEY`); kulcs nélkül a gyűjtő nincs bekötve.
 
 ## Napló
 
@@ -474,3 +475,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 25 új unit (csatorna-besorolás minden ágra, UTM-tisztítás, első érintés, GA4 normalizálás/ablak, gyűjtő mockkal, valós kérés fake fetch-csel), 5 új e2e (UTM → rendelés, süti nélkül; organic/direct; hamisított adat megtisztítva; admin rendelésoldal; GA4 gyűjtés ismétlése duplikáció nélkül) + regresszió (pénztár, fizetés, kupon, hűség, admin rendelések) – zöld
 - Megnézhető: docs/progress/S6.3/ (fixture sorok, `GOOGLE_OAUTH_MOCK=1 pnpm screenshots S6.3`); additív migráció (`Order` oszlopok, `MetricDaily`)
 - Nyitott: TODO(owner-decision) az első érintés sessionStorage-ban tárolásának jogi besorolása (nincs süti, nincs azonosító, csak UTM-értékek) → Döntésre vár
+
+## S6.4 – Sebesség-gyűjtő (2026-12-20)
+- Kész: CrUX (origin + kulcsoldalak, mobil/asztali) napi és PageSpeed Insights heti gyűjtő (worker + „Gyűjtés most”), csak írható Google API-kulcs az Integrációk oldalon (`GOOGLE_PSI_API_KEY` tartalék; kulcs nélkül „nincs bekötve”), SEO → Sebesség: saját RUM és CrUX összevetés (Δ%) + PSI labortábla
+- Tesztek: 18 új unit (domain + gyűjtő, ismételt futás nem duplikál), 1 új e2e (kulcs soha nem látszik, nincs tiszta szövegben DB-ben/auditban, gyűjtés, összevetés) – zöld
+- Megnézhető: docs/progress/S6.4/
+- Nyitott: TODO(owner-decision) Google Cloud API-kulcs (CrUX + PageSpeed API engedélyezve) → Döntésre vár
