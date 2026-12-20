@@ -10,6 +10,7 @@ import {
   ratesJob,
   shoprenterJob,
   reviewRequestJob,
+  rumPruneJob,
   seoAuditJob,
   type JobLog,
 } from './jobs';
@@ -42,6 +43,7 @@ async function tick() {
     await abandonedCartJob(log).catch((e) => fail('abandoned-cart', e));
     await reviewRequestJob(log).catch((e) => fail('review-request', e));
     await seoAuditJob(log).catch((e) => fail('seo-audit', e));
+    await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;
   }

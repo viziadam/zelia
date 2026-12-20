@@ -38,6 +38,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **R5–R9 tulajdonosi teendők (SPEC-GROWTH 10. fejezet; a fejlesztés nem vár rájuk, mockkal halad):** (1) Anthropic API-kulcs (platform.claude.com) és a havi AI-keret jóváhagyása (alap 20 USD); (2) Search Console: a zellia.ro domain-tulajdon igazolása (DNS TXT) és a sitemap beküldése; (3) Google Cloud projekt + OAuth kliens (útmutató: `docs/growth/google-setup.md`, az S6.1-ben készül); (4) GA4 property és mérési azonosító (a meglévő követőkód-beállításba); (5) Google Merchant Center fiók és a meglévő Google-feed beküldése; (6) Meta: Facebook-oldal, Instagram professional fiók, Meta app (saját fiókra Standard Access elég); (7) Google Ads fiók és API-hozzáférés (ha hirdetni akar; a kulcsszótervezőhöz Basic kell); (8) Brevo: marketing-küldéshez az ingyenes napi 300 levél kevés lehet, csomagváltás a forgalom szerint; (9) márkahang alapdöntések: megszólítás nyelvenként (ideiglenesen ro: tu, hu: tegezés, en: you) és 3–6 saját példaszöveg.
 - **R5–R9 jogi (jogász):** a Brevo, a Meta, a Google és az Anthropic adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba; a marketing e-mailek hozzájárulási szövegei (Legea 506/2004) jogászi átnézést kérnek.
 - **Légitársaság-oldalak (R5/S5.5):** kapcsold be a Növekedés → Útmutatók oldalon, miután ellenőrizted a Beállítások → Kabinméretek adatait (a seed mintasorai csak helyőrzők). `TODO(owner-decision)`
+- Valós felhasználói mérés (S5.7) – névtelen, sütimentes, csak számlálókat tárol (nincs azonosító, nincs IP), ezért hozzájárulás nélkül fut; az adatvédelmi tájékoztatóba kerülő mondatot a jogász írja meg (`[JOGÁSZ TÖLTI KI]`)
 
 ## Napló
 
@@ -440,3 +441,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 1180 unit (parser, minden szabály, mintavétel, bejáró mock fetcherrel), e2e `e2e/seo-audit.spec.ts` (a seed-bolton a futás lefut, a beállítás ellenőrzött) + regressziós e2e – zöld; additív migráció (`SeoAuditRun`)
 - Megnézhető: docs/progress/S5.6/ (fixture-jelentés a kép kedvéért; az éles bejárást az e2e fedi)
 - Nyitott: nincs
+
+## S5.7 – Valós felhasználói mérés (RUM) (2026-12-20)
+- Kész: valós felhasználói mérés (RUM): `web-vitals` az oldal betöltése és az üresjárat után, egyszeri `sendBeacon` az elhagyáskor; `/api/rum` (méretkorlát, IP-alapú korlátozás, validálás); napi hisztogram-vödrök a `RumBucket` táblában (additív migráció, süti és azonosító nélkül, 90 napos megőrzés, napi takarító worker-feladat); admin SEO → Sebesség fül (p75 oldaltípusonként és eszközönként LCP/INP/CLS/FCP/TTFB, értékelő színekkel, 7/28 napos napi LCP-trend)
+- Tesztek: 32 új unit (vödrök, p75, besorolás, oldaltípus, validálás), 4 e2e (beacon, hibás kérések + korlát, Sebesség fül, jogosultság) – zöld; Lighthouse mobil (3 futás mediánja): főoldal 97, kategória 96, termék 94, kosár 97, hozzáférhetőség 100, CLS 0 – a mérés nem rontja
+- Megnézhető: docs/progress/S5.7/
+- Nyitott: TODO(owner-decision) a mérés jogi besorolásáról (névtelen, sütimentes → hozzájárulás nélkül fut) → Döntésre vár

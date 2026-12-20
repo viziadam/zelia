@@ -2279,7 +2279,8 @@
     "title": "SEO",
     "tabs": {
       "404": "404s",
-      "audit": "Audit"
+      "audit": "Audit",
+      "speed": "Speed"
     },
     "notFound": {
       "intro": "Addresses someone asked for that do not exist in the shop. The most requested come first: redirect one to an existing page with a single click (301).",
@@ -2361,6 +2362,41 @@
         "link_broken": "Broken internal link",
         "link_redirect": "Internal link goes through a redirect",
         "redirect_chain": "Internal link goes through a redirect chain"
+      }
+    },
+    "speed": {
+      "intro": "Speed (Core Web Vitals) measured in real visitors' browsers, by page type and device. Anonymous: only counters are stored, no cookies or identifiers. The value is the 75th percentile: three quarters of visits are at least this good.",
+      "range": "Period",
+      "days": "{days} days",
+      "empty": "No data yet. Values appear here after the first visits.",
+      "p75Title": "75th percentile by page type",
+      "trendTitle": "Daily LCP (mobile, 75th percentile)",
+      "legend": "Good: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. The sample count is that of the metric with the most samples.",
+      "col": {
+        "page": "Page type",
+        "device": "Device",
+        "samples": "Samples"
+      },
+      "device": {
+        "mobile": "Mobile",
+        "desktop": "Desktop"
+      },
+      "rating": {
+        "good": "good",
+        "needs-improvement": "needs improvement",
+        "poor": "poor"
+      },
+      "page": {
+        "home": "Home",
+        "category": "Category",
+        "product": "Product",
+        "guide": "Guide",
+        "page": "Content page",
+        "cart": "Cart",
+        "checkout": "Checkout",
+        "search": "Search",
+        "account": "Account",
+        "other": "Other"
       }
     }
   },

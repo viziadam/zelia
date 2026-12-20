@@ -86,7 +86,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S5.4 | Kategória-tartalom és belső linkek | kész |
 | S5.5 | Útmutatók (blog) és légitársaság-oldalak | kész |
 | S5.6 | SEO-audit motor | kész |
-| S5.7 | Valós felhasználói mérés (RUM) | todo |
+| S5.7 | Valós felhasználói mérés (RUM) | kész |
 
 ## R6 – Mérés és Növekedés-irányítópult
 
@@ -543,3 +543,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `AuditFetcher` adapter (HTTP + mock), bejárás a saját sitemapből (forgó szakasz, max N oldal, sebességkorlát), belső link-ellenőrzés korláttal, futás mentése; admin gomb a kérés host-ján, worker éjszaka (UTC 1–4, naponta egyszer)
 - Admin: SEO → Audit fül (összpontszám, szabályonkénti összesítő, legrosszabb oldalak, Futtatás most, be/ki és oldalszám-korlát)
 - Teszt: unit minden szabályra + bejáró mock fetcherrel; e2e: a seed-adatokon a futás befejeződik és hibalistát ad; regresszió: admin-auth, a11y, indexing
+
+- `web-vitals` lusta betöltéssel (`RumReporter` kliens-sziget: az oldal betöltése és tétlen idő után importálja a könyvtárat, `sendBeacon`-nel küld) — a Lighthouse mobil ≥ 90 nem romolhat (mérés előtte/utána, a 4 kulcsoldalon)
+- Domain (teszt előbb): `rum.ts` — minta-validáció, oldaltípus az útvonalból, vödrök (élek metrikánként), p75 a vödrökből, besorolás (jó / javítandó / gyenge)
+- Additív migráció `RumBucket` (nap × metrika × oldaltípus × eszköz × vödör → darab); `/api/rum` IP-nkénti rate limit, szigorú validáció, név nélküli adat (nincs süti, azonosító, IP tárolás); 90 napos megőrzés a workerben
+- Admin: SEO → Sebesség fül (p75 oldaltípus × eszköz, 7/28 nap, minta-darabszám, jó/gyenge színezés, napi LCP-trend)
+- Teszt: unit p75/vödör/validáció; e2e: az oldal elküldi a mérést, az API érvényteleneket elutasít és korlátoz; Lighthouse mobil a 4 oldalon összevetve

@@ -9,6 +9,7 @@ import { latestRates, refreshBnrRates } from '@/server/fx';
 import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
+import { pruneRum } from '@/server/rum';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
 import { runForwardingPass } from '@/server/suppliers/forward';
@@ -143,4 +144,15 @@ export async function seoAuditJob(log: JobLog, now = new Date()): Promise<void> 
   if (!explicit && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(baseUrl)) return;
   const r = await runAudit({ baseUrl, trigger: 'scheduled', now });
   log(r.ok ? 'seo audit done' : 'seo audit not run', r.ok ? { id: r.id } : { code: r.code });
+}
+
+let lastRumPrune = '';
+
+/** Keeps the real-user measurement table small: once a day, drop buckets past the retention window. */
+export async function rumPruneJob(log: JobLog, now = new Date()): Promise<void> {
+  const day = now.toISOString().slice(0, 10);
+  if (lastRumPrune === day) return;
+  lastRumPrune = day;
+  const removed = await pruneRum(now);
+  if (removed > 0) log('rum pruned', { removed });
 }

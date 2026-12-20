@@ -83,6 +83,7 @@ test('no axe violations: the admin (Hungarian and English)', async ({ page }) =>
       '/admin/settings/seo',
       '/admin/seo/404',
       '/admin/seo/audit',
+      '/admin/seo/speed',
       '/admin/guides',
       '/admin/guides/new',
       '/admin/integrations',

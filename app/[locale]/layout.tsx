@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import type { ReactNode } from 'react';
 import { CookieBanner } from '@/components/layout/cookie-banner';
 import { Tracking } from '@/components/legal/tracking';
+import { RumReporter } from '@/components/layout/rum-reporter';
 import { LocaleSuggestion } from '@/components/layout/locale-suggestion';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -113,6 +114,7 @@ export default async function LocaleLayout({
         <main id="content">{children}</main>
         <SiteFooter />
         <CookieBanner initialDecided={consentDecided} />
+        <RumReporter />
         <Tracking ga4Id={tracking.ga4Id} metaPixelId={tracking.metaPixelId} />
       </NextIntlClientProvider>
     </RootHtml>

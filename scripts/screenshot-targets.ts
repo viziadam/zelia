@@ -1196,3 +1196,44 @@ SCREENSHOT_TARGETS['S5.6'] = [
     after: withAuditRun(false),
   },
 ];
+
+// Fixture histogram counts for the speed tab (S5.7): the screenshot checks the layout, not live visits.
+const withRumFixture = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "RumBucket" WHERE id LIKE 'shot-rum-%'`);
+  if (!on) return;
+  const rows: [string, string, string, number, number][] = [
+    ['LCP', 'home', 'mobile', 3, 120],
+    ['LCP', 'home', 'mobile', 5, 40],
+    ['LCP', 'product', 'mobile', 5, 80],
+    ['LCP', 'product', 'mobile', 7, 60],
+    ['LCP', 'category', 'desktop', 2, 90],
+    ['INP', 'product', 'mobile', 2, 70],
+    ['INP', 'product', 'mobile', 3, 20],
+    ['CLS', 'home', 'mobile', 1, 130],
+    ['CLS', 'product', 'mobile', 4, 60],
+    ['TTFB', 'home', 'mobile', 2, 150],
+  ];
+  let n = 0;
+  for (const [metric, pageType, device, bucket, count] of rows) {
+    for (let d = 0; d < 14; d += 1) {
+      n += 1;
+      await db.query(
+        `INSERT INTO "RumBucket" (id, day, metric, "pageType", device, bucket, count)
+         VALUES ($1, (now() at time zone 'utc')::date - $2::int, $3, $4, $5, $6, $7)
+         ON CONFLICT DO NOTHING`,
+        [`shot-rum-${n}`, d, metric, pageType, device, bucket, Math.max(1, count - d * 2)],
+      );
+    }
+  }
+};
+
+SCREENSHOT_TARGETS['S5.7'] = [
+  {
+    path: '/admin/seo/speed',
+    name: 'admin-seo-speed',
+    auth: 'admin',
+    before: withRumFixture(true),
+    after: withRumFixture(false),
+  },
+];

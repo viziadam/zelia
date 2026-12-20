@@ -2279,7 +2279,8 @@
     "title": "SEO",
     "tabs": {
       "404": "404-ek",
-      "audit": "Audit"
+      "audit": "Audit",
+      "speed": "Sebesség"
     },
     "notFound": {
       "intro": "Olyan címek, amelyeket valaki kért, de a boltban nincsenek. A legtöbbször kért van elöl: egy kattintással átirányíthatod őket egy meglévő oldalra (301).",
@@ -2361,6 +2362,41 @@
         "link_broken": "Törött belső link",
         "link_redirect": "Átirányított belső link",
         "redirect_chain": "Átirányítási lánc a belső linkben"
+      }
+    },
+    "speed": {
+      "intro": "Valódi látogatók böngészőjében mért sebesség (Core Web Vitals), oldaltípusonként és eszközönként. Névtelen: csak számlálók tárolódnak, sütit és azonosítót nem használunk. Az érték a 75. percentilis: a látogatók háromnegyedénél legalább ennyire jó.",
+      "range": "Időszak",
+      "days": "{days} nap",
+      "empty": "Még nincs mért adat. Az első látogatások után itt jelennek meg az értékek.",
+      "p75Title": "75. percentilis oldaltípusonként",
+      "trendTitle": "Napi LCP (mobil, 75. percentilis)",
+      "legend": "Jó: LCP ≤ 2,5 mp, INP ≤ 200 ms, CLS ≤ 0,1. A minták száma a legtöbb mintát adó mutatóé.",
+      "col": {
+        "page": "Oldaltípus",
+        "device": "Eszköz",
+        "samples": "Minta"
+      },
+      "device": {
+        "mobile": "Mobil",
+        "desktop": "Asztali"
+      },
+      "rating": {
+        "good": "jó",
+        "needs-improvement": "javítandó",
+        "poor": "gyenge"
+      },
+      "page": {
+        "home": "Főoldal",
+        "category": "Kategória",
+        "product": "Termék",
+        "guide": "Útmutató",
+        "page": "Tartalmi oldal",
+        "cart": "Kosár",
+        "checkout": "Pénztár",
+        "search": "Keresés",
+        "account": "Fiók",
+        "other": "Egyéb"
       }
     }
   },

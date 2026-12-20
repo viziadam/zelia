@@ -1284,3 +1284,18 @@ model SeoAuditRun {
 
   @@index([startedAt])
 }
+
+/// Real-user performance measurement (S5.7): anonymous histogram buckets per day, metric, page type and device.
+/// No identifiers, no IPs: only counts.
+model RumBucket {
+  id       String   @id @default(cuid())
+  day      DateTime @db.Date
+  metric   String
+  pageType String
+  device   String
+  bucket   Int
+  count    Int      @default(0)
+
+  @@unique([day, metric, pageType, device, bucket])
+  @@index([day])
+}

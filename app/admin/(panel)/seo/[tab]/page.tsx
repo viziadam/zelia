@@ -2,17 +2,25 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { AuditRunButton, AuditSettingsForm } from '@/components/admin/seo/audit-controls';
+import { SPEED_RANGES, SpeedTab } from '@/components/admin/seo/speed-tab';
 import { NotFoundTable } from '@/components/admin/seo/not-found-table';
 import { requireAdmin } from '@/server/admin-guard';
 import { listNotFound } from '@/server/admin/seo-404';
 import { AUDIT_RULES, type AuditRule, type Severity } from '@/domain/seo-audit';
+import { getRumSummary } from '@/server/rum';
 import { getAuditHistory, getAuditSettings, getLatestAudit } from '@/server/seo/audit-run';
 
 /** SEO hub tabs; later slices add the audit, keywords, pages, speed and merchant tabs. */
-const TABS = ['audit', '404'] as const;
+const TABS = ['audit', 'speed', '404'] as const;
 type Tab = (typeof TABS)[number];
 
-export default async function SeoPage({ params }: { params: Promise<{ tab: string }> }) {
+export default async function SeoPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tab: string }>;
+  searchParams: Promise<{ days?: string }>;
+}) {
   const me = await requireAdmin({ area: 'growth' });
   const t = createTranslator(me.locale, await loadAdminMessages(me.locale));
   const { tab } = await params;
@@ -39,6 +47,16 @@ export default async function SeoPage({ params }: { params: Promise<{ tab: strin
         ))}
       </nav>
       {current === 'audit' ? await AuditTab(t, me.locale) : null}
+      {current === 'speed' ? (
+        <SpeedTab
+          t={t}
+          summary={await getRumSummary(
+            (SPEED_RANGES as readonly number[]).includes(Number((await searchParams).days))
+              ? Number((await searchParams).days)
+              : 28,
+          )}
+        />
+      ) : null}
       {current === '404' ? (
         <>
           <p className="text-body-sm text-text-muted">{t('seo.notFound.intro')}</p>
