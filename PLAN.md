@@ -76,6 +76,63 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.6 | Script-CSP nonce-okkal | kész |
 | S4.7 | Élesítési útmutató | kész |
 
+## R5 – Technikai SEO (AI nélkül)
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S5.1 | SEO-sablonok és meta | todo |
+| S5.2 | Strukturált adatok bővítése | todo |
+| S5.3 | Feltérképezés és indexelés | todo |
+| S5.4 | Kategória-tartalom és belső linkek | todo |
+| S5.5 | Útmutatók (blog) és légitársaság-oldalak | todo |
+| S5.6 | SEO-audit motor | todo |
+| S5.7 | Valós felhasználói mérés (RUM) | todo |
+
+## R6 – Mérés és Növekedés-irányítópult
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S6.1 | Google-kapcsolat | todo |
+| S6.2 | Search Console gyűjtő | todo |
+| S6.3 | GA4 és saját rendelés-attribúció | todo |
+| S6.4 | Sebesség-gyűjtő | todo |
+| S6.5 | Növekedés → Áttekintés | todo |
+| S6.6 | Anomáliák és napi e-mail (AI nélkül) | todo |
+| S6.7 | Merchant API | todo |
+
+## R7 – AI-mag
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S7.1 | AI-adapter és költségkontroll | todo |
+| S7.2 | Márkahang, glosszárium, prompt-regiszter | todo |
+| S7.3 | Minőségkapu | todo |
+| S7.4 | Javaslatok-inbox | todo |
+| S7.5 | Claude-fordító | todo |
+
+## R8 – SEO-optimalizáló
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S8.1 | Lehetőség-felismerő (szabályok) | todo |
+| S8.2 | AI-javaslatgenerátor (napi Batch) | todo |
+| S8.3 | Alkalmazás és mérés | todo |
+| S8.4 | Heti SEO-jelentés | todo |
+
+## R9 – Marketing-stúdió
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S9.1 | Marketing-naptár | todo |
+| S9.2 | Szegmensek és kampány-objektum | todo |
+| S9.3 | E-mail kampány Brevóval | todo |
+| S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | todo |
+| S9.5 | Stratégia-generátor | todo |
+| S9.6 | Tartalomgyár | todo |
+| S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | todo |
+| S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | todo |
+| S9.9 | Kampány-riport és visszacsatolás | todo |
+
 
 ## Szeletenkénti tervek
 

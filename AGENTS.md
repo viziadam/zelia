@@ -10,6 +10,7 @@ Romániai, háromnyelvű (román, magyar, angol) táska- és utazási webshopot,
 | `design-tokens.json` | Tokenek; a Tailwind téma ebből készül |
 | `PLAN.md` | A szeletek állapota és a szeletenkénti rövid terv. Te vezeted |
 | `PROGRESS.md` | Fejlesztési napló és „Döntésre vár” lista. Te vezeted |
+| `docs/growth/SPEC-GROWTH.md` | A növekedési modul (SEO, mérés, AI, marketing) követelménye; az R5–R9 kiadásokra ez az irányadó, a `SPEC.md`-t egészíti ki |
 
 Munkamenet elején mindig olvasd el az `AGENTS.md`-t, a `PLAN.md`-t és a `PROGRESS.md` végét, és onnan folytasd, ahol a munka abbamaradt.
 
@@ -49,6 +50,7 @@ Egyedül dolgozol a projekten. A cél: **a lehető leghamarabb eladásra kész, 
 - Az adatbázis fordítható mezői `*Translation` táblákban vannak; ha nincs fordítás, a román jelenik meg.
 
 ## Kötelező szabályok
+- **Éles adatbázis védelme (R5–R9):** az éles bolt a `main` ágról fut; minden migráció additív legyen (új tábla/oszlop alapértékkel, nincs törlés/átnevezés/adatvesztés), és a meglévő működést nem törheti el. Az új külső modulok kulcs nélkül „nincs bekötve” állapotban indulnak. Valós külső (AI, Google, Meta, Brevo) hívás tesztben soha nem lehet, csak mock és fixture.
 - Pénz egész számként (RON → bani, HUF → forint), float soha.
 - Céges vásárlás (B2B, CUI, cégnév) nem kerülhet a pénztárba.
 - Az áfa-mód és az áfakulcs beállításból jön, és a rendelés pillanatképet ment róla.
