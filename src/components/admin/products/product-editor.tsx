@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { FormSeoSnippet } from '@/components/admin/seo/seo-snippet';
 import { useId, useState, useTransition, type ReactNode } from 'react';
 import { useAdminLocale, useAdminT } from '@/admin/i18n-client';
 import { Button, Checkbox, Input, Select } from '@/components/ui';
@@ -580,6 +581,13 @@ export function ProductEditor({
                   tr(l, 'seoDescription'),
                   3,
                 )}
+                <FormSeoSnippet
+                  titleName={`tr.${l}.seoTitle`}
+                  descriptionName={`tr.${l}.seoDescription`}
+                  fallbackTitleName={`tr.${l}.name`}
+                  fallbackDescriptionName={`tr.${l}.descriptionShort`}
+                  url={`/${l === 'ro' ? '' : `${l}/`}p/${initial.translations[l].slug || '…'}`}
+                />
               </>
             ))}
             <Input

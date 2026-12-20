@@ -12,6 +12,7 @@ import type {
   TrackingData,
   VatData,
 } from '@/domain/settings-form';
+import { compactSeoTemplates, mergeSeoTemplates, type SeoTemplates } from '@/domain/seo-templates';
 import { formatBaniInput } from '@/domain/product-form';
 import type { ReturnsData } from '@/domain/withdrawal';
 import { writeAudit } from '@/server/audit';
@@ -111,6 +112,7 @@ export async function getSettingsView() {
       sellerExId: str(plain(K.sellerExId)),
       sellerEprNumber: str(plain(K.sellerEprNumber)),
     },
+    seo: { templates: mergeSeoTemplates(plain(K.seoTemplates)) },
     returns: {
       address: str(plain(K.returnsAddress)),
       instructionsRo: str(plain(K.returnsInstructions('ro'))),
@@ -223,6 +225,14 @@ export async function saveStore(adminId: string, d: StoreData): Promise<void> {
     { key: K.sellerVatId, value: d.sellerVatId },
     { key: K.sellerExId, value: d.sellerExId },
     { key: K.sellerEprNumber, value: d.sellerEprNumber },
+  ]);
+}
+
+/** Stores only the templates that differ from the defaults (an all-default set removes the row). */
+export async function saveSeoTemplates(adminId: string, data: SeoTemplates): Promise<void> {
+  const compact = compactSeoTemplates(data);
+  await writeSettings(adminId, 'settings.seo', [
+    { key: K.seoTemplates, value: Object.keys(compact).length ? compact : null },
   ]);
 }
 

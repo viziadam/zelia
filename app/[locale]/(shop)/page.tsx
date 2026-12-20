@@ -12,7 +12,7 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { seoLinks } from '@/domain/seo';
 import { getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
-import { ogBase } from '@/server/seo/meta';
+import { ogBase, pageMeta } from '@/server/seo/meta';
 import { getStoreInfo } from '@/server/store-settings';
 import type { Metadata } from 'next';
 import { getCardLabels } from '@/server/catalog/actions';
@@ -26,20 +26,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = await getTranslations({ locale, namespace: 'meta' });
-  const { brandName } = await getStoreInfo();
   const paths = Object.fromEntries(
     LOCALES.map((l) => [l, getPathname({ locale: l, href: '/' })]),
   ) as Record<AppLocale, string>;
   const seo = seoLinks(locale, paths, { ro: true, hu: true, en: true });
+  const m = await pageMeta({ type: 'home', locale, vars: {} });
   return {
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical: seo.canonical, languages: seo.languages },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: t('title', { brand: brandName }),
-      description: t('description'),
+      ...(await ogBase(locale, [...LOCALES])),
+      title: m.title,
+      description: m.description,
       url: seo.canonical,
     },
+    twitter: m.twitter,
   };
 }
 

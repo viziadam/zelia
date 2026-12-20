@@ -884,7 +884,8 @@
       "cabin": "Kabinméretek",
       "email": "E-mail",
       "backup": "Mentés",
-      "returns": "Visszaküldés és SAL"
+      "returns": "Visszaküldés és SAL",
+      "seo": "SEO-sablonok"
     },
     "store": {
       "shop": "Bolt",
@@ -1058,7 +1059,8 @@
       "placeholders": "Csak az alapszöveg változói használhatók, hibátlan kapcsos zárójelekkel.",
       "notEditable": "Ez a szöveg nem szerkeszthető.",
       "unknown": "Ismeretlen szöveg.",
-      "notFound": "Nem található."
+      "notFound": "Nem található.",
+      "unknown_variable": "Ismeretlen változó (használható: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}')."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1115,6 +1117,30 @@
       "image": "Kép",
       "imageHint": "Új formátum: 250×50 képpont, JPG, PNG vagy WebP, legfeljebb 500 KB. Kép nélkül szöveges hivatkozás látszik.",
       "removeImage": "A kép eltávolítása"
+    },
+    "seo": {
+      "title": "Címek és leírások sablonja",
+      "hint": "A Google-találat címe és leírása oldaltípusonként és nyelvenként. Üresen hagyva az alapérték él. Az oldalak saját SEO-mezője (termék, kategória, oldal) mindig erősebb a sablonnál.",
+      "variables": "Változók:",
+      "overrideHint": "A '{excerpt}' az oldal rövid szövege (termék rövid leírása, kategória leírása). Ha a leírás üresre jön ki, a bolt egy általános mondatot használ.",
+      "language": "Nyelv",
+      "titleTemplate": "Cím sablonja",
+      "descriptionTemplate": "Leírás sablonja",
+      "type": {
+        "home": "Főoldal",
+        "category": "Kategória",
+        "product": "Termék",
+        "page": "Tartalmi oldal",
+        "guide": "Útmutató"
+      },
+      "sample": {
+        "name": "Kabinméretű trolerbőrönd 55 cm",
+        "brand": "Roncato",
+        "category": "Trolerek",
+        "price": "299,00 lei",
+        "store": "Zellia",
+        "excerpt": "Könnyű, strapabíró keményfalú bőrönd, kézipoggyásznak is jó."
+      }
     }
   },
   "integrations": {
@@ -2204,6 +2230,19 @@
       "variables": "Változók",
       "modified": "Módosítva",
       "reset": "Alapértelmezett visszaállítása"
+    }
+  },
+  "seo": {
+    "length": {
+      "empty": "üres",
+      "short": "rövid",
+      "ok": "jó hossz",
+      "long": "hosszú, levágódhat"
+    },
+    "snippet": {
+      "preview": "Google-találat előnézet",
+      "noTitle": "(nincs cím)",
+      "noDescription": "(nincs leírás)"
     }
   }
 }

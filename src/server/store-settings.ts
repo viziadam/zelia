@@ -10,6 +10,7 @@ import type { CostBearer } from '@/domain/withdrawal';
 /** Keys of every setting the admin edits (S1.14). One place so the form, the readers and the tests agree. */
 export const SETTING_KEYS = {
   brandName: 'store.brandName',
+  seoTemplates: 'seo.templates',
   siteUrl: 'store.siteUrl',
   contactEmail: 'store.contactEmail',
   contactPhone: 'store.contactPhone',

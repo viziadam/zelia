@@ -884,7 +884,8 @@
       "cabin": "Cabin sizes",
       "email": "E-mail",
       "backup": "Backup",
-      "returns": "Returns and SAL"
+      "returns": "Returns and SAL",
+      "seo": "SEO templates"
     },
     "store": {
       "shop": "Store",
@@ -1058,7 +1059,8 @@
       "placeholders": "Only the variables of the original text can be used, with matching curly brackets.",
       "notEditable": "This text cannot be edited.",
       "unknown": "Unknown text.",
-      "notFound": "Not found."
+      "notFound": "Not found.",
+      "unknown_variable": "Unknown variable (allowed: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}')."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1115,6 +1117,30 @@
       "image": "Image",
       "imageHint": "New format: 250×50 px, JPG, PNG or WebP, at most 500 KB. Without an image a text link is shown.",
       "removeImage": "Remove the image"
+    },
+    "seo": {
+      "title": "Title and description templates",
+      "hint": "The Google result title and description per page type and language. Leave a field empty to use the default. A page's own SEO fields (product, category, page) always win over the template.",
+      "variables": "Variables:",
+      "overrideHint": "'{excerpt}' is the page's own short text (product short description, category description). If the description comes out empty, the shop uses a generic sentence.",
+      "language": "Language",
+      "titleTemplate": "Title template",
+      "descriptionTemplate": "Description template",
+      "type": {
+        "home": "Home page",
+        "category": "Category",
+        "product": "Product",
+        "page": "Content page",
+        "guide": "Guide"
+      },
+      "sample": {
+        "name": "Cabin-size hard suitcase 55 cm",
+        "brand": "Roncato",
+        "category": "Cabin suitcases",
+        "price": "299.00 lei",
+        "store": "Zellia",
+        "excerpt": "Light, durable hard-shell suitcase that also fits as hand luggage."
+      }
     }
   },
   "integrations": {
@@ -2204,6 +2230,19 @@
       "variables": "Variables",
       "modified": "Modified",
       "reset": "Restore default"
+    }
+  },
+  "seo": {
+    "length": {
+      "empty": "empty",
+      "short": "short",
+      "ok": "good length",
+      "long": "long, may be cut off"
+    },
+    "snippet": {
+      "preview": "Google result preview",
+      "noTitle": "(no title)",
+      "noDescription": "(no description)"
     }
   }
 }

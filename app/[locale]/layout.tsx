@@ -14,13 +14,12 @@ import { loadTopbarTexts } from '@/server/topbar';
 import { RootHtml } from '@/components/root-html';
 import { readConsentFromCookieString } from '@/lib/consent';
 import { routing } from '@/i18n/routing';
+import { OG_LOCALE } from '@/server/seo/meta';
 import {
   getFreeShippingThresholdBani,
   getStoreInfo,
   getTrackingIds,
 } from '@/server/store-settings';
-
-const OG_LOCALE = { ro: 'ro_RO', hu: 'hu_HU', en: 'en_US' } as const;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

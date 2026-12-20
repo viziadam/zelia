@@ -9,7 +9,7 @@ import { LOCALES, isLocale, type AppLocale } from '@/i18n/routing';
 import { seoLinks } from '@/domain/seo';
 import { getPathname } from '@/i18n/navigation';
 import { getStaticPage } from '@/server/legal/pages';
-import { ogBase } from '@/server/seo/meta';
+import { ogBase, pageMeta } from '@/server/seo/meta';
 import { getReturnsInfo, getStoreInfo } from '@/server/store-settings';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -29,16 +29,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ]),
   ) as Record<AppLocale, string>;
   const seo = seoLinks(locale, paths, { ro: true, hu: true, en: true });
+  const m = await pageMeta({
+    type: 'page',
+    locale,
+    vars: { name: page.title },
+    override: { title: page.seoTitle, description: page.seoDescription },
+  });
   return {
-    title: page.seoTitle || page.title,
-    description: page.seoDescription ?? undefined,
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical: seo.canonical, languages: seo.languages },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: page.seoTitle || page.title,
-      description: page.seoDescription ?? undefined,
+      ...(await ogBase(locale, [...LOCALES])),
+      title: m.title,
+      description: m.description,
       url: seo.canonical,
     },
+    twitter: m.twitter,
   };
 }
 

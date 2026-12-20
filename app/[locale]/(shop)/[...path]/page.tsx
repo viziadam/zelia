@@ -22,7 +22,7 @@ import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { seoLinks } from '@/domain/seo';
 import { getCardLabels } from '@/server/catalog/actions';
-import { ogBase } from '@/server/seo/meta';
+import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
 import { getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
 import { getCategoryFacets, getListing } from '@/server/catalog/listing';
 
@@ -47,7 +47,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const r = await resolve(localeParam, path);
   if (!r) return {};
   const { locale, category } = r;
-  const t = await getTranslations({ locale, namespace: 'catalog.meta' });
   const sp = await searchParams;
   const facets = await getCategoryFacets(locale, category.key);
   const query = parseCatalogQuery(
@@ -66,22 +65,27 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const canonical =
     seo.canonical +
     (seo.indexable && query.page > 1 && !hasRefinement ? `?pagina=${query.page}` : '');
+  const m = await pageMeta({
+    type: 'category',
+    locale,
+    vars: {
+      name: category.name,
+      category: r.trail.at(-2)?.name ?? '',
+      excerpt: category.description ?? '',
+    },
+    override: { title: category.seoTitle, description: category.seoDescription },
+  });
   return {
-    title: category.seoTitle ?? category.name,
-    description:
-      category.seoDescription ??
-      category.description ??
-      t('fallbackDescription', {
-        name: category.name,
-        brand: process.env.BRAND_NAME || '{{BRAND}}',
-      }),
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical, languages: seo.languages },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: category.seoTitle ?? category.name,
-      description: category.seoDescription ?? category.description ?? undefined,
+      ...(await ogBase(locale, liveLocales(category.translated))),
+      title: m.title,
+      description: m.description,
       url: canonical,
     },
+    twitter: m.twitter,
     // Filtered and re-sorted lists are for people, not for the index (the base category is canonical).
     robots: hasRefinement || !seo.indexable ? { index: false, follow: true } : undefined,
   };

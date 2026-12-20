@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { FormSeoSnippet } from '@/components/admin/seo/seo-snippet';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, useTransition } from 'react';
 import { useAdminT } from '@/admin/i18n-client';
@@ -174,6 +175,13 @@ export function CategoryEditor({
             label={t('categories.field.seoDescription')}
             defaultValue={initial.translations[l].seoDescription}
             rows={2}
+          />
+          <FormSeoSnippet
+            titleName={`tr.${l}.seoTitle`}
+            descriptionName={`tr.${l}.seoDescription`}
+            fallbackTitleName={`tr.${l}.name`}
+            fallbackDescriptionName={`tr.${l}.description`}
+            url={`/${l === 'ro' ? '' : `${l}/`}${initial.translations[l].slug || '…'}`}
           />
         </fieldset>
       ))}

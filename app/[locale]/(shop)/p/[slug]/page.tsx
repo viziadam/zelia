@@ -21,7 +21,7 @@ import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
 import { seoLinks } from '@/domain/seo';
-import { ogBase } from '@/server/seo/meta';
+import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
 import { getStoreInfo } from '@/server/store-settings';
 import { loadVolumeTiers } from '@/server/volume-discount';
 import { loadProductReviews } from '@/server/reviews';
@@ -49,7 +49,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await load(l, slug);
   if (!r) return {};
   const { locale, product: p } = r;
-  const t = await getTranslations({ locale, namespace: 'catalog.meta' });
   const seo = seoLinks(
     locale,
     Object.fromEntries(LOCALES.map((x) => [x, productPath(x, p.slugs[x])])) as Record<
@@ -58,21 +57,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     >,
     p.translated,
   );
+  const m = await pageMeta({
+    type: 'product',
+    locale,
+    vars: {
+      name: p.name,
+      brand: p.brand,
+      category: p.trail.at(-1)?.name ?? '',
+      price: formatMoney(p.priceBani, locale),
+      excerpt: p.descriptionShort ?? '',
+    },
+    override: { title: p.seoTitle, description: p.seoDescription },
+  });
   return {
-    title: p.seoTitle ?? p.name,
-    description:
-      p.seoDescription ??
-      p.descriptionShort ??
-      t('fallbackDescription', { name: p.name, brand: p.brand }),
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical: seo.canonical, languages: seo.languages },
     robots: seo.indexable ? undefined : { index: false, follow: true },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: p.seoTitle ?? p.name,
-      description: p.seoDescription ?? p.descriptionShort ?? undefined,
+      ...(await ogBase(locale, liveLocales(p.translated))),
+      title: m.title,
+      description: m.description,
       url: seo.canonical,
       images: p.images[0] ? [{ url: p.images[0].url, alt: p.images[0].alt }] : undefined,
     },
+    twitter: m.twitter,
   };
 }
 

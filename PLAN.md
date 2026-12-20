@@ -80,7 +80,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S5.1 | SEO-sablonok és meta | todo |
+| S5.1 | SEO-sablonok és meta | kész |
 | S5.2 | Strukturált adatok bővítése | todo |
 | S5.3 | Feltérképezés és indexelés | todo |
 | S5.4 | Kategória-tartalom és belső linkek | todo |
@@ -501,3 +501,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Tényellenőrzés a kódhoz: `check:env` üzenetek, `/api/health`, seed (`SEED_FORCE`), admin fülek, Stripe-mezők (a publikálható kulcs csak `.env`).
 - `README.md` és `scripts/deploy.sh` ellentmondás-mentessége; `.env.example` kapja meg a `SEED_ADMIN_*` kulcsokat.
 - Tesztelés: docs-only szelet; `pnpm lint && pnpm typecheck && pnpm test`.
+
+### S5.1 – SEO-sablonok és meta
+Állapot: kész
+- `src/domain/seo-templates.ts` (+teszt): nyelvenkénti title/description sablonok oldaltípusonként (home, category, product, page, guide), változók (`{name} {brand} {category} {price} {store}` + `{excerpt}`), tisztító renderelő, validálás, hossz-jelzés (title 30–60, leírás 120–160), egyedi felülírás > sablon > tartalék sorrend.
+- `src/server/seo/templates.ts`: a sablonok a `Setting` `seo.templates` kulcsában (JSON, hiányában az alapértékek, amelyek a mostani működést adják); `ogBase`: `og:locale` ro_RO / hu_HU / en_GB + `og:locale:alternate`, Twitter card.
+- Oldalak (főoldal, kategória, termék, oldal) a sablonmotoron át; Beállítások → új „SEO” fül (sablonszerkesztő, élő Google-találat előnézet, hosszjelzés); `SeoSnippet` előnézet a termék-, kategória- és oldalszerkesztőben.
+- Teszt: unit a motorra; e2e: egyedi, nem üres title/description a fő oldaltípusokon mindhárom nyelven, og:locale; admin: sablon mentése látszik a boltban.
