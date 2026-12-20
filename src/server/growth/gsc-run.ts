@@ -42,7 +42,7 @@ export async function runGscCollection(now = new Date()): Promise<GscRunOutcome>
   return { ok: true, ...r };
 }
 
-const bucharestParts = (d: Date) => {
+export const bucharestParts = (d: Date) => {
   const p = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Bucharest',
     year: 'numeric',

@@ -13,6 +13,8 @@ import {
 } from '@/server/connectors/google/connection';
 import { searchDataStatus } from '@/server/growth/gsc-store';
 import { runGscCollection } from '@/server/growth/gsc-run';
+import { ga4DataStatus } from '@/server/growth/ga4-store';
+import { runGa4Collection } from '@/server/growth/ga4-run';
 import { ensureGoogleConnection, recordRun } from '@/server/suppliers/runs';
 
 export type GoogleView = {
@@ -36,6 +38,14 @@ export type GoogleView = {
     lastRunAt: string | null;
     lastRunStopped: string | null;
   };
+  /** What the GA4 collector has stored so far (S6.3). */
+  ga4: {
+    rows: number;
+    firstDay: string | null;
+    lastDay: string | null;
+    lastRunAt: string | null;
+    lastRunStopped: string | null;
+  };
 };
 
 export async function getGoogleView(): Promise<GoogleView> {
@@ -46,6 +56,11 @@ export async function getGoogleView(): Promise<GoogleView> {
     orderBy: { startedAt: 'desc' },
   });
   const stopped = (lastRun?.stats as { stopped?: unknown } | null)?.stopped;
+  const lastGa4 = await prisma.integrationRun.findFirst({
+    where: { job: 'ga4-collect', connection: { type: 'GOOGLE' } },
+    orderBy: { startedAt: 'desc' },
+  });
+  const ga4Stopped = (lastGa4?.stats as { stopped?: unknown } | null)?.stopped;
   return {
     status: setup.status,
     clientSource: setup.clientSource,
@@ -62,6 +77,11 @@ export async function getGoogleView(): Promise<GoogleView> {
       ...(await searchDataStatus()),
       lastRunAt: lastRun?.startedAt.toISOString() ?? null,
       lastRunStopped: typeof stopped === 'string' ? stopped : null,
+    },
+    ga4: {
+      ...(await ga4DataStatus()),
+      lastRunAt: lastGa4?.startedAt.toISOString() ?? null,
+      lastRunStopped: typeof ga4Stopped === 'string' ? ga4Stopped : null,
     },
   };
 }
@@ -159,4 +179,18 @@ export async function testGoogleConnection(
     after: { ok: result.ok, detail: result.detail },
   });
   return result;
+}
+
+export type CollectGa4Result =
+  { ok: true; rows: number; stopped: string | null } | { ok: false; code: string };
+
+export async function collectGa4Now(adminId: string): Promise<CollectGa4Result> {
+  const r = await runGa4Collection();
+  await writeAudit({
+    adminUserId: adminId,
+    action: 'integration.google.ga4_collect',
+    entityType: 'IntegrationConnection',
+    after: r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
+  });
+  return r.ok ? { ok: true, rows: r.rows, stopped: r.stopped } : r;
 }

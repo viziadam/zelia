@@ -10,6 +10,7 @@ import {
   ratesJob,
   shoprenterJob,
   reviewRequestJob,
+  ga4CollectJob,
   gscCollectJob,
   rumPruneJob,
   seoAuditJob,
@@ -45,6 +46,7 @@ async function tick() {
     await reviewRequestJob(log).catch((e) => fail('review-request', e));
     await seoAuditJob(log).catch((e) => fail('seo-audit', e));
     await gscCollectJob(log).catch((e) => fail('gsc-collect', e));
+    await ga4CollectJob(log).catch((e) => fail('ga4-collect', e));
     await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;

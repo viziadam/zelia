@@ -1308,3 +1308,28 @@ SCREENSHOT_TARGETS['S6.2'] = [
     after: withSearchData(false),
   },
 ];
+
+// The Google card with collected GA4 data next to Search Console data (S6.3).
+const withGa4Data = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await withSearchData(on)();
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 'shot-ga4-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'ga4.lastRunDay'`);
+  if (!on) return;
+  for (let d = 1; d <= 30; d += 1)
+    await db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", locale, value)
+       VALUES ($1, (now() at time zone 'utc')::date - $2::int, 'ga4', 'sessions', '{"channel":"organic","landing":"/"}', 'channel=organic|landing=/', 'ro', 40)`,
+      [`shot-ga4-${d}`, d],
+    );
+};
+
+SCREENSHOT_TARGETS['S6.3'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-integrations-ga4',
+    auth: 'admin',
+    before: withGa4Data(true),
+    after: withGa4Data(false),
+  },
+];

@@ -94,7 +94,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S6.1 | Google-kapcsolat | kész |
 | S6.2 | Search Console gyűjtő | kész |
-| S6.3 | GA4 és saját rendelés-attribúció | todo |
+| S6.3 | GA4 és saját rendelés-attribúció | kész |
 | S6.4 | Sebesség-gyűjtő | todo |
 | S6.5 | Növekedés → Áttekintés | todo |
 | S6.6 | Anomáliák és napi e-mail (AI nélkül) | todo |
@@ -561,3 +561,8 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Adapter `src/server/connectors/gsc/`: `GscApi` interfész, valós (`searchAnalytics.query`, lapozás) és mock (determinisztikus fixture, szimulálható kvóta-hiba); gyűjtő `src/server/growth/gsc.ts` tároló-interfésszel (a logika memóriabeli tárolóval tesztelhető): napi sorkorlát, kvóta-hibánál megáll és a kurzorról folytat
 - Worker: napi gyűjtés Bukarest szerint 03:00 után (egyszer naponta, a „Google” kapcsolat és a kiválasztott GSC-oldal megléte esetén); Integrációk → Google kártyán „Gyűjtés most” és az utolsó gyűjtés állapota
 - Teszt: unit (domain, gyűjtő mock adapterrel és memóriás tárolóval: visszatöltés, átfedés, nincs duplikáció, kvóta → folytatás); e2e mockkal: gyűjtés most → a tábla feltöltődik, kétszeri futás után ugyanannyi sor
+
+- Domain (teszt előbb): `src/domain/growth/attribution.ts` — csatorna-besorolás (organic, paid, email, social, direct, referral) UTM-ből, kattintás-azonosítóból és hivatkozó domainből; UTM-értékek tisztítása; az első érintés kiolvasása az URL-ből; a böngészőtől kapott adat szigorú validálása
+- Additív migráció: `Order.utmSource/utmMedium/utmCampaign/channel` (nullable) és `MetricDaily` (date × source × metric × dimsKey egyedi, `value` BigInt); az első érintés süti nélkül, sessionStorage-ban (`AttributionCapture` a layoutban), a pénztár elküldi, a szerver újra tisztítja és besorolja, a rendelés elmenti
+- GA4: `src/domain/growth/ga4.ts` (sorok → mérőszámok, bevétel bani-ban, ablak), adapter `src/server/connectors/ga4/` (`runReport`, valós + mock + hibák), gyűjtő tároló-interfésszel (nap-csere, nincs duplikáció, 3 napos átfedés, 90 napos visszatöltés), napi worker-job, „Gyűjtés most” az Integrációk → Google kártyán
+- Teszt: unit (besorolás minden ágra, validálás, GA4 normalizálás, gyűjtő mockkal); e2e: UTM-es belépés → rendelés → a rendelés elmenti az UTM-et és a csatornát; GA4 gyűjtés mockkal

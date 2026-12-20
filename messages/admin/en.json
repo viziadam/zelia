@@ -667,7 +667,8 @@
       "method": "Payment method",
       "paymentStatus": "Payment status",
       "paidAt": "Paid",
-      "expected": "Expected delivery"
+      "expected": "Expected delivery",
+      "source": "Source"
     },
     "actions": {
       "title": "Actions",
@@ -863,6 +864,14 @@
         "network": "The provider cannot be reached.",
         "provider": "The provider reported an error ({code})."
       }
+    },
+    "channel": {
+      "organic": "organic search",
+      "paid": "paid",
+      "email": "email",
+      "social": "social",
+      "direct": "direct",
+      "referral": "referral"
     }
   },
   "search": {
@@ -1438,6 +1447,16 @@
         "code": {
           "not_connected": "Google is not connected.",
           "no_site": "No Search Console site selected.",
+          "no_token": "The access expired, reconnect the Google account."
+        }
+      },
+      "ga4": {
+        "title": "Google Analytics 4 data",
+        "hint": "Every day after 03:00 the system downloads sessions, users, engagement, purchases and revenue by channel and landing page (the first run takes the last 90 days). The shop's own order data is the source of truth for revenue; GA4 only measures with consent, so the traffic numbers are a lower bound.",
+        "done": "{rows} rows saved.",
+        "code": {
+          "not_connected": "Google is not connected.",
+          "no_property": "No GA4 property selected.",
           "no_token": "The access expired, reconnect the Google account."
         }
       }

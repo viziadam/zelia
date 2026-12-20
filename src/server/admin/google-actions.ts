@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/server/admin-guard';
 import type { SettingsState } from '@/server/admin/settings-actions';
 import {
+  collectGa4Now,
+  type CollectGa4Result,
   collectSearchNow,
   type CollectNowResult,
   saveGoogleClientFromAdmin,
@@ -67,6 +69,14 @@ export async function disconnectGoogleAction(): Promise<void> {
 export async function collectSearchNowAction(): Promise<CollectNowResult> {
   const admin = await requireAdmin({ area: 'integrations' });
   const r = await collectSearchNow(admin.id);
+  revalidatePath('/admin/integrations');
+  return r;
+}
+
+/** "Collect now" for GA4: the last 90 days on the first run, then the newest days. */
+export async function collectGa4NowAction(): Promise<CollectGa4Result> {
+  const admin = await requireAdmin({ area: 'integrations' });
+  const r = await collectGa4Now(admin.id);
   revalidatePath('/admin/integrations');
   return r;
 }

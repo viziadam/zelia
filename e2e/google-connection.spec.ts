@@ -29,7 +29,10 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'GOOGLE'`);
   await db.query(`DELETE FROM "SearchQueryDaily"`);
-  await db.query(`DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay')`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE source = 'ga4'`);
+  await db.query(
+    `DELETE FROM "Setting" WHERE key IN ('gsc.cursor', 'gsc.lastRunDay', 'ga4.cursor', 'ga4.lastRunDay')`,
+  );
 });
 
 test('the owner connects Google (mock), picks the sources and sees "connection OK"', async ({
@@ -128,6 +131,39 @@ test('the owner connects Google (mock), picks the sources and sees "connection O
       `SELECT DISTINCT locale FROM "SearchQueryDaily" ORDER BY locale`,
     );
     expect(locales.rows.map((r) => r.locale)).toContain('hu');
+
+    // GA4 collection (mock data): 90 days on the first run, a repeated run replaces the overlap without duplicates.
+    await db.query(`DELETE FROM "MetricDaily" WHERE source = 'ga4'`);
+    await db.query(`DELETE FROM "Setting" WHERE key IN ('ga4.cursor', 'ga4.lastRunDay')`);
+    await page.reload();
+    await expect(page.getByTestId('ga4-status')).toContainText('Még nincs letöltött adat.', {
+      timeout: 30_000,
+    });
+    await clickUntil(
+      page.getByTestId('ga4-collect'),
+      page.getByTestId('ga4-collect-result').filter({ hasText: /\d+ sor mentve/ }),
+      15_000,
+    );
+    const ga4 = async () =>
+      (
+        await db.query<{ n: number; d: number; days: number }>(
+          `SELECT count(*)::int AS n,
+                  count(DISTINCT (date, metric, "dimsKey"))::int AS d,
+                  count(DISTINCT date)::int AS days
+             FROM "MetricDaily" WHERE source = 'ga4'`,
+        )
+      ).rows[0]!;
+    const g1 = await ga4();
+    expect(g1.days).toBe(90);
+    expect(g1.d).toBe(g1.n);
+    await clickUntil(
+      page.getByTestId('ga4-collect'),
+      page.getByTestId('ga4-collect-result').filter({ hasText: /\d+ sor mentve/ }),
+      15_000,
+    );
+    const g2 = await ga4();
+    expect(g2.n).toBe(g1.n);
+    expect(g2.d).toBe(g2.n);
 
     // No secret is ever rendered, stored in clear text or written to the audit log.
     expect(await page.content()).not.toContain(CLIENT_SECRET);

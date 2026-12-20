@@ -39,6 +39,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **R5–R9 jogi (jogász):** a Brevo, a Meta, a Google és az Anthropic adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba; a marketing e-mailek hozzájárulási szövegei (Legea 506/2004) jogászi átnézést kérnek.
 - **Légitársaság-oldalak (R5/S5.5):** kapcsold be a Növekedés → Útmutatók oldalon, miután ellenőrizted a Beállítások → Kabinméretek adatait (a seed mintasorai csak helyőrzők). `TODO(owner-decision)`
 - Valós felhasználói mérés (S5.7) – névtelen, sütimentes, csak számlálókat tárol (nincs azonosító, nincs IP), ezért hozzájárulás nélkül fut; az adatvédelmi tájékoztatóba kerülő mondatot a jogász írja meg (`[JOGÁSZ TÖLTI KI]`)
+- Rendelés-attribúció (S6.3) – az első érintést (UTM-értékek, hivatkozó domain) a böngésző süti nélkül, sessionStorage-ban őrzi a munkamenet végéig, és a rendeléssel együtt menti; azonosítót nem tartalmaz. A jogi besorolást és az adatvédelmi tájékoztató mondatát a jogász adja meg (`[JOGÁSZ TÖLTI KI]`)
 
 ## Napló
 
@@ -467,3 +468,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 24 új unit (domain, gyűjtő memóriás tárolóval és mockkal: visszatöltés, átfedés, kvóta → folytatás, auth-hiba; valós kérés fake fetch-csel), e2e mockkal (gyűjtés → sorok, nincs duplikáció, hu nyelv levezetve) – zöld
 - Megnézhető: docs/progress/S6.2/ (fixture sorok, `GOOGLE_OAUTH_MOCK=1 pnpm screenshots S6.2`)
 - Nyitott: a Search Console-oldal (`sc-domain:zellia.ro`) tulajdonjogának igazolása a tulajdonosra vár → Döntésre vár (már felvéve)
+
+## S6.3 – GA4 és saját rendelés-attribúció (2026-12-20)
+- Kész: saját rendelés-attribúció: az első érintés (UTM, kattintás-azonosító, külső hivatkozó) süti nélkül, sessionStorage-ban, a pénztár elküldi, a szerver újra tisztítja és besorolja (organic, paid, email, social, direct, referral); `Order.utmSource/utmMedium/utmCampaign/channel` (additív), az admin rendelésoldal mutatja a forrást; GA4 gyűjtő (`runReport`: munkamenet, felhasználó, elköteleződés, vásárlás, bevétel bani-ban, csatorna × nyitóoldal × nyelv) a `MetricDaily` táblába (nap-csere, 3 napos átfedés, 90 napos visszatöltés), napi worker-job, Gyűjtés most az Integrációk → Google kártyán
+- Tesztek: 25 új unit (csatorna-besorolás minden ágra, UTM-tisztítás, első érintés, GA4 normalizálás/ablak, gyűjtő mockkal, valós kérés fake fetch-csel), 5 új e2e (UTM → rendelés, süti nélkül; organic/direct; hamisított adat megtisztítva; admin rendelésoldal; GA4 gyűjtés ismétlése duplikáció nélkül) + regresszió (pénztár, fizetés, kupon, hűség, admin rendelések) – zöld
+- Megnézhető: docs/progress/S6.3/ (fixture sorok, `GOOGLE_OAUTH_MOCK=1 pnpm screenshots S6.3`); additív migráció (`Order` oszlopok, `MetricDaily`)
+- Nyitott: TODO(owner-decision) az első érintés sessionStorage-ban tárolásának jogi besorolása (nincs süti, nincs azonosító, csak UTM-értékek) → Döntésre vár

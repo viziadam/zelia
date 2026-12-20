@@ -667,7 +667,8 @@
       "method": "Fizetési mód",
       "paymentStatus": "Fizetési állapot",
       "paidAt": "Fizetve",
-      "expected": "Várható kézbesítés"
+      "expected": "Várható kézbesítés",
+      "source": "Forrás"
     },
     "actions": {
       "title": "Műveletek",
@@ -863,6 +864,14 @@
         "network": "A szolgáltató nem érhető el.",
         "provider": "A szolgáltató hibát jelzett ({code})."
       }
+    },
+    "channel": {
+      "organic": "organikus keresés",
+      "paid": "fizetett",
+      "email": "e-mail",
+      "social": "közösségi",
+      "direct": "közvetlen",
+      "referral": "hivatkozás"
     }
   },
   "search": {
@@ -1438,6 +1447,16 @@
         "code": {
           "not_connected": "A Google nincs összekapcsolva.",
           "no_site": "Nincs kiválasztott Search Console-oldal.",
+          "no_token": "A hozzáférés lejárt, kapcsold újra a Google-fiókot."
+        }
+      },
+      "ga4": {
+        "title": "Google Analytics 4 adatok",
+        "hint": "Naponta 03:00 után a rendszer letölti a munkameneteket, felhasználókat, elköteleződést, vásárlásokat és a bevételt csatornánként és nyitóoldalanként (az első futás az utolsó 90 napot). A bevétel igazságforrása a bolt saját rendelés-adata; a GA4 csak hozzájárulással mér, ezért a forgalmi számok alsó becslések.",
+        "done": "{rows} sor mentve.",
+        "code": {
+          "not_connected": "A Google nincs összekapcsolva.",
+          "no_property": "Nincs kiválasztott GA4-property.",
           "no_token": "A hozzáférés lejárt, kapcsold újra a Google-fiókot."
         }
       }

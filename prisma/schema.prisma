@@ -551,6 +551,12 @@ model Order {
   customer  Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   locale    Locale      @default(ro)
   currency  String      @default("RON")
+  /// First-touch attribution of the visit that led to the order (S6.3); null when it was direct and untagged.
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  /// organic | paid | email | social | direct | referral
+  channel     String?
 
   email     String
   phone     String
@@ -1322,4 +1328,23 @@ model SearchQueryDaily {
   @@index([date])
   @@index([page, date])
   @@index([query, date])
+}
+
+/// Daily numbers from the collectors (S6.3+): one row per source, metric, dimensions and day. Replaced per day
+/// on every run, so fetching a day again never duplicates. Money is stored in bani.
+model MetricDaily {
+  id      String   @id @default(cuid())
+  date    DateTime @db.Date
+  /// ga4 | rum | crux | psi | merchant | brevo | meta | ads | orders
+  source  String
+  metric  String
+  dims    Json     @default("{}")
+  /// The dimensions as a canonical string, part of the unique key.
+  dimsKey String   @default("")
+  locale  String?
+  value   BigInt
+
+  @@unique([source, metric, dimsKey, date])
+  @@index([date])
+  @@index([source, date])
 }

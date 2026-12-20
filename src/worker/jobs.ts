@@ -10,6 +10,7 @@ import { expireDuePoints, releaseDueEarnings } from '@/server/loyalty';
 import { runAbandonedCartPass } from '@/server/newsletter';
 import { runReviewRequestPass } from '@/server/reviews';
 import { pruneRum } from '@/server/rum';
+import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
 import { isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
@@ -169,5 +170,19 @@ export async function gscCollectJob(log: JobLog, now = new Date()): Promise<void
   log(
     r.ok ? 'gsc collected' : 'gsc not run',
     r.ok ? { days: r.days, rows: r.rows, stopped: r.stopped } : { code: r.code },
+  );
+}
+
+let lastGa4Attempt = 0;
+
+/** Nightly GA4 collection (S6.3), same retry rule as the Search Console job. */
+export async function ga4CollectJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastGa4Attempt < 30 * 60_000) return;
+  if (!(await isGa4Due(now))) return;
+  lastGa4Attempt = now.getTime();
+  const r = await runGa4Collection(now);
+  log(
+    r.ok ? 'ga4 collected' : 'ga4 not run',
+    r.ok ? { rows: r.rows, stopped: r.stopped } : { code: r.code },
   );
 }

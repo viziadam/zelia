@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/settings/form-kit';
 import type { GoogleView } from '@/server/admin/google';
 import {
+  collectGa4NowAction,
   collectSearchNowAction,
   connectGoogleAction,
   disconnectGoogleAction,
@@ -72,6 +73,19 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
           ? t('integrations.google.search.done', { days: r.days, rows: r.rows }) +
               (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
           : t(`integrations.google.search.code.${r.code}`),
+      );
+      router.refresh();
+    });
+  const [ga4Msg, setGa4Msg] = useState<string | null>(null);
+  const collectGa4 = () =>
+    start(async () => {
+      setGa4Msg(null);
+      const r = await collectGa4NowAction();
+      setGa4Msg(
+        r.ok
+          ? t('integrations.google.ga4.done', { rows: r.rows }) +
+              (r.stopped ? ` (${t(`integrations.google.search.stopped.${r.stopped}`)})` : '')
+          : t(`integrations.google.ga4.code.${r.code}`),
       );
       router.refresh();
     });
@@ -228,6 +242,45 @@ export function GoogleCard({ view, flash }: { view: GoogleView; flash?: string }
             {collectMsg ? (
               <span role="status" className="text-body-sm" data-testid="gsc-collect-result">
                 {collectMsg}
+              </span>
+            ) : null}
+          </div>
+        </SettingsCard>
+      ) : null}
+
+      {view.status === 'ready' && view.selection.ga4Property ? (
+        <SettingsCard
+          title={t('integrations.google.ga4.title')}
+          hint={t('integrations.google.ga4.hint')}
+        >
+          <p className="text-body-sm" data-testid="ga4-status">
+            {view.ga4.rows > 0
+              ? t('integrations.google.search.status', {
+                  rows: view.ga4.rows,
+                  from: view.ga4.firstDay ?? '–',
+                  to: view.ga4.lastDay ?? '–',
+                })
+              : t('integrations.google.search.empty')}
+            {view.ga4.lastRunAt
+              ? ` · ${t('integrations.google.search.lastRun', { at: fmt(view.ga4.lastRunAt) })}`
+              : ''}
+            {view.ga4.lastRunStopped
+              ? ` (${t(`integrations.google.search.stopped.${view.ga4.lastRunStopped}`)})`
+              : ''}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              loading={busy}
+              onClick={collectGa4}
+              data-testid="ga4-collect"
+            >
+              {t('integrations.google.search.collect')}
+            </Button>
+            {ga4Msg ? (
+              <span role="status" className="text-body-sm" data-testid="ga4-collect-result">
+                {ga4Msg}
               </span>
             ) : null}
           </div>

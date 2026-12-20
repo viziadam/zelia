@@ -3,6 +3,7 @@
 import { cookies, headers } from 'next/headers';
 import { after } from 'next/server';
 import { getTranslations } from 'next-intl/server';
+import { attributionForOrder } from '@/domain/growth/attribution';
 import { validateCheckout, type CheckoutErrors, type CheckoutInput } from '@/domain/checkout';
 import { formatRatePercent, isVatMode, vatDisplay } from '@/domain/vat';
 import { isLocale } from '@/i18n/routing';
@@ -10,6 +11,7 @@ import { CART_COUNT_COOKIE } from '@/lib/cart-count';
 import { CART_COOKIE, isCartToken } from '@/server/cart/cart';
 import { sendOrderEmail } from '@/server/email/send-order-email';
 import { isCardPaymentEnabled } from '@/server/payments';
+import { getStoreInfo } from '@/server/store-settings';
 import { getCurrentCustomer } from '@/server/customer-auth';
 import { RateLimiter } from '@/server/rate-limit';
 import { asInt, asString, getSettings } from '@/server/settings';
@@ -18,6 +20,14 @@ import { placeOrder, type PlaceOrderFailure } from './place-order';
 // Placing orders is rare for a person; this only brakes scripts.
 const limiter = new RateLimiter(8, 10 * 60_000);
 
+const hostOf = (url: string): string | null => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+};
+
 export type PlaceOrderActionResult =
   | { ok: true; publicId: string }
   | { ok: false; errors: CheckoutErrors; failure?: PlaceOrderFailure | 'rate_limited' };
@@ -25,6 +35,8 @@ export type PlaceOrderActionResult =
 export async function placeOrderAction(
   locale: string,
   input: CheckoutInput,
+  /** First touch of the session from the browser (S6.3); cleaned and classified here. */
+  touch?: unknown,
 ): Promise<PlaceOrderActionResult> {
   if (!isLocale(locale)) return { ok: false, errors: {}, failure: 'conflict' };
   const jar = await cookies();
@@ -52,6 +64,7 @@ export async function placeOrderAction(
     vatNote,
     cardEnabled: await isCardPaymentEnabled(),
     customerId: (await getCurrentCustomer())?.id ?? null,
+    attribution: attributionForOrder(touch, hostOf((await getStoreInfo()).siteUrl)),
   });
   if (!result.ok) return { ok: false, errors: {}, failure: result.code };
 
