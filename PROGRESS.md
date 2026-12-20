@@ -447,3 +447,11 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 32 új unit (vödrök, p75, besorolás, oldaltípus, validálás), 4 e2e (beacon, hibás kérések + korlát, Sebesség fül, jogosultság) – zöld; Lighthouse mobil (3 futás mediánja): főoldal 97, kategória 96, termék 94, kosár 97, hozzáférhetőség 100, CLS 0 – a mérés nem rontja
 - Megnézhető: docs/progress/S5.7/
 - Nyitott: TODO(owner-decision) a mérés jogi besorolásáról (névtelen, sütimentes → hozzájárulás nélkül fut) → Döntésre vár
+
+## R5 – Technikai SEO: kiadás-összefoglaló (2026-12-20)
+- **Mi készült:** S5.1 SEO-sablonok és meta (admin szerkeszthető title/description sablonok, nyelvenként); S5.2 bővített strukturált adatok (termék, kategória, GYIK, útmutató, szervezet); S5.3 feltérképezés és indexelés (képes sitemap, lastmod, archivált termék 301/410, 404-napló és egy kattintásos átirányítás, IndexNow adapter); S5.4 kategória-szövegek, kapcsolódó kategóriák és népszerű keresések, termékoldali „Ebben a kategóriában még” linkek; S5.5 útmutatók (blog) és légitársaság-oldalak (alapból kikapcsolva); S5.6 SEO-audit motor (20 szabály, éjszakai bejárás, pontszám, előzmények); S5.7 valós felhasználói mérés (RUM) és az admin Sebesség fül.
+- **Admin:** új Növekedés csoport – SEO (Audit, Sebesség, 404-ek) és Útmutatók; a kategóriaszerkesztő új mezői (alsó SEO-szöveg, népszerű keresések, kapcsolódó kategóriák).
+- **Tesztek:** 1212 unit/DB teszt; teljes e2e futás (dev szerver) 191 zöld + a két sporadikusan bukó teszt külön futtatva zöld; mobil Lighthouse a RUM bekapcsolásával: főoldal 97, kategória 96, termék 94, kosár 97, hozzáférhetőség 100, CLS 0. A GitHub Actions továbbra is zárolt, a teljes kaput helyben futtattam.
+- **Adatbázis:** öt additív migráció (kategória-tartalom, útmutatók, SEO-audit, 404-napló, RUM); meglévő adatot nem érint, a modulok kulcs nélkül is működnek, külső szolgáltatás nélkül.
+- **Indítás/telepítés:** a meglévő `docs/go-live.md` lépései; az új migrációkat a `./scripts/deploy.sh` futtatja. A `pnpm worker` végzi az éjszakai auditot és a RUM-adatok takarítását (az audit csak valós `SITE_URL`/`AUDIT_BASE_URL` mellett fut).
+- **Döntésre vár (új):** a légitársaság-oldalak bekapcsolása a Kabinméretek ellenőrzése után; a RUM jogi besorolása (névtelen, sütimentes); a SPEC-GROWTH 10. fejezet tulajdonosi teendői (lásd fent).
