@@ -13,6 +13,8 @@ import { pruneRum } from '@/server/rum';
 import { checkBudgetAlert } from '@/server/ai/budget';
 import { generateDailySummary, getDailySummary } from '@/server/ai/daily-summary';
 import { collectBatches } from '@/server/ai/runner';
+import { prisma } from '@/server/db';
+import { collectSeoSuggestions, runSeoDaily } from '@/server/ai/seo-daily';
 import { fillTranslationDrafts } from '@/server/ai/translation-drafts';
 import { isDigestDue, sendDigest } from '@/server/growth/digest';
 import { isGa4Due, runGa4Collection } from '@/server/growth/ga4-run';
@@ -259,6 +261,8 @@ export async function aiJob(log: JobLog, now = new Date()): Promise<void> {
   if (r.finished || r.failed || r.expired) log('ai batches collected', r);
   const drafts = await fillTranslationDrafts();
   if (drafts) log('translation drafts filled', { drafts });
+  const seo = await collectSeoSuggestions();
+  if (seo.ended) log('seo suggestions collected', seo);
   const sent = await checkBudgetAlert(now);
   if (sent) log('ai budget e-mail sent', { level: sent });
 }
@@ -281,4 +285,30 @@ export async function dailySummaryJob(log: JobLog, now = new Date()): Promise<vo
     if (r === 'not_connected') return;
     log('daily summary', { locale, result: r });
   }
+}
+
+const SEO_DAILY_KEY = 'ai.seoDaily.last';
+let lastSeoAttempt = 0;
+
+/**
+ * The daily SEO suggestion run (S8.2): once a day after 06:00 Bucharest time, once the collectors of the night
+ * are done. It sends the day's biggest opportunities to the AI as one batch (half price). Without an AI
+ * connection or budget it does nothing and costs nothing; a failed attempt is retried after 30 minutes.
+ */
+export async function seoDailyJob(log: JobLog, now = new Date()): Promise<void> {
+  const { hour, day } = bucharestParts(now);
+  if (hour < 6) return;
+  if (now.getTime() - lastSeoAttempt < SUMMARY_RETRY_MS) return;
+  const last = await prisma.setting.findUnique({ where: { key: SEO_DAILY_KEY } });
+  if ((last?.value as { day?: string } | null)?.day === day) return;
+  lastSeoAttempt = now.getTime();
+  const r = await runSeoDaily({ at: now });
+  if (r.stopped === 'not_connected') return;
+  log('seo daily', r);
+  const value = { day };
+  await prisma.setting.upsert({
+    where: { key: SEO_DAILY_KEY },
+    create: { key: SEO_DAILY_KEY, value },
+    update: { value },
+  });
 }

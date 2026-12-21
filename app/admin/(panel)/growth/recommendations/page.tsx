@@ -80,6 +80,30 @@ export default async function RecommendationsPage({
             <code>{String(proposed.toPath ?? '')}</code>
           </p>
         ) : null}
+        {r.type === 'internal_link' ? (
+          <p>
+            <code>{String(proposed.fromUrl ?? '')}</code> →{' '}
+            <code>{String(proposed.toUrl ?? '')}</code>
+            {' · '}
+            {t('reco.anchor', { anchor: String(proposed.anchor ?? '') })}
+          </p>
+        ) : null}
+        {r.type === 'guide_idea' ? (
+          <div className="rounded-md bg-surface-sand p-3" data-testid="rec-guide">
+            <p className="font-medium">{String(proposed.title ?? '')}</p>
+            <p className="text-caption text-text-muted">{t('reco.guideOutline')}</p>
+            <ol className="list-decimal pl-5">
+              {(Array.isArray(proposed.outline) ? proposed.outline : []).map((x, n) => (
+                <li key={n}>{String(x)}</li>
+              ))}
+            </ol>
+            {Array.isArray(proposed.queries) && proposed.queries.length ? (
+              <p className="mt-1 text-caption text-text-muted">
+                {t('reco.guideQueries', { queries: proposed.queries.join(', ') })}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {text !== null ? (
           <div className="grid gap-2 md:grid-cols-2">
             <div className="rounded-md bg-surface-sand p-3">

@@ -67,6 +67,7 @@ export const RECOMMENDATION_TYPES = {
   meta_rewrite: { area: 'seo', risk: 'medium', autopilot: 'seo_meta', autoApply: false },
   internal_link: { area: 'seo', risk: 'medium', autopilot: 'seo_meta', autoApply: false },
   category_text: { area: 'content', risk: 'medium', autopilot: 'category_text', autoApply: false },
+  guide_idea: { area: 'content', risk: 'medium', autopilot: 'category_text', autoApply: false },
   email_campaign: { area: 'email', risk: 'high', autopilot: 'email', autoApply: false },
   social_post: { area: 'social', risk: 'high', autopilot: 'social', autoApply: false },
   ad_campaign: { area: 'ads', risk: 'high', autopilot: 'ads', autoApply: false },

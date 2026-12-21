@@ -232,6 +232,7 @@ export type PageFact = {
   locale: VoiceLocale;
   kind: 'product' | 'category';
   id: string;
+  name?: string;
   seoTitle: string | null;
   seoDescription: string | null;
   impressions: number;

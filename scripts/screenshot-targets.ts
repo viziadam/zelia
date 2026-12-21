@@ -1844,3 +1844,95 @@ SCREENSHOT_TARGETS['S8.1'] = [
     after: withOpportunityData(false),
   },
 ];
+
+const withSeoSuggestions = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Recommendation" WHERE id LIKE 'shot-seo-%'`);
+  if (!on) return;
+  const t = (
+    await db.query(
+      `SELECT "productId" FROM (SELECT "productId" FROM "ProductTranslation" WHERE locale = 'ro' ORDER BY id LIMIT 1) x`,
+    )
+  ).rows[0];
+  const ev = (key: string, rule: string) => JSON.stringify({ key, rule });
+  const rows: [string, string, string, string, string, string, object, string][] = [
+    [
+      'shot-seo-1',
+      'seo',
+      'meta_rewrite',
+      'medium',
+      'Meta-leírás javítása: Rucsac Aero 40 l, impermeabil',
+      '„rucsac impermeabil 40 l”: 1800 megjelenés, CTR 0,33% a 2,65% várható helyett. A javaslat 3 változatból az első, amelyik átment a minőségkapun.',
+      {
+        kind: 'product',
+        id: t.productId,
+        locale: 'ro',
+        field: 'seoDescription',
+        text: 'Rucsac impermeabil de 40 l pentru oraș și drumeții scurte: compartiment pentru laptop, buzunare practice și livrare în toată România.',
+      },
+      ev('ctr_gap:/p/rucsac-aero', 'ctr_gap'),
+    ],
+    [
+      'shot-seo-2',
+      'content',
+      'category_text',
+      'medium',
+      'Kategóriaszöveg bővítése: Trolere de cabină',
+      'Az oldal az első oldal mögött áll (átlagpozíció 8,2), 640 megjelenéssel.',
+      {
+        kind: 'category',
+        id: 'x',
+        locale: 'ro',
+        text: 'Cum alegi un troler de cabină: verifică regulile companiei aeriene, greutatea goală și tipul de rotile. Modelele din această categorie sunt gândite pentru zboruri scurte.',
+      },
+      ev('near_first_page:/trolere', 'near_first_page'),
+    ],
+    [
+      'shot-seo-3',
+      'seo',
+      'internal_link',
+      'medium',
+      'Belső link: Troler cabină → Set 3 trolere',
+      '„troler cabina low cost”-ra több saját oldal verseng.',
+      { fromUrl: '/trolere', toUrl: '/p/set-3-trolere-abs', anchor: 'set de trolere' },
+      ev('cannibalization:ro:troler', 'cannibalization'),
+    ],
+    [
+      'shot-seo-4',
+      'content',
+      'guide_idea',
+      'medium',
+      'Útmutató-ötlet: Cum alegi trolerul de cabină pentru low-cost',
+      'Az oldal az első oldal mögött áll (átlagpozíció 9,5), 260 megjelenéssel.',
+      {
+        title: 'Cum alegi trolerul de cabină pentru low-cost',
+        outline: ['Dimensiunile permise', 'Greutatea', 'Rotile și mâner', 'Cum îl împachetezi'],
+        queries: ['troler cabina low cost'],
+        locale: 'ro',
+      },
+      ev('near_first_page:/p/troler', 'near_first_page'),
+    ],
+  ];
+  for (const [id, area, type, risk, title, rationale, proposed, evidence] of rows) {
+    await db.query(
+      `INSERT INTO "Recommendation" (id, area, type, risk, title, rationale, proposed, evidence, status, source, "expectedImpact")
+       VALUES ($1, $2, $3, $4::"RecommendationRisk", $5, $6, $7::jsonb, $8::jsonb, 'new', 'ai', '~40 extra kattintás / 28 nap')`,
+      [id, area, type, risk, title, rationale, JSON.stringify(proposed), evidence],
+    );
+  }
+};
+
+SCREENSHOT_TARGETS['S8.2'] = [
+  {
+    path: '/admin/growth/recommendations',
+    name: 'admin-growth-recommendations-ai',
+    auth: 'admin',
+    before: withSeoSuggestions(true),
+    after: withSeoSuggestions(false),
+  },
+  {
+    path: '/admin/growth/opportunities?rule=ctr_gap',
+    name: 'admin-growth-opportunities-generate',
+    auth: 'admin',
+  },
+];

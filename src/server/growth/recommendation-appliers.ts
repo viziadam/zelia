@@ -167,10 +167,56 @@ const redirect404: Applier = {
   },
 };
 
+// ---- text below a category's product list --------------------------------------------------------------------------
+
+const categoryTextProposed = z.object({
+  kind: z.literal('category'),
+  id: z.string().min(1),
+  locale,
+  text: z.string().trim().min(1).max(5000),
+});
+
+const categoryText: Applier = {
+  editable: true,
+  async apply(raw) {
+    const p = categoryTextProposed.safeParse(raw);
+    if (!p.success) throw new ApplyError('invalid');
+    const { id, locale: l, text: value } = p.data;
+    const row = await prisma.categoryTranslation.findUnique({
+      where: { categoryId_locale: { categoryId: id, locale: l } },
+    });
+    if (!row) throw new ApplyError('target_missing');
+    await prisma.categoryTranslation.update({
+      where: { id: row.id },
+      data: { categoryBottomText: value },
+    });
+    return { before: { value: row.categoryBottomText ?? null }, applied: { value } };
+  },
+  async revert(before, applied) {
+    const a = z
+      .object({ value: z.string(), target: categoryTextProposed.omit({ text: true }) })
+      .safeParse(applied);
+    const b = z.object({ value: z.string().nullable() }).safeParse(before);
+    if (!a.success || !b.success) return 'missing';
+    const { id, locale: l } = a.data.target;
+    const row = await prisma.categoryTranslation.findUnique({
+      where: { categoryId_locale: { categoryId: id, locale: l } },
+    });
+    if (!row) return 'missing';
+    if ((row.categoryBottomText ?? null) !== a.data.value) return 'changed_since';
+    await prisma.categoryTranslation.update({
+      where: { id: row.id },
+      data: { categoryBottomText: b.data.value },
+    });
+    return 'ok';
+  },
+};
+
 const APPLIERS: Partial<Record<RecType, Applier>> = {
   missing_meta_description: seoMeta,
   meta_rewrite: seoMeta,
   missing_alt_text: altText,
+  category_text: categoryText,
   redirect_404: redirect404,
 };
 

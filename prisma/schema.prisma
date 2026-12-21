@@ -1502,3 +1502,39 @@ model TranslationDraft {
   @@index([entity, entityId, locale])
   @@index([aiJobId])
 }
+
+/// A short lesson drawn from a measured result (S8.3), fed into the prompts of its area. At most 20 are active
+/// per area (the oldest is retired when a new one comes in).
+model LearningNote {
+  id        String   @id @default(cuid())
+  /// seo | content | email | social | ads ...
+  area      String
+  insight   String
+  evidence  Json     @default("{}")
+  createdAt DateTime @default(now())
+  active    Boolean  @default(true)
+
+  @@index([area, active, createdAt])
+}
+
+/// One AI task of the daily SEO run (S8.2): the opportunity it answers, the facts it was given, and the AI job
+/// that will deliver the text. The result becomes a `Recommendation` only after the quality gate.
+model SuggestionJob {
+  id         String    @id @default(cuid())
+  /// The opportunity key (src/domain/growth/opportunities.ts).
+  key        String
+  /// meta | category_text | ideas
+  task       String
+  aiJobId    String?
+  /// The opportunity and the facts the prompt was built from.
+  context    Json      @default("{}")
+  /// pending | done | gate_failed | failed
+  status     String    @default("pending")
+  /// Why it ended without a recommendation (gate reasons, error code).
+  detail     Json      @default("[]")
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([key])
+}

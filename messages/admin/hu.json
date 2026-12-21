@@ -1114,7 +1114,9 @@
       "tr_not_found": "A piszkozat nem található.",
       "tr_not_ready": "Ez a piszkozat már nem várja a döntést.",
       "tr_name_required": "A név kötelező.",
-      "tr_markup_changed": "A szerkesztés megváltoztatta a címkéket vagy változókat; hagyd meg őket az eredetivel egyezően."
+      "tr_markup_changed": "A szerkesztés megváltoztatta a címkéket vagy változókat; hagyd meg őket az eredetivel egyezően.",
+      "seo_not_connected": "Nincs bekötve az AI (Anthropic API-kulcs).",
+      "seo_budget": "A havi AI-keret elfogyott, ezért nem indult generálás."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3045,7 +3047,10 @@
     "rejectConfirm": "Elutasítás",
     "revert": "Visszavon",
     "retry": "Alkalmazás újra",
-    "bulk": "Kis kockázatúak jóváhagyása ({count})"
+    "bulk": "Kis kockázatúak jóváhagyása ({count})",
+    "anchor": "Horgonyszöveg: {anchor}",
+    "guideOutline": "Vázlat",
+    "guideQueries": "Keresések: {queries}"
   },
   "opp": {
     "title": "SEO-lehetőségek",
@@ -3082,6 +3087,8 @@
       "title_long": "túl hosszú cím"
     },
     "proposed": "Már van rá javaslat",
-    "countShown": "{count} lehetőség, a legnagyobb {shown} látszik"
+    "countShown": "{count} lehetőség, a legnagyobb {shown} látszik",
+    "generate": "Javaslatok generálása most (AI, legfeljebb 5)",
+    "generated": "{created} javaslat készült a(z) {planned} feladatból; {gateFailed} nem ment át a minőségkapun, ezek nem kerültek a postaládába."
   }
 }

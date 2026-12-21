@@ -1114,7 +1114,9 @@
       "tr_not_found": "The draft was not found.",
       "tr_not_ready": "This draft is no longer waiting for a decision.",
       "tr_name_required": "The name is required.",
-      "tr_markup_changed": "Your edit changed the tags or variables; keep them identical to the original."
+      "tr_markup_changed": "Your edit changed the tags or variables; keep them identical to the original.",
+      "seo_not_connected": "AI is not connected (Anthropic API key).",
+      "seo_budget": "The monthly AI budget is used up, so nothing was generated."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3045,7 +3047,10 @@
     "rejectConfirm": "Reject",
     "revert": "Undo",
     "retry": "Apply again",
-    "bulk": "Approve low-risk ({count})"
+    "bulk": "Approve low-risk ({count})",
+    "anchor": "Anchor text: {anchor}",
+    "guideOutline": "Outline",
+    "guideQueries": "Searches: {queries}"
   },
   "opp": {
     "title": "SEO opportunities",
@@ -3082,6 +3087,8 @@
       "title_long": "title too long"
     },
     "proposed": "Already suggested",
-    "countShown": "{count} opportunities, the top {shown} are shown"
+    "countShown": "{count} opportunities, the top {shown} are shown",
+    "generate": "Generate suggestions now (AI, up to 5)",
+    "generated": "{created} suggestions made from {planned} tasks; {gateFailed} did not pass the quality gate and were not put in the inbox."
   }
 }

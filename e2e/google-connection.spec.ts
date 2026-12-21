@@ -540,3 +540,103 @@ test('Opportunities: rules over the collected rows are listed with their evidenc
     await deleteAdmin(operator.id);
   }
 });
+
+test('SEO suggestions: "generate now" turns the top opportunity into inbox recommendations; approving writes the meta', async ({
+  page,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const started = new Date();
+  const p = (
+    await db.query(
+      `SELECT pt.id, pt.slug, pt.name, pt."seoDescription", pt."seoTitle"
+         FROM "ProductTranslation" pt JOIN "Product" pr ON pr.id = pt."productId"
+        WHERE pt.locale = 'ro' AND pr.status = 'ACTIVE' ORDER BY pt.slug LIMIT 1`,
+    )
+  ).rows[0] as {
+    id: string;
+    slug: string;
+    name: string;
+    seoDescription: string | null;
+    seoTitle: string | null;
+  };
+  const url = `/p/${p.slug}`;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  await db.query(`DELETE FROM "Recommendation" WHERE evidence->>'key' IN ($1, $2)`, [
+    `ctr_gap:${url}`,
+    `weak_meta:${url}`,
+  ]);
+  await db.query(
+    `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+     VALUES ('e2e-seo-1', ${today} - 3, $1, 'e2e seo query', 'rou', 'mobile', 'ro', 0, 20000, 0, 100)`,
+    [url],
+  );
+  try {
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/growth/opportunities', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('seo-generate')).toBeVisible({ timeout: 30_000 });
+    await expect(async () => {
+      await page.getByTestId('seo-generate').click({ timeout: 2000 });
+      await expect
+        .poll(
+          async () =>
+            (
+              await db.query(`SELECT 1 FROM "Recommendation" WHERE evidence->>'key' = $1`, [
+                `ctr_gap:${url}`,
+              ])
+            ).rowCount,
+          { timeout: 20_000 },
+        )
+        .toBeGreaterThan(0);
+    }).toPass({ timeout: 90_000 });
+    await expect(page.getByTestId('seo-generate-form').getByRole('status')).toContainText(
+      'javaslat készült',
+    );
+
+    const recs = (
+      await db.query(
+        `SELECT type, source, status, proposed FROM "Recommendation" WHERE evidence->>'key' = $1 ORDER BY proposed->>'field'`,
+        [`ctr_gap:${url}`],
+      )
+    ).rows;
+    expect(recs.map((r) => r.proposed.field)).toEqual(['seoDescription', 'seoTitle']);
+    expect(recs.every((r) => r.source === 'ai' && r.status === 'new')).toBe(true);
+    const description = recs[0].proposed.text as string;
+    expect(description.length).toBeGreaterThanOrEqual(120);
+    expect(description.length).toBeLessThanOrEqual(160);
+
+    // the owner approves the description in the inbox: it becomes the product's meta description
+    await page.goto('/admin/growth/recommendations', { waitUntil: 'domcontentloaded' });
+    const card = page
+      .locator('[data-testid="rec-card"]', { hasText: p.name })
+      .filter({ hasText: 'Meta-leírás' })
+      .first();
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(async () => {
+      await card.getByTestId('rec-approve').click({ timeout: 2000 });
+      await expect
+        .poll(
+          async () =>
+            (
+              await db.query(
+                `SELECT "seoDescription" AS d FROM "ProductTranslation" WHERE id = $1`,
+                [p.id],
+              )
+            ).rows[0].d,
+          { timeout: 4000 },
+        )
+        .toBe(description);
+    }).toPass({ timeout: 30_000 });
+  } finally {
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "Recommendation" WHERE source = 'ai' AND "createdAt" >= $1`, [
+      started,
+    ]);
+    await db.query(`DELETE FROM "SuggestionJob" WHERE "createdAt" >= $1`, [started]);
+    await db.query(
+      `UPDATE "ProductTranslation" SET "seoDescription" = $2, "seoTitle" = $3 WHERE id = $1`,
+      [p.id, p.seoDescription, p.seoTitle],
+    );
+    await deleteAdmin(owner.id);
+  }
+});

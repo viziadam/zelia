@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createTranslator, loadAdminMessages } from '@/admin/i18n';
 import { OPPORTUNITY_RULES, type Opportunity } from '@/domain/growth/opportunities';
+import { GenerateSuggestions } from '@/components/admin/growth/generate-suggestions';
 import { requireAdmin } from '@/server/admin-guard';
 import { detectOpportunities, takenOpportunityKeys } from '@/server/growth/opportunities';
 
@@ -92,6 +93,7 @@ export default async function OpportunitiesPage({
         </Link>
         <h1 className="text-h3">{t('opp.title')}</h1>
         <p className="max-w-3xl text-body-sm text-text-muted">{t('opp.intro')}</p>
+        <GenerateSuggestions />
         <p className="text-caption text-text-muted" data-testid="opp-range">
           {t('opp.range', { from: report.range.from, to: report.range.to })}
         </p>

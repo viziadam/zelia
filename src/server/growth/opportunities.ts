@@ -93,6 +93,7 @@ async function loadShopFacts(traffic: Map<string, number>): Promise<ShopFacts> {
         locale: t.locale,
         kind: 'product',
         id: p.id,
+        name: t.name,
         seoTitle: t.seoTitle,
         seoDescription: t.seoDescription,
         impressions: impressions(url),
@@ -142,6 +143,7 @@ async function loadShopFacts(traffic: Map<string, number>): Promise<ShopFacts> {
         locale: t.locale,
         kind: 'category',
         id: c.id,
+        name: t.name,
         seoTitle: t.seoTitle,
         seoDescription: t.seoDescription,
         impressions: impressions(url),
@@ -166,6 +168,8 @@ export type OpportunityReport = {
   /** All opportunities found, ranked. */
   list: Opportunity[];
   curve: number[];
+  /** Every live catalogue page, by path (what a path is, for the AI tasks). */
+  pages: PageFact[];
   range: { from: string; to: string };
 };
 
@@ -200,6 +204,7 @@ export async function detectOpportunities(
   return {
     list: rankOpportunities(all, limit),
     curve,
+    pages: facts.pages,
     range: {
       from: isoDay(new Date(now.getTime() - WINDOW_DAYS * DAY)),
       to: isoDay(new Date(now.getTime() - DAY)),

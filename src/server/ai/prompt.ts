@@ -6,7 +6,9 @@ import {
   type GlossaryRow,
   type VoiceLocale,
 } from '@/domain/growth/brand-voice';
+import { renderLearningsBlock } from '@/domain/growth/seo-suggestions';
 import { getBrandVoice, getGlossary, loadExamples } from './brand-voice';
+import { activeLearnings } from './learning';
 import type { PromptDef } from './prompts/types';
 import type { AiTaskDef } from './runner';
 
@@ -16,6 +18,8 @@ export type PromptContext = {
   /** The languages whose glossary terms the task needs (the target language, plus the source for translations). */
   glossaryLocales: VoiceLocale[];
   examples: string[];
+  /** Lessons from measured results (S8.3), newest first; part of the cached prefix. */
+  learnings?: string[];
 };
 
 /**
@@ -29,6 +33,7 @@ export function assemblePrefix(system: string, ctx: PromptContext): string[] {
     renderVoiceBlock(ctx.voice),
     renderGlossaryBlock(ctx.glossary, ctx.glossaryLocales),
     renderExamplesBlock(ctx.examples),
+    renderLearningsBlock(ctx.learnings ?? []),
   ].filter((b) => b.trim() !== '');
 }
 
@@ -48,12 +53,13 @@ export function makeTask<I, O>(def: PromptDef<I, O>, ctx: PromptContext): AiTask
 export async function loadPromptContext<I, O>(
   def: PromptDef<I, O>,
   locale: VoiceLocale,
-  opts: { glossaryLocales?: VoiceLocale[] } = {},
+  opts: { glossaryLocales?: VoiceLocale[]; learningsArea?: string } = {},
 ): Promise<PromptContext> {
   return {
     voice: await getBrandVoice(locale),
     glossary: await getGlossary(),
     glossaryLocales: opts.glossaryLocales ?? [locale],
     examples: def.channel ? await loadExamples(def.channel, locale) : [],
+    learnings: opts.learningsArea ? await activeLearnings(opts.learningsArea) : [],
   };
 }

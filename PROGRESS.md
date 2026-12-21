@@ -558,3 +558,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 21 domain (minden szabály határértékekkel, görbe-tanulás, hasonlóság) + 3 szerver (materializálás, nincs duplikáció, autopilot) + 1 e2e (fixture-sorokból a lista és a szűrés, operátor olvashatja) – zöld; teljes kapu 1576 unit
 - Megnézhető: docs/progress/S8.1/
 - Nyitott: a javaslatok címe/indoklása magyarul tárolódik (az admin alapnyelve) → Döntésre vár; a többi lehetőség (meta, kategóriaszöveg, belső link) az S8.2 AI-generátor bemenete
+
+## S8.2 – AI-javaslatgenerátor (napi Batch) (2026-12-21)
+- Kész: napi AI-javaslatgenerátor a lehetőségekből (meta Haiku 3 változattal, kategóriaszöveg, belső link, útmutató-ötlet) Batch-ben, minőségkapuval; tanulságok a promptban; „Javaslatok generálása most” gomb; a worker naponta 06:00 után fut
+- Tesztek: 18 új unit (seo-suggestions, seo-daily), 1 új e2e (generálás → jóváhagyás → meta módosul) – zöld; teljes kapu 1594 unit
+- Megnézhető: docs/progress/S8.2/ (Javaslatok oldal AI-kártyákkal, Lehetőségek oldal generáló gombbal)
+- Nyitott: a „egy javítókör” helyett a 3 változatot sorban próbáljuk a kapun; az `internal_link` és `guide_idea` javaslatnak nincs alkalmazója (tanácsadói, jóváhagyva marad); a `LearningNote` sorokat az S8.3 írja
