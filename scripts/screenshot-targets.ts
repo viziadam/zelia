@@ -2235,3 +2235,94 @@ SCREENSHOT_TARGETS['S9.4'] = [
   },
   { path: '/admin/integrations', name: 'admin-integrations-meta', auth: 'admin' },
 ];
+
+const s95Fixture = async () => {
+  const db = await s92Db();
+  const camp = (
+    name: string,
+    goal: string,
+    a: string,
+    b: string,
+    ch: string[],
+    budget: number,
+  ) => ({
+    name,
+    goal,
+    startAt: a,
+    endAt: b,
+    channels: ch,
+    budgetRon: budget,
+    rationale: 'Pornește de la ce a mers bine luna trecută.',
+  });
+  const plan = {
+    goals: [
+      { metric: 'revenue_ron', target: 42000, note: 'Cu 10% peste luna trecută.' },
+      { metric: 'orders', target: 95, note: '' },
+      { metric: 'subscribers', target: 120, note: 'Din campania de primăvară.' },
+    ],
+    channels: [
+      { channel: 'email', sharePercent: 50, note: 'Publicul propriu, fără cost.' },
+      { channel: 'social_ig', sharePercent: 30, note: '' },
+      { channel: 'social_fb', sharePercent: 20, note: '' },
+    ],
+    campaigns: [
+      camp(
+        'Noutăți de primăvară',
+        'awareness',
+        '2031-05-02',
+        '2031-05-08',
+        ['email', 'social_ig'],
+        100,
+      ),
+      camp(
+        'Pregătit pentru vacanță',
+        'sales',
+        '2031-05-09',
+        '2031-05-15',
+        ['email', 'social_fb', 'social_ig'],
+        150,
+      ),
+      camp('Cei mai iubiți rucsaci', 'repeat', '2031-05-16', '2031-05-22', ['email'], 0),
+      camp('Ultimele modele în stoc', 'clearance', '2031-05-23', '2031-05-30', ['social_ig'], 80),
+    ],
+    budgetRon: 500,
+    budgetNote:
+      'Canalele proprii acoperă cea mai mare parte; bugetul rămas merge pe postări promovate.',
+    weekly: [1, 2, 3, 4].map((week) => ({ week, focus: `Accent pe campania ${week}` })),
+  };
+  const inputs = {
+    month: '2031-05',
+    previous: {
+      month: '2031-04',
+      orders: 86,
+      revenueRon: 38500,
+      averageOrderRon: 448,
+      byChannel: [],
+      campaigns: [],
+    },
+    catalogue: { activeProducts: 300, outOfStock: 12, lowStock: 8, marginPercent: 45 },
+    events: [],
+    offer: '',
+    budgetHintRon: 0,
+  };
+  await db.query(
+    `INSERT INTO "MarketingPlan" (id, month, status, inputs, plan, issues, "updatedAt")
+     VALUES ('s95plan', '2031-05', 'draft', $1::jsonb, $2::jsonb, '[]'::jsonb, now())
+     ON CONFLICT (id) DO NOTHING`,
+    [JSON.stringify(inputs), JSON.stringify(plan)],
+  );
+};
+const s95Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "MarketingPlan" WHERE id = 's95plan'`);
+};
+
+SCREENSHOT_TARGETS['S9.5'] = [
+  {
+    path: '/admin/growth/strategy',
+    name: 'admin-growth-strategy',
+    auth: 'admin',
+    before: s95Fixture,
+    after: s95Cleanup,
+  },
+];

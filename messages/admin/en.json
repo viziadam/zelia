@@ -51,7 +51,8 @@
     "calendar": "Marketing calendar",
     "segments": "Segments",
     "campaigns": "Campaigns",
-    "social": "Social posts"
+    "social": "Social posts",
+    "strategy": "Monthly strategy"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1154,7 +1155,13 @@
       "social_not_found": "The post was not found.",
       "social_invalid": "The text is empty or longer than allowed.",
       "social_no_image": "The post has no image.",
-      "social_not_connected": "Meta is not connected (Integrations → Meta)."
+      "social_not_connected": "Meta is not connected (Integrations → Meta).",
+      "strategy_not_connected": "AI is not connected (Integrations → Anthropic).",
+      "strategy_budget": "This month's AI budget is used up.",
+      "strategy_failed": "AI could not make a plan now, try again.",
+      "strategy_locked": "Only a draft can be edited; an approved or rejected plan is closed.",
+      "strategy_not_found": "The plan was not found.",
+      "strategy_invalid": "The plan does not yet meet the rules (see the issues shown): fix, save, then approve."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3454,5 +3461,67 @@
     "publishedAt": "Published: {at}",
     "metrics": "Reach: {reach} · Likes: {likes} · Comments: {comments} · Shares: {shares}",
     "lastError": "Last error: {error}"
+  },
+  "plan": {
+    "title": "Monthly strategy",
+    "intro": "From last month's results, the range, stock, margin, the calendar and earlier learnings, AI proposes a plan: measurable goals, a share per channel, campaign ideas, a budget and a weekly rhythm. You edit it and the owner approves it; once approved, the plan breaks down into draft campaigns and content ideas. AI gets aggregated figures only, never customer data, and nothing goes out or costs money without approval.",
+    "newTitle": "New monthly plan",
+    "newHint": "Making a plan is a longer AI request (Opus); its cost shows on the AI and cost page.",
+    "month": "Month",
+    "budget": "Marketing budget (RON, optional)",
+    "budgetHint": "Left empty, AI proposes one.",
+    "offer": "What would you like to focus on this month? (optional)",
+    "generate": "Make plan",
+    "monthlyTitle": "Automatic monthly proposal",
+    "monthlyHint": "When on, the worker makes a draft for the month in its first days (if there is none yet). It costs AI money, so it is off by default; the draft creates nothing without approval.",
+    "monthlyEnable": "Make the monthly plan automatically",
+    "ownerOnly": "The owner sets this switch.",
+    "empty": "No plans yet.",
+    "planFor": "Plan: {month}",
+    "aiWritten": "Written by AI, approved by a person",
+    "status": {
+      "draft": "Draft",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "basis": "Basis: {month} – {orders} orders, {revenue} RON revenue.",
+    "goals": "Goals",
+    "channels": "Channels",
+    "weekly": "Weekly rhythm",
+    "week": "Week {n}",
+    "metric": {
+      "revenue_ron": "Revenue (RON)",
+      "orders": "Number of orders",
+      "new_customers": "New customers",
+      "repeat_percent": "Repeat customers (%)",
+      "subscribers": "Newsletter subscribers"
+    },
+    "budgetLine": "Budget: {amount} RON",
+    "ideas": "Campaign ideas (editable)",
+    "include": "Make it a campaign",
+    "campName": "Name",
+    "campStart": "Start",
+    "campEnd": "End",
+    "campBudget": "Budget (RON)",
+    "totalBudget": "Total budget (RON)",
+    "approve": "Approve and break into campaigns",
+    "reject": "Reject",
+    "ownerApproves": "Approval is up to the owner.",
+    "approveHint": "Approving creates draft campaigns and content ideas; nothing goes out, and steps that cost money need their own approval.",
+    "made": "Campaigns created: {count}.",
+    "openCampaigns": "Open campaigns",
+    "issue": {
+      "goals_count": "2–3 goals are needed.",
+      "goal_target": "Goals must be positive whole numbers.",
+      "campaigns_count": "4–8 campaign ideas are needed.",
+      "campaign_name": "Every campaign needs a name.",
+      "campaign_goal": "Unknown campaign goal.",
+      "campaign_dates": "Campaigns must start and end inside the month.",
+      "campaign_channels": "A campaign has an invalid channel.",
+      "campaign_budget": "Campaign budgets must be non-negative whole numbers.",
+      "budget": "The total budget must be a non-negative whole number.",
+      "budget_exceeded": "The campaign budgets exceed the total budget.",
+      "channel_share": "Channel shares add up to more than 100%."
+    }
   }
 }

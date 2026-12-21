@@ -51,7 +51,8 @@
     "calendar": "Marketing-naptár",
     "segments": "Szegmensek",
     "campaigns": "Kampányok",
-    "social": "Közösségi posztok"
+    "social": "Közösségi posztok",
+    "strategy": "Havi stratégia"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1154,7 +1155,13 @@
       "social_not_found": "A poszt nem található.",
       "social_invalid": "A szöveg üres vagy hosszabb a megengedettnél.",
       "social_no_image": "A poszthoz nincs kép.",
-      "social_not_connected": "A Meta nincs bekötve (Integrációk → Meta)."
+      "social_not_connected": "A Meta nincs bekötve (Integrációk → Meta).",
+      "strategy_not_connected": "Az AI nincs bekötve (Integrációk → Anthropic).",
+      "strategy_budget": "Ebben a hónapban elfogyott az AI-keret.",
+      "strategy_failed": "Az AI most nem tudott tervet készíteni, próbáld újra.",
+      "strategy_locked": "Csak a vázlat módosítható; a jóváhagyott vagy elvetett terv zárt.",
+      "strategy_not_found": "A terv nem található.",
+      "strategy_invalid": "A terv még nem felel meg a szabályoknak (lásd a jelzett hibákat), javítsd, mentsd, utána hagyd jóvá."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3454,5 +3461,67 @@
     "publishedAt": "Közzétéve: {at}",
     "metrics": "Elérés: {reach} · Kedvelés: {likes} · Komment: {comments} · Megosztás: {shares}",
     "lastError": "Utolsó hiba: {error}"
+  },
+  "plan": {
+    "title": "Havi stratégia",
+    "intro": "Az AI a múlt hónap eredményeiből, a kínálatból, a készletből, az árrésből, a naptárból és a korábbi tanulságokból javasol egy tervet: mérhető célokat, csatornánkénti arányokat, kampányötleteket, költségkeretet és heti ütemet. Te szerkeszted és a tulajdonos hagyja jóvá; jóváhagyás után a terv vázlat-kampányokra és tartalomötletekre bomlik. Az AI csak összesített adatot kap, vevői adatot soha, és semmi nem megy ki vagy kerül pénzbe jóváhagyás nélkül.",
+    "newTitle": "Új havi terv",
+    "newHint": "Egy terv elkészítése egy hosszabb AI-kérés (Opus), költsége az AI és költség oldalon látszik.",
+    "month": "Hónap",
+    "budget": "Marketing-keret (RON, nem kötelező)",
+    "budgetHint": "Üresen hagyva az AI javasol egyet.",
+    "offer": "Mire szeretnél rá­fókuszálni ebben a hónapban? (nem kötelező)",
+    "generate": "Terv készítése",
+    "monthlyTitle": "Automatikus havi javaslat",
+    "monthlyHint": "Bekapcsolva a hónap első napjaiban a worker vázlatot készít az adott hónapra (ha még nincs). Ez AI-költséggel jár, ezért alapból ki van kapcsolva; a vázlat jóváhagyás nélkül semmit nem hoz létre.",
+    "monthlyEnable": "Havi terv automatikus készítése",
+    "ownerOnly": "A kapcsolót a tulajdonos állítja.",
+    "empty": "Még nincs terv.",
+    "planFor": "Terv: {month}",
+    "aiWritten": "AI írta, ember hagyja jóvá",
+    "status": {
+      "draft": "Vázlat",
+      "approved": "Jóváhagyva",
+      "rejected": "Elvetve"
+    },
+    "basis": "Alap: {month} – {orders} rendelés, {revenue} RON forgalom.",
+    "goals": "Célok",
+    "channels": "Csatornák",
+    "weekly": "Heti ütemterv",
+    "week": "{n}. hét",
+    "metric": {
+      "revenue_ron": "Forgalom (RON)",
+      "orders": "Rendelések száma",
+      "new_customers": "Új vevők",
+      "repeat_percent": "Visszatérő vásárlók aránya (%)",
+      "subscribers": "Hírlevél-feliratkozók"
+    },
+    "budgetLine": "Költségkeret: {amount} RON",
+    "ideas": "Kampányötletek (szerkeszthető)",
+    "include": "Legyen kampány",
+    "campName": "Név",
+    "campStart": "Kezdet",
+    "campEnd": "Vége",
+    "campBudget": "Keret (RON)",
+    "totalBudget": "Teljes költségkeret (RON)",
+    "approve": "Jóváhagyom és kampányokra bontom",
+    "reject": "Elvetem",
+    "ownerApproves": "A jóváhagyás a tulajdonos dolga.",
+    "approveHint": "A jóváhagyás vázlat-kampányokat és tartalomötleteket hoz létre; semmi nem megy ki, és a pénzbe kerülő lépéseket külön jóvá kell hagyni.",
+    "made": "Létrejött kampányok: {count}.",
+    "openCampaigns": "Kampányok megnyitása",
+    "issue": {
+      "goals_count": "2–3 cél kell.",
+      "goal_target": "A célok legyenek pozitív egész számok.",
+      "campaigns_count": "4–8 kampányötlet kell.",
+      "campaign_name": "Minden kampánynak legyen neve.",
+      "campaign_goal": "Ismeretlen kampánycél.",
+      "campaign_dates": "A kampányoknak a hónapon belül kell kezdődniük és végződniük.",
+      "campaign_channels": "Hibás csatorna egy kampányban.",
+      "campaign_budget": "A kampányok kerete nem negatív egész szám legyen.",
+      "budget": "A teljes keret nem negatív egész szám legyen.",
+      "budget_exceeded": "A kampányok kerete meghaladja a teljes költségkeretet.",
+      "channel_share": "A csatornák aránya legfeljebb 100% lehet."
+    }
   }
 }

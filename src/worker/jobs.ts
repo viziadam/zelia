@@ -14,6 +14,7 @@ import { checkBudgetAlert } from '@/server/ai/budget';
 import { generateDailySummary, getDailySummary } from '@/server/ai/daily-summary';
 import { collectBatches } from '@/server/ai/runner';
 import { prisma } from '@/server/db';
+import { generatePlan, getMonthlyPlan, liveStrategyDeps } from '@/server/growth/strategy';
 import { collectSeoSuggestions, runSeoDaily } from '@/server/ai/seo-daily';
 import { fillTranslationDrafts } from '@/server/ai/translation-drafts';
 import { isDigestDue, sendDigest } from '@/server/growth/digest';
@@ -389,4 +390,21 @@ export async function socialJob(log: JobLog, now = new Date()): Promise<void> {
   if (!(await prismaPostStore.recentlyPublished(now)).length) return;
   const n = await refreshPostMetrics(await liveSocialDeps());
   if (n) log('social metrics', { posts: n });
+}
+
+let lastStrategyCheck = 0;
+const STRATEGY_CHECK_MS = 6 * 60 * 60_000;
+
+/**
+ * The monthly strategy proposal (S9.5), on the first days of the month and only when the owner switched it on:
+ * one draft plan for the current month if none exists yet. The plan is a draft; nothing is created until approval.
+ */
+export async function strategyJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastStrategyCheck < STRATEGY_CHECK_MS) return;
+  lastStrategyCheck = now.getTime();
+  if (now.getUTCDate() > 3 || !(await getMonthlyPlan())) return;
+  const month = now.toISOString().slice(0, 7);
+  if (await prisma.marketingPlan.count({ where: { month, status: { not: 'rejected' } } })) return;
+  const r = await generatePlan({ month, offer: '', budgetHintRon: 0 }, await liveStrategyDeps());
+  log('strategy plan', { month, status: r.status });
 }

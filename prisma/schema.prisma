@@ -1691,3 +1691,47 @@ model SocialPost {
   @@index([status, scheduledAt])
   @@index([campaignId])
 }
+
+/// The monthly marketing strategy (S9.5): the AI's proposal for a month, the owner's edits and approval.
+model MarketingPlan {
+  id          String    @id @default(cuid())
+  /// `2027-03`
+  month       String
+  /// draft | approved | rejected
+  status      String    @default("draft")
+  /// What the model was given: aggregated shop figures only, never personal data.
+  inputs      Json      @default("{}")
+  plan        Json      @default("{}")
+  /// Problems found in the plan (codes); an invalid plan cannot be approved.
+  issues      Json      @default("[]")
+  aiGenerated Boolean   @default(true)
+  aiJobId     String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  drafts ContentDraft[]
+
+  @@index([month, status])
+}
+
+/// A planned piece of content (S9.5 creates the ideas, S9.6 the drafts): which channel, what, and when.
+model ContentDraft {
+  id          String         @id @default(cuid())
+  planId      String?
+  plan        MarketingPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  campaignId  String?
+  channel     String
+  title       String
+  brief       String         @default("")
+  plannedOn   DateTime?      @db.Date
+  /// idea | draft | approved | scheduled | published
+  status      String         @default("idea")
+  aiGenerated Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status, plannedOn])
+  @@index([planId])
+}

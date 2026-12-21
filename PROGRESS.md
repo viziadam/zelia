@@ -51,6 +51,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Marketing e-mail: meglévő vevői kivétel (S9.2):** a szegmensek alapból csak a megerősített (double opt-in) feliratkozókat számolják. A „meglévő vevői kivétel” (Legea 506/2004, 12. cikk (2)) kapcsolója a Szegmensek oldalon alapból ki van kapcsolva, 24 hónapos vásárlási ablakkal; bekapcsolás előtt jogász erősítse meg a feltételeket (hasonló termékek, leiratkozás minden levélben). → TODO(owner-decision)
 - **Brevo marketing e-mail (S9.3):** a Brevo-fiók és API-kulcs (Integrációk → Brevo), a küldő domain hitelesítése a Brevóban (SPF/DKIM/DMARC), a csomag napi küldési kerete (alap 300, az Integrációknál állítható), valamint az eladó adatai (név, cím, CUI a Beállításokban) – ezek kerülnek minden kampánylevél láblécébe; a Brevo adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba (jogász). → TODO(owner-decision)
 - **Meta (Facebook-oldal + Instagram) bekötése (S9.4):** Meta-fejlesztői app, a Facebook-oldal és egy Instagram professzionális fiók (az oldalhoz kötve) kell; hosszú élettartamú oldal-token az Integrációk → Meta kártyán, ügyféladat-hozzáféréshez Standard Access. Az Instagram napi közzétételi limitje fölött a poszt vár. A posztképen még nincs logó (`TODO(owner-decision)`), a hashtag-szám és a hang a márkahang-beállításból jön; a Meta adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba ([JOGÁSZ TÖLTI KI]).
+- **Havi stratégia automatikus készítése (S9.5):** alapból ki van kapcsolva (AI-költséggel jár, havi 1 Opus-kérés, 1 USD alatt); a tulajdonos a Havi stratégia oldalon kapcsolhatja be. A terv jóváhagyása csak vázlat-kampányokat és tartalomötleteket hoz létre; kiküldeni vagy pénzt költeni továbbra is külön jóváhagyás után lehet.
 
 ## Napló
 
@@ -618,3 +619,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 35 új unit (domain 15, Meta-adapter 6, szolgáltatás 14), 1 e2e (draft → szerkesztés → jóváhagyás → ütemezve, Meta-teszt) – zöld; teljes kapu: 1752 unit, drift nincs
 - Megnézhető: docs/progress/S9.4/
 - Nyitott: TODO(owner-decision) Meta-app, oldal, Instagram-fiók és token; Meta mint adatfeldolgozó az adatkezelési tájékoztatóban → Döntésre vár
+
+## S9.5 – Stratégia-generátor (2026-12-21)
+## S9.5 – Stratégia-generátor (2026-12-21)
+- Kész: havi `MarketingPlan` (Opus 5.5, az útvonal az AI-beállításoknál átállítható): bemenet csak összesített adat (előző hónap eredménye csatornánként és kampányonként, kínálat, készlet, árrés, naptár, tanulságok), kimenet 2–3 mérhető cél, csatornaarányok, 4–8 kampányötlet, költségkeret, heti ütem; szerkeszthető vázlat, tulajdonosi jóváhagyás → vázlat-kampányok (`planId`, UTM) + tartalomötletek (`ContentDraft`, S9.6 alapja); opcionális automatikus havi javaslat (alapból kikapcsolva)
+- Tesztek: 14 domain + 7 szolgáltatás unit (mock AI-val a terv → kampányok → ötletek lánc), 1 e2e – zöld; teljes kapu: 1773 unit, drift nincs
+- Megnézhető: docs/progress/S9.5/
+- Nyitott: a havi automatikus javaslat bekapcsolása és az AI-keret (20 USD) a tulajdonos dolga → Döntésre vár

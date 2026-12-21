@@ -27,6 +27,7 @@ import {
   Undo2,
   Users,
   Share2,
+  Compass,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -59,4 +60,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   'scan-search': ScanSearch,
   calendar: CalendarDays,
   share: Share2,
+  compass: Compass,
 };
