@@ -60,7 +60,7 @@ test('owner sets up Számlázz.hu; an operator issues the invoice, downloads the
     await ownerPage.reload();
     await ownerPage.waitForLoadState('networkidle');
     expect(await ownerPage.content()).not.toContain(mock.apiKey);
-    await expect(ownerPage.getByLabel('API-kulcs')).toHaveValue('');
+    await expect(ownerPage.getByLabel('API-kulcs', { exact: true })).toHaveValue('');
     await expect(ownerPage.getByPlaceholder('Mentett kulcs van')).toBeVisible();
     await clickUntil(
       ownerPage

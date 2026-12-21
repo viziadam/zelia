@@ -1,6 +1,10 @@
 'use server';
 
 import { validateTaxLimits } from '@/domain/dashboard';
+import { LOCALES } from '@/i18n/routing';
+import { SEO_PAGE_TYPES, validateSeoTemplates } from '@/domain/seo-templates';
+import { parseIndexingForm } from '@/domain/indexing';
+import { parsePresenceForm } from '@/domain/structured-data';
 import { validateReturnsForm } from '@/domain/withdrawal';
 import {
   validateCabinForm,
@@ -23,7 +27,10 @@ import {
   saveEmail,
   saveAnpcImage,
   saveMisc,
+  saveIndexing,
+  savePresence,
   saveReturns,
+  saveSeoTemplates,
   savePaymentOption,
   savePricing,
   saveShippingMethod,
@@ -223,5 +230,43 @@ export async function saveReturnsAction(fd: FormData): Promise<SettingsState> {
   }
   await saveReturns(admin.id, v.data);
   revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+/** SEO title/description templates per language and page type (S5.1); field names are `ro.product.title`. */
+export async function saveSeoTemplatesAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const input: Record<string, Record<string, Record<string, string>>> = {};
+  for (const l of LOCALES) {
+    for (const type of SEO_PAGE_TYPES) {
+      for (const field of ['title', 'description'] as const) {
+        const v = fd.get(`${l}.${type}.${field}`);
+        ((input[l] ??= {})[type] ??= {})[field] = typeof v === 'string' ? v : '';
+      }
+    }
+  }
+  const v = validateSeoTemplates(input);
+  if (!v.ok) return { ok: false, errors: v.errors };
+  await saveSeoTemplates(admin.id, v.data);
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+/** Logo URL and social profile links for the Organization structured data (S5.2). */
+export async function savePresenceAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const v = parsePresenceForm(read(fd, ['logoUrl', 'socialLinks'] as const));
+  if (!v.ok) return { ok: false, errors: v.errors };
+  await savePresence(admin.id, v.data);
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+/** Archived-product answer (301/410) and the IndexNow key (S5.3). */
+export async function saveIndexingAction(fd: FormData): Promise<SettingsState> {
+  const admin = await requireAdmin(area);
+  const v = parseIndexingForm(read(fd, ['removedProducts', 'indexNowKey'] as const));
+  if (!v.ok) return { ok: false, errors: v.errors };
+  await saveIndexing(admin.id, v.data);
   return { ok: true };
 }

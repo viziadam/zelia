@@ -6,11 +6,11 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'className'
   FieldProps & { inputClassName?: string };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, className, inputClassName, ...rest },
+  { label, error, hint, hideLabel, className, inputClassName, ...rest },
   ref,
 ) {
   return (
-    <Field label={label} error={error} hint={hint} className={className}>
+    <Field label={label} error={error} hint={hint} hideLabel={hideLabel} className={className}>
       {({ id, describedBy, invalid }) => (
         <input
           ref={ref}

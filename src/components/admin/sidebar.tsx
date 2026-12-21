@@ -19,10 +19,14 @@ export function SidebarNav({
 }) {
   const t = useAdminT();
   const pathname = usePathname();
-  const isActive = (href: string) =>
+  const matches = (href: string) =>
     href === '/admin'
       ? pathname === '/admin'
       : pathname === href || pathname.startsWith(`${href}/`);
+  const allHrefs = groups.flatMap((g) => g.items.map((i) => i.href));
+  // Nested pages (/admin/growth/ai under /admin/growth): only the most specific menu item is highlighted.
+  const isActive = (href: string) =>
+    matches(href) && !allHrefs.some((h) => h.length > href.length && matches(h));
   return (
     <nav aria-label={t('nav.main')} className="flex flex-col gap-4 px-3 py-4">
       {groups.map((g, i) => (

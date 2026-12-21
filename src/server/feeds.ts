@@ -195,6 +195,8 @@ export async function loadFeedProducts(
       groupId: p.variantGroupId,
       weightKg: p.weightKg,
       shippingBani: ship?.priceBani ?? null,
+      aiTitle: t.nameAi,
+      aiDescription: t.descriptionAi && !!(t.descriptionLong || t.descriptionShort),
       deliveryDays: ship
         ? { min: ship.handlingDays + ship.minDays, max: ship.handlingDays + ship.maxDays }
         : null,

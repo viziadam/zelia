@@ -1038,3 +1038,1633 @@ SCREENSHOT_TARGETS['S4.5'] = [
     },
   },
 ];
+
+SCREENSHOT_TARGETS['S5.1'] = [
+  { path: '/admin/settings/seo', name: 'admin-seo-templates', auth: 'admin' },
+  { path: '/', name: 'home-ro' },
+];
+
+SCREENSHOT_TARGETS['S5.2'] = [
+  { path: '/admin/settings/store', name: 'admin-store-presence', auth: 'admin' },
+];
+
+SCREENSHOT_TARGETS['S5.3'] = [
+  { path: '/admin/seo/404', name: 'admin-seo-404', auth: 'admin' },
+  { path: '/admin/settings/seo', name: 'admin-settings-seo-indexing', auth: 'admin' },
+];
+
+const S54_TEXT =
+  'Geantă de umăr: alegerea potrivită pentru oraș și călătorii scurte.\n\nGențile de umăr din colecția noastră sunt ușoare, încăpătoare și se potrivesc cu ținute de zi cu zi.';
+const withCategoryContent = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  const travel = (await db.query<{ id: string }>(`SELECT id FROM "Category" WHERE key = 'travel'`))
+    .rows[0]!.id;
+  await db.query(`UPDATE "Category" SET "relatedCategoryIds" = $1 WHERE key = 'shoulder-bags'`, [
+    on ? [travel] : [],
+  ]);
+  await db.query(
+    `UPDATE "CategoryTranslation" SET "categoryBottomText" = $1, "popularSearches" = $2
+      WHERE locale = 'ro' AND "categoryId" = (SELECT id FROM "Category" WHERE key = 'shoulder-bags')`,
+    [on ? S54_TEXT : null, on ? ['geantă de umăr piele', 'geantă crossbody'] : []],
+  );
+};
+
+SCREENSHOT_TARGETS['S5.4'] = [
+  {
+    path: '/genti/genti-de-umar',
+    name: 'category-content-ro',
+    before: withCategoryContent(true),
+    after: withCategoryContent(false),
+    steps: async (page) => {
+      await page.locator('details summary').last().click();
+    },
+  },
+  {
+    path: '/p/geanta-de-umar-lina-piele-ecologica-negru-lina-neg',
+    name: 'product-more-in-category-ro',
+    before: withCategoryContent(true),
+    after: withCategoryContent(false),
+  },
+];
+
+const S55_GUIDE_ID = 'shot-guide';
+const S55_AIRLINE_ID = 'shot-airline';
+const withGuides = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Guide" WHERE id = $1`, [S55_GUIDE_ID]);
+  await db.query(`DELETE FROM "AirlineCabinSize" WHERE id = $1`, [S55_AIRLINE_ID]);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'guides.airlinePages'`);
+  if (!on) return;
+  await db.query(
+    `INSERT INTO "Guide" (id, published, "publishedAt", author, "relatedProductIds", "updatedAt")
+     VALUES ($1, true, now(), 'Echipa editorială', ARRAY[(SELECT id FROM "Product" WHERE sku = 'PPB088-NEG-S')], now())`,
+    [S55_GUIDE_ID],
+  );
+  await db.query(
+    `INSERT INTO "GuideTranslation" (id, "guideId", locale, slug, title, excerpt, body)
+     VALUES ('shot-guide-ro', $1, 'ro', 'cum-alegi-un-troler-de-cabina', 'Cum alegi un troler de cabină',
+       'Dimensiuni, greutate și materiale: ce contează când zbori cu bagaj de mână.',
+       '<p>Un troler de cabină bun este ușor, rezistent și respectă dimensiunile companiei aeriene.</p><h2>Dimensiuni</h2><p>Verifică înălțimea, lățimea și adâncimea înainte de a cumpăra.</p><h2>Materiale</h2><ul><li>Polipropilenă: ușoară și rezistentă</li><li>Poliester: flexibilă</li></ul>')`,
+    [S55_GUIDE_ID],
+  );
+  await db.query(
+    `INSERT INTO "AirlineCabinSize" (id, airline, "bagType", "maxHeightCm", "maxWidthCm", "maxDepthCm", "maxWeightKg", position, enabled)
+     VALUES ($1, 'Wizz Air', 'bagaj de cabină', 55, 40, 23, 10, 998, true)`,
+    [S55_AIRLINE_ID],
+  );
+  await db.query(
+    `INSERT INTO "Setting" (key, value, encrypted, "updatedAt") VALUES ('guides.airlinePages', 'true'::jsonb, false, now())`,
+  );
+};
+
+SCREENSHOT_TARGETS['S5.5'] = [
+  {
+    path: '/ghiduri/cum-alegi-un-troler-de-cabina',
+    name: 'guide-ro',
+    before: withGuides(true),
+    after: withGuides(false),
+  },
+  {
+    path: '/ghiduri/bagaj-de-mana-wizz-air',
+    name: 'airline-ro',
+    before: withGuides(true),
+    after: withGuides(false),
+  },
+  {
+    path: '/admin/guides',
+    name: 'admin-guides',
+    auth: 'admin',
+    before: withGuides(true),
+    after: withGuides(false),
+  },
+  { path: '/admin/guides/new', name: 'admin-guide-new', auth: 'admin' },
+];
+
+// A fixture report: the screenshot checks the layout, not a live crawl (that is covered by the e2e run).
+const S56_RUN_ID = 'shot-audit-run';
+const withAuditRun = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SeoAuditRun" WHERE id = $1`, [S56_RUN_ID]);
+  if (!on) return;
+  const report = {
+    score: 82,
+    counts: { error: 2, warning: 5, info: 3 },
+    summary: [
+      { rule: 'link_broken', severity: 'error', count: 1 },
+      { rule: 'h1_missing', severity: 'error', count: 1 },
+      { rule: 'description_missing', severity: 'warning', count: 3 },
+      { rule: 'title_length', severity: 'warning', count: 2 },
+      { rule: 'description_length', severity: 'info', count: 3 },
+    ],
+    pages: [
+      {
+        path: '/genti/genti-de-umar',
+        locale: 'ro',
+        score: 65,
+        findings: [
+          { rule: 'link_broken', severity: 'error', detail: '/p/vechi' },
+          { rule: 'title_length', severity: 'warning', detail: '72' },
+        ],
+      },
+      {
+        path: '/hu/taskak',
+        locale: 'hu',
+        score: 75,
+        findings: [{ rule: 'h1_missing', severity: 'error', detail: null }],
+      },
+      {
+        path: '/pagini/contact',
+        locale: 'ro',
+        score: 90,
+        findings: [{ rule: 'description_missing', severity: 'warning', detail: null }],
+      },
+    ],
+  };
+  await db.query(
+    `INSERT INTO "SeoAuditRun" (id, "startedAt", "finishedAt", status, trigger, "pagesChecked", score, report)
+     VALUES ($1, now() + interval '1 day', now() + interval '1 day', 'DONE', 'scheduled', 60, 82, $2::jsonb)`,
+    [S56_RUN_ID, JSON.stringify(report)],
+  );
+};
+
+SCREENSHOT_TARGETS['S5.6'] = [
+  {
+    path: '/admin/seo/audit',
+    name: 'admin-seo-audit',
+    auth: 'admin',
+    before: withAuditRun(true),
+    after: withAuditRun(false),
+  },
+];
+
+// Fixture histogram counts for the speed tab (S5.7): the screenshot checks the layout, not live visits.
+const withRumFixture = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "RumBucket" WHERE id LIKE 'shot-rum-%'`);
+  if (!on) return;
+  const rows: [string, string, string, number, number][] = [
+    ['LCP', 'home', 'mobile', 3, 120],
+    ['LCP', 'home', 'mobile', 5, 40],
+    ['LCP', 'product', 'mobile', 5, 80],
+    ['LCP', 'product', 'mobile', 7, 60],
+    ['LCP', 'category', 'desktop', 2, 90],
+    ['INP', 'product', 'mobile', 2, 70],
+    ['INP', 'product', 'mobile', 3, 20],
+    ['CLS', 'home', 'mobile', 1, 130],
+    ['CLS', 'product', 'mobile', 4, 60],
+    ['TTFB', 'home', 'mobile', 2, 150],
+  ];
+  let n = 0;
+  for (const [metric, pageType, device, bucket, count] of rows) {
+    for (let d = 0; d < 14; d += 1) {
+      n += 1;
+      await db.query(
+        `INSERT INTO "RumBucket" (id, day, metric, "pageType", device, bucket, count)
+         VALUES ($1, (now() at time zone 'utc')::date - $2::int, $3, $4, $5, $6, $7)
+         ON CONFLICT DO NOTHING`,
+        [`shot-rum-${n}`, d, metric, pageType, device, bucket, Math.max(1, count - d * 2)],
+      );
+    }
+  }
+};
+
+SCREENSHOT_TARGETS['S5.7'] = [
+  {
+    path: '/admin/seo/speed',
+    name: 'admin-seo-speed',
+    auth: 'admin',
+    before: withRumFixture(true),
+    after: withRumFixture(false),
+  },
+];
+
+// A connected Google account with chosen sources (S6.1). The mock stands in for Google
+// (`GOOGLE_OAUTH_MOCK=1 pnpm screenshots S6.1`); the stored row only holds fake credentials.
+const withGoogleConnection = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  const { encryptSecret } = await import('../src/server/crypto');
+  await db.query(`DELETE FROM "IntegrationConnection" WHERE type = 'GOOGLE'`);
+  if (!on) return;
+  const sealed = encryptSecret(
+    JSON.stringify({
+      clientId: 'screenshot-client-1234567.apps.googleusercontent.com',
+      clientSecret: 'screenshot-secret',
+      refreshToken: 'mock-refresh-token',
+    }),
+  );
+  const config = {
+    selection: { gscSite: 'sc-domain:zellia.ro', ga4Property: '123456789', merchantId: '' },
+    scopes: [
+      'openid',
+      'email',
+      'https://www.googleapis.com/auth/webmasters.readonly',
+      'https://www.googleapis.com/auth/analytics.readonly',
+      'https://www.googleapis.com/auth/content',
+    ],
+    email: 'owner@example.test',
+    connectedAt: new Date().toISOString(),
+  };
+  await db.query(
+    `INSERT INTO "IntegrationConnection" (id, type, "adapterId", "encryptedCredentials", config, enabled, "updatedAt")
+     VALUES ('shot-google', 'GOOGLE', 'google', $1, $2, true, now())`,
+    [sealed, JSON.stringify(config)],
+  );
+};
+
+SCREENSHOT_TARGETS['S6.1'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-integrations-google',
+    auth: 'admin',
+    before: withGoogleConnection(true),
+    after: withGoogleConnection(false),
+  },
+];
+
+// The Google card with collected Search Console data (S6.2): a few fixture rows next to the fake connection.
+const withSearchData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await withGoogleConnection(on)();
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-gsc-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'gsc.lastRunDay'`);
+  if (!on) return;
+  for (let d = 1; d <= 30; d += 1)
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, (now() at time zone 'utc')::date - $2::int, '/genti', 'geanta de mana', 'ROU', 'MOBILE', 'ro', 3, 120, 250, 740)`,
+      [`shot-gsc-${d}`, d],
+    );
+  await db.query(
+    `UPDATE "IntegrationConnection" SET config = jsonb_set(config, '{selection,gscSite}', '"sc-domain:zellia.ro"') WHERE type = 'GOOGLE'`,
+  );
+};
+
+SCREENSHOT_TARGETS['S6.2'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-integrations-gsc',
+    auth: 'admin',
+    before: withSearchData(true),
+    after: withSearchData(false),
+  },
+];
+
+// The Google card with collected GA4 data next to Search Console data (S6.3).
+const withGa4Data = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await withSearchData(on)();
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 'shot-ga4-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'ga4.lastRunDay'`);
+  if (!on) return;
+  for (let d = 1; d <= 30; d += 1)
+    await db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", locale, value)
+       VALUES ($1, (now() at time zone 'utc')::date - $2::int, 'ga4', 'sessions', '{"channel":"organic","landing":"/"}', 'channel=organic|landing=/', 'ro', 40)`,
+      [`shot-ga4-${d}`, d],
+    );
+};
+
+SCREENSHOT_TARGETS['S6.3'] = [
+  {
+    path: '/admin/integrations',
+    name: 'admin-integrations-ga4',
+    auth: 'admin',
+    before: withGa4Data(true),
+    after: withGa4Data(false),
+  },
+];
+
+// The Speed tab with Chrome UX Report and PageSpeed fixtures next to the own measurement (S6.4).
+const withSpeedData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 'shot-speed-%'`);
+  if (!on) return;
+  const insert = async (
+    id: string,
+    source: string,
+    metric: string,
+    dims: Record<string, string>,
+    value: number,
+  ) =>
+    db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", locale, value)
+       VALUES ($1, (now() at time zone 'utc')::date - 1, $2, $3, $4::jsonb, $5, '', $6)`,
+      [
+        id,
+        source,
+        metric,
+        JSON.stringify(dims),
+        Object.entries(dims)
+          .map(([k, v]) => `${k}=${v}`)
+          .join('|'),
+        value,
+      ],
+    );
+  const crux = {
+    phone: { LCP: 2300, INP: 180, CLS: 80 },
+    desktop: { LCP: 1500, INP: 90, CLS: 20 },
+  };
+  for (const [ff, vals] of Object.entries(crux))
+    for (const [m, v] of Object.entries(vals))
+      await insert(`shot-speed-crux-${ff}-${m}`, 'crux', m, { scope: 'origin', formFactor: ff }, v);
+  const psi = [
+    ['/', 'mobile', 97, 1900, 120, 0],
+    ['/', 'desktop', 99, 800, 20, 0],
+    ['/cos', 'mobile', 96, 2000, 150, 10],
+  ] as const;
+  for (const [page, strategy, perf, lcp, tbt, cls] of psi)
+    for (const [m, v] of Object.entries({ perf, lcp, tbt, cls }))
+      await insert(
+        `shot-speed-psi-${page.length}-${strategy}-${m}`,
+        'psi',
+        m,
+        { page, strategy },
+        v,
+      );
+};
+
+SCREENSHOT_TARGETS['S6.4'] = [
+  {
+    path: '/admin/seo/speed',
+    name: 'admin-seo-speed-compare',
+    auth: 'admin',
+    before: withSpeedData(true),
+    after: withSpeedData(false),
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-speed-key', auth: 'admin' },
+];
+
+// Growth overview with fixture search data, a sale annotation and orders (S6.5).
+const withOverviewData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-ov-%'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 'shot-ov-%'`);
+  await db.query(`DELETE FROM "Promotion" WHERE id = 'shot-ov-promo'`);
+  if (!on) return;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const queries = ['geanta cabina', 'rucsac laptop', 'troler 55 cm', 'valiza mare'];
+  for (let ago = 1; ago <= 56; ago += 1)
+    for (const [i, q] of queries.entries()) {
+      const locale = i === 3 ? 'hu' : 'ro';
+      const clicks = Math.max(0, 12 - i * 3 + (ago % 5) - (ago > 28 ? 4 : 0));
+      await db.query(
+        `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+         VALUES ($1, ${today} - $2::int, $3, $4, 'rou', 'mobile', $5, $6, $7, 0, $8)`,
+        [
+          `shot-ov-${ago}-${i}`,
+          ago,
+          `/${q.split(' ')[0]}`,
+          q,
+          locale,
+          clicks,
+          clicks * 18 + 40,
+          400 + i * 350,
+        ],
+      );
+    }
+  for (let ago = 1; ago <= 56; ago += 1)
+    await db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", locale, value)
+       VALUES ($1, ${today} - $2::int, 'ga4', 'sessions', '{"channel":"organic","landing":"/"}', 'channel=organic|landing=/', 'ro', $3)`,
+      [`shot-ov-${ago}`, ago, 60 + (ago % 9)],
+    );
+  await db.query(
+    `INSERT INTO "Promotion" (id, type, value, "startsAt", enabled) VALUES ('shot-ov-promo', 'PERCENT', 1500, now() - interval '12 days', true)`,
+  );
+  await db.query(
+    `INSERT INTO "PromotionTranslation" ("promotionId", locale, name) VALUES ('shot-ov-promo', 'ro', 'Winter sale -15%')`,
+  );
+};
+
+SCREENSHOT_TARGETS['S6.5'] = [
+  {
+    path: '/admin/growth?days=28&locale=all',
+    name: 'admin-growth-overview',
+    auth: 'admin',
+    before: withOverviewData(true),
+    after: withOverviewData(false),
+  },
+];
+
+// The morning summary page with a drop in organic clicks (S6.6).
+const withDigestData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-dg-%'`);
+  if (!on) return;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  for (let ago = 1; ago <= 14; ago += 1)
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, ${today} - $2::int, '/geanta', 'geanta cabina', 'rou', 'mobile', 'ro', $3, 900, 0, 600)`,
+      [`shot-dg-${ago}`, ago, ago <= 7 ? 6 : 14],
+    );
+};
+
+SCREENSHOT_TARGETS['S6.6'] = [
+  {
+    path: '/admin/growth/digest',
+    name: 'admin-growth-digest',
+    auth: 'admin',
+    before: withDigestData(true),
+    after: withDigestData(false),
+  },
+];
+
+// The Merchant tab with a fixture snapshot of product statuses and problems (S6.7).
+const withMerchantSnapshot = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Setting" WHERE key = 'merchant.snapshot'`);
+  if (!on) return;
+  const skus = (await db.query(`SELECT sku FROM "Product" ORDER BY sku LIMIT 3`)).rows.map(
+    (r: { sku: string }) => r.sku,
+  );
+  const issue = (code: string, severity: string, attribute: string, description: string) => ({
+    code,
+    severity,
+    attribute,
+    description,
+    resolution: 'merchant_action',
+    documentation: 'https://support.google.com/merchants/answer/6098295',
+  });
+  const value = {
+    day: new Date().toISOString().slice(0, 10),
+    summary: { total: 42, approved: 37, demoted: 2, disapproved: 2, pending: 1, productErrors: 2 },
+    products: [
+      {
+        offerId: skus[0] ?? 'SKU-1',
+        locale: 'ro',
+        status: 'disapproved',
+        issues: [
+          issue('image_link_broken', 'disapproved', 'image_link', 'Invalid image [image_link]'),
+        ],
+      },
+      {
+        offerId: skus[1] ?? 'SKU-2',
+        locale: 'ro',
+        status: 'demoted',
+        issues: [issue('missing_gtin', 'demoted', 'gtin', 'Missing value [gtin]')],
+      },
+      { offerId: skus[2] ?? 'SKU-3', locale: 'ro', status: 'pending', issues: [] },
+    ],
+  };
+  await db.query(
+    `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('merchant.snapshot', $1::jsonb, now())`,
+    [JSON.stringify(value)],
+  );
+};
+
+SCREENSHOT_TARGETS['S6.7'] = [
+  {
+    path: '/admin/seo/merchant',
+    name: 'admin-seo-merchant',
+    auth: 'admin',
+    before: withMerchantSnapshot(true),
+    after: withMerchantSnapshot(false),
+  },
+];
+
+// AI jobs of this month for the cost report (S7.1).
+const withAiJobs = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "AiJob" WHERE id LIKE 'shot-ai-%'`);
+  if (!on) return;
+  const rows: [string, string, string, number, number, string][] = [
+    ['1', 'meta', 'claude-sonnet-5-5', 1_480_000, 0, 'SUCCEEDED'],
+    ['2', 'translation', 'claude-sonnet-5-5', 3_120_000, 1, 'SUCCEEDED'],
+    ['3', 'quality_check', 'claude-haiku-5-5', 64_000, 1, 'SUCCEEDED'],
+    ['4', 'seo_daily', 'claude-sonnet-5-5', 910_000, 2, 'SUCCEEDED'],
+    ['5', 'meta', 'claude-sonnet-5-5', 12_000, 2, 'FAILED'],
+  ];
+  for (const [id, kind, model, cost, ago, status] of rows)
+    await db.query(
+      `INSERT INTO "AiJob" (id, kind, model, effort, mode, status, "promptVersion", "inputHash",
+         "tokensIn", "tokensOut", "cacheReadTokens", "cacheWriteTokens", "costMicroUsd", "createdAt", "finishedAt")
+       VALUES ($1, $2, $3, 'medium', 'BATCH', $4::"AiJobStatus", 1, $1, 2400, 1800, 9000, 0, $5,
+         now() - ($6::int || ' days')::interval, now())`,
+      [`shot-ai-${id}`, kind, model, status, cost, ago],
+    );
+};
+
+SCREENSHOT_TARGETS['S7.1'] = [
+  {
+    path: '/admin/growth/ai',
+    name: 'admin-growth-ai',
+    auth: 'admin',
+    before: withAiJobs(true),
+    after: withAiJobs(false),
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-anthropic', auth: 'admin' },
+];
+
+// Brand voice with a few editor corrections (S7.2).
+const withVoiceFeedback = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "EditFeedback" WHERE id LIKE 'shot-fb-%'`);
+  if (!on) return;
+  await db.query(
+    `INSERT INTO "EditFeedback" (id, "entityRef", channel, locale, "before", "after", "createdAt")
+     VALUES ('shot-fb-1', 'shot-1', 'meta', 'ro', 'Descoperă colecția noastră unică', 'Rucsacuri pentru oraș, gata de drum', now()),
+            ('shot-fb-2', 'shot-2', 'product_copy', 'hu', 'Egyedi minőség', 'Strapabíró, vízálló anyag, 3 év garancia', now())`,
+  );
+};
+
+SCREENSHOT_TARGETS['S7.2'] = [
+  {
+    path: '/admin/growth/ai/voice',
+    name: 'admin-growth-ai-voice',
+    auth: 'admin',
+    before: withVoiceFeedback(true),
+    after: withVoiceFeedback(false),
+  },
+];
+
+// Recommendation inbox, results and the daily summary (S7.4).
+const withRecommendations = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Recommendation" WHERE id LIKE 'shot-rec-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key = 'growth.summary.hu'`);
+  if (!on) return;
+  const t = (
+    await db.query(
+      `SELECT id, "productId", "seoDescription" FROM "ProductTranslation" WHERE locale = 'ro' ORDER BY id LIMIT 1`,
+    )
+  ).rows[0];
+  const meta = (text: string) =>
+    JSON.stringify({
+      kind: 'product',
+      id: t.productId,
+      locale: 'ro',
+      field: 'seoDescription',
+      text,
+    });
+  const rows: [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    object,
+    string,
+    number | null,
+  ][] = [
+    [
+      '1',
+      'missing_meta_description',
+      'seo',
+      'low',
+      'Missing meta description: city backpack',
+      'The page has no description, so Google picks a random snippet of the page.',
+      'new',
+      JSON.parse(
+        meta(
+          'Rucsac impermeabil pentru oraș, 22 L, 0,6 kg. Compartiment pentru laptop, livrare în 2 zile.',
+        ),
+      ),
+      'More clicks from the search results page',
+      null,
+    ],
+    [
+      '2',
+      'meta_rewrite',
+      'seo',
+      'medium',
+      'Rewrite the meta title: weekend bag',
+      'The click-through rate is 1.2% at position 4.1; pages at this position usually get about 6%.',
+      'new',
+      JSON.parse(meta('Geantă de weekend din poliester, 35 L: ușoară, cu curea reglabilă.')),
+      'CTR +2 percentage points',
+      null,
+    ],
+    [
+      '3',
+      'redirect_404',
+      'seo',
+      'low',
+      'Redirect /ro/rucsac-vechi to /ro',
+      'The address was requested 42 times last week and does not exist.',
+      'new',
+      { fromPath: '/ro/rucsac-vechi', toPath: '/ro' },
+      'Fewer lost visitors',
+      null,
+    ],
+    [
+      '4',
+      'email_campaign',
+      'email',
+      'high',
+      'Winter sale e-mail to the newsletter list',
+      'Seasonal peak next week; the last campaign had a 31% open rate.',
+      'new',
+      { subject: 'Iarna vine cu reduceri' },
+      'About 40 orders',
+      null,
+    ],
+    [
+      '5',
+      'missing_meta_description',
+      'seo',
+      'low',
+      'Missing meta description: cabin suitcase',
+      'The page has no description.',
+      'applied',
+      JSON.parse(meta('Valiză de cabină 38 L, 2,6 kg, aprobată pentru zboruri low-cost.')),
+      'More clicks from the search results page',
+      5,
+    ],
+  ];
+  for (const [n, type, area, risk, title, rationale, status, proposed, impact, agoDays] of rows) {
+    await db.query(
+      `INSERT INTO "Recommendation" (id, area, type, risk, title, rationale, proposed, status, "expectedImpact", "appliedAt", "measureAt", "decidedBy", "before", "applied")
+       VALUES ($1, $2, $3, $4::"RecommendationRisk", $5, $6, $7, $8::"RecommendationStatus", $9,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE now() - ($10::int * interval '1 day') END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE now() + ((28 - $10::int) * interval '1 day') END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE 'autopilot' END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE '{"value": null}'::jsonb END,
+         CASE WHEN $10::int IS NULL THEN NULL ELSE '{"value": "applied"}'::jsonb END)`,
+      [
+        `shot-rec-${n}`,
+        area,
+        type,
+        risk,
+        title,
+        rationale,
+        JSON.stringify(proposed),
+        status,
+        impact,
+        agoDays,
+      ],
+    );
+  }
+  await db.query(
+    `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('growth.summary.hu', $1, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [
+      JSON.stringify({
+        day: new Date().toISOString().slice(0, 10),
+        text: 'A kattintások az előző 28 naphoz képest 12%-kal nőttek. A megjelenések szinte változatlanok, így a találati arány javult. A legtöbb forgalmat a hátizsák-kategória hozta. Négy javaslat vár a döntésedre, köztük egy kis kockázatú meta-leírás. Ma érdemes ezekkel kezdeni.',
+      }),
+    ],
+  );
+};
+
+SCREENSHOT_TARGETS['S7.4'] = [
+  {
+    path: '/admin/growth/recommendations',
+    name: 'admin-growth-recommendations',
+    auth: 'admin',
+    before: withRecommendations(true),
+    after: withRecommendations(false),
+  },
+  {
+    path: '/admin/growth/recommendations?view=results',
+    name: 'admin-growth-recommendations-results',
+    auth: 'admin',
+    before: withRecommendations(true),
+    after: withRecommendations(false),
+  },
+  {
+    path: '/admin/growth',
+    name: 'admin-growth-summary',
+    auth: 'admin',
+    before: withRecommendations(true),
+    after: withRecommendations(false),
+  },
+  { path: '/admin/growth/ai', name: 'admin-growth-ai-autopilot', auth: 'admin' },
+];
+
+const withTranslationDrafts = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "TranslationDraft" WHERE id LIKE 'shot-draft-%'`);
+  if (!on) return;
+  const p = (await db.query(`SELECT id FROM "Product" ORDER BY sku DESC LIMIT 2`)).rows;
+  const rows: [string, string, string, string, string | null, string | null, string, object[]][] = [
+    [
+      'shot-draft-1',
+      p[0].id,
+      'hu',
+      'Rucsac de oraș impermeabil',
+      'Városi vízálló hátizsák',
+      '<p>Rucsac <strong>impermeabil</strong> din poliester, cu compartiment pentru laptop.</p>',
+      'Vízálló városi hátizsák poliészterből, laptoptartó rekesszel.',
+      [],
+    ],
+    [
+      'shot-draft-2',
+      p[1].id,
+      'en',
+      'Valiză de cabină rigidă',
+      'Hard cabin suitcase',
+      '<p>Valiză <em>rigidă</em>, 38 L, aprobată pentru zboruri low-cost.</p>',
+      'Hard cabin case, 38 L, approved for low-cost flights.',
+      [{ code: 'ai_cliche', severity: 'warning', detail: 'game-changer' }],
+    ],
+  ];
+  for (const [id, entityId, locale, roName, name, roLong, long, issues] of rows) {
+    await db.query(
+      `INSERT INTO "TranslationDraft" (id, entity, "entityId", locale, "sourceLocale", source, name, "descriptionLong", status, issues)
+       VALUES ($1, 'product', $2, $3::"Locale", 'ro', $4::jsonb, $5, $6, 'ready', $7::jsonb)`,
+      [
+        id,
+        entityId,
+        locale,
+        JSON.stringify({ name: roName, descriptionShort: null, descriptionLong: roLong }),
+        name,
+        long,
+        JSON.stringify(issues),
+      ],
+    );
+  }
+};
+
+SCREENSHOT_TARGETS['S7.5'] = [
+  {
+    path: '/admin/translations/drafts',
+    name: 'admin-translation-drafts',
+    auth: 'admin',
+    before: withTranslationDrafts(true),
+    after: withTranslationDrafts(false),
+  },
+  {
+    path: '/admin/translations?type=products',
+    name: 'admin-translations-products',
+    auth: 'admin',
+    before: withTranslationDrafts(true),
+    after: withTranslationDrafts(false),
+  },
+];
+
+const withOpportunityData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-opp-%'`);
+  await db.query(`DELETE FROM "NotFoundLog" WHERE id LIKE 'shot-opp-%'`);
+  if (!on) return;
+  const rows: [string, string, number, number, number][] = [
+    ['/p/rucsac-aero-40-l-impermeabil-aero40-neg', 'rucsac impermeabil 40 l', 6, 1800, 340],
+    ['/geanti-laptop', 'geanta laptop 15 inch', 4, 640, 820],
+    ['/trolere', 'troler cabina low cost', 22, 950, 410],
+    ['/p/troler-polipropilena-negru-s-ppb088-neg-s', 'troler cabina low cost', 3, 260, 950],
+    ['/hu/p/rucsac-aero-40-l-impermeabil-aero40-neg', 'vízálló hátizsák', 1, 420, 700],
+  ];
+  let n = 0;
+  for (const [page, query, clicks, impressions, position] of rows) {
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, (now() at time zone 'Europe/Bucharest')::date - 3, $2, $3, 'rou', 'mobile', $4, $5, $6, 0, $7)`,
+      [
+        `shot-opp-${++n}`,
+        page,
+        query,
+        page.startsWith('/hu') ? 'hu' : 'ro',
+        clicks,
+        impressions,
+        position,
+      ],
+    );
+  }
+  await db.query(
+    `INSERT INTO "NotFoundLog" (id, path, count) VALUES ('shot-opp-nf', '/p/rucsac-aero-40-l-impermeabil', 17)`,
+  );
+};
+
+SCREENSHOT_TARGETS['S8.1'] = [
+  {
+    path: '/admin/growth/opportunities',
+    name: 'admin-growth-opportunities',
+    auth: 'admin',
+    before: withOpportunityData(true),
+    after: withOpportunityData(false),
+  },
+  {
+    path: '/admin/growth/opportunities?rule=cannibalization',
+    name: 'admin-growth-opportunities-filtered',
+    auth: 'admin',
+    before: withOpportunityData(true),
+    after: withOpportunityData(false),
+  },
+];
+
+const withSeoSuggestions = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Recommendation" WHERE id LIKE 'shot-seo-%'`);
+  if (!on) return;
+  const t = (
+    await db.query(
+      `SELECT "productId" FROM (SELECT "productId" FROM "ProductTranslation" WHERE locale = 'ro' ORDER BY id LIMIT 1) x`,
+    )
+  ).rows[0];
+  const ev = (key: string, rule: string) => JSON.stringify({ key, rule });
+  const rows: [string, string, string, string, string, string, object, string][] = [
+    [
+      'shot-seo-1',
+      'seo',
+      'meta_rewrite',
+      'medium',
+      'Meta-leírás javítása: Rucsac Aero 40 l, impermeabil',
+      '„rucsac impermeabil 40 l”: 1800 megjelenés, CTR 0,33% a 2,65% várható helyett. A javaslat 3 változatból az első, amelyik átment a minőségkapun.',
+      {
+        kind: 'product',
+        id: t.productId,
+        locale: 'ro',
+        field: 'seoDescription',
+        text: 'Rucsac impermeabil de 40 l pentru oraș și drumeții scurte: compartiment pentru laptop, buzunare practice și livrare în toată România.',
+      },
+      ev('ctr_gap:/p/rucsac-aero', 'ctr_gap'),
+    ],
+    [
+      'shot-seo-2',
+      'content',
+      'category_text',
+      'medium',
+      'Kategóriaszöveg bővítése: Trolere de cabină',
+      'Az oldal az első oldal mögött áll (átlagpozíció 8,2), 640 megjelenéssel.',
+      {
+        kind: 'category',
+        id: 'x',
+        locale: 'ro',
+        text: 'Cum alegi un troler de cabină: verifică regulile companiei aeriene, greutatea goală și tipul de rotile. Modelele din această categorie sunt gândite pentru zboruri scurte.',
+      },
+      ev('near_first_page:/trolere', 'near_first_page'),
+    ],
+    [
+      'shot-seo-3',
+      'seo',
+      'internal_link',
+      'medium',
+      'Belső link: Troler cabină → Set 3 trolere',
+      '„troler cabina low cost”-ra több saját oldal verseng.',
+      { fromUrl: '/trolere', toUrl: '/p/set-3-trolere-abs', anchor: 'set de trolere' },
+      ev('cannibalization:ro:troler', 'cannibalization'),
+    ],
+    [
+      'shot-seo-4',
+      'content',
+      'guide_idea',
+      'medium',
+      'Útmutató-ötlet: Cum alegi trolerul de cabină pentru low-cost',
+      'Az oldal az első oldal mögött áll (átlagpozíció 9,5), 260 megjelenéssel.',
+      {
+        title: 'Cum alegi trolerul de cabină pentru low-cost',
+        outline: ['Dimensiunile permise', 'Greutatea', 'Rotile și mâner', 'Cum îl împachetezi'],
+        queries: ['troler cabina low cost'],
+        locale: 'ro',
+      },
+      ev('near_first_page:/p/troler', 'near_first_page'),
+    ],
+  ];
+  for (const [id, area, type, risk, title, rationale, proposed, evidence] of rows) {
+    await db.query(
+      `INSERT INTO "Recommendation" (id, area, type, risk, title, rationale, proposed, evidence, status, source, "expectedImpact")
+       VALUES ($1, $2, $3, $4::"RecommendationRisk", $5, $6, $7::jsonb, $8::jsonb, 'new', 'ai', '~40 extra kattintás / 28 nap')`,
+      [id, area, type, risk, title, rationale, JSON.stringify(proposed), evidence],
+    );
+  }
+};
+
+SCREENSHOT_TARGETS['S8.2'] = [
+  {
+    path: '/admin/growth/recommendations',
+    name: 'admin-growth-recommendations-ai',
+    auth: 'admin',
+    before: withSeoSuggestions(true),
+    after: withSeoSuggestions(false),
+  },
+  {
+    path: '/admin/growth/opportunities?rule=ctr_gap',
+    name: 'admin-growth-opportunities-generate',
+    auth: 'admin',
+  },
+];
+
+const withMeasured = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Recommendation" WHERE id LIKE 'shot-meas-%'`);
+  if (!on) return;
+  const outcome = (result: string, clicks: number, pos: number, revert: boolean) => ({
+    result,
+    days: 28,
+    clicksChangePercent: clicks,
+    positionChange: pos,
+    ctrBefore: 200,
+    ctrAfter: Math.round(200 * (1 + clicks / 100)),
+    revertSuggested: revert,
+    path: '/p/rucsac-aero',
+    learned: result !== 'neutral',
+  });
+  const rows: [string, string, string, object][] = [
+    [
+      'shot-meas-1',
+      'Meta-leírás javítása: Rucsac Aero 40 l',
+      'improved',
+      outcome('improved', 62, 140, false),
+    ],
+    [
+      'shot-meas-2',
+      'Meta-leírás javítása: Troler cabină Nova',
+      'worsened',
+      outcome('worsened', -34, -420, true),
+    ],
+    [
+      'shot-meas-3',
+      'Kategóriaszöveg bővítése: Genți de voiaj',
+      'neutral',
+      outcome('neutral', 3, 10, false),
+    ],
+  ];
+  for (const [id, title, , o] of rows) {
+    await db.query(
+      `INSERT INTO "Recommendation" (id, area, type, risk, title, proposed, evidence, status, source, "appliedAt", "measureAt", outcome, "decidedBy")
+       VALUES ($1, 'seo', 'meta_rewrite', 'medium'::"RecommendationRisk", $2, '{}'::jsonb, '{}'::jsonb, 'measured', 'ai',
+               now() - interval '31 days', now() - interval '3 days', $3::jsonb, 'shot')`,
+      [id, title, JSON.stringify(o)],
+    );
+  }
+};
+
+SCREENSHOT_TARGETS['S8.3'] = [
+  {
+    path: '/admin/growth/recommendations?view=results',
+    name: 'admin-growth-results-measured',
+    auth: 'admin',
+    before: withMeasured(true),
+    after: withMeasured(false),
+  },
+];
+
+const withWeeklyReport = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Setting" WHERE key = 'growth.weeklyReport'`);
+  if (!on) return;
+  const report = {
+    week: '2026-12-21',
+    generatedAt: new Date().toISOString(),
+    narrative:
+      'A kattintások nőttek az előző héthez képest (+18%). A héten 4 változtatás lépett életbe, főleg meta-átírás. A korábbi változtatások közül 2 javult, 1 romlott. 5 javaslat vár a döntésedre.',
+    facts: {
+      range: { from: '2026-12-14', to: '2026-12-20' },
+      kpis: [
+        { key: 'clicks', value: 236, previous: 200, deltaPercent: 18 },
+        { key: 'impressions', value: 9120, previous: 8800, deltaPercent: 4 },
+        { key: 'ctr', value: 259, previous: 227, deltaPercent: 14 },
+        { key: 'position', value: 842, previous: 913, deltaPercent: -8 },
+      ],
+      applied: [
+        { type: 'meta_rewrite', count: 3 },
+        { type: 'category_text', count: 1 },
+      ],
+      outcomes: { improved: 2, neutral: 0, worsened: 1 },
+      pending: 5,
+      learned: 2,
+    },
+    todos: [
+      { rule: 'ctr_gap', locale: 'ro', url: '/p/rucsac-aero-40l', score: 64 },
+      { rule: 'near_first_page', locale: 'ro', url: '/trolere-de-cabina', score: 41 },
+      { rule: 'cannibalization', locale: 'ro', url: null, score: 27 },
+      { rule: 'weak_meta', locale: 'hu', url: '/hu/p/rucsac-aero-40l', score: 18 },
+      { rule: 'missing_alt', locale: null, url: null, score: 9 },
+    ],
+  };
+  await db.query(
+    `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('growth.weeklyReport', $1::jsonb, now())`,
+    [JSON.stringify(report)],
+  );
+};
+
+SCREENSHOT_TARGETS['S8.4'] = [
+  {
+    path: '/admin/growth/seo-report',
+    name: 'admin-growth-seo-report',
+    auth: 'admin',
+    before: withWeeklyReport(true),
+    after: withWeeklyReport(false),
+  },
+];
+
+SCREENSHOT_TARGETS['S9.1'] = [
+  {
+    path: '/admin/growth/calendar?month=2026-04',
+    name: 'admin-growth-calendar-month',
+    auth: 'admin',
+  },
+  {
+    path: '/admin/growth/calendar?view=week&day=2026-11-27',
+    name: 'admin-growth-calendar-week',
+    auth: 'admin',
+  },
+];
+
+const s92Db = async () => (await import('../e2e/support/admin-users')).db;
+
+SCREENSHOT_TARGETS['S9.2'] = [
+  {
+    path: '/admin/growth/segments',
+    name: 'admin-growth-segments',
+    auth: 'admin',
+    before: async () => {
+      const db = await s92Db();
+      await db.query(
+        `INSERT INTO "NewsletterSubscriber" (id, email, status, locale, "consentAt", "confirmedAt", source) VALUES
+          ('s92a', 'screenshots-s92a@example.test', 'ACTIVE', 'ro', now() - interval '3 days', now() - interval '3 days', 'footer'),
+          ('s92b', 'screenshots-s92b@example.test', 'ACTIVE', 'hu', now() - interval '2 days', now() - interval '2 days', 'footer'),
+          ('s92c', 'screenshots-s92c@example.test', 'UNSUBSCRIBED', 'ro', now() - interval '9 days', now() - interval '9 days', 'footer')
+         ON CONFLICT (email) DO NOTHING`,
+      );
+      await db.query(
+        `INSERT INTO "Segment" (id, name, definition, "createdAt", "updatedAt")
+         VALUES ('s92seg', 'Romanian subscribers', '{"source":"all","locales":["ro"]}'::jsonb, now(), now())
+         ON CONFLICT (id) DO NOTHING`,
+      );
+    },
+    after: async () => {
+      const db = await s92Db();
+      await db.query(`DELETE FROM "Segment" WHERE id = 's92seg'`);
+      await db.query(
+        `DELETE FROM "NewsletterSubscriber" WHERE email LIKE 'screenshots-s92%@example.test'`,
+      );
+    },
+  },
+  {
+    path: '/admin/growth/campaigns',
+    name: 'admin-growth-campaigns',
+    auth: 'admin',
+    before: async () => {
+      const db = await s92Db();
+      await db.query(
+        `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", channels, "utmCampaign", status, "createdAt", "updatedAt")
+         VALUES ('s92camp', 'Black Friday 2026', 'sales', '2026-11-27', '2026-11-30', ARRAY['email','social_fb'], 'black-friday-2026-2026-11', 'planned', now(), now())
+         ON CONFLICT (id) DO NOTHING`,
+      );
+    },
+    after: async () => {
+      const db = await s92Db();
+      await db.query(`DELETE FROM "Campaign" WHERE id = 's92camp'`);
+    },
+  },
+];
+
+const s93Fixture = async () => {
+  const db = await s92Db();
+  await db.query(
+    `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", channels, "utmCampaign", status, "createdAt", "updatedAt")
+     VALUES ('s93camp', 'Black Friday 2026', 'sales', '2026-11-27', '2026-11-30', ARRAY['email'], 'black-friday-2026-2026-11', 'planned', now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+  );
+  const sku = (
+    await db.query(`SELECT sku FROM "Product" WHERE status = 'ACTIVE' ORDER BY sku LIMIT 2`)
+  ).rows.map((r: { sku: string }) => r.sku);
+  await db.query(
+    `INSERT INTO "EmailSend" (id, "campaignId", locale, status, subjects, "subjectIndex", preheader, headline, intro, cta, skus, "aiGenerated", "testSentAt", "updatedAt")
+     VALUES ('s93ro', 's93camp', 'ro', 'draft', $1::jsonb, 0, 'O selecție atentă din colecția noastră.', 'Pregătit pentru Black Friday',
+             E'Am adunat câteva modele care ne plac în mod deosebit.\\n\\nAlege-l pe cel potrivit pentru următoarea ta călătorie.', 'Vezi selecția', $2::jsonb, true, now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+    [
+      JSON.stringify([
+        'Noutăți pentru drumul tău',
+        'Pregătit pentru călătorie?',
+        'Ce am ales pentru tine',
+      ]),
+      JSON.stringify(sku),
+    ],
+  );
+  await db.query(
+    `INSERT INTO "EmailSend" (id, "campaignId", locale, status, subjects, "subjectIndex", preheader, headline, intro, cta, skus, "aiGenerated", "approvedAt", "scheduledAt", recipients, "brevoListId", "brevoCampaignId", stats, "statsAt", "updatedAt")
+     VALUES ('s93hu', 's93camp', 'hu', 'sent', $1::jsonb, 0, 'Gondos válogatás.', 'Készen állsz az utazásra?', 'Összegyűjtöttünk néhány modellt.', 'Megnézem', '[]'::jsonb, true, now() - interval '3 days', now() - interval '2 days', 240, 1, 2,
+             '{"sent":240,"delivered":231,"uniqueViews":96,"uniqueClicks":23,"unsubscriptions":3,"hardBounces":4,"softBounces":5}'::jsonb, now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+    [JSON.stringify(['Újdonságok az utadra'])],
+  );
+};
+const s93Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "Campaign" WHERE id = 's93camp'`);
+};
+
+SCREENSHOT_TARGETS['S9.3'] = [
+  {
+    path: '/admin/growth/campaigns/s93camp/email?locale=ro',
+    name: 'admin-growth-email-draft',
+    auth: 'admin',
+    before: s93Fixture,
+    after: s93Cleanup,
+  },
+  {
+    path: '/admin/growth/campaigns/s93camp/email?locale=hu',
+    name: 'admin-growth-email-sent',
+    auth: 'admin',
+    before: s93Fixture,
+    after: s93Cleanup,
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-brevo', auth: 'admin' },
+];
+
+const s94Fixture = async () => {
+  const db = await s92Db();
+  await db.query(
+    `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", channels, "utmCampaign", status, "createdAt", "updatedAt")
+     VALUES ('s94camp', 'Black Friday 2026', 'sales', '2026-11-27', '2026-11-30', ARRAY['social_fb','social_ig'], 'black-friday-2026-2026-11', 'planned', now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+  );
+  const sku = (
+    await db.query(`SELECT sku FROM "Product" WHERE status = 'ACTIVE' ORDER BY sku LIMIT 1`)
+  ).rows[0].sku;
+  const rows: [string, string, string, string, string, string, string | null][] = [
+    [
+      's94a',
+      'instagram',
+      'draft',
+      'Un rucsac gândit pentru drumuri lungi: compartimente clare, bretele moi, material rezistent.\n\n#rucsac #calatorie #travel',
+      '/placeholders/bag-1.svg',
+      'now()',
+      null,
+    ],
+    [
+      's94b',
+      'facebook',
+      'scheduled',
+      'Noua colecție este aici. Descoperă modelele care te însoțesc în fiecare călătorie.',
+      '/placeholders/bag-2.svg',
+      "now() + interval '2 days'",
+      null,
+    ],
+    [
+      's94c',
+      'instagram',
+      'scheduled',
+      'Alege culoarea care ți se potrivește.\n\n#geanta #stil',
+      '/placeholders/bag-3.svg',
+      "now() - interval '5 minutes'",
+      'limit',
+    ],
+    [
+      's94d',
+      'facebook',
+      'published',
+      'Mulțumim că ne-ați fost alături în această săptămână!',
+      '/placeholders/bag-1.svg',
+      "now() - interval '3 days'",
+      null,
+    ],
+  ];
+  for (const [id, platform, status, caption, img, at, waiting] of rows)
+    await db.query(
+      `INSERT INTO "SocialPost" (id, "campaignId", platform, locale, status, sku, caption, "imageUrl", "aiGenerated", "scheduledAt", "publishedAt", "externalId", waiting, metrics, "metricsAt", "updatedAt")
+       VALUES ($1, 's94camp', $2, 'ro', $3, $4, $5, $6, true,
+               CASE WHEN $3::text = 'draft' THEN NULL ELSE ${at} END,
+               CASE WHEN $3::text = 'published' THEN ${at} ELSE NULL END,
+               CASE WHEN $3::text = 'published' THEN 'mock_1' ELSE NULL END, $7,
+               CASE WHEN $3::text = 'published' THEN '{"reach":1840,"likes":96,"comments":7,"shares":12}'::jsonb ELSE '{}'::jsonb END,
+               CASE WHEN $3::text = 'published' THEN now() ELSE NULL END, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [id, platform, status, sku, caption, img, waiting],
+    );
+};
+const s94Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "SocialPost" WHERE "campaignId" = 's94camp'`);
+  await db.query(`DELETE FROM "Campaign" WHERE id = 's94camp'`);
+};
+
+SCREENSHOT_TARGETS['S9.4'] = [
+  {
+    path: '/admin/growth/social',
+    name: 'admin-growth-social',
+    auth: 'admin',
+    before: s94Fixture,
+    after: s94Cleanup,
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-meta', auth: 'admin' },
+];
+
+const s95Fixture = async () => {
+  const db = await s92Db();
+  const camp = (
+    name: string,
+    goal: string,
+    a: string,
+    b: string,
+    ch: string[],
+    budget: number,
+  ) => ({
+    name,
+    goal,
+    startAt: a,
+    endAt: b,
+    channels: ch,
+    budgetRon: budget,
+    rationale: 'Pornește de la ce a mers bine luna trecută.',
+  });
+  const plan = {
+    goals: [
+      { metric: 'revenue_ron', target: 42000, note: 'Cu 10% peste luna trecută.' },
+      { metric: 'orders', target: 95, note: '' },
+      { metric: 'subscribers', target: 120, note: 'Din campania de primăvară.' },
+    ],
+    channels: [
+      { channel: 'email', sharePercent: 50, note: 'Publicul propriu, fără cost.' },
+      { channel: 'social_ig', sharePercent: 30, note: '' },
+      { channel: 'social_fb', sharePercent: 20, note: '' },
+    ],
+    campaigns: [
+      camp(
+        'Noutăți de primăvară',
+        'awareness',
+        '2031-05-02',
+        '2031-05-08',
+        ['email', 'social_ig'],
+        100,
+      ),
+      camp(
+        'Pregătit pentru vacanță',
+        'sales',
+        '2031-05-09',
+        '2031-05-15',
+        ['email', 'social_fb', 'social_ig'],
+        150,
+      ),
+      camp('Cei mai iubiți rucsaci', 'repeat', '2031-05-16', '2031-05-22', ['email'], 0),
+      camp('Ultimele modele în stoc', 'clearance', '2031-05-23', '2031-05-30', ['social_ig'], 80),
+    ],
+    budgetRon: 500,
+    budgetNote:
+      'Canalele proprii acoperă cea mai mare parte; bugetul rămas merge pe postări promovate.',
+    weekly: [1, 2, 3, 4].map((week) => ({ week, focus: `Accent pe campania ${week}` })),
+  };
+  const inputs = {
+    month: '2031-05',
+    previous: {
+      month: '2031-04',
+      orders: 86,
+      revenueRon: 38500,
+      averageOrderRon: 448,
+      byChannel: [],
+      campaigns: [],
+    },
+    catalogue: { activeProducts: 300, outOfStock: 12, lowStock: 8, marginPercent: 45 },
+    events: [],
+    offer: '',
+    budgetHintRon: 0,
+  };
+  await db.query(
+    `INSERT INTO "MarketingPlan" (id, month, status, inputs, plan, issues, "updatedAt")
+     VALUES ('s95plan', '2031-05', 'draft', $1::jsonb, $2::jsonb, '[]'::jsonb, now())
+     ON CONFLICT (id) DO NOTHING`,
+    [JSON.stringify(inputs), JSON.stringify(plan)],
+  );
+};
+const s95Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "MarketingPlan" WHERE id = 's95plan'`);
+};
+
+SCREENSHOT_TARGETS['S9.5'] = [
+  {
+    path: '/admin/growth/strategy',
+    name: 'admin-growth-strategy',
+    auth: 'admin',
+    before: s95Fixture,
+    after: s95Cleanup,
+  },
+];
+
+const s96Fixture = async () => {
+  const db = await s92Db();
+  const month = new Date().toISOString().slice(0, 7);
+  const rows: [string, string, string, string, string, string | null, boolean][] = [
+    ['s96a', 'guide', 'draft', 'Cum alegi un bagaj de cabină', 'ro', `${month}-10`, true],
+    ['s96b', 'guide', 'draft', 'Rucsac sau geantă de umăr pentru oraș', 'ro', `${month}-14`, true],
+    ['s96c', 'guide', 'scheduled', 'Ce să pui într-un bagaj de mână', 'ro', `${month}-20`, true],
+    ['s96d', 'email', 'idea', 'Noutăți de primăvară (e-mail)', 'ro', `${month}-12`, false],
+    [
+      's96e',
+      'social_ig',
+      'idea',
+      'Pregătit pentru vacanță (Instagram)',
+      'ro',
+      `${month}-17`,
+      false,
+    ],
+  ];
+  const body = JSON.stringify({
+    title: 'Cum alegi un bagaj de cabină',
+    excerpt: 'Un ghid scurt despre ce merită verificat înainte de zbor.',
+    body: '<p>Alegerea potrivită începe de la compania aeriană.</p><h2>Ce merită verificat</h2><ul><li>Dimensiunile permise</li><li>Greutatea</li></ul>',
+    seoTitle: '',
+    seoDescription: '',
+  });
+  for (const [id, channel, status, title, locale, day, ai] of rows)
+    await db.query(
+      `INSERT INTO "ContentDraft" (id, channel, status, title, locale, "plannedOn", "aiGenerated", body, "updatedAt")
+       VALUES ($1, $2, $3, $4, $5::"Locale", $6::date, $7, $8::jsonb, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [id, channel, status, title, locale, day, ai, channel === 'guide' ? body : '{}'],
+    );
+};
+const s96Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "ContentDraft" WHERE id LIKE 's96%'`);
+};
+
+SCREENSHOT_TARGETS['S9.6'] = [
+  {
+    path: '/admin/growth/content',
+    name: 'admin-growth-content',
+    auth: 'admin',
+    before: s96Fixture,
+    after: s96Cleanup,
+  },
+  {
+    path: '/admin/growth/content?view=calendar',
+    name: 'admin-growth-content-calendar',
+    auth: 'admin',
+    before: s96Fixture,
+    after: s96Cleanup,
+  },
+  {
+    path: '/admin/growth/content/s96a',
+    name: 'admin-growth-content-editor',
+    auth: 'admin',
+    before: s96Fixture,
+    after: s96Cleanup,
+  },
+];
+
+const S97_URL = 'https://zellia.ro/ro/genti-de-calatorie/trolere-de-cabina';
+const s97Fixture = async () => {
+  const db = await s92Db();
+  const search = {
+    kind: 'google_search',
+    campaignName: 'Primăvara 2031 – Search RO',
+    dailyBudgetBani: 5000,
+    negatives: ['gratis', 'gratuit', 'second hand', 'folosit', 'diy', 'tutorial', 'reparatie'],
+    groups: [
+      {
+        name: 'Trolere de cabină',
+        keywords: [
+          { text: 'trolere de cabină', match: 'exact', source: 'catalog' },
+          { text: 'troler cabină wizz air', match: 'phrase', source: 'gsc' },
+          { text: 'bagaj de mână 40x30x20', match: 'phrase', source: 'gsc' },
+        ],
+        headlines: [
+          'Trolere de cabină',
+          'Alege modelul potrivit',
+          'Livrare în toată România',
+          'Bagaj de mână practic',
+          'Comandă online simplu',
+        ],
+        descriptions: [
+          'Modele practice pentru drumuri scurte și lungi.',
+          'Detalii clare pe pagina fiecărui produs.',
+        ],
+        finalUrl: `${S97_URL}?utm_source=google&utm_medium=cpc&utm_campaign=primavara-2031`,
+      },
+    ],
+  };
+  const draftIssues = ['dropped_too_long:2', 'text_removed:unverified_percent'];
+  const rows: [string, string, string, string, unknown, string[]][] = [
+    ['s97a', 'google_search', 'draft', search.campaignName, search, draftIssues],
+    [
+      's97b',
+      'google_pmax',
+      'approved',
+      'Primăvara 2031 – PMax RO',
+      {
+        kind: 'google_pmax',
+        campaignName: 'Primăvara 2031 – PMax RO',
+        dailyBudgetBani: 8000,
+        businessName: 'Zellia',
+        headlines: ['Genți și trolere', 'Alege modelul tău', 'Livrare în România'],
+        longHeadlines: [
+          'Genți și trolere practice pentru fiecare drum, cu livrare în toată România',
+        ],
+        descriptions: [
+          'Modele practice pentru fiecare drum.',
+          'Detalii clare pe pagina produsului.',
+        ],
+        finalUrl: `https://zellia.ro/ro?utm_source=google&utm_medium=cpc&utm_campaign=primavara-2031`,
+        searchThemes: ['troler cabină', 'rucsac oraș'],
+      },
+      [],
+    ],
+  ];
+  for (const [id, platform, status, name, structure, issues] of rows)
+    await db.query(
+      `INSERT INTO "AdProposal" (id, platform, locale, status, name, structure, issues, "approvedBy", "approvedAt", "updatedAt")
+       VALUES ($1, $2, 'ro', $3, $4, $5::jsonb, $6::jsonb, NULL, CASE WHEN $3 = 'approved' THEN now() END, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [id, platform, status, name, JSON.stringify(structure), JSON.stringify(issues)],
+    );
+};
+const s97Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "AdProposal" WHERE id LIKE 's97%'`);
+};
+
+SCREENSHOT_TARGETS['S9.7'] = [
+  {
+    path: '/admin/growth/ads',
+    name: 'admin-growth-ads',
+    auth: 'admin',
+    before: s97Fixture,
+    after: s97Cleanup,
+  },
+  {
+    path: '/admin/growth/ads/s97a',
+    name: 'admin-growth-ads-editor',
+    auth: 'admin',
+    before: s97Fixture,
+    after: s97Cleanup,
+  },
+  {
+    path: '/admin/growth/ads/s97b',
+    name: 'admin-growth-ads-approved',
+    auth: 'admin',
+    before: s97Fixture,
+    after: s97Cleanup,
+  },
+];
+
+const s98Fixture = async () => {
+  const db = await s92Db();
+  await s98Cleanup();
+  const ops: [string, string, string, string, string, unknown, string, string][] = [
+    [
+      's98a',
+      'google_ads',
+      '1001',
+      'Primăvara 2031 – Search RO',
+      'set_budget',
+      { dailyBudgetBani: 5500, fromBani: 5000 },
+      'pending',
+      'Weekend, more traffic expected',
+    ],
+    [
+      's98b',
+      'google_ads',
+      '1001',
+      'Primăvara 2031 – Search RO',
+      'add_negative',
+      { keyword: 'gratis' },
+      'pending',
+      '',
+    ],
+    [
+      's98c',
+      'meta',
+      '2001',
+      'Primăvara 2031 – Meta RO',
+      'pause',
+      {},
+      'applied',
+      'Creative fatigue',
+    ],
+    ['s98d', 'google_ads', '1002', 'Primăvara 2031 – PMax RO', 'resume', {}, 'rejected', ''],
+  ];
+  for (const [id, platform, ext, name, kind, params, status, note] of ops)
+    await db.query(
+      `INSERT INTO "AdOperation" (id, platform, "externalCampaignId", "campaignName", kind, params, status, note, "updatedAt")
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8, now())`,
+      [id, platform, ext, name, kind, JSON.stringify(params), status, note],
+    );
+  await db.query(
+    `INSERT INTO "Setting" (key, value, encrypted, "updatedAt") VALUES ('growth.ads.capBani', '300000'::jsonb, false, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+  );
+  const campaigns: [string, string, number][] = [
+    ['google_ads', '1001', 0],
+    ['google_ads', '1002', 1],
+    ['meta', '2001', 2],
+  ];
+  const metrics: [string, number][] = [
+    ['cost_bani', 3000],
+    ['clicks', 40],
+    ['impressions', 1200],
+    ['conversions', 1],
+    ['conversion_value_bani', 12000],
+  ];
+  for (const [platform, campaign, i] of campaigns)
+    for (const day of [1, 2, 3, 4, 5, 6, 7])
+      for (const [metric, base] of metrics)
+        await db.query(
+          `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", value)
+           VALUES ($1, (now() at time zone 'Europe/Bucharest')::date - $2::int, 'ads', $3, $4::jsonb, $5, $6)
+           ON CONFLICT DO NOTHING`,
+          [
+            `s98-${platform}-${campaign}-${day}-${metric}`,
+            day,
+            metric,
+            JSON.stringify({ platform, campaign }),
+            `platform=${platform}|campaign=${campaign}`,
+            base + day * (i + 1) * (metric === 'cost_bani' ? 100 : 1),
+          ],
+        );
+};
+
+const s98Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "AdOperation" WHERE id LIKE 's98%'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 's98-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key IN ('growth.ads.capBani','growth.ads.stopped')`);
+};
+
+SCREENSHOT_TARGETS['S9.8'] = [
+  {
+    path: '/admin/growth/ads/control',
+    name: 'admin-growth-ads-control',
+    auth: 'admin',
+    before: s98Fixture,
+    after: s98Cleanup,
+  },
+];
+
+const s99Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "Order" WHERE email LIKE 's99-%@example.test'`);
+  await db.query(`DELETE FROM "Campaign" WHERE id LIKE 's99%'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 's99-%'`);
+  await db.query(`DELETE FROM "LearningNote" WHERE id LIKE 's99%'`);
+};
+
+const s99Fixture = async () => {
+  const db = await s92Db();
+  await s99Cleanup();
+  await db.query(
+    `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", status, channels, "utmCampaign", "budgetBani", "updatedAt")
+     VALUES ('s99c1', 'Primăvara 2031', 'sales', now(), now() + interval '10 days', 'running',
+             ARRAY['ads_google','email'], 'primavara-2031', 150000, now()),
+            ('s99c2', 'Zilele trolerelor', 'sales', now(), now() + interval '10 days', 'running',
+             ARRAY['email'], 'zilele-trolerelor', NULL, now())`,
+  );
+  const rows: [
+    string | null,
+    string | null,
+    string | null,
+    string | null,
+    string,
+    number,
+    number,
+  ][] = [
+    ['primavara-2031', 'google', 'cpc', 'paid', 'CONFIRMED', 20_000, 0],
+    ['primavara-2031', 'google', 'cpc', 'paid', 'DELIVERED', 30_000, 5000],
+    ['primavara-2031', 'google', 'cpc', 'paid', 'CANCELLED', 99_000, 0],
+    ['primavara-2031', 'brevo', 'email', 'email', 'CONFIRMED', 12_000, 0],
+    ['primavara-2031', 'facebook', 'paid_social', 'paid', 'SHIPPED', 8000, 0],
+    ['zilele-trolerelor', 'brevo', 'email', 'email', 'CONFIRMED', 26_000, 0],
+    ['necunoscut', 'google', 'cpc', 'paid', 'CONFIRMED', 4000, 0],
+    [null, null, null, 'direct', 'CONFIRMED', 7000, 0],
+  ];
+  let n = 0;
+  for (const [campaign, source, medium, channel, status, total, refunded] of rows) {
+    n++;
+    await db.query(
+      `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty", "shipCity",
+         "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "refundedBani", "paymentMethod", "paymentStatus",
+         "shippingMethodCode", "shippingMethodName", "termsAcceptedAt", "utmCampaign", "utmSource", "utmMedium", channel, "updatedAt")
+       VALUES ($1, $2, $3::"OrderStatus", 'ro', $4, '+40721000111', 'Test', 'Client', 'Cluj', 'Cluj-Napoca',
+         'Strada Test 1', '400114', 'HU_SUBJECT_EXEMPT', $5, $5, $6, 'COD', 'COD', 'courier', 'Curier', now(), $7, $8, $9, $10, now())`,
+      [
+        `s99o${n}`,
+        `s99-pub-${n}`,
+        status,
+        `s99-${n}@example.test`,
+        total,
+        refunded,
+        campaign,
+        source,
+        medium,
+        channel,
+      ],
+    );
+  }
+  const cost = (id: string, platform: string, campaign: string, name: string, v: number) =>
+    db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", value)
+       VALUES ($1, (now() at time zone 'Europe/Bucharest')::date, 'ads', 'cost_bani', $2::jsonb, $3, $4)`,
+      [
+        `s99-${id}`,
+        JSON.stringify({ platform, campaign, name }),
+        `platform=${platform}|campaign=${campaign}`,
+        v,
+      ],
+    );
+  await cost('g', 'google_ads', '1001', 'Primăvara 2031 – Search RO', 9000);
+  await cost('m', 'meta', '2001', 'Primăvara 2031 – Meta RO', 3000);
+  await cost('x', 'google_ads', '1999', 'Altceva', 1500);
+  const month = new Date().toISOString().slice(0, 7);
+  await db.query(
+    `INSERT INTO "LearningNote" (id, area, insight, evidence) VALUES ('s99n1', 'strategy',
+       'In this case Google ads returned 500% of their cost; give them the next test budget before the others.',
+       $1::jsonb)`,
+    [JSON.stringify({ kind: 'campaign_review', month })],
+  );
+};
+
+SCREENSHOT_TARGETS['S9.9'] = [
+  {
+    path: '/admin/growth/campaign-report',
+    name: 'admin-growth-campaign-report',
+    auth: 'admin',
+    before: s99Fixture,
+    after: s99Cleanup,
+  },
+];

@@ -10,6 +10,7 @@ Romániai, háromnyelvű (román, magyar, angol) táska- és utazási webshopot,
 | `design-tokens.json` | Tokenek; a Tailwind téma ebből készül |
 | `PLAN.md` | A szeletek állapota és a szeletenkénti rövid terv. Te vezeted |
 | `PROGRESS.md` | Fejlesztési napló és „Döntésre vár” lista. Te vezeted |
+| `docs/growth/SPEC-GROWTH.md` | A növekedési modul (SEO, mérés, AI, marketing) követelménye; az R5–R9 kiadásokra ez az irányadó, a `SPEC.md`-t egészíti ki |
 
 Munkamenet elején mindig olvasd el az `AGENTS.md`-t, a `PLAN.md`-t és a `PROGRESS.md` végét, és onnan folytasd, ahol a munka abbamaradt.
 
@@ -49,6 +50,7 @@ Egyedül dolgozol a projekten. A cél: **a lehető leghamarabb eladásra kész, 
 - Az adatbázis fordítható mezői `*Translation` táblákban vannak; ha nincs fordítás, a román jelenik meg.
 
 ## Kötelező szabályok
+- **Éles adatbázis védelme (R5–R9):** az éles bolt a `main` ágról fut; minden migráció additív legyen (új tábla/oszlop alapértékkel, nincs törlés/átnevezés/adatvesztés), és a meglévő működést nem törheti el. Az új külső modulok kulcs nélkül „nincs bekötve” állapotban indulnak. Valós külső (AI, Google, Meta, Brevo) hívás tesztben soha nem lehet, csak mock és fixture.
 - Pénz egész számként (RON → bani, HUF → forint), float soha.
 - Céges vásárlás (B2B, CUI, cégnév) nem kerülhet a pénztárba.
 - Az áfa-mód és az áfakulcs beállításból jön, és a rendelés pillanatképet ment róla.
@@ -81,7 +83,17 @@ docker compose up   # teljes stack
 - Ha egy e2e spec globális állapotot (Setting kulcsok, token) módosít, vagy `afterAll`-ban takarít, tedd `test.describe.configure({ mode: 'serial' })` alá: a `fullyParallel` miatt egy másik worker takarítása beleszólna a futó teszt állapotába (`feeds.spec.ts`).
 - Lighthouse mobil (szimulált lassú 4G): a betűfájlok és a scriptek ugyanazon a keskeny csövön osztoznak, ezért a betűk mérete közvetlenül rontja az LCP-t (S4.5: 205 → 83 kB betű = +10–15 pont). Új betűt/alcsomagot csak a `scripts/subset-fonts.sh`-n keresztül, kicsire szabva vegyél fel; a csak asztalon használt, lusta betöltésű komponenseknél (`React.lazy` + `Suspense`) a szerveren renderelt hasonmás marad látható, e2e-ben pedig a hover/kattintás a csere előtt elvész: húzd el az egeret és próbáld újra (`toPass`).
 - A `proxy.ts` matcherébe ne tegyél „prefetch kihagyása” feltételt: a next-intl nyelvi átirányítása (`/` → `/ro`) a prefetch-kérésekre is kell, különben azok sosem kapnak választ (a fejlesztői szerver nem prefetch-el, ezért csak az éles buildben derül ki: `pnpm test:smoke` a `networkidle`-t is várja).
+- E2E: a `getByLabel('X')` részszövegre is illeszkedik: ha egy új mező címkéje tartalmazza egy régi címkéjét (pl. „Google API-kulcs” és „API-kulcs”), a régi tesztben `{ exact: true }` kell. Az Integrációk oldalon minden kulcs-mező címkéje egyedi legyen (pl. „Anthropic API-kulcs”, „Google API-kulcs”), különben a régi „API-kulcs” tesztek újra ütköznek. Két spec, amely ugyanazt a globális sort/táblát (pl. a Google-kapcsolatot, `SearchQueryDaily`, `MetricDaily`) törli vagy írja, ugyanabban a soros (`serial`) fájlban legyen, különben a párhuzamos worker beleszól a másik állapotába.
+- Háttérparancsnál (`nohup … &`) a változót (pl. `S=…`) ugyanabban a parancsban, külön sorban állítsd be, és a használata előtt ellenőrizd (`test -n "$S"`): egy üres változó a fájlt a gyökérbe (`/x.log`) írja. Kétszer is megtörtént.
+- Shell-parancsban a több soros szöveget (pl. Markdown visszaidézőjelekkel) idézőjeles heredoc-kal (`<<'EOF'`) vagy az Írás eszközzel add át: egy idézőjel nélküli heredoc a visszaidézőjelek közti szöveget parancsként futtatja (egyszer a `pnpm worker` is elindult így).
 - A projekt gyökerében lévő Bash-parancsot ne szerkeszd úgy, hogy `rm -rf` jellegű szöveget tartalmazó fájlt heredoc-ból írsz; fájlt az Írás eszközzel hozz létre.
+- Prisma: soha ne futtasd a `prisma format`-ot (az egész sémát újraformázza, hatalmas diffet ad); a sémát kézzel szerkeszd, és a `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code` jelezze, hogy nincs eltérés.
+- Minőségkapu naplója: a `g.log` csak a lint és a typecheck sikere után íródik felül, ezért egy régi `g.log` félrevezet; nézd meg a `pgrep`-et és az időbélyeget, és a futás elején töröld a naplót.
+- Közös `toCsv` kerülése hirdetési szövegnél: a `-`, `+`, `=` kezdetű cellákat `'`-vel előzi meg (képletvédelem), ami elrontaná a hirdetési szöveget; ott a saját `csvText` (vessző, BOM) kell.
+- E2E fixture neve nem kezdődhet `E2E `-vel, mert egy másik spec takarítása (`E2E %`) törölné; a saját sorokra egyedi előtag (pl. `r99`) kell, és a takarítás csak azt törli.
+- Az `admin-auth` spec a belépés-korlátozás miatt zavarja a párhuzamos belépéseket: külön futtasd.
+- Fájlt az Írás eszközzel vagy `test ! -e` védelemmel hozz létre: egy meglévő fájl felülírása észrevétlen maradhat.
+- Fejlesztői mock állapot (pl. `ADS_MOCK`) legyen `globalThis`-on: a Next dev szerver az oldalakhoz és a server action-ökhöz külön példányt tölthet be a modulból.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

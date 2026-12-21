@@ -12,11 +12,13 @@ import {
   StripeForm,
 } from '@/components/admin/settings/shipping-forms';
 import { ReturnsForm } from '@/components/admin/settings/returns-form';
-import { StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
+import { IndexingForm, SeoTemplatesForm } from '@/components/admin/settings/seo-form';
+import { PresenceForm, StoreForm, TrackingForm } from '@/components/admin/settings/store-form';
 import { TaxLimitsForm } from '@/components/admin/settings/tax-limits-form';
 import { VatForm } from '@/components/admin/settings/vat-form';
 import { getTaxLimits } from '@/server/admin/dashboard';
 import { getSettingsView } from '@/server/admin/settings';
+import { getIndexNowKey } from '@/server/seo/indexnow';
 import { listBackups } from '@/server/backup';
 import { requireAdmin } from '@/server/admin-guard';
 
@@ -25,6 +27,7 @@ const TABS = [
   'vat',
   'shipping',
   'returns',
+  'seo',
   'pricing',
   'cabin',
   'email',
@@ -66,6 +69,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
       {current === 'store' ? (
         <>
           <StoreForm values={view.store} />
+          <PresenceForm values={view.presence} />
           <TrackingForm values={view.tracking} />
         </>
       ) : null}
@@ -86,6 +90,15 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab: 
           <StripeForm values={view.stripe} />
           <MiscForm values={view.misc} />
         </div>
+      ) : null}
+      {current === 'seo' ? (
+        <>
+          <SeoTemplatesForm templates={view.seo.templates} storeName={view.store.brandName} />
+          <IndexingForm
+            values={view.indexing}
+            indexNowConfigured={(await getIndexNowKey()) !== null}
+          />
+        </>
       ) : null}
       {current === 'returns' ? <ReturnsForm values={view.returns} /> : null}
       {current === 'pricing' ? (

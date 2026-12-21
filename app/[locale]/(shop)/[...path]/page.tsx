@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Breadcrumbs } from '@/components/catalog/breadcrumbs';
 import { CatalogBrowser } from '@/components/catalog/catalog-browser';
+import { CategorySeoText } from '@/components/catalog/category-seo-text';
 import { ExpandableText } from '@/components/catalog/expandable-text';
+import { LinkChips } from '@/components/catalog/link-chips';
 import { Pagination } from '@/components/catalog/pagination';
 import { ProductGrid } from '@/components/catalog/product-grid';
 import { SubcategoryChips } from '@/components/catalog/subcategory-chips';
@@ -22,9 +24,14 @@ import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { seoLinks } from '@/domain/seo';
 import { getCardLabels } from '@/server/catalog/actions';
-import { ogBase } from '@/server/seo/meta';
-import { getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
-import { getCategoryFacets, getListing } from '@/server/catalog/listing';
+import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
+import { categoryIndex, getCategoryTree, resolveCategoryPath } from '@/server/catalog/categories';
+import { resolveRelated } from '@/domain/internal-links';
+import { catalogPageSize, getCategoryFacets, getListing } from '@/server/catalog/listing';
+import { listingIndexing } from '@/domain/indexing';
+import { itemList } from '@/domain/structured-data';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getStoreInfo } from '@/server/store-settings';
 
 type Props = {
   params: Promise<{ locale: string; path: string[] }>;
@@ -47,7 +54,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const r = await resolve(localeParam, path);
   if (!r) return {};
   const { locale, category } = r;
-  const t = await getTranslations({ locale, namespace: 'catalog.meta' });
   const sp = await searchParams;
   const facets = await getCategoryFacets(locale, category.key);
   const query = parseCatalogQuery(
@@ -63,27 +69,36 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     >,
     category.translated,
   );
+  const indexing = listingIndexing({
+    page: query.page,
+    hasRefinement,
+    indexable: seo.indexable,
+  });
   const canonical =
-    seo.canonical +
-    (seo.indexable && query.page > 1 && !hasRefinement ? `?pagina=${query.page}` : '');
+    seo.canonical + (indexing.canonicalPage ? `?pagina=${indexing.canonicalPage}` : '');
+  const m = await pageMeta({
+    type: 'category',
+    locale,
+    vars: {
+      name: category.name,
+      category: r.trail.at(-2)?.name ?? '',
+      excerpt: category.description ?? '',
+    },
+    override: { title: category.seoTitle, description: category.seoDescription },
+  });
   return {
-    title: category.seoTitle ?? category.name,
-    description:
-      category.seoDescription ??
-      category.description ??
-      t('fallbackDescription', {
-        name: category.name,
-        brand: process.env.BRAND_NAME || '{{BRAND}}',
-      }),
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical, languages: seo.languages },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: category.seoTitle ?? category.name,
-      description: category.seoDescription ?? category.description ?? undefined,
+      ...(await ogBase(locale, liveLocales(category.translated))),
+      title: m.title,
+      description: m.description,
       url: canonical,
     },
+    twitter: m.twitter,
     // Filtered and re-sorted lists are for people, not for the index (the base category is canonical).
-    robots: hasRefinement || !seo.indexable ? { index: false, follow: true } : undefined,
+    robots: indexing.index ? undefined : { index: false, follow: true },
   };
 }
 
@@ -114,6 +129,23 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     ? (await getListing(category, facets, emptyQuery(), locale, labels, 4)).cards
     : [];
 
+  const related = resolveRelated(
+    category.relatedIds,
+    categoryIndex(await getCategoryTree(locale)),
+    category.id,
+  );
+  const siteUrl = (await getStoreInfo()).siteUrl;
+  const listJsonLd = {
+    '@context': 'https://schema.org',
+    ...itemList(
+      listing.cards.map((c) => ({
+        name: c.name,
+        url: `${siteUrl}${getPathname({ locale, href: c.href as never })}`,
+      })),
+      (query.page - 1) * catalogPageSize(),
+    ),
+  };
+
   return (
     <>
       <AlternateLocales
@@ -128,6 +160,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       />
       <div className="container-shop flex flex-col gap-4 pt-4 pb-6 md:pt-6">
         <Breadcrumbs trail={trail} locale={locale} />
+        {listing.cards.length ? <JsonLd data={listJsonLd} /> : null}
         <h1>{category.name}</h1>
         {category.description ? <ExpandableText text={category.description} /> : null}
         <SubcategoryChips category={category} parent={parent} />
@@ -171,6 +204,24 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </>
         )}
       </CatalogBrowser>
+
+      <div className="container-shop flex flex-col gap-8 pb-10">
+        <CategorySeoText text={category.bottomText} title={category.name} />
+        <LinkChips
+          id="related-categories"
+          heading={t('relatedCategories')}
+          items={related.map((c) => ({ key: c.id, href: categoryHref(c), label: c.name }))}
+        />
+        <LinkChips
+          id="popular-searches"
+          heading={t('popularSearches')}
+          items={category.popularSearches.map((q) => ({
+            key: q,
+            href: { pathname: '/search', query: { q } } as never,
+            label: q,
+          }))}
+        />
+      </div>
     </>
   );
 }

@@ -65,6 +65,8 @@ export const routing = defineRouting({
     '/review': { ro: '/recenzie', hu: '/ertekeles', en: '/review' },
     '/wishlist': { ro: '/favorite', hu: '/kivansaglista', en: '/wishlist' },
     '/pages/[slug]': { ro: '/pagini/[slug]', hu: '/oldalak/[slug]', en: '/pages/[slug]' },
+    '/guides': { ro: '/ghiduri', hu: '/utmutatok', en: '/guides' },
+    '/guides/[slug]': { ro: '/ghiduri/[slug]', hu: '/utmutatok/[slug]', en: '/guides/[slug]' },
     '/p/[slug]': '/p/[slug]',
     '/[...path]': '/[...path]',
   },

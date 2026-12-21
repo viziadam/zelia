@@ -136,6 +136,16 @@ enum IntegrationType {
   INVOICING
   NEWSLETTER
   PAYMENT
+  /// Google account of the owner: Search Console, Analytics, Merchant (S6.1).
+  GOOGLE
+  /// Anthropic API key for the AI layer (S7.1).
+  ANTHROPIC
+  /// Brevo marketing e-mail: API key (S9.3).
+  BREVO
+  /// Meta: Facebook page and Instagram account, page access token (S9.4).
+  META
+  /// Ad accounts: Google Ads developer token and customer id, Meta ads token and ad account (S9.8).
+  ADS
 }
 
 enum RunStatus {
@@ -252,6 +262,9 @@ model ProductTranslation {
   seoTitle         String?
   seoDescription   String?
   gpsrWarnings     String?
+  /// The name / the description of this language was written by AI (marked in the Google feed).
+  nameAi           Boolean @default(false)
+  descriptionAi    Boolean @default(false)
 
   @@unique([productId, locale])
   @@unique([locale, slug])
@@ -369,6 +382,8 @@ model Category {
   enabled  Boolean    @default(true)
   /// Where it maps on the supplier site (helps product assignment only).
   sourcePath String?
+  /// Admin-chosen categories linked from this one ("Related categories"); stale ids are skipped at render time.
+  relatedCategoryIds String[] @default([])
 
   translations CategoryTranslation[]
   products     ProductCategory[]
@@ -389,6 +404,10 @@ model CategoryTranslation {
   description String?
   seoTitle    String?
   seoDescription String?
+  /// Collapsible SEO text below the product list (the intro above it is `description`).
+  categoryBottomText String?
+  /// Search terms linked from the category page, one chip each.
+  popularSearches String[] @default([])
 
   @@unique([categoryId, locale])
   @@index([locale, slug])
@@ -543,6 +562,12 @@ model Order {
   customer  Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   locale    Locale      @default(ro)
   currency  String      @default("RON")
+  /// First-touch attribution of the visit that led to the order (S6.3); null when it was direct and untagged.
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  /// organic | paid | email | social | direct | referral
+  channel     String?
 
   email     String
   phone     String
@@ -914,6 +939,42 @@ model PageTranslation {
   @@unique([locale, slug])
 }
 
+/// Blog-style guide (SPEC-GROWTH S5.5). Shown per language only when that language has a translation.
+model Guide {
+  id          String   @id @default(cuid())
+  published   Boolean  @default(false)
+  publishedAt DateTime?
+  author      String?
+  coverImageUrl String?
+  /// Product ids and category ids linked from the guide; stale ids are skipped at render time.
+  relatedProductIds  String[] @default([])
+  relatedCategoryIds String[] @default([])
+  /// Written with AI help (reported in the growth dashboard, SPEC-GROWTH 3).
+  aiGenerated Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  translations GuideTranslation[]
+
+  @@index([published, publishedAt])
+}
+
+model GuideTranslation {
+  id             String  @id @default(cuid())
+  guideId        String
+  guide          Guide   @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  locale         Locale
+  slug           String
+  title          String
+  excerpt        String?
+  /// Page-HTML subset, sanitised on render (same rules as static pages).
+  body           String
+  seoTitle       String?
+  seoDescription String?
+
+  @@unique([guideId, locale])
+  @@unique([locale, slug])
+}
+
 model EmailTemplate {
   id        String   @id @default(cuid())
   key       String   @unique
@@ -1085,6 +1146,8 @@ model AirlineCabinSize {
   maxWeightKg Float?
   position    Int     @default(0)
   enabled     Boolean @default(true)
+  /// Shown as "last updated" on the airline's cabin-baggage page.
+  updatedAt   DateTime @default(now()) @updatedAt
 }
 
 model Redirect {
@@ -1210,4 +1273,538 @@ model TopbarMessageTranslation {
   text      String
 
   @@id([messageId, locale])
+}
+
+/// Missing storefront pages that someone asked for (S5.3): the 404 list in the admin offers a one-click 301.
+model NotFoundLog {
+  id          String   @id @default(cuid())
+  path        String   @unique
+  count       Int      @default(1)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  referrer    String?
+
+  @@index([lastSeenAt])
+}
+
+/// One run of the SEO audit crawler (S5.6). The report holds the per-page findings; old runs are pruned.
+model SeoAuditRun {
+  id           String    @id @default(cuid())
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  /// RUNNING | DONE | FAILED
+  status       String    @default("RUNNING")
+  /// manual | scheduled
+  trigger      String    @default("manual")
+  pagesChecked Int       @default(0)
+  score        Int?
+  report       Json?
+  error        String?
+
+  @@index([startedAt])
+}
+
+/// Real-user performance measurement (S5.7): anonymous histogram buckets per day, metric, page type and device.
+/// No identifiers, no IPs: only counts.
+model RumBucket {
+  id       String   @id @default(cuid())
+  day      DateTime @db.Date
+  metric   String
+  pageType String
+  device   String
+  bucket   Int
+  count    Int      @default(0)
+
+  @@unique([day, metric, pageType, device, bucket])
+  @@index([day])
+}
+
+/// Search Console performance per day, page, query, country and device (S6.2). The top rows by clicks only
+/// (the API does not return the long tail). CTR is stored × 10000 and the position × 100 as integers.
+model SearchQueryDaily {
+  id          String   @id @default(cuid())
+  date        DateTime @db.Date
+  page        String
+  query       String
+  country     String
+  device      String
+  /// ro | hu | en, derived from the URL prefix.
+  locale      String
+  clicks      Int
+  impressions Int
+  ctr         Int
+  position    Int
+
+  @@unique([date, page, query, country, device])
+  @@index([date])
+  @@index([page, date])
+  @@index([query, date])
+}
+
+/// Daily numbers from the collectors (S6.3+): one row per source, metric, dimensions and day. Replaced per day
+/// on every run, so fetching a day again never duplicates. Money is stored in bani.
+model MetricDaily {
+  id      String   @id @default(cuid())
+  date    DateTime @db.Date
+  /// ga4 | rum | crux | psi | merchant | brevo | meta | ads | orders
+  source  String
+  metric  String
+  dims    Json     @default("{}")
+  /// The dimensions as a canonical string, part of the unique key.
+  dimsKey String   @default("")
+  locale  String?
+  value   BigInt
+
+  @@unique([source, metric, dimsKey, date])
+  @@index([date])
+  @@index([source, date])
+}
+
+enum AiJobStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum AiJobMode {
+  SYNC
+  BATCH
+}
+
+/// One AI request and what it cost (S7.1). In a batch the `id` is the request's `custom_id`. Money is micro-USD.
+model AiJob {
+  id               String      @id @default(cuid())
+  /// The task, e.g. `meta` or `quality_check` (src/domain/growth/ai-cost.ts).
+  kind             String
+  model            String
+  effort           String
+  mode             AiJobMode
+  batchId          String?
+  status           AiJobStatus @default(PENDING)
+  promptVersion    Int         @default(1)
+  /// Hash of the full prompt: the same input is never paid twice.
+  inputHash        String
+  tokensIn         Int         @default(0)
+  tokensOut        Int         @default(0)
+  cacheReadTokens  Int         @default(0)
+  cacheWriteTokens Int         @default(0)
+  costMicroUsd     Int         @default(0)
+  /// Worst-case cost held back while a request is pending, so a burst cannot overshoot the budget.
+  reservedMicroUsd Int         @default(0)
+  /// The validated structured output; carries no personal data (the AI never receives any).
+  output           Json?
+  error            String?
+  createdAt        DateTime    @default(now())
+  finishedAt       DateTime?
+
+  @@index([createdAt])
+  @@index([kind, inputHash])
+  @@index([batchId])
+}
+
+/// The brand voice of one language for the AI prompts (S7.2). No row means the built-in defaults.
+model BrandVoice {
+  id            String   @id @default(cuid())
+  /// `ro`, `hu` or `en`.
+  locale        String   @unique
+  tone          String   @default("")
+  addressForm   String   @default("")
+  doList        Json     @default("[]")
+  dontList      Json     @default("[]")
+  bannedPhrases Json     @default("[]")
+  aiCliches     Json     @default("[]")
+  /// Approved sample texts per channel.
+  examples      Json     @default("{}")
+  updatedAt     DateTime @updatedAt
+}
+
+/// A manual correction of an AI text: the prompts learn from the newest ones (S7.2).
+model EditFeedback {
+  id        String   @id @default(cuid())
+  /// The content draft or entity the correction belongs to (`ContentDraft` arrives in R9).
+  entityRef String?
+  channel   String
+  locale    String
+  before    String
+  after     String
+  createdAt DateTime @default(now())
+
+  @@index([channel, locale, createdAt])
+}
+
+enum RecommendationStatus {
+  new
+  approved
+  applied
+  measured
+  rejected
+  reverted
+  expired
+}
+
+enum RecommendationRisk {
+  low
+  medium
+  high
+}
+
+/// One suggested change in the growth inbox (S7.4): a rule or the AI proposes, a human (or the autopilot, for
+/// low-risk types only) decides. `before` is saved when it is applied so the change can be undone.
+model Recommendation {
+  id             String               @id @default(cuid())
+  /// seo | content | translation | email | social | ads | cro | tech (src/domain/growth/recommendations.ts)
+  area           String
+  type           String
+  status         RecommendationStatus @default(new)
+  risk           RecommendationRisk   @default(low)
+  title          String
+  rationale      String               @default("")
+  evidence       Json                 @default("{}")
+  proposed       Json                 @default("{}")
+  before         Json?
+  applied        Json?
+  expectedImpact String               @default("")
+  /// rule | ai
+  source         String               @default("rule")
+  aiJobId        String?
+  createdAt      DateTime             @default(now())
+  /// An admin id, or `autopilot`.
+  decidedBy      String?
+  decidedAt      DateTime?
+  appliedAt      DateTime?
+  measureAt      DateTime?
+  outcome        Json?
+  rejectReason   String?
+
+  @@index([status, createdAt])
+  @@index([area, status])
+  @@index([appliedAt])
+}
+
+/// A machine translation waiting for a human (S7.5). Nothing here is visible in the shop: approving writes the
+/// real `ProductTranslation`, marked as AI-written. `source` is the snapshot that was translated.
+model TranslationDraft {
+  id               String    @id @default(cuid())
+  /// Only `product` so far.
+  entity           String
+  entityId         String
+  locale           Locale
+  sourceLocale     Locale    @default(ro)
+  source           Json      @default("{}")
+  name             String?
+  descriptionShort String?
+  descriptionLong  String?
+  /// pending | ready | failed | approved | rejected
+  status           String    @default("pending")
+  error            String?
+  /// Deterministic findings (cedilla, banned phrases, personal data) shown to the reviewer.
+  issues           Json      @default("[]")
+  aiJobId          String?
+  createdAt        DateTime  @default(now())
+  decidedBy        String?
+  decidedAt        DateTime?
+
+  @@index([status, createdAt])
+  @@index([entity, entityId, locale])
+  @@index([aiJobId])
+}
+
+/// A short lesson drawn from a measured result (S8.3), fed into the prompts of its area. At most 20 are active
+/// per area (the oldest is retired when a new one comes in).
+model LearningNote {
+  id        String   @id @default(cuid())
+  /// seo | content | email | social | ads ...
+  area      String
+  insight   String
+  evidence  Json     @default("{}")
+  createdAt DateTime @default(now())
+  active    Boolean  @default(true)
+
+  @@index([area, active, createdAt])
+}
+
+/// One AI task of the daily SEO run (S8.2): the opportunity it answers, the facts it was given, and the AI job
+/// that will deliver the text. The result becomes a `Recommendation` only after the quality gate.
+model SuggestionJob {
+  id         String    @id @default(cuid())
+  /// The opportunity key (src/domain/growth/opportunities.ts).
+  key        String
+  /// meta | category_text | ideas
+  task       String
+  aiJobId    String?
+  /// The opportunity and the facts the prompt was built from.
+  context    Json      @default("{}")
+  /// pending | done | gate_failed | failed
+  status     String    @default("pending")
+  /// Why it ended without a recommendation (gate reasons, error code).
+  detail     Json      @default("[]")
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([key])
+}
+
+/// The shop's own marketing events (S9.1); holidays and seasons are computed, not stored.
+model CalendarEvent {
+  id        String    @id @default(cuid())
+  date      DateTime  @db.Date
+  endDate   DateTime? @db.Date
+  /// own (the only stored kind so far)
+  kind      String    @default("own")
+  key       String    @default("own")
+  /// { ro, hu, en }: the name as typed, repeated in all three languages.
+  names     Json
+  notes     String    @default("")
+  createdBy String?
+  createdAt DateTime  @default(now())
+
+  @@index([date])
+}
+
+/// A rule-based audience for marketing e-mail (S9.2). The consent filter is applied in code on every use.
+model Segment {
+  id         String            @id @default(cuid())
+  name       String
+  definition Json              @default("{}")
+  createdBy  String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  snapshots  SegmentSnapshot[]
+  campaigns  Campaign[]
+}
+
+/// The size of a segment on a day (eligible contacts only; never a list of people).
+model SegmentSnapshot {
+  id        String   @id @default(cuid())
+  segmentId String
+  segment   Segment  @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  /// Contacts that may be written to.
+  size      Int
+  /// Contacts the rules selected, before the consent filter.
+  matched   Int
+  /// Counts per refusal reason.
+  excluded  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@unique([segmentId, date])
+}
+
+/// A marketing campaign (S9.2): goal, period, channels, offer, UTM name and budget (bani).
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  goal        String
+  startAt     DateTime @db.Date
+  endAt       DateTime @db.Date
+  /// draft | planned | running | done | cancelled
+  status      String   @default("draft")
+  channels    String[]
+  couponId    String?
+  promotionId String?
+  utmCampaign String
+  budgetBani  Int?
+  segmentId   String?
+  segment     Segment? @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  /// The strategy plan that produced it (S9.5), if any.
+  planId      String?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  emailSends  EmailSend[]
+  socialPosts SocialPost[]
+  adProposals AdProposal[]
+
+  @@index([status, startAt])
+  @@index([utmCampaign])
+}
+
+/// The e-mail of a campaign in one language (S9.3): the copy, who approved it, and what Brevo holds for it.
+model EmailSend {
+  id              String    @id @default(cuid())
+  campaignId      String
+  campaign        Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  locale          Locale
+  /// draft | scheduled | sent
+  status          String    @default("draft")
+  /// The subject variants the AI proposed (up to 3); `subjectIndex` is the chosen one.
+  subjects        Json      @default("[]")
+  subjectIndex    Int       @default(0)
+  preheader       String    @default("")
+  headline        String    @default("")
+  intro           String    @default("")
+  cta             String    @default("")
+  /// SKUs of the product blocks.
+  skus            Json      @default("[]")
+  aiGenerated     Boolean   @default(false)
+  aiJobId         String?
+  /// Gate reasons the owner still has to look at.
+  issues          Json      @default("[]")
+  approvedBy      String?
+  approvedAt      DateTime?
+  testSentAt      DateTime?
+  /// How many recipients were handed to Brevo.
+  recipients      Int       @default(0)
+  scheduledAt     DateTime?
+  brevoListId     Int?
+  brevoCampaignId Int?
+  stats           Json      @default("{}")
+  statsAt         DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([campaignId, locale])
+  @@index([status, scheduledAt])
+}
+
+/// A Facebook or Instagram post (S9.4): caption, the generated image, who approved it, when it goes out.
+model SocialPost {
+  id          String    @id @default(cuid())
+  campaignId  String?
+  campaign    Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  /// facebook | instagram
+  platform    String
+  locale      Locale
+  /// draft | scheduled | published | failed
+  status      String    @default("draft")
+  sku         String?
+  caption     String    @default("")
+  /// Public path of the generated image (`/files/social/…`).
+  imageUrl    String?
+  aiGenerated Boolean   @default(false)
+  aiJobId     String?
+  issues      Json      @default("[]")
+  approvedBy  String?
+  approvedAt  DateTime?
+  scheduledAt DateTime?
+  publishedAt DateTime?
+  /// The post id on Meta.
+  externalId  String?
+  attempts    Int       @default(0)
+  lastError   String?
+  /// Why a due post has not gone out yet (`limit`: the account's publishing limit is used up).
+  waiting     String?
+  metrics     Json      @default("{}")
+  metricsAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([campaignId])
+}
+
+/// The monthly marketing strategy (S9.5): the AI's proposal for a month, the owner's edits and approval.
+model MarketingPlan {
+  id          String    @id @default(cuid())
+  /// `2027-03`
+  month       String
+  /// draft | approved | rejected
+  status      String    @default("draft")
+  /// What the model was given: aggregated shop figures only, never personal data.
+  inputs      Json      @default("{}")
+  plan        Json      @default("{}")
+  /// Problems found in the plan (codes); an invalid plan cannot be approved.
+  issues      Json      @default("[]")
+  aiGenerated Boolean   @default(true)
+  aiJobId     String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  drafts ContentDraft[]
+
+  @@index([month, status])
+}
+
+/// A planned piece of content (S9.5 creates the ideas, S9.6 the drafts): which channel, what, and when.
+model ContentDraft {
+  id          String         @id @default(cuid())
+  planId      String?
+  plan        MarketingPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  campaignId  String?
+  channel     String
+  title       String
+  brief       String         @default("")
+  plannedOn   DateTime?      @db.Date
+  /// idea | draft | approved | scheduled | published | rejected
+  status      String         @default("idea")
+  aiGenerated Boolean        @default(false)
+  aiJobId     String?
+  locale      Locale         @default(ro)
+  /// The text by channel; for a guide: title, excerpt, body, seoTitle, seoDescription.
+  body        Json           @default("{}")
+  /// Quality-gate and rule problems (codes) of the current body.
+  issues      Json           @default("[]")
+  /// Earlier bodies, newest last (kept: the last 20).
+  versions    Json           @default("[]")
+  comments    Json           @default("[]")
+  /// What the draft became or came from: `guide:<id>` once approved, `rec:<id>` for an SEO idea.
+  entityRef   String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status, plannedOn])
+  @@index([planId])
+}
+
+/// An ad campaign proposal (S9.7): Google Search / Performance Max / Meta structure, texts and keywords. The owner
+/// edits and approves it, then imports the CSV or pastes the blocks; the platforms' campaigns are created Paused.
+model AdProposal {
+  id         String    @id @default(cuid())
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  /// google_search | google_pmax | meta
+  platform   String
+  /// ro | hu | en
+  locale     String
+  /// draft | approved | rejected
+  status     String    @default("draft")
+  name       String
+  /// The structure (`AdStructure` in `src/domain/growth/ads.ts`).
+  structure  Json
+  /// Quality-check and drop notes of the generation (codes shown in the admin).
+  issues     Json      @default("[]")
+  aiGenerated Boolean  @default(true)
+  aiJobId    String?
+  approvedBy String?
+  approvedAt DateTime?
+  exportedAt DateTime?
+  createdBy  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([campaignId])
+}
+
+/// A change to a running ad campaign (S9.8). Only a proposal until the owner approves it; it then runs once.
+model AdOperation {
+  id                 String    @id @default(cuid())
+  /// google_ads | meta
+  platform           String
+  externalCampaignId String
+  campaignName       String
+  /// pause | resume | set_budget | add_keyword | add_negative
+  kind               String
+  params             Json      @default("{}")
+  /// pending | approved | applied | failed | rejected
+  status             String    @default("pending")
+  /// Why a proposal was made (free text of the person who made it).
+  note               String    @default("")
+  error              String?
+  createdBy          String?
+  approvedBy         String?
+  approvedAt         DateTime?
+  appliedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([platform, externalCampaignId, appliedAt])
 }

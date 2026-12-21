@@ -1,3 +1,4 @@
+import type { OrderAttribution } from '@/domain/growth/attribution';
 import { syncCustomerPreference } from '@/server/newsletter';
 import { resolveSalePrices } from '@/server/promotions';
 import { randomBytes } from 'node:crypto';
@@ -56,6 +57,8 @@ export async function placeOrder(args: {
   cardEnabled?: boolean;
   /** The signed-in customer, when there is one; guest orders have none. */
   customerId?: string | null;
+  /** First-touch attribution of the visit (S6.3), already cleaned and classified. */
+  attribution?: OrderAttribution;
   now?: Date;
 }): Promise<PlaceOrderResult> {
   const { token, locale, data, vatNote, now = new Date() } = args;
@@ -193,6 +196,10 @@ export async function placeOrder(args: {
           locale,
           customerId: args.customerId ?? null,
           currency: 'RON',
+          utmSource: args.attribution?.utmSource ?? null,
+          utmMedium: args.attribution?.utmMedium ?? null,
+          utmCampaign: args.attribution?.utmCampaign ?? null,
+          channel: args.attribution?.channel ?? null,
           email: data.email,
           phone: data.phone,
           shipFirstName: data.firstName,

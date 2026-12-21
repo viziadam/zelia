@@ -10,7 +10,7 @@ describe('admin permissions', () => {
       expect(canAccess('OPERATOR', a)).toBe(false);
   });
   it('lets the operator work with orders, products and marketing', () => {
-    for (const a of ['orders', 'products', 'marketing', 'dashboard'] as const)
+    for (const a of ['orders', 'products', 'marketing', 'dashboard', 'growth'] as const)
       expect(canAccess('OPERATOR', a)).toBe(true);
   });
 });

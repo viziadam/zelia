@@ -199,7 +199,10 @@
     },
     "meta": {
       "fallbackDescription": "{name} – cumpără online de la {brand}. Livrare în toată România."
-    }
+    },
+    "aboutCategory": "Despre {name}",
+    "relatedCategories": "Categorii înrudite",
+    "popularSearches": "Căutări populare"
   },
   "product": {
     "code": "Cod produs: {sku}",
@@ -285,7 +288,8 @@
       "from": "Coș de la {amount}"
     },
     "earnPoints": "Câștigi {points} puncte de fidelitate",
-    "reviewsLink": "{count, plural, one {# recenzie} other {# recenzii}}"
+    "reviewsLink": "{count, plural, one {# recenzie} other {# recenzii}}",
+    "moreInCategory": "Mai multe în această categorie"
   },
   "search": {
     "metaTitle": "Căutare: {query}",
@@ -848,6 +852,32 @@
         "no_product": "Produsul nu mai este disponibil pentru recenzii.",
         "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
       }
+    }
+  },
+  "guides": {
+    "title": "Ghiduri",
+    "home": "Acasă",
+    "intro": "Sfaturi pentru alegerea genților și pregătirea călătoriilor.",
+    "metaDescription": "Ghiduri despre genți, trolere și bagaje de cabină: sfaturi practice pentru călătorii.",
+    "empty": "Ghidurile vor apărea în curând.",
+    "by": "De {author}",
+    "published": "Publicat la {date}",
+    "relatedProducts": "Produse menționate",
+    "relatedCategories": "Categorii înrudite",
+    "airline": {
+      "listTitle": "Bagaj de mână pe companii aeriene",
+      "title": "Bagaj de mână {airline}: dimensiuni și greutate",
+      "metaDescription": "Dimensiunile și greutatea bagajului de mână la {airline}, plus trolere care se potrivesc.",
+      "intro": "Dimensiunile bagajului de mână permise la {airline}, conform datelor noastre.",
+      "bagType": "Tip bagaj",
+      "dimensions": "Dimensiuni maxime (î × l × a)",
+      "weight": "Greutate maximă",
+      "size": "{h} × {w} × {d} cm",
+      "kg": "{kg} kg",
+      "noWeight": "Nespecificată",
+      "updated": "Ultima actualizare: {date}.",
+      "verify": "Verifică întotdeauna regulile actuale pe site-ul companiei aeriene înainte de zbor.",
+      "fitting": "Trolere care se potrivesc la {airline}"
     }
   }
 }

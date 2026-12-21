@@ -58,6 +58,8 @@ export type SaleState = {
   badgeText: string | null;
   /** Set only when the winning promotion has an end and its countdown is switched on. */
   countdownEndsAt: Date | null;
+  /** When the winning promotion ends (also without a countdown); for `priceValidUntil`. */
+  endsAt: Date | null;
 };
 
 /** The displayed price: the promotion price, with the regular (or higher manual old) price struck through. */
@@ -75,6 +77,7 @@ export function saleState(a: {
       promotionId: null,
       badgeText: null,
       countdownEndsAt: null,
+      endsAt: null,
     };
   }
   const manualOld =
@@ -85,6 +88,7 @@ export function saleState(a: {
     promotionId: best.rule.id,
     badgeText: best.rule.badgeText?.trim() || null,
     countdownEndsAt: best.rule.showCountdown ? best.rule.endsAt : null,
+    endsAt: best.rule.endsAt,
   };
 }
 

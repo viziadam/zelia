@@ -170,6 +170,47 @@ async function markUnsubscribed(
   await provider.remove(subscriber.email);
 }
 
+/**
+ * An unsubscribe that happened elsewhere (the Brevo link of a marketing campaign, S9.3): the address is
+ * unsubscribed here too, and an address we did not know yet is recorded as unsubscribed so no segment ever
+ * mails it again (also not through the existing-customer exception). Idempotent.
+ */
+export async function unsubscribeAddress(
+  rawEmail: string,
+  now = new Date(),
+): Promise<'unsubscribed' | 'recorded' | 'already'> {
+  const email = normalizeEmail(rawEmail);
+  const sub = await prisma.newsletterSubscriber.findUnique({ where: { email } });
+  if (sub) {
+    if (sub.status === 'UNSUBSCRIBED') return 'already';
+    await markUnsubscribed(sub, now);
+    return 'unsubscribed';
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.newsletterSubscriber.create({
+      data: {
+        email,
+        status: 'UNSUBSCRIBED',
+        locale: 'ro',
+        consentAt: now,
+        unsubscribedAt: now,
+        source: 'brevo',
+      },
+    });
+    await tx.consentLog.create({
+      data: {
+        subject: email,
+        kind: 'NEWSLETTER',
+        granted: false,
+        text: CONSENT_TEXT.ro,
+        locale: 'ro',
+      },
+    });
+    await tx.customer.updateMany({ where: { email }, data: { newsletterOptIn: false } });
+  });
+  return 'recorded';
+}
+
 /** The link in every marketing e-mail. Idempotent. */
 export async function unsubscribeByToken(
   token: unknown,

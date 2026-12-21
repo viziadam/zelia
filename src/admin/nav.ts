@@ -49,6 +49,46 @@ export const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
+    key: 'growthGroup',
+    items: [
+      { key: 'growthOverview', href: '/admin/growth', area: 'growth', icon: 'bar-chart' },
+      {
+        key: 'recommendations',
+        href: '/admin/growth/recommendations',
+        area: 'growth',
+        icon: 'lightbulb',
+      },
+      {
+        key: 'opportunities',
+        href: '/admin/growth/opportunities',
+        area: 'growth',
+        icon: 'scan-search',
+      },
+      {
+        key: 'weeklyReport',
+        href: '/admin/growth/seo-report',
+        area: 'growth',
+        icon: 'file-text',
+      },
+      { key: 'calendar', href: '/admin/growth/calendar', area: 'growth', icon: 'calendar' },
+      { key: 'segments', href: '/admin/growth/segments', area: 'growth', icon: 'users' },
+      { key: 'strategy', href: '/admin/growth/strategy', area: 'growth', icon: 'compass' },
+      { key: 'campaigns', href: '/admin/growth/campaigns', area: 'growth', icon: 'ticket' },
+      { key: 'factory', href: '/admin/growth/content', area: 'growth', icon: 'file-text' },
+      { key: 'social', href: '/admin/growth/social', area: 'growth', icon: 'share' },
+      { key: 'ads', href: '/admin/growth/ads', area: 'growth', icon: 'megaphone' },
+      {
+        key: 'campaignReport',
+        href: '/admin/growth/campaign-report',
+        area: 'growth',
+        icon: 'bar-chart',
+      },
+      { key: 'seo', href: '/admin/seo', area: 'growth', icon: 'trending-up' },
+      { key: 'guides', href: '/admin/guides', area: 'growth', icon: 'file-text' },
+      { key: 'aiSettings', href: '/admin/growth/ai', area: 'growth', icon: 'sparkles' },
+    ],
+  },
+  {
     key: 'systemGroup',
     items: [
       { key: 'reports', href: '/admin/reports', area: 'reports', icon: 'bar-chart' },

@@ -15,6 +15,9 @@ export function parseCategoryFormData(fd: FormData): CategoryFormInput {
   form.enabled = fd.get('enabled') === 'on';
   form.showInMenu = fd.get('showInMenu') === 'on';
   form.attributeIds = fd.getAll('attributeIds').filter((v): v is string => typeof v === 'string');
+  form.relatedCategoryIds = fd
+    .getAll('relatedCategoryIds')
+    .filter((v): v is string => typeof v === 'string');
   for (const l of PRODUCT_LOCALES) {
     for (const field of Object.keys(
       form.translations[l],

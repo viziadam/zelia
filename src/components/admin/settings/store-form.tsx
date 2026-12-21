@@ -3,8 +3,12 @@
 import { useAdminT } from '@/admin/i18n-client';
 import { Input } from '@/components/ui';
 import type { SettingsView } from '@/server/admin/settings';
-import { saveStoreAction, saveTrackingAction } from '@/server/admin/settings-actions';
-import { FormStatus, SaveButton, SettingsCard, useSettingsForm } from './form-kit';
+import {
+  savePresenceAction,
+  saveStoreAction,
+  saveTrackingAction,
+} from '@/server/admin/settings-actions';
+import { FormStatus, SaveButton, SettingsCard, textarea, useSettingsForm } from './form-kit';
 
 export function StoreForm({ values }: { values: SettingsView['store'] }) {
   const t = useAdminT();
@@ -133,6 +137,48 @@ export function TrackingForm({ values }: { values: SettingsView['tracking'] }) {
         </div>
         <SaveButton pending={pending} />
       </SettingsCard>
+    </form>
+  );
+}
+
+/** Logo and social profiles for the shop's Organization data in Google (S5.2). */
+export function PresenceForm({ values }: { values: SettingsView['presence'] }) {
+  const t = useAdminT();
+  const { onSubmit, pending, message, err } = useSettingsForm(savePresenceAction);
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4"
+      aria-label={t('settings.presence.title')}
+    >
+      <FormStatus message={message} />
+      <SettingsCard title={t('settings.presence.title')} hint={t('settings.presence.hint')}>
+        <Input
+          label={t('settings.presence.logoUrl')}
+          name="logoUrl"
+          defaultValue={values.logoUrl}
+          error={err('logoUrl')}
+          hint={t('settings.presence.logoUrlHint')}
+          maxLength={300}
+        />
+        <label className="flex flex-col gap-1.5 text-body-sm font-medium">
+          {t('settings.presence.socialLinks')}
+          <textarea
+            name="socialLinks"
+            defaultValue={values.socialLinks}
+            rows={4}
+            className={textarea}
+            aria-invalid={err('socialLinks') ? true : undefined}
+          />
+          <span className="text-caption font-normal text-text-muted">
+            {t('settings.presence.socialLinksHint')}
+          </span>
+          {err('socialLinks') ? (
+            <span className="text-caption text-error">{err('socialLinks')}</span>
+          ) : null}
+        </label>
+      </SettingsCard>
+      <SaveButton pending={pending} />
     </form>
   );
 }

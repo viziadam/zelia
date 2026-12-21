@@ -241,6 +241,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   ? ` · ${t('orders.detail.registered')}`
                   : ` · ${t('orders.detail.guest')}`}
               </p>
+              {o.channel ? (
+                <p className="text-caption text-text-muted" data-testid="order-channel">
+                  {t('orders.detail.source')}: {t(`orders.channel.${o.channel}`)}
+                  {o.utmSource || o.utmMedium || o.utmCampaign
+                    ? ` (${[o.utmSource, o.utmMedium, o.utmCampaign].filter(Boolean).join(' / ')})`
+                    : ''}
+                </p>
+              ) : null}
             </section>
             <section className={card} aria-label={t('orders.detail.payment')}>
               <h2 className="text-h5">{t('orders.detail.payment')}</h2>

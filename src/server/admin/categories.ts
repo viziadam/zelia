@@ -70,6 +70,7 @@ export async function getCategoryForEdit(id: string): Promise<CategoryEditData |
   form.enabled = c.enabled;
   form.showInMenu = c.showInMenu;
   form.attributeIds = c.attributes.map((a) => a.attributeId);
+  form.relatedCategoryIds = c.relatedCategoryIds;
   for (const l of PRODUCT_LOCALES) {
     const t = c.translations.find((x) => x.locale === l);
     if (t)
@@ -79,6 +80,8 @@ export async function getCategoryForEdit(id: string): Promise<CategoryEditData |
         description: t.description ?? '',
         seoTitle: t.seoTitle ?? '',
         seoDescription: t.seoDescription ?? '',
+        categoryBottomText: t.categoryBottomText ?? '',
+        popularSearches: t.popularSearches.join('\n'),
       };
   }
   return {
@@ -165,6 +168,11 @@ export async function saveCategory(
       const clash = await slugClash(tx, d.parentId, id, d.translations);
       if (clash) throw new Fail({ code: 'slug_taken', locale: clash });
 
+      if (d.relatedCategoryIds.length) {
+        const n = await tx.category.count({ where: { id: { in: d.relatedCategoryIds } } });
+        if (n !== d.relatedCategoryIds.length || (id && d.relatedCategoryIds.includes(id)))
+          throw new Fail({ code: 'bad_reference' });
+      }
       if (d.attributeIds.length) {
         const n = await tx.attribute.count({ where: { id: { in: d.attributeIds } } });
         if (n !== d.attributeIds.length) throw new Fail({ code: 'bad_reference' });
@@ -184,6 +192,7 @@ export async function saveCategory(
         parentId: d.parentId,
         enabled: d.enabled,
         showInMenu: d.showInMenu,
+        relatedCategoryIds: d.relatedCategoryIds,
         ...(position !== undefined ? { position } : {}),
       };
       const category = existing

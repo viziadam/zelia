@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Breadcrumbs } from '@/components/catalog/breadcrumbs';
+import { LinkChips } from '@/components/catalog/link-chips';
+import { categoryHref } from '@/components/layout/category-link';
+import { getMoreInCategory } from '@/server/catalog/categories';
 import { AlternateLocales } from '@/components/layout/alternate-locales';
 import { BuyBox } from '@/components/product/buy-box';
 import { ProductGallery } from '@/components/product/gallery';
@@ -21,8 +24,9 @@ import { Link, getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/format-date';
 import { seoLinks } from '@/domain/seo';
-import { ogBase } from '@/server/seo/meta';
-import { getStoreInfo } from '@/server/store-settings';
+import { liveLocales, ogBase, pageMeta } from '@/server/seo/meta';
+import { merchantReturnPolicy, shippingDetails } from '@/domain/structured-data';
+import { getReturnsInfo, getShippingSummary, getStoreInfo } from '@/server/store-settings';
 import { loadVolumeTiers } from '@/server/volume-discount';
 import { loadProductReviews } from '@/server/reviews';
 import { ProductReviews } from '@/components/reviews/product-reviews';
@@ -49,7 +53,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await load(l, slug);
   if (!r) return {};
   const { locale, product: p } = r;
-  const t = await getTranslations({ locale, namespace: 'catalog.meta' });
   const seo = seoLinks(
     locale,
     Object.fromEntries(LOCALES.map((x) => [x, productPath(x, p.slugs[x])])) as Record<
@@ -58,21 +61,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     >,
     p.translated,
   );
+  const m = await pageMeta({
+    type: 'product',
+    locale,
+    vars: {
+      name: p.name,
+      brand: p.brand,
+      category: p.trail.at(-1)?.name ?? '',
+      price: formatMoney(p.priceBani, locale),
+      excerpt: p.descriptionShort ?? '',
+    },
+    override: { title: p.seoTitle, description: p.seoDescription },
+  });
   return {
-    title: p.seoTitle ?? p.name,
-    description:
-      p.seoDescription ??
-      p.descriptionShort ??
-      t('fallbackDescription', { name: p.name, brand: p.brand }),
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical: seo.canonical, languages: seo.languages },
     robots: seo.indexable ? undefined : { index: false, follow: true },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: p.seoTitle ?? p.name,
-      description: p.seoDescription ?? p.descriptionShort ?? undefined,
+      ...(await ogBase(locale, liveLocales(p.translated))),
+      title: m.title,
+      description: m.description,
       url: seo.canonical,
       images: p.images[0] ? [{ url: p.images[0].url, alt: p.images[0].alt }] : undefined,
     },
+    twitter: m.twitter,
   };
 }
 
@@ -93,10 +106,12 @@ export default async function ProductPage({ params }: Props) {
   const base = (await getStoreInfo()).siteUrl;
   const url = `${base}${productPath(locale, p.slug)}`;
   const related = await getRelatedCards(p.id, p.trail, locale, await getCardLabels(locale));
+  const moreLinks = await getMoreInCategory(p.trail, locale);
   const { summary: reviewSummary, reviews } = await loadProductReviews(p.id);
   const pct = p.compareAtBani ? discountPercent(p.compareAtBani, p.priceBani) : 0;
 
   const price = baniToDecimalString(p.priceBani);
+  const [shipping, returns] = await Promise.all([getShippingSummary(), getReturnsInfo(locale)]);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -133,6 +148,10 @@ export default async function ProductPage({ params }: Props) {
       price,
       availability: AVAILABILITY[p.stock],
       itemCondition: 'https://schema.org/NewCondition',
+      // A running promotion states until when its price holds (Google's sale-price signal).
+      ...(p.promotion?.endsAt ? { priceValidUntil: p.promotion.endsAt.slice(0, 10) } : {}),
+      ...(shipping ? { shippingDetails: shippingDetails(shipping, p.priceBani) } : {}),
+      hasMerchantReturnPolicy: merchantReturnPolicy(returns.costBearer),
       priceSpecification: {
         '@type': 'PriceSpecification',
         price,
@@ -368,6 +387,16 @@ export default async function ProductPage({ params }: Props) {
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {moreLinks.length ? (
+        <div className="container-shop pb-10">
+          <LinkChips
+            id="more-in-category"
+            heading={t('moreInCategory')}
+            items={moreLinks.map((c) => ({ key: c.id, href: categoryHref(c), label: c.name }))}
+          />
+        </div>
       ) : null}
 
       <RecentlyViewed currentId={p.id} />

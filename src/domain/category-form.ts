@@ -1,4 +1,5 @@
 import { slugify } from '@/lib/slug';
+import { cleanPopularSearches } from './internal-links';
 import { PRODUCT_LOCALES, type ProductLocale } from './product-form';
 
 /** Admin category form (SPEC 5.3) and the rules for moving categories in the tree. */
@@ -11,6 +12,10 @@ export type CategoryTranslationInput = {
   description: string;
   seoTitle: string;
   seoDescription: string;
+  /** Collapsible text below the list. */
+  categoryBottomText: string;
+  /** One search term per line. */
+  popularSearches: string;
 };
 
 export type CategoryFormInput = {
@@ -19,6 +24,8 @@ export type CategoryFormInput = {
   enabled: boolean;
   showInMenu: boolean;
   translations: Record<ProductLocale, CategoryTranslationInput>;
+  /** Categories linked from this one ("Related categories"). */
+  relatedCategoryIds: string[];
   /** Attribute set: the filters offered in this category (and its subcategories). */
   attributeIds: string[];
 };
@@ -31,6 +38,8 @@ export type CategoryTranslationData = {
   description: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  categoryBottomText: string | null;
+  popularSearches: string[];
 };
 
 export type CategoryData = {
@@ -44,6 +53,7 @@ export type CategoryData = {
     en: CategoryTranslationData | null;
   };
   attributeIds: string[];
+  relatedCategoryIds: string[];
 };
 
 export function emptyCategoryForm(): CategoryFormInput {
@@ -53,6 +63,8 @@ export function emptyCategoryForm(): CategoryFormInput {
     description: '',
     seoTitle: '',
     seoDescription: '',
+    categoryBottomText: '',
+    popularSearches: '',
   });
   return {
     key: '',
@@ -61,6 +73,7 @@ export function emptyCategoryForm(): CategoryFormInput {
     showInMenu: true,
     translations: { ro: t(), hu: t(), en: t() },
     attributeIds: [],
+    relatedCategoryIds: [],
   };
 }
 
@@ -88,9 +101,13 @@ export function validateCategoryForm(input: CategoryFormInput): {
     if (!slug) errors[`translations.${l}.slug`] = 'invalid';
     const description = s(x?.description);
     if (description.length > 5000) errors[`translations.${l}.description`] = 'too_long';
+    const bottom = s(x?.categoryBottomText);
+    if (bottom.length > 20000) errors[`translations.${l}.categoryBottomText`] = 'too_long';
     return {
       name,
       slug,
+      categoryBottomText: orNull(bottom),
+      popularSearches: cleanPopularSearches(x?.popularSearches),
       description: orNull(description),
       seoTitle: orNull(s(x?.seoTitle).length <= 120 ? s(x?.seoTitle) : ''),
       seoDescription: orNull(s(x?.seoDescription).length <= 320 ? s(x?.seoDescription) : ''),
@@ -108,6 +125,9 @@ export function validateCategoryForm(input: CategoryFormInput): {
       translations: { ro, hu: hu ?? null, en: en ?? null },
       attributeIds: [
         ...new Set((input.attributeIds ?? []).filter((x) => typeof x === 'string' && x)),
+      ],
+      relatedCategoryIds: [
+        ...new Set((input.relatedCategoryIds ?? []).filter((x) => typeof x === 'string' && x)),
       ],
     },
   };

@@ -76,6 +76,63 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S4.6 | Script-CSP nonce-okkal | kész |
 | S4.7 | Élesítési útmutató | kész |
 
+## R5 – Technikai SEO (AI nélkül)
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S5.1 | SEO-sablonok és meta | kész |
+| S5.2 | Strukturált adatok bővítése | kész |
+| S5.3 | Feltérképezés és indexelés | kész |
+| S5.4 | Kategória-tartalom és belső linkek | kész |
+| S5.5 | Útmutatók (blog) és légitársaság-oldalak | kész |
+| S5.6 | SEO-audit motor | kész |
+| S5.7 | Valós felhasználói mérés (RUM) | kész |
+
+## R6 – Mérés és Növekedés-irányítópult
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S6.1 | Google-kapcsolat | kész |
+| S6.2 | Search Console gyűjtő | kész |
+| S6.3 | GA4 és saját rendelés-attribúció | kész |
+| S6.4 | Sebesség-gyűjtő | kész |
+| S6.5 | Növekedés → Áttekintés | kész |
+| S6.6 | Anomáliák és napi e-mail (AI nélkül) | kész |
+| S6.7 | Merchant API | kész |
+
+## R7 – AI-mag
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S7.1 | AI-adapter és költségkontroll | kész |
+| S7.2 | Márkahang, glosszárium, prompt-regiszter | kész |
+| S7.3 | Minőségkapu | kész |
+| S7.4 | Javaslatok-inbox | kész |
+| S7.5 | Claude-fordító | kész |
+
+## R8 – SEO-optimalizáló
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S8.1 | Lehetőség-felismerő (szabályok) | kész |
+| S8.2 | AI-javaslatgenerátor (napi Batch) | kész |
+| S8.3 | Alkalmazás és mérés | kész |
+| S8.4 | Heti SEO-jelentés | kész |
+
+## R9 – Marketing-stúdió
+
+| ID | Szelet | Állapot |
+| --- | --- | --- |
+| S9.1 | Marketing-naptár | kész |
+| S9.2 | Szegmensek és kampány-objektum | kész |
+| S9.3 | E-mail kampány Brevóval | kész |
+| S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | kész |
+| S9.5 | Stratégia-generátor | kész |
+| S9.6 | Tartalomgyár | kész |
+| S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | kész |
+| S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | kész |
+| S9.9 | Kampány-riport és visszacsatolás | kész |
+
 
 ## Szeletenkénti tervek
 
@@ -444,3 +501,205 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Tényellenőrzés a kódhoz: `check:env` üzenetek, `/api/health`, seed (`SEED_FORCE`), admin fülek, Stripe-mezők (a publikálható kulcs csak `.env`).
 - `README.md` és `scripts/deploy.sh` ellentmondás-mentessége; `.env.example` kapja meg a `SEED_ADMIN_*` kulcsokat.
 - Tesztelés: docs-only szelet; `pnpm lint && pnpm typecheck && pnpm test`.
+
+### S5.1 – SEO-sablonok és meta
+Állapot: kész
+- `src/domain/seo-templates.ts` (+teszt): nyelvenkénti title/description sablonok oldaltípusonként (home, category, product, page, guide), változók (`{name} {brand} {category} {price} {store}` + `{excerpt}`), tisztító renderelő, validálás, hossz-jelzés (title 30–60, leírás 120–160), egyedi felülírás > sablon > tartalék sorrend.
+- `src/server/seo/templates.ts`: a sablonok a `Setting` `seo.templates` kulcsában (JSON, hiányában az alapértékek, amelyek a mostani működést adják); `ogBase`: `og:locale` ro_RO / hu_HU / en_GB + `og:locale:alternate`, Twitter card.
+- Oldalak (főoldal, kategória, termék, oldal) a sablonmotoron át; Beállítások → új „SEO” fül (sablonszerkesztő, élő Google-találat előnézet, hosszjelzés); `SeoSnippet` előnézet a termék-, kategória- és oldalszerkesztőben.
+- Teszt: unit a motorra; e2e: egyedi, nem üres title/description a fő oldaltípusokon mindhárom nyelven, og:locale; admin: sablon mentése látszik a boltban.
+
+### S5.2 – Strukturált adatok bővítése
+Állapot: kész
+- `src/domain/structured-data.ts` (+teszt): tiszta JSON-LD építők (BreadcrumbList, ItemList, Organization logóval és `sameAs`-szal, Offer `shippingDetails`/`hasMerchantReturnPolicy`/`priceValidUntil`, Article) és egy kötelező-mező ellenőrző, amit az e2e is használ.
+- Adatok a beállításokból: a legolcsóbb engedélyezett szállítási mód (díj, ingyenes küszöb, kézbesítési napok), 14 napos visszaküldés + költségviselő (Beállítások → Visszaküldés), akció vége (`SaleState.endsAt`, additív).
+- Új admin-kártya (Beállítások → Bolt és eladó → „Online jelenlét”): logó-URL és közösségi profilok (`sameAs`), a `Setting` táblában (nincs migráció).
+- Oldalak: termék (Offer bővítés), kategória (ItemList), főoldal (Organization), Breadcrumbs marad mindkettőn.
+- Teszt: unit az építőkre és a validálásra; e2e: minden JSON-LD blokk érvényes JSON, a típusonkénti kötelező mezők megvannak.
+
+### S5.3 – Feltérképezés és indexelés
+Állapot: kész
+- `src/domain/seo.ts` + `src/domain/indexing.ts` (+tesztek): kép-sitemap (`image:image`), kategória-listázás indexelési döntése (szűrt/rendezett = `noindex,follow` + canonical a szűretlenre; lapozott oldal önálló canonical), eltávolított termék szabálya, 404-naplózási szűrő, IndexNow-kérés építése.
+- Sitemap: termékképek, pontos `lastmod` (kategória: legfrissebb termékéből; főoldal: a legfrissebb módosításból).
+- Eltávolított (archivált) termék: a proxy 301-gyel a kategóriára (vagy 410-zel) irányít, beállítható (Beállítások → SEO-sablonok → „Indexelés”); nincs oldal-szintű változás.
+- `NotFoundLog` tábla (additív migráció), naplózás a `not-found` oldalról (proxy `x-pathname` fejléc), új admin menücsoport „Növekedés” → SEO → 404-ek listája egy kattintásos 301-gyel (új `growth` jogosultsági terület).
+- IndexNow: adapter (valós + mock), kulcsfájl a gyökérben (`/{kulcs}.txt` rewrite), ping termék/kategória/oldal mentésekor; kulcs nélkül „nincs bekötve”.
+- Teszt: unit a domain-részekre és az adapterre; e2e: szűrt URL noindex, sitemap képekkel, archivált termék 301, 404-lista → átirányítás létrehozása.
+
+- Additív migráció: `CategoryTranslation.categoryBottomText` (lenyitható alsó SEO-szöveg), `CategoryTranslation.popularSearches text[]`, `Category.relatedCategoryIds text[]`; a lista feletti bevezető a meglévő `description` mező marad (nincs duplikált mező)
+- `src/domain/internal-links.ts` (teszt előbb): kapcsolódó kategóriák feloldása (letiltott/hiányzó kihagyva), népszerű keresések tisztítása, termékoldali „Ebben a kategóriában még” linkek (testvér + kapcsolódó, max 6)
+- `category-form.ts` + admin szerkesztő: új mezők nyelvenként (alsó szöveg, népszerű keresések soronként) és kapcsolódó kategóriák kijelölése; mentés validációval
+- Kategóriaoldal: bevezető felül, alul `<details>` alsó szöveg, „Kapcsolódó kategóriák” és „Népszerű keresések” blokk; termékoldal: „Ebben a kategóriában még” blokk; üres blokk nem jelenik meg
+- Üzenetek ro/hu/en shop + hu/en admin; E2E: szövegek mindhárom nyelven, üres blokk nincs; regresszió: category, product, admin-taxonomy, i18n
+
+- Additív migráció: `Guide` + `GuideTranslation` (slug, cím, kivonat, törzs HTML, SEO, cover, szerző, kapcsolódó termékek/kategóriák, `aiGenerated`), `AirlineCabinSize.updatedAt`
+- Domain (teszt előbb): `guides.ts` (űrlap-validáció, SKU-lista), `airline-pages.ts` (légitársaság-csoportosítás, teljes adatú sorok, méretbe illő termékek a legnagyobb engedményre, slug minták nyelvenként)
+- Útvonalak: `/ghiduri`, `/ghiduri/[slug]` (hu `/utmutatok`, en `/guides`), Article + BreadcrumbList JSON-LD, hreflang csak lefordított nyelveken, sitemap és IndexNow ping; légitársaság-oldal ugyanazon az útvonalon (`bagaj-de-mana-{airline}` / `kezipoggyasz-` / `cabin-baggage-`), beállítással kapcsolható (alapból ki, amíg a tulajdonos nem ellenőrizte az adatokat)
+- Admin (Növekedés → Útmutatók): lista, szerkesztő nyelvi fülekkel (meglévő HTML-eszköztár), kapcsolódó termékek SKU-listával, kapcsolódó kategóriák, közzététel; mentés/törlés naplózva
+- Üzenetek ro/hu/en + hu/en admin; E2E: útmutató és légitársaság-oldal mindhárom nyelven, vázlat 404, a méretbe illő lista helyes
+
+- Additív migráció: `SeoAuditRun` (állapot, oldalszám, pontszám, eredmények JSON-ban; az utolsó 30 futás marad); beállítások `seo.audit.enabled` (alapból be, csak saját oldalt jár be) és `seo.audit.maxPages`
+- Domain (teszt előbb, szabályonként): `seo-audit-parse.ts` (HTML → title, description, robots, canonical, hreflang, H1-szám, alt nélküli képek, belső linkek) és `seo-audit.ts` (oldalszabályok + oldalközi: duplikáció, hreflang-kölcsönösség, törött/átirányított belső link, nem fordított indexelhető oldal; súlyosság és oldalankénti pontszám)
+- Szerver: `AuditFetcher` adapter (HTTP + mock), bejárás a saját sitemapből (forgó szakasz, max N oldal, sebességkorlát), belső link-ellenőrzés korláttal, futás mentése; admin gomb a kérés host-ján, worker éjszaka (UTC 1–4, naponta egyszer)
+- Admin: SEO → Audit fül (összpontszám, szabályonkénti összesítő, legrosszabb oldalak, Futtatás most, be/ki és oldalszám-korlát)
+- Teszt: unit minden szabályra + bejáró mock fetcherrel; e2e: a seed-adatokon a futás befejeződik és hibalistát ad; regresszió: admin-auth, a11y, indexing
+
+- `web-vitals` lusta betöltéssel (`RumReporter` kliens-sziget: az oldal betöltése és tétlen idő után importálja a könyvtárat, `sendBeacon`-nel küld) — a Lighthouse mobil ≥ 90 nem romolhat (mérés előtte/utána, a 4 kulcsoldalon)
+- Domain (teszt előbb): `rum.ts` — minta-validáció, oldaltípus az útvonalból, vödrök (élek metrikánként), p75 a vödrökből, besorolás (jó / javítandó / gyenge)
+- Additív migráció `RumBucket` (nap × metrika × oldaltípus × eszköz × vödör → darab); `/api/rum` IP-nkénti rate limit, szigorú validáció, név nélküli adat (nincs süti, azonosító, IP tárolás); 90 napos megőrzés a workerben
+- Admin: SEO → Sebesség fül (p75 oldaltípus × eszköz, 7/28 nap, minta-darabszám, jó/gyenge színezés, napi LCP-trend)
+- Teszt: unit p75/vödör/validáció; e2e: az oldal elküldi a mérést, az API érvényteleneket elutasít és korlátoz; Lighthouse mobil a 4 oldalon összevetve
+
+- Domain (teszt előbb): `src/domain/growth/google.ts` — OAuth-URL építés (offline, prompt=consent, scope-ok), token-válasz értelmezése, lejárat/megújítás, hiányzó scope-ok, property-kiválasztás validálása, kapcsolat-állapot
+- Additív migráció: `IntegrationType` új értéke `GOOGLE`; a kliens-azonosító/titok és a refresh token egy titkosított blobban (`encryptSecret`), a kiválasztott GSC-oldal / GA4 / Merchant ID a `config`-ban; env tartalék (`GOOGLE_OAUTH_CLIENT_ID/SECRET`)
+- Adapter: `src/server/connectors/google/` — `GoogleApi` interfész, valós (fetch) és mock megvalósítás (`GOOGLE_OAUTH_MOCK=1`, éles módban figyelmen kívül marad); aláírt, admin-hoz kötött, lejáró `state`
+- Admin: Integrációk → Google kártya (kliens-azonosító/titok write-only, Kapcsolás, property-választó, Kapcsolat tesztelése, Leválasztás); callback `/api/google/callback`; `docs/growth/google-setup.md`
+- Teszt: unit a domainre és a mock-adapterre; e2e mockkal: kliens mentése → kapcsolás → property választás → „Kapcsolat rendben”; titok sehol nem látszik
+
+- Domain (teszt előbb): `src/domain/growth/gsc.ts` — nyelv az URL-ből (ro alap, /hu, /en), sor-normalizálás (CTR ×10000, pozíció ×100, útvonal az URL-ből), gyűjtési ablak (16 hónapos visszatöltés oldalról-napra, 3 napos átfedés, napi korlát egy futásra), kvóta-hiba felismerése
+- Additív migráció `SearchQueryDaily` (date × page × query × country × device egyedi, indexek: date; page+date; query+date); a gyűjtő a napot törli-és-újraírja, így az ismételt futás nem duplikál
+- Adapter `src/server/connectors/gsc/`: `GscApi` interfész, valós (`searchAnalytics.query`, lapozás) és mock (determinisztikus fixture, szimulálható kvóta-hiba); gyűjtő `src/server/growth/gsc.ts` tároló-interfésszel (a logika memóriabeli tárolóval tesztelhető): napi sorkorlát, kvóta-hibánál megáll és a kurzorról folytat
+- Worker: napi gyűjtés Bukarest szerint 03:00 után (egyszer naponta, a „Google” kapcsolat és a kiválasztott GSC-oldal megléte esetén); Integrációk → Google kártyán „Gyűjtés most” és az utolsó gyűjtés állapota
+- Teszt: unit (domain, gyűjtő mock adapterrel és memóriás tárolóval: visszatöltés, átfedés, nincs duplikáció, kvóta → folytatás); e2e mockkal: gyűjtés most → a tábla feltöltődik, kétszeri futás után ugyanannyi sor
+
+- Domain (teszt előbb): `src/domain/growth/attribution.ts` — csatorna-besorolás (organic, paid, email, social, direct, referral) UTM-ből, kattintás-azonosítóból és hivatkozó domainből; UTM-értékek tisztítása; az első érintés kiolvasása az URL-ből; a böngészőtől kapott adat szigorú validálása
+- Additív migráció: `Order.utmSource/utmMedium/utmCampaign/channel` (nullable) és `MetricDaily` (date × source × metric × dimsKey egyedi, `value` BigInt); az első érintés süti nélkül, sessionStorage-ban (`AttributionCapture` a layoutban), a pénztár elküldi, a szerver újra tisztítja és besorolja, a rendelés elmenti
+- GA4: `src/domain/growth/ga4.ts` (sorok → mérőszámok, bevétel bani-ban, ablak), adapter `src/server/connectors/ga4/` (`runReport`, valós + mock + hibák), gyűjtő tároló-interfésszel (nap-csere, nincs duplikáció, 3 napos átfedés, 90 napos visszatöltés), napi worker-job, „Gyűjtés most” az Integrációk → Google kártyán
+- Teszt: unit (besorolás minden ágra, validálás, GA4 normalizálás, gyűjtő mockkal); e2e: UTM-es belépés → rendelés → a rendelés elmenti az UTM-et és a csatornát; GA4 gyűjtés mockkal
+
+- Domain (teszt előbb): `src/domain/growth/speed.ts` — CrUX-válasz értelmezése (p75: LCP, INP, CLS ×1000, FCP, TTFB; hiányzó metrika/„nincs adat” kezelése), PSI-válasz értelmezése (pontszámok 0–100, LCP/TBT ms, CLS ×1000), `MetricDaily`-sorok építése, RUM–CrUX összevetés (eltérés %, besorolás)
+- API-kulcs (CrUX + PageSpeed, ugyanaz a Google Cloud kulcs): az Integrációk → Google kártyán write-only mező (titkosítva a kapcsolat blobjában), env tartalék `GOOGLE_PSI_API_KEY`; kulcs nélkül „nincs bekötve”
+- Adapter `src/server/connectors/crux/` és `psi/` (valós + mock + hibák), gyűjtő tároló-interfésszel: CrUX naponta (origin + 3 kulcsoldal, PHONE/DESKTOP), PSI hetente (4 kulcsoldal × mobil/asztali); nap-csere a `MetricDaily`-ben (source `crux` / `psi`), worker-jobok, „Gyűjtés most” gombok
+- Admin SEO → Sebesség fül: „Összevetés” blokk (saját RUM p75 mobil vs CrUX phone, PSI lab-pontszámok a kulcsoldalakra)
+- Teszt: unit (értelmezők fixture-rel, sorépítés, összevetés, gyűjtők mockkal); e2e mockkal: kulcs mentése → gyűjtés → Sebesség fül megmutatja az összevetést
+
+- Mit: Növekedés → Áttekintés (`/admin/growth`): KPI-kártyák (organikus kattintás, megjelenés, CTR, átlagpozíció, munkamenet, konverziós arány, bevétel csatornánként, CWV p75) az előző időszakkal, nyelvi szűrő (összes/ro/hu/en), időszak (7/28/90 nap), napi kattintás-grafikon annotációkkal (akciók kezdete), top lekérdezések/oldalak, „Mai teendők”, CSV export.
+- Fájlok: `src/domain/growth/overview.ts` (+teszt: időszakok, összegzés, delta, top lista, konverzió, csatornák), `src/server/growth/overview.ts` (SQL-összesítés), `src/components/admin/growth/*`, `app/admin/(panel)/growth/page.tsx`, `app/api/admin/growth/export/route.ts`, nav (`growthOverview`), hu/en üzenetek.
+- Teszt: unit – a számok egyeznek a forrás-sorok összegével; e2e – fixture sorokból a kártyák és a CSV; a11y az új oldalra.
+- Nem része: napi AI-összefoglaló (R7), függő jóváhagyások (S7.4).
+
+- Mit: anomália-szabályok és reggeli összefoglaló e-mail (AI nélkül): szabályok a `src/domain/growth/anomalies.ts`-ben (organikus kattintás −30% 7 nap vs előző 7 min. küszöbbel, indexelt oldalak csökkenése, CWV-romlás, Merchant-hibák, feed-hiba, kampány ROAS < küszöb), magyar e-mail a `src/domain/growth/digest-email.ts`-ben.
+- Fájlok: domain + unit teszt minden szabályra; `src/server/growth/digest.ts` (bemenet-betöltés, küldés a meglévő `resolveMail`-lel, napi 07:00 után egyszer, alapból KI – a tulajdonos kapcsolja be), worker-job; admin `/admin/growth/digest`: anomáliák, e-mail előnézet (iframe srcDoc), be/ki kapcsoló, „Küldés nekem most”.
+- Adatforrás-hiány: az indexelt oldalak, Merchant-hibák és kampány-ROAS forrása később jön (S6.7, R8); a szabály addig „nincs adat”-tal csendben kimarad.
+- Teszt: unit szabályonként + e-mail; e2e: oldal, előnézet, kapcsoló, tesztküldés (mock transport).
+
+- Mit: Merchant API v1 termékállapotok és diagnosztika beolvasása (napi gyűjtés, `MetricDaily` source `merchant`, a hibás termékek listája pillanatképként), SEO → Merchant fül hibalistával termékre linkelve, Google-kártyán „Gyűjtés most”; a Google-feed AI-jelölése (`structured_title`, `structured_description`, `digital_source_type=trained_algorithmic_media`) az AI-írt mezőknél.
+- Migráció (additív): `ProductTranslation.nameAi`, `descriptionAi` Boolean alapérték false.
+- Fájlok: `src/domain/growth/merchant.ts` (+teszt: válasz értelmezése, állapot-összegzés), `src/domain/feeds.ts` (+teszt: jelölés a XML-ben), `src/server/connectors/merchant/` (valós + mock + fixture), `src/server/growth/merchant-*.ts`, worker-job, admin tab + kártya, hu/en üzenetek.
+- Teszt: fixture-alapú unit; e2e (mock): gyűjtés → Merchant fül listája, ismételt futás nem duplikál; a Digest `merchantErrors` forrása ugyanez (`productErrors`).
+- Nem része: az AI-jelölő kapcsoló a termékszerkesztőben (R7: az AI-író állítja be).
+
+- Domain `src/domain/growth/ai-cost.ts` (+ test): integer price table (micro-USD per million tokens), `costMicroUsd` from `usage` (input, output, cache read, cache write separately; batch discount), budget state (ok / warn 80% / exhausted 100%), task kinds, default routes and the model router with overrides.
+- Server `src/server/ai/`: `AiProvider` interface, real Anthropic adapter (official SDK, `messages.parse` + `zodOutputFormat`, Batch API, cache_control on the stable prefix, retries), mock provider (no network, simulated usage), `runAi` (input-hash dedupe, budget gate, 429/529 to batch, `AiJob` log with cost) and `collectBatches` (poll, match by `custom_id`).
+- Migration (additive): `IntegrationType.ANTHROPIC`, `AiJob` table; prices, routes, budget and the write-only API key in Settings / the Anthropic connection.
+- Admin: AI settings page (budget, models per task, prices, key) and cost report (day / task / model) under Growth; Anthropic card on Integrations; worker job polls batches and sends the 80% warning once a month.
+- Tests: unit (cost, budget, router, runner with the mock incl. batch flow end to end, adapter request shape with an injected fake client); e2e: settings save + report page with seeded jobs. No real call anywhere.
+
+- Domain `src/domain/growth/brand-voice.ts` (+ test): `BrandVoice` type with per-language defaults (tone, address form, do/don't, banned phrases, AI-cliché lists), shared glossary rows (ro/hu/en), `parseBrandVoice`/`parseGlossary` (garbage-safe), `listFromText`, `renderVoiceBlock`/`renderGlossaryBlock`/`renderExamplesBlock` (deterministic), `selectExamples` (newest edits first, then approved examples), `isMeaningfulEdit`.
+- Server: `BrandVoice` and `EditFeedback` tables (additive migration); `src/server/ai/brand-voice.ts` (load/save, glossary in Setting `ai.glossary`, `recordEditFeedback`, `loadExamples`); `src/server/ai/prompt.ts` (`assemblePrefix` = system → voice → glossary → examples, `makeTask`) and the versioned prompt registry `src/server/ai/prompts/<task>.v<N>.ts` (+ index).
+- Admin: Brand voice page (editor per language, glossary, approved examples per channel, recent edit feedback), owner edits, operator views; link from the AI page.
+- Tests: unit for selector, rendering, parsing, edit detection and the byte-identical cached prefix across two requests; e2e: edit and save voice + glossary, banned phrases normalised, persists.
+
+- Domain `src/domain/growth/quality-checks.ts` (+ test per checker): field limits (Google title 60, meta 120-160, RSA 30/90, e-mail subject 60, preheader 100, IG 2200), ro diacritics (cedilla forbidden), banned phrases and AI cliches, price/percent claims against DB facts with the Omnibus 30-day reference, own-domain links and UTM, personal data, invented attributes (measures, materials, colours must be in the product facts), `decideGate` (scores < 4 => fix round => needs_changes), `fixFeedback`.
+- Server `src/server/ai/quality-gate.ts`: deterministic checkers, then the Haiku editor (registry prompt `quality_check` v1, structured scores 1-5), at most ONE fix round with the generating model (injected `rewrite`), still failing => `needs_changes` with the reasons; optional injected link probe (own domain only); no provider => deterministic only, editor marked skipped.
+- Tests: unit for every checker; gate with the mock provider: clean pass, deterministic fail then fixed, editor score < 4 then fixed, still bad => needs_changes, editor skipped when not connected, editor cost booked in AiJob.
+- No UI in this slice (callers come in S8.2/S9.x); admin shows the gate result later in the content factory.
+
+- Domain `src/domain/growth/recommendations.ts` (+ test): type registry (area, risk, autopilot area, auto-apply flag), status state machine (new -> approved -> applied -> measured, reject needs a reason, revert, expire), autopilot levels with the HARD bans (level 3 only for low-risk types; e-mail, social, ads, price, discount, legal never auto-apply), `measureAt` = +28 days.
+- Prisma (additive): `Recommendation` table + enums; migration; Setting `ai.autopilot`.
+- Server `src/server/growth/recommendations.ts`: create (autopilot may auto-apply), approve / edit-and-approve, reject, revert (refuses when the live value changed since), expire; appliers for SEO meta, alt text and 404 redirect that save `before` and can undo; audit rows; `daily_summary` prompt + worker job.
+- Admin: `/admin/growth/recommendations` (filters, cards with before/after, approve / edit / reject with reason / undo, bulk approve low-risk, Results tab), autopilot form on the AI page (level 3 disabled where not allowed, enforced server-side), "Mai teendők" pending count, applied recommendations as chart annotations, daily AI summary on the overview.
+- Tests: unit (state machine, bans, appliers with a fake store), e2e: create recommendation -> approve -> value live in DB -> undo -> restored; level 3 refused for e-mail on the server; operator cannot approve.
+
+- Domain `src/domain/growth/translate-protect.ts` (+ test): HTML tags and `{{variables}}` are swapped for numbered tokens before the model sees the text and restored afterwards; a result that loses, duplicates or invents a token is refused (tag and variable preservation is a hard rule, not a hope). Plus the draft state machine (pending -> ready -> approved | rejected, failed) and `uniqueSlug`.
+- Prisma (additive): `TranslationDraft` (entity, locale, source snapshot, translated fields, status, issues, aiJobId). A draft is invisible to the shop until a person approves it.
+- Server: prompt `translation` v1 (glossary of the two languages in the cached prefix, structured output), `ClaudeTranslationProvider` on the existing `TranslationProvider` interface (availability follows the AI connection), `requestProductTranslations` (sync "now" or Batch), `fillTranslationDrafts` in the worker tick after `collectBatches`, deterministic checks on every draft (cedilla, banned phrases, personal data), approve writes the `ProductTranslation` with the AI marks (`nameAi`, `descriptionAi`) and a unique slug.
+- Admin: Translations page gets "Request Claude translations" (batch / now) for the missing hu/en of products; `/admin/translations/drafts` lists drafts with source/translation side by side, edit, approve (owner) and reject.
+- Tests: unit (protection round trip incl. nested/inline tags, variables, tampered output refused, slug), provider with the mock (batch path through `collectBatches`), e2e with the mock: missing hu translation -> draft -> approve -> the Hungarian product page shows it.
+
+- Mit: lehetőség-felismerő a Search Console adatokból és a bolt adataiból; minden lehetőségnek stabil kulcsa, bizonyítéka és becsült extra kattintása van.
+- Szabályok (tiszta függvények, `src/domain/growth/opportunities.ts`): CTR-hiány (a várt CTR-görbe a saját adatból tanul, kezdetben alapérték-tábla), „majdnem első oldal” (átlagpozíció 5–20), kannibalizáció (egy lekérdezésre több saját URL), gyenge/hiányzó meta, hiányzó fordítás forgalmas oldalon, hiányzó alt, 404 → átirányítás-jelölt.
+- Szerver: `src/server/growth/opportunities.ts` betölti az aggregált adatot (GSC 28 nap, termék/kategória meta, képek, `NotFoundLog`), és kiszámolja a listát; a szabályokkal közvetlenül megoldható típusokból (404 → 301, hiányzó alt a terméknévből) `Recommendation` lesz, a többi az S8.2 AI-javaslatgenerátor bemenete.
+- Admin: Növekedés → Lehetőségek (csak olvasható lista bizonyítékkal, szabály szerinti szűrés).
+- Teszt: unit minden szabályra rögzített adatokon (határértékek, görbe tanulás, kannibalizáció, átirányítás-jelölt hasonlóság), a materializálás memóriás tárral (nincs duplikáció); e2e a Lehetőségek oldalra GSC fixture-rel; képernyőképek S8.1.
+
+### S8.3 – Alkalmazás és mérés
+Állapot: kész
+- Domain `src/domain/growth/measurement.ts` (+teszt): azonos hosszú előtte/utána ablak, oldalcsoport (termék/kategória/egyéb + nyelv), szezonkorrekció (az oldal változása osztva a csoport átlagának változásával), ítélet: javult / semleges / romlott (kevés adatnál semleges `low_data`), visszaállítási javaslat romlásnál, tanulság-szöveg tényekből, max 20 aktív `LearningNote` területenként.
+- Szerver `src/server/growth/measurement.ts`: esedékes (`applied`, `measureAt` lejárt) javaslatok mérése a `SearchQueryDaily`-ből, `outcome` JSON mentése, állapot `measured`; az alkalmazás után `updatedAt` frissítés (sitemap `lastmod`), `revalidatePath`, IndexNow ping (kulcs nélkül nincs bekötve).
+- `learning_note` prompt (Haiku, szinkron): tényekből egy mondatos tanulság; mock-tesztelt; a `LearningNote` az S8.2 prompt-prefixbe kerül.
+- Worker: napi `measureJob` a `aiJob` mellett; admin: Eredmények fülön az eredmény + „visszaállítás javasolt” jelzés.
+- Teszt: unit (mérés, szezonkorrekció, ítélet, tanulság-limit, szerver memóriatárolóval), e2e: alkalmaz → `measureAt` a múltba → „Mérés most” → eredmény az Eredmények fülön.
+
+### S8.4 – Heti SEO-jelentés
+Állapot: kész
+- Domain `src/domain/growth/weekly-report.ts` (+teszt): hét kulcsa (hétfő, Bucharest), a prompt tényei (csak összesített számok: KPI-k, alkalmazott típusok darabszáma, mért eredmények darabszáma), top 5 teendő a rangsorolt lehetőségekből (linkekkel), a jelentés e-mail (HTML + szöveg, magyarul, az admin-katalógusból).
+- Prompt `weekly-report.v1` (`weekly_report`, Sonnet, magyarul, 4–6 mondat: mi változott, mit alkalmaztunk, mi lett az eredménye); mockolható; a modell nem kap oldalt, nevet, címet.
+- Szerver `src/server/growth/weekly-report.ts`: tények betöltése (áttekintő KPI-k, a héten alkalmazott/mért javaslatok, tanulságok), `generateWeeklyReport` (Setting `growth.weeklyReport` – a legutóbbi jelentés, AI nélkül is számokkal), `sendWeeklyReport` (tulajdonosoknak, a napi összefoglaló kapcsolójához kötve), worker `weeklyReportJob` (hétfő 08:00 után, hetente egyszer).
+- Admin: Növekedés → Heti SEO-jelentés oldal (szöveg, számok, top 5 teendő linkekkel, „Jelentés készítése most”).
+- Teszt: unit (hétkulcs, tények, teendők, e-mail, szerver memóriás tárral + mock AI), e2e: „Jelentés készítése most” → a szöveg és a top-teendő megjelenik; a prompt tényei között nincs cím/név.
+
+### S9.1 – Marketing-naptár
+Állapot: kész
+- Domain `src/domain/growth/calendar.ts` (+teszt): ortodox és nyugati húsvét számítása (Meeus-algoritmus, több évre ellenőrizve), az évre számolt román ünnepek és vásárlási alkalmak (újév, Dragobete, Mărțișor, nőnap, húsvéthoz kötött napok, május 1., gyereknap, nyári szezon, iskolakezdés, Black Friday = november 4. péntekje, Szent András, nemzeti ünnep, karácsony), kapcsolható magyar ünnepek, saját események; hónap- és hétrács.
+- Prisma (additív): `CalendarEvent` (saját események: dátum, vég, fajta, kulcs, nevek JSON, megjegyzés).
+- Szerver: események betöltése egy időszakra (számolt + saját), saját esemény felvétele/törlése (audit), a magyar ünnepek kapcsolója (Setting `calendar.hungarian`).
+- Admin: Növekedés → Marketing-naptár (hónap/hét nézet, lapozás, kapcsoló, „Saját esemény”), nav és üzenetek hu/en.
+- Teszt: unit (húsvét 2024–2030, Black Friday, évi lista, hónap- és hétrács, űrlap-ellenőrzés); e2e: a 2026. áprilisi hónap mutatja a húsvétot (ápr. 12.), saját esemény felvétele és törlése. A drag & drop átütemezés a piszkozatokkal együtt az S9.6-ban jön.
+
+### S9.2 – Szegmensek és kampány-objektum
+Állapot: kész
+- Domain `src/domain/growth/segments.ts` (+teszt): `Contact` (a kapcsolat összesített képe: feliratkozás-állapot, vevő, rendelések, kosárelhagyás), **hozzájárulási szűrő** (`consentBasis`: megerősített dupla opt-in, vagy a 506/2004 12(2) szerinti meglévő-vevő kivétel – csak ha be van kapcsolva, tárgyi hasonlóság, 24 hónapon belüli vásárlás és nincs leiratkozás; leiratkozott, anonimizált és cím nélküli soha), szabály-egyezés (forrás, nyelv, kategória-érdeklődés, utolsó vásárlás, rendelésszám, összérték, RFM-csoport), `buildSegment` (jogosult méret + kizárási okok darabszáma, személyes adat nélkül).
+- Domain `src/domain/growth/campaign.ts` (+teszt): kampány-űrlap ellenőrzése (név, cél, időszak, csatornák, keret bani-ban egész számként), UTM-kampánynév (slug), állapotgép (terv → fut → kész / törölt).
+- Prisma (additív): `Segment`, `SegmentSnapshot`, `Campaign`.
+- Szerver: kapcsolatok összeállítása a feliratkozókból és vevőkből (rendelések SQL-ben összesítve, csak statisztika), szegmens mentés/előnézet/pillanatkép, kampány CRUD (audit).
+- Admin: Növekedés → Szegmensek (szabály-szerkesztő, élő méret és kizárási okok, pillanatkép), Kampányok (lista, új kampány, állapot).
+- Teszt: unit a hozzájárulásra (hozzájárulás nélküli vásárló csak a 12(2) feltételeivel, leiratkozott soha, a szűrő nem kapcsolható ki), a szabályokra, az RFM-re; e2e: szegmens létrehozása fixture-feliratkozókkal (a leiratkozott nem számít), kampány létrehozása UTM-névvel.
+
+### S9.3 – E-mail kampány Brevóval
+Állapot: kész
+- Mit: e-mail csatorna a kampányhoz: AI-piszkozat (3 tárgyváltozat ≤60, preheader ≤100, bevezető, valós termékblokkok), minőségkapu, tesztküldés a tulajdonosnak (saját SMTP), jóváhagyás → Brevo lista-szinkron (csak jogosult címzettek, nyelv szerint) + kampány létrehozás + ütemezés, statisztika visszaolvasása, leiratkozás-szinkron Brevóból, napi küldési keret figyelése.
+- Fájlok: `src/domain/growth/email-campaign.ts` (állapotgép, keret, render, statisztika), `src/server/growth/brevo.ts` (adapter + mock + kulcs), `src/server/ai/prompts/email-campaign.v1.ts`, `src/server/growth/email-campaign.ts` (szolgáltatás), Prisma `EmailSend` + `IntegrationType.BREVO` (additív), admin oldal `/admin/growth/campaigns/[id]/email`, Integrációk kártya, worker napi szinkron.
+- Teszt: unit (domain + mock-lánc: piszkozat → teszt → jóváhagyás → ütemezve → statisztika; jóváhagyás nélkül nincs Brevo-hívás; keret túllépése; leiratkozás-szinkron), e2e (piszkozat → szerkesztés → jóváhagyás mock Brevóval).
+- Szabály: nincs valós Brevo-hívás tesztben; kulcs nélkül „nincs bekötve".
+
+### S9.4 – Közösségi posztok (Facebook-oldal + Instagram)
+Állapot: kész
+- Mit: poszt-piszkozat AI-szöveggel nyelvenként és platformonként, szerveroldali képsablon (sharp: termékfotó + keret + valós ár; százalék/„legalacsonyabb ár” csak Omnibus-szabály szerint), tulajdonosi jóváhagyás → ütemezett közzététel a worker által (Meta Graph API mögött adapter + mock), publikálási limit ellenőrzése (limitnél vár), eredmények visszaolvasása.
+- Fájlok: `src/domain/growth/social.ts` (állapotgép, felirat-korlátok, akciócímke, SVG-sablon, limit-döntés), `src/server/growth/meta.ts` (adapter + mock + kulcs), `src/server/ai/prompts/social-post.v1.ts`, `src/server/growth/social.ts` (szolgáltatás), Prisma `SocialPost` + `IntegrationType.META`, admin `/admin/growth/social`, Meta-kártya az Integrációkban, worker `socialJob`.
+- Teszt: unit (domain, mock-lánc: piszkozat → jóváhagyás → ütemezve → worker → published; jóváhagyás nélkül nincs közzététel; limitnél vár; 3 hiba után failed), élő adapter fixture; e2e: piszkozat → jóváhagyás → ütemezés.
+- Szabály: nincs valós Meta-hívás tesztben; kulcs nélkül „nincs bekötve"; nincs AI-termékfotó (csak a valódi fotó + sablon).
+
+### S9.5 – Stratégia-generátor
+Állapot: kész
+- Mit: havi `MarketingPlan` (AI-javaslat Opus 5.5-tel, az útvonal beállítható) → szerkesztés → tulajdonosi jóváhagyás → vázlat-kampányok (`Campaign.planId`) és tartalomötletek (`ContentDraft`).
+- Fájlok: `src/domain/growth/strategy.ts` (állapotgép, szabályellenőrzés, bontás kampányokra és ötletekre), `src/server/ai/prompts/strategy-plan.v1.ts`, `src/server/growth/strategy.ts`, `/admin/growth/strategy`, worker `strategyJob` (csak bekapcsolva).
+- Teszt: domain és szolgáltatás unit (mock AI lánc: terv → kampányok → ötletek), e2e a teljes folyamatra.
+
+### S9.6 – Tartalomgyár
+Állapot: kész
+- Mit: közös tartalomlista és naptár (húzással átütemezés), az útmutatók írása AI-piszkozattal (varázsló, SEO-ötletből), szerkesztő verziókkal és megjegyzésekkel, jóváhagyás (nem publikált útmutató), tulajdonosi ütemezés, tömeges jóváhagyás csak alacsony kockázatúra.
+- Fájlok: `src/domain/growth/content.ts`, `src/server/growth/content.ts`, `src/server/ai/prompts/guide-draft.v1.ts`, `src/server/admin/factory-actions.ts`, `/admin/growth/content` (+ `[id]`), worker `contentJob`.
+- Teszt: domain és szolgáltatás unit (mock AI lánc), e2e a teljes folyamatra és a naptári húzásra.
+
+### S9.7 – Hirdetések, 1. fázis (javaslat és kreatív)
+Állapot: kész
+- Mit: `AdProposal` (Google keresési, Performance Max, Meta): kategóriánkénti hirdetéscsoport, kulcsszavak a GSC-ből és a katalógusból, negatív kulcsszavak (többnyelvű alaplista), RSA-szövegek (≤30 / ≤90 karakter), Meta-szövegek; szerkesztés, tulajdonosi jóváhagyás; Google Ads Editor CSV (minden Paused) és másolható blokkok; UTM-es cél-URL-ek.
+- Fájlok: `src/domain/growth/ads.ts`, `src/server/ai/prompts/ad-creative.v1.ts`, `src/server/growth/ads.ts`, `src/server/admin/ads-actions.ts`, `/admin/growth/ads` (+ `[id]`), `/api/admin/growth/ads/[id]/export`.
+- Teszt: domain unit (karakterkorlátok, exportformátum, kulcsszavak), szolgáltatás unit (mock AI), e2e a teljes folyamatra.
+- Az olvasó (teljesítmény) adapter és a kapcsolat az S9.8-ban készül (ugyanaz a Google Ads / Meta adapter, írási műveletekkel együtt).
+
+### S9.8 – Hirdetések, 2. fázis (vezérlés jóváhagyással)
+Állapot: kész
+- Mit: Google Ads és Meta adapter (olvasás: kampányok, költés/kattintás/konverzió → `MetricDaily` „ads”; írás: szüneteltetés/indítás, napi keret, kulcsszó/negatív kulcsszó) csak `AdOperation` javaslatként; a tulajdonos jóváhagyása után fut le (nem jóváhagyott soha); napi keret legfeljebb ±20%/nap (a nap eleji alapból), havi költés-plafon (plafon nélkül költés nem nőhet), vészleállító gomb (csak szüneteltetés marad engedélyezett); a plafon elérésekor a worker szüneteltet.
+- Fájlok: `src/domain/growth/ads-control.ts`, `src/server/growth/ads-platform.ts` (google/meta élő + mock), `src/server/growth/ads-control.ts`, `src/server/admin/ads-control-actions.ts`, `/admin/growth/ads/control`, worker `adsJob`, `IntegrationType.ADS`, `AdOperation`.
+- Teszt: domain unit (plafon, ±20%, állapotgép), adapter unit hamis fetch-csel (kérések alakja), szolgáltatás unit mockkal (jóváhagyott lefut, jóvá nem hagyott nem), e2e.
+- Kulcs nélkül „nincs bekötve”; valós Google Ads/Meta hívás tesztben nincs.
+
+### S9.9 – Kampány-riport és visszacsatolás
+Állapot: kész
+
+- Domain (`src/domain/growth/campaign-report.ts`, unit teszt előbb): csatorna-besorolás (e-mail, social, Google-hirdetés, Meta-hirdetés), bevétel rendelésekből (UTM-kampány; nem számít: törölt, visszatérített, fizetésre váró; a visszatérítés levonva), hirdetési költség a platform-kampány nevéből a saját `Campaign`-re képezve (UTM-slug egyezés / előtag), ROAS (`roasPercent`), csatornák összevetése, hozzá nem rendelhető sorok külön.
+- Szerver (`src/server/growth/campaign-report.ts`): hónap rendelései + `MetricDaily` `ads` költség (a kampánynév a `dims`-ben, a gyűjtő most már menti) → riport; havi AI-értékelés (`campaign_review` feladat, csak összesített számokkal, személyes adat nélkül) → `LearningNote` `strategy` területen, amit a következő havi stratégia prompt már betölt; a worker a hónap első napjaiban magától is elkészíti, ha a havi stratégia automatizmus be van kapcsolva.
+- Admin: `/admin/growth/campaign-report` (hónapválasztó, csatorna-összevetés, kampányonkénti sorok, hozzá nem rendelt rész, értékelés + gomb), nav „Kampányriport”, hu/en üzenetek.
+- Teszt: domain unit (ROAS, bevétel, hozzárendelés), szolgáltatás unit (mock AI, tanulság mentése, felülírás), e2e (fixture rendelések + költség → helyes számok), képernyőképek 390/1440.

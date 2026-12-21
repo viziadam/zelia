@@ -104,7 +104,18 @@ describe('saleState', () => {
       promotionId: null,
       badgeText: null,
       countdownEndsAt: null,
+      endsAt: null,
     });
+  });
+  it('reports the end of the winning promotion even without a countdown', () => {
+    const s = saleState({
+      priceBani: 10000,
+      compareAtBani: null,
+      rules: [rule({ endsAt: d('2026-12-31'), showCountdown: false })],
+      now: d('2026-12-20'),
+    });
+    expect(s.countdownEndsAt).toBeNull();
+    expect(s.endsAt).toEqual(d('2026-12-31'));
   });
   it('returns the badge text of the winning promotion', () => {
     const s = saleState({

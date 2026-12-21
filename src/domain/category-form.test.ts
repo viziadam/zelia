@@ -81,3 +81,31 @@ describe('reorderSiblings', () => {
     expect(reorderSiblings(['a', 'b'], 'b', -5)).toEqual(['b', 'a']);
   });
 });
+
+describe('category content fields (S5.4)', () => {
+  it('cleans popular searches, keeps the bottom text and de-duplicates related ids', () => {
+    const f = base();
+    f.translations.ro.categoryBottomText = '  Long SEO text.  ';
+    f.translations.ro.popularSearches = ' troler cabină \n\ntroler cabină\nrucsac ';
+    f.relatedCategoryIds = ['a', 'b', 'a', ''];
+    const r = validateCategoryForm(f);
+    expect(r.errors).toEqual({});
+    expect(r.data?.translations.ro).toMatchObject({
+      categoryBottomText: 'Long SEO text.',
+      popularSearches: ['troler cabină', 'rucsac'],
+    });
+    expect(r.data?.relatedCategoryIds).toEqual(['a', 'b']);
+  });
+  it('stores empty content as null / an empty list and limits the bottom text', () => {
+    const r = validateCategoryForm(base());
+    expect(r.data?.translations.ro).toMatchObject({
+      categoryBottomText: null,
+      popularSearches: [],
+    });
+    const f = base();
+    f.translations.ro.categoryBottomText = 'x'.repeat(20001);
+    expect(validateCategoryForm(f).errors).toMatchObject({
+      'translations.ro.categoryBottomText': 'too_long',
+    });
+  });
+});

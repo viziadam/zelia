@@ -10,6 +10,24 @@ import {
   ratesJob,
   shoprenterJob,
   reviewRequestJob,
+  ga4CollectJob,
+  gscCollectJob,
+  rumPruneJob,
+  speedCollectJob,
+  aiJob,
+  dailySummaryJob,
+  measureJob,
+  weeklyReportJob,
+  emailSyncJob,
+  socialJob,
+  strategyJob,
+  contentJob,
+  adsJob,
+  reviewJob,
+  seoDailyJob,
+  digestJob,
+  merchantCollectJob,
+  seoAuditJob,
   type JobLog,
 } from './jobs';
 
@@ -40,6 +58,24 @@ async function tick() {
     await loyaltyJob(log).catch((e) => fail('loyalty', e));
     await abandonedCartJob(log).catch((e) => fail('abandoned-cart', e));
     await reviewRequestJob(log).catch((e) => fail('review-request', e));
+    await seoAuditJob(log).catch((e) => fail('seo-audit', e));
+    await gscCollectJob(log).catch((e) => fail('gsc-collect', e));
+    await ga4CollectJob(log).catch((e) => fail('ga4-collect', e));
+    await speedCollectJob(log).catch((e) => fail('speed-collect', e));
+    await merchantCollectJob(log).catch((e) => fail('merchant-collect', e));
+    await digestJob(log).catch((e) => fail('digest', e));
+    await aiJob(log).catch((e) => fail('ai', e));
+    await dailySummaryJob(log).catch((e) => fail('daily-summary', e));
+    await seoDailyJob(log).catch((e) => fail('seo-daily', e));
+    await measureJob(log).catch((e) => fail('measure', e));
+    await weeklyReportJob(log).catch((e) => fail('weekly-report', e));
+    await emailSyncJob(log).catch((e) => fail('email-sync', e));
+    await socialJob(log).catch((e) => fail('social', e));
+    await strategyJob(log).catch((e) => fail('strategy', e));
+    await contentJob(log).catch((e) => fail('content', e));
+    await adsJob(log).catch((e) => fail('ads', e));
+    await reviewJob(log).catch((e) => fail('campaign-review', e));
+    await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;
   }

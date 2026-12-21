@@ -20,6 +20,7 @@ import {
 import { formatMoney, type Locale } from '@/domain/money';
 import { COUNTIES } from '@/domain/romania';
 import { Link, useRouter } from '@/i18n/navigation';
+import { readStoredTouch } from '@/lib/attribution';
 import { announceCartChange } from '@/lib/cart-count';
 import { placeOrderAction } from '@/server/checkout/actions';
 
@@ -149,7 +150,7 @@ export function CheckoutForm({
       return;
     }
     start(async () => {
-      const res = await placeOrderAction(locale, values).catch(() => null);
+      const res = await placeOrderAction(locale, values, readStoredTouch()).catch(() => null);
       if (!res) return setFailure('generic');
       if (res.ok) {
         announceCartChange();

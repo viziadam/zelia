@@ -1,5 +1,6 @@
 'use client';
 
+import { FormSeoSnippet } from '@/components/admin/seo/seo-snippet';
 import { useRef, useState, type RefObject } from 'react';
 import { useAdminT } from '@/admin/i18n-client';
 import {
@@ -43,7 +44,7 @@ function wrapSelection(el: HTMLTextAreaElement, tool: Tool, sampleText: string) 
   return { next, from, to: from + selected.length };
 }
 
-function BodyEditor({
+export function BodyEditor({
   name,
   value,
   onChange,
@@ -210,6 +211,12 @@ export function PageEditor({ id, published, locales }: Props) {
                 maxLength={320}
               />
             </div>
+            <FormSeoSnippet
+              titleName={`${l}.seoTitle`}
+              descriptionName={`${l}.seoDescription`}
+              fallbackTitleName={`${l}.title`}
+              url={`/${l === 'ro' ? '' : `${l}/`}pages/…`}
+            />
           </SettingsCard>
         </div>
       ))}

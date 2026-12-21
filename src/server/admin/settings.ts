@@ -12,10 +12,17 @@ import type {
   TrackingData,
   VatData,
 } from '@/domain/settings-form';
+import { parseRemovedProductMode, type IndexingData } from '@/domain/indexing';
+import { INDEXNOW_KEY_SETTING } from '@/server/seo/indexnow';
+import { clearRemovedProductsCache, REMOVED_PRODUCTS_KEY } from '@/server/seo/removed-products';
+import type { PresenceData } from '@/domain/structured-data';
+import { compactSeoTemplates, mergeSeoTemplates, type SeoTemplates } from '@/domain/seo-templates';
 import { formatBaniInput } from '@/domain/product-form';
 import type { ReturnsData } from '@/domain/withdrawal';
 import { writeAudit } from '@/server/audit';
+import { AIRLINE_PAGES_KEY } from '@/domain/airline-pages';
 import { encryptSecret } from '@/server/crypto';
+import { AUDIT_ENABLED_KEY, AUDIT_MAX_PAGES_KEY, DEFAULT_MAX_PAGES } from '@/server/seo/audit-run';
 import { prisma } from '@/server/db';
 import { deleteUploadByUrl, saveImage, sniffImage } from '@/server/files';
 import { latestRates, refreshBnrRates, storeRates, type FxResult } from '@/server/fx';
@@ -110,6 +117,15 @@ export async function getSettingsView() {
       sellerVatId: str(plain(K.sellerVatId)),
       sellerExId: str(plain(K.sellerExId)),
       sellerEprNumber: str(plain(K.sellerEprNumber)),
+    },
+    seo: { templates: mergeSeoTemplates(plain(K.seoTemplates)) },
+    indexing: {
+      removedProducts: parseRemovedProductMode(plain(REMOVED_PRODUCTS_KEY)),
+      indexNowKey: str(plain(INDEXNOW_KEY_SETTING)),
+    },
+    presence: {
+      logoUrl: str(plain(K.logoUrl)),
+      socialLinks: Array.isArray(plain(K.sameAs)) ? (plain(K.sameAs) as string[]).join('\n') : '',
     },
     returns: {
       address: str(plain(K.returnsAddress)),
@@ -223,6 +239,49 @@ export async function saveStore(adminId: string, d: StoreData): Promise<void> {
     { key: K.sellerVatId, value: d.sellerVatId },
     { key: K.sellerExId, value: d.sellerExId },
     { key: K.sellerEprNumber, value: d.sellerEprNumber },
+  ]);
+}
+
+/** Stores only the templates that differ from the defaults (an all-default set removes the row). */
+export async function saveSeoTemplates(adminId: string, data: SeoTemplates): Promise<void> {
+  const compact = compactSeoTemplates(data);
+  await writeSettings(adminId, 'settings.seo', [
+    { key: K.seoTemplates, value: Object.keys(compact).length ? compact : null },
+  ]);
+}
+
+/** Logo and social profile links (S5.2); blanks remove the rows. */
+/** What archived products answer (301/410) and the IndexNow key; the default mode removes the row. */
+export async function saveIndexing(adminId: string, d: IndexingData): Promise<void> {
+  await writeSettings(adminId, 'settings.indexing', [
+    { key: REMOVED_PRODUCTS_KEY, value: d.removedProducts === 'gone' ? 'gone' : null },
+    { key: INDEXNOW_KEY_SETTING, value: d.indexNowKey },
+  ]);
+  clearRemovedProductsCache();
+}
+
+/** Switches the airline cabin-baggage pages on or off (off removes the row, so the default stays off). */
+export async function saveAirlinePages(adminId: string, enabled: boolean): Promise<void> {
+  await writeSettings(adminId, 'settings.airlinePages', [
+    { key: AIRLINE_PAGES_KEY, value: enabled ? true : null },
+  ]);
+}
+
+/** The nightly SEO audit switch (on = default, stored as off) and its page limit (default removes the row). */
+export async function saveAuditSettings(
+  adminId: string,
+  d: { enabled: boolean; maxPages: number },
+): Promise<void> {
+  await writeSettings(adminId, 'settings.seoAudit', [
+    { key: AUDIT_ENABLED_KEY, value: d.enabled ? null : false },
+    { key: AUDIT_MAX_PAGES_KEY, value: d.maxPages === DEFAULT_MAX_PAGES ? null : d.maxPages },
+  ]);
+}
+
+export async function savePresence(adminId: string, d: PresenceData): Promise<void> {
+  await writeSettings(adminId, 'settings.presence', [
+    { key: K.logoUrl, value: d.logoUrl },
+    { key: K.sameAs, value: d.sameAs.length ? d.sameAs : null },
   ]);
 }
 

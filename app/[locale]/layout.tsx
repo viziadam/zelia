@@ -6,6 +6,8 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import type { ReactNode } from 'react';
 import { CookieBanner } from '@/components/layout/cookie-banner';
 import { Tracking } from '@/components/legal/tracking';
+import { AttributionCapture } from '@/components/layout/attribution-capture';
+import { RumReporter } from '@/components/layout/rum-reporter';
 import { LocaleSuggestion } from '@/components/layout/locale-suggestion';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -14,13 +16,12 @@ import { loadTopbarTexts } from '@/server/topbar';
 import { RootHtml } from '@/components/root-html';
 import { readConsentFromCookieString } from '@/lib/consent';
 import { routing } from '@/i18n/routing';
+import { OG_LOCALE } from '@/server/seo/meta';
 import {
   getFreeShippingThresholdBani,
   getStoreInfo,
   getTrackingIds,
 } from '@/server/store-settings';
-
-const OG_LOCALE = { ro: 'ro_RO', hu: 'hu_HU', en: 'en_US' } as const;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -114,6 +115,8 @@ export default async function LocaleLayout({
         <main id="content">{children}</main>
         <SiteFooter />
         <CookieBanner initialDecided={consentDecided} />
+        <AttributionCapture />
+        <RumReporter />
         <Tracking ga4Id={tracking.ga4Id} metaPixelId={tracking.metaPixelId} />
       </NextIntlClientProvider>
     </RootHtml>

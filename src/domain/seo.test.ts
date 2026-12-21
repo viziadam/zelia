@@ -178,3 +178,26 @@ describe('seoLinks', () => {
     });
   });
 });
+
+describe('sitemapUrlsetXml images', () => {
+  it('adds image entries with the image namespace', () => {
+    const xml = sitemapUrlsetXml([
+      {
+        loc: 'https://x.ro/p/a',
+        images: [
+          { loc: 'https://x.ro/files/a.jpg', title: 'Troler & geantă' },
+          { loc: 'https://x.ro/files/b.jpg' },
+        ],
+      },
+      { loc: 'https://x.ro/p/b' },
+    ]);
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    expect(xml).toContain(
+      '<image:image><image:loc>https://x.ro/files/a.jpg</image:loc><image:title>Troler &amp; geantă</image:title></image:image>',
+    );
+    expect(xml).toContain(
+      '<image:image><image:loc>https://x.ro/files/b.jpg</image:loc></image:image>',
+    );
+    expect(xml.match(/<image:image>/g)).toHaveLength(2);
+  });
+});

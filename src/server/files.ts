@@ -38,7 +38,7 @@ export const mimeFor = (name: string): string | null => MIME[path.extname(name).
 
 /** Stores an image under `folder` with a random name; returns the public URL path. */
 export async function saveImage(
-  folder: 'products' | 'categories' | 'banners' | 'site',
+  folder: 'products' | 'categories' | 'banners' | 'site' | 'social',
   bytes: Uint8Array,
   kind: ImageKind,
 ) {

@@ -199,7 +199,10 @@
     },
     "meta": {
       "fallbackDescription": "{name} – vásárolj online, {brand}. Szállítás egész Romániában."
-    }
+    },
+    "aboutCategory": "Tudnivalók: {name}",
+    "relatedCategories": "Kapcsolódó kategóriák",
+    "popularSearches": "Népszerű keresések"
   },
   "product": {
     "code": "Cikkszám: {sku}",
@@ -285,7 +288,8 @@
       "from": "{amount} feletti kosárnál"
     },
     "earnPoints": "{points} hűségpontot szerzel",
-    "reviewsLink": "{count} értékelés"
+    "reviewsLink": "{count} értékelés",
+    "moreInCategory": "Ebben a kategóriában még"
   },
   "search": {
     "metaTitle": "Keresés: {query}",
@@ -848,6 +852,32 @@
         "no_product": "Ez a termék már nem értékelhető.",
         "rate_limited": "Túl sok próbálkozás. Próbáld újra később."
       }
+    }
+  },
+  "guides": {
+    "title": "Útmutatók",
+    "home": "Főoldal",
+    "intro": "Tippek a táskák kiválasztásához és az utazás előkészítéséhez.",
+    "metaDescription": "Útmutatók táskákról, bőröndökről és kézipoggyászról: gyakorlati tanácsok utazáshoz.",
+    "empty": "Az útmutatók hamarosan megjelennek.",
+    "by": "Szerző: {author}",
+    "published": "Közzétéve: {date}",
+    "relatedProducts": "Említett termékek",
+    "relatedCategories": "Kapcsolódó kategóriák",
+    "airline": {
+      "listTitle": "Kézipoggyász légitársaságonként",
+      "title": "{airline} kézipoggyász: méretek és súly",
+      "metaDescription": "A(z) {airline} kézipoggyászának mérete és súlya, valamint a méretbe illő bőröndök.",
+      "intro": "A(z) {airline} járatain engedélyezett kézipoggyász mérete az adataink szerint.",
+      "bagType": "Poggyász típusa",
+      "dimensions": "Legnagyobb méret (m × sz × mé)",
+      "weight": "Legnagyobb súly",
+      "size": "{h} × {w} × {d} cm",
+      "kg": "{kg} kg",
+      "noWeight": "Nincs megadva",
+      "updated": "Utolsó frissítés: {date}.",
+      "verify": "Utazás előtt mindig ellenőrizd a légitársaság aktuális szabályait az oldalukon.",
+      "fitting": "Bőröndök, amelyek elférnek a(z) {airline} járatain"
     }
   }
 }

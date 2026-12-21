@@ -29,6 +29,9 @@ export type FeedProduct = {
   /** Delivery cost of the standard courier for this product, in bani. */
   shippingBani: number | null;
   deliveryDays: { min: number; max: number } | null;
+  /** The name / the description in this language was written by AI: Google wants it marked. */
+  aiTitle?: boolean;
+  aiDescription?: boolean;
 };
 
 export type FeedShop = { title: string; link: string; description: string; currency: 'RON' };
@@ -133,6 +136,13 @@ const tag = (name: string, value: string | number | null | undefined): string =>
     ? ''
     : `<${name}>${escapeXml(String(value))}</${name}>`;
 
+/** Text written by AI goes in the structured attribute with its digital source type (Merchant Center requirement). */
+export const AI_SOURCE_TYPE = 'trained_algorithmic_media';
+const aiMarked = (name: string, text: string): string =>
+  text
+    ? `<${name}>${tag('g:digital_source_type', AI_SOURCE_TYPE)}${tag('g:content', text)}</${name}>`
+    : '';
+
 export function googleMerchantXml(products: FeedProduct[], shop: FeedShop): string {
   const items = splitPublishable(products)
     .publishable.map((p) => {
@@ -143,7 +153,11 @@ export function googleMerchantXml(products: FeedProduct[], shop: FeedShop): stri
         '<item>' +
         tag('g:id', p.sku) +
         tag('title', plainText(p.name, GOOGLE_TITLE_MAX)) +
+        (p.aiTitle ? aiMarked('g:structured_title', plainText(p.name, GOOGLE_TITLE_MAX)) : '') +
         tag('description', plainText(p.description, GOOGLE_DESCRIPTION_MAX)) +
+        (p.aiDescription
+          ? aiMarked('g:structured_description', plainText(p.description, GOOGLE_DESCRIPTION_MAX))
+          : '') +
         tag('link', p.url) +
         tag('g:image_link', first) +
         more

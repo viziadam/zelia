@@ -199,7 +199,10 @@
     },
     "meta": {
       "fallbackDescription": "{name} – buy online from {brand}. Delivery across Romania."
-    }
+    },
+    "aboutCategory": "About {name}",
+    "relatedCategories": "Related categories",
+    "popularSearches": "Popular searches"
   },
   "product": {
     "code": "Product code: {sku}",
@@ -285,7 +288,8 @@
       "from": "Cart from {amount}"
     },
     "earnPoints": "You earn {points} loyalty points",
-    "reviewsLink": "{count, plural, one {# review} other {# reviews}}"
+    "reviewsLink": "{count, plural, one {# review} other {# reviews}}",
+    "moreInCategory": "More in this category"
   },
   "search": {
     "metaTitle": "Search: {query}",
@@ -848,6 +852,32 @@
         "no_product": "This product can no longer be reviewed.",
         "rate_limited": "Too many attempts. Please try again later."
       }
+    }
+  },
+  "guides": {
+    "title": "Guides",
+    "home": "Home",
+    "intro": "Advice on choosing bags and getting ready to travel.",
+    "metaDescription": "Guides on bags, suitcases and cabin baggage: practical travel advice.",
+    "empty": "Guides are coming soon.",
+    "by": "By {author}",
+    "published": "Published {date}",
+    "relatedProducts": "Products mentioned",
+    "relatedCategories": "Related categories",
+    "airline": {
+      "listTitle": "Cabin baggage by airline",
+      "title": "{airline} cabin baggage: size and weight",
+      "metaDescription": "Cabin baggage size and weight limits for {airline}, plus suitcases that fit.",
+      "intro": "The cabin baggage allowance on {airline}, according to our data.",
+      "bagType": "Bag type",
+      "dimensions": "Maximum size (h × w × d)",
+      "weight": "Maximum weight",
+      "size": "{h} × {w} × {d} cm",
+      "kg": "{kg} kg",
+      "noWeight": "Not specified",
+      "updated": "Last updated: {date}.",
+      "verify": "Always check the airline's current rules on its website before you fly.",
+      "fitting": "Suitcases that fit on {airline}"
     }
   }
 }

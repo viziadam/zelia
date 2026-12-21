@@ -30,6 +30,10 @@ const config: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: SECURITY_HEADERS }];
   },
+  async rewrites() {
+    // IndexNow proves ownership with `/{key}.txt` in the site root (S5.3); the route checks the key.
+    return [{ source: '/:key([A-Za-z0-9-]{8,128}).txt', destination: '/api/indexnow/key/:key' }];
+  },
   // 4 MB: the product CSV import posts the file to a server action.
   experimental: {
     authInterrupts: true,

@@ -12,8 +12,9 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { seoLinks } from '@/domain/seo';
 import { getPathname } from '@/i18n/navigation';
 import { isLocale, LOCALES, type AppLocale } from '@/i18n/routing';
-import { ogBase } from '@/server/seo/meta';
-import { getStoreInfo } from '@/server/store-settings';
+import { ogBase, pageMeta } from '@/server/seo/meta';
+import { organizationNode } from '@/domain/structured-data';
+import { getPresence, getStoreInfo } from '@/server/store-settings';
 import type { Metadata } from 'next';
 import { getCardLabels } from '@/server/catalog/actions';
 import { loadHome } from '@/server/home';
@@ -26,20 +27,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = await getTranslations({ locale, namespace: 'meta' });
-  const { brandName } = await getStoreInfo();
   const paths = Object.fromEntries(
     LOCALES.map((l) => [l, getPathname({ locale: l, href: '/' })]),
   ) as Record<AppLocale, string>;
   const seo = seoLinks(locale, paths, { ro: true, hu: true, en: true });
+  const m = await pageMeta({ type: 'home', locale, vars: {} });
   return {
+    title: m.metaTitle,
+    description: m.description,
     alternates: { canonical: seo.canonical, languages: seo.languages },
     openGraph: {
-      ...(await ogBase(locale)),
-      title: t('title', { brand: brandName }),
-      description: t('description'),
+      ...(await ogBase(locale, [...LOCALES])),
+      title: m.title,
+      description: m.description,
       url: seo.canonical,
     },
+    twitter: m.twitter,
   };
 }
 
@@ -51,19 +54,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const blocks = await loadHome(locale, await getCardLabels(locale), now);
   const heroSeen = blocks.some((b) => b.type === 'hero');
   const store = await getStoreInfo();
+  const presence = await getPresence();
   return (
     <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@graph': [
-            {
-              '@type': 'Organization',
+            organizationNode({
               name: store.brandName,
               url: store.siteUrl,
-              ...(store.contactEmail ? { email: store.contactEmail } : {}),
-              ...(store.contactPhone ? { telephone: store.contactPhone } : {}),
-            },
+              logoUrl: presence.logoUrl,
+              sameAs: presence.sameAs,
+              email: store.contactEmail,
+              phone: store.contactPhone,
+            }),
             { '@type': 'WebSite', name: store.brandName, url: store.siteUrl, inLanguage: locale },
           ],
         }}

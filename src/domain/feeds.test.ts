@@ -116,6 +116,27 @@ describe('Google Merchant feed', () => {
     expect(doc.rss.channel.item['g:identifier_exists']).toBe('no');
     expect(JSON.stringify(doc)).not.toContain('NOIMG');
   });
+  it('marks an AI-written title and description with the digital source type', () => {
+    const item = parseXml(
+      googleMerchantXml([product({ aiTitle: true, aiDescription: true })], shop),
+    ).rss.channel.item;
+    expect(item['g:structured_title']['g:digital_source_type']).toBe('trained_algorithmic_media');
+    expect(item['g:structured_title']['g:content']).toBe('Troler "ABS" & cabină');
+    expect(item['g:structured_description']['g:digital_source_type']).toBe(
+      'trained_algorithmic_media',
+    );
+    expect(item['g:structured_description']['g:content']).toBe('Ușor și rezistent. Roți duble.');
+    // The plain attributes stay, so the feed is valid for readers that ignore the structured ones.
+    expect(item.title).toBe('Troler "ABS" & cabină');
+  });
+  it('marks only the field that AI wrote, and nothing by default', () => {
+    const only = parseXml(googleMerchantXml([product({ aiTitle: true })], shop)).rss.channel.item;
+    expect(only['g:structured_title']).toBeDefined();
+    expect(only['g:structured_description']).toBeUndefined();
+    const none = parseXml(googleMerchantXml([product()], shop)).rss.channel.item;
+    expect(none['g:structured_title']).toBeUndefined();
+    expect(none['g:structured_description']).toBeUndefined();
+  });
   it('an empty catalogue is still a valid feed', () => {
     expect(parseXml(googleMerchantXml([], shop)).rss.channel.title).toBe('Shop');
   });
