@@ -71,6 +71,8 @@ export const ADMIN_NAV: NavGroup[] = [
         icon: 'file-text',
       },
       { key: 'calendar', href: '/admin/growth/calendar', area: 'growth', icon: 'calendar' },
+      { key: 'segments', href: '/admin/growth/segments', area: 'growth', icon: 'users' },
+      { key: 'campaigns', href: '/admin/growth/campaigns', area: 'growth', icon: 'ticket' },
       { key: 'seo', href: '/admin/seo', area: 'growth', icon: 'trending-up' },
       { key: 'guides', href: '/admin/guides', area: 'growth', icon: 'file-text' },
       { key: 'aiSettings', href: '/admin/growth/ai', area: 'growth', icon: 'sparkles' },

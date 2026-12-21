@@ -124,7 +124,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S9.1 | Marketing-naptár | kész |
-| S9.2 | Szegmensek és kampány-objektum | todo |
+| S9.2 | Szegmensek és kampány-objektum | kész |
 | S9.3 | E-mail kampány Brevóval | todo |
 | S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | todo |
 | S9.5 | Stratégia-generátor | todo |
@@ -646,3 +646,12 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: események betöltése egy időszakra (számolt + saját), saját esemény felvétele/törlése (audit), a magyar ünnepek kapcsolója (Setting `calendar.hungarian`).
 - Admin: Növekedés → Marketing-naptár (hónap/hét nézet, lapozás, kapcsoló, „Saját esemény”), nav és üzenetek hu/en.
 - Teszt: unit (húsvét 2024–2030, Black Friday, évi lista, hónap- és hétrács, űrlap-ellenőrzés); e2e: a 2026. áprilisi hónap mutatja a húsvétot (ápr. 12.), saját esemény felvétele és törlése. A drag & drop átütemezés a piszkozatokkal együtt az S9.6-ban jön.
+
+### S9.2 – Szegmensek és kampány-objektum
+Állapot: kész
+- Domain `src/domain/growth/segments.ts` (+teszt): `Contact` (a kapcsolat összesített képe: feliratkozás-állapot, vevő, rendelések, kosárelhagyás), **hozzájárulási szűrő** (`consentBasis`: megerősített dupla opt-in, vagy a 506/2004 12(2) szerinti meglévő-vevő kivétel – csak ha be van kapcsolva, tárgyi hasonlóság, 24 hónapon belüli vásárlás és nincs leiratkozás; leiratkozott, anonimizált és cím nélküli soha), szabály-egyezés (forrás, nyelv, kategória-érdeklődés, utolsó vásárlás, rendelésszám, összérték, RFM-csoport), `buildSegment` (jogosult méret + kizárási okok darabszáma, személyes adat nélkül).
+- Domain `src/domain/growth/campaign.ts` (+teszt): kampány-űrlap ellenőrzése (név, cél, időszak, csatornák, keret bani-ban egész számként), UTM-kampánynév (slug), állapotgép (terv → fut → kész / törölt).
+- Prisma (additív): `Segment`, `SegmentSnapshot`, `Campaign`.
+- Szerver: kapcsolatok összeállítása a feliratkozókból és vevőkből (rendelések SQL-ben összesítve, csak statisztika), szegmens mentés/előnézet/pillanatkép, kampány CRUD (audit).
+- Admin: Növekedés → Szegmensek (szabály-szerkesztő, élő méret és kizárási okok, pillanatkép), Kampányok (lista, új kampány, állapot).
+- Teszt: unit a hozzájárulásra (hozzájárulás nélküli vásárló csak a 12(2) feltételeivel, leiratkozott soha, a szűrő nem kapcsolható ki), a szabályokra, az RFM-re; e2e: szegmens létrehozása fixture-feliratkozókkal (a leiratkozott nem számít), kampány létrehozása UTM-névvel.

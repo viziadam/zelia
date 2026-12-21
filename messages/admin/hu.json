@@ -48,7 +48,9 @@
     "recommendations": "Javaslatok",
     "opportunities": "Lehetőségek",
     "weeklyReport": "Heti SEO-jelentés",
-    "calendar": "Marketing-naptár"
+    "calendar": "Marketing-naptár",
+    "segments": "Szegmensek",
+    "campaigns": "Kampányok"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1120,7 +1122,10 @@
       "seo_not_connected": "Nincs bekötve az AI (Anthropic API-kulcs).",
       "seo_budget": "A havi AI-keret elfogyott, ezért nem indult generálás.",
       "rec_too_early": "A mérésre még korai: legalább egy hétnyi adat kell az alkalmazás után.",
-      "calendar_not_found": "Ez az esemény már nem létezik."
+      "calendar_not_found": "Ez az esemény már nem létezik.",
+      "segment_not_found": "Ez a szegmens már nem létezik.",
+      "campaign_not_found": "Ez a kampány már nem létezik.",
+      "campaign_not_allowed": "Ez a művelet a kampány jelenlegi állapotában nem engedélyezett."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3174,5 +3179,98 @@
     "add": "Felvétel",
     "delete": "Törlés",
     "hungarian": "Magyar ünnepek mutatása (a magyar közönséghez)"
+  },
+  "seg": {
+    "title": "Szegmensek",
+    "intro": "Célközönség-csoportok a marketinghez. Csak olyan címzett kerül a számba, akinek van jogalapja a hírlevélhez; a leiratkozott és az anonimizált kapcsolatok soha. Itt csak darabszámokat látsz, címeket nem.",
+    "empty": "Még nincs szegmens.",
+    "size": "{eligible} címzett küldhető ({matched} egyezik a szabályokkal)",
+    "excluded": "Kizárva: {unsubscribed} leiratkozott, {noConsent} hozzájárulás nélkül, {anonymized} anonimizált · jogalap: {optIn} feliratkozás, {soft} meglévő vevői kivétel",
+    "lastSnapshot": "Utolsó pillanatkép: {date} – {size} fő",
+    "newTitle": "Új szegmens",
+    "name": "Név",
+    "source": "Forrás",
+    "sourceOption": {
+      "all": "Mindenki (feliratkozók és vevők)",
+      "subscribers": "Hírlevél-feliratkozók",
+      "customers": "Vevők",
+      "abandoned_cart": "Elhagyott kosár (az elmúlt 7 nap)"
+    },
+    "locales": "Nyelv",
+    "categories": "Vásárolt kategória",
+    "within": "Utolsó rendelés ennyi napon belül",
+    "older": "Utolsó rendelés ennyi napnál régebbi",
+    "minOrders": "Legalább ennyi rendelés",
+    "minTotal": "Legalább ennyi költés (RON)",
+    "rfm": "Vásárlói csoport",
+    "rfmAny": "Bármelyik",
+    "rfmOption": {
+      "new": "Új vevő (30 napon belül)",
+      "champions": "Törzsvevő (3+ rendelés, 90 napon belül)",
+      "loyal": "Visszatérő (2+ rendelés, 180 napon belül)",
+      "at_risk": "Lemorzsolódó (2+ rendelés, régen)",
+      "one_time": "Egyszeri vevő",
+      "lost": "Elveszett (több mint egy éve)"
+    },
+    "consentNote": "A küldhető szám mindig csak a hozzájárulással rendelkezőket tartalmazza; a szabályokkal ezt nem lehet felülírni.",
+    "previewButton": "Előnézet (darabszám)",
+    "save": "Szegmens mentése",
+    "snapshot": "Pillanatkép",
+    "delete": "Törlés",
+    "preview": "{eligible} küldhető címzett ({matched} egyezés). Feliratkozás: {optIn}, meglévő vevői kivétel: {soft}. Kizárva: {unsubscribed} leiratkozott, {noConsent} hozzájárulás nélkül, {anonymized} anonimizált.",
+    "softTitle": "Meglévő vevői kivétel (Legea 506/2004, 12. cikk (2) bekezdés)",
+    "softHint": "Alapból ki van kapcsolva. Bekapcsolva a hozzájárulás nélküli vevők is megkaphatják a hasonló termékekről szóló leveleket, ha a vásárlásuk az alábbi időn belül volt; minden levélben ott a leiratkozás. A bekapcsolás előtt egyeztess jogásszal.",
+    "softEnable": "Bekapcsolom a meglévő vevői kivételt",
+    "softMonths": "Vásárlás legfeljebb ennyi hónapja (1–36)",
+    "rulesCategories": "{count} kategória",
+    "rulesWithin": "utolsó rendelés ≤ {days} nap",
+    "rulesOlder": "utolsó rendelés > {days} nap",
+    "rulesMinOrders": "min. {count} rendelés",
+    "rulesMinTotal": "min. {lei} RON"
+  },
+  "camp": {
+    "title": "Kampányok",
+    "intro": "A kampány a cél, az időszak, a csatornák, az ajánlat (kupon vagy akció), a szegmens és a költségkeret összefogása. Az UTM-név alapján a rendelések a kampányhoz rendelhetők.",
+    "empty": "Még nincs kampány.",
+    "newTitle": "Új kampány",
+    "name": "Név",
+    "goal": "Cél",
+    "goalOption": {
+      "sales": "Eladás",
+      "new_customers": "Új vevők",
+      "repeat": "Visszatérő vásárlás",
+      "awareness": "Ismertség",
+      "clearance": "Készletkisöprés"
+    },
+    "start": "Kezdő nap",
+    "end": "Utolsó nap",
+    "budget": "Költségkeret (RON)",
+    "channels": "Csatornák",
+    "channel": {
+      "email": "E-mail",
+      "social_fb": "Facebook",
+      "social_ig": "Instagram",
+      "ads_google": "Google Ads",
+      "ads_meta": "Meta Ads"
+    },
+    "segment": "Szegmens",
+    "coupon": "Kupon",
+    "promotion": "Akció",
+    "save": "Kampány mentése",
+    "status": {
+      "draft": "Piszkozat",
+      "planned": "Tervezett",
+      "running": "Fut",
+      "done": "Lezárt",
+      "cancelled": "Törölt"
+    },
+    "move": {
+      "draft": "Vissza piszkozatba",
+      "planned": "Tervezetté tesz",
+      "running": "Indítás",
+      "done": "Lezárás",
+      "cancelled": "Lemondás"
+    },
+    "delete": "Törlés"
   }
 }

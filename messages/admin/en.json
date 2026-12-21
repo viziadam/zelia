@@ -48,7 +48,9 @@
     "recommendations": "Recommendations",
     "opportunities": "Opportunities",
     "weeklyReport": "Weekly SEO report",
-    "calendar": "Marketing calendar"
+    "calendar": "Marketing calendar",
+    "segments": "Segments",
+    "campaigns": "Campaigns"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1120,7 +1122,10 @@
       "seo_not_connected": "AI is not connected (Anthropic API key).",
       "seo_budget": "The monthly AI budget is used up, so nothing was generated.",
       "rec_too_early": "Too early to measure: at least a week of data after applying is needed.",
-      "calendar_not_found": "This event no longer exists."
+      "calendar_not_found": "This event no longer exists.",
+      "segment_not_found": "This segment no longer exists.",
+      "campaign_not_found": "This campaign no longer exists.",
+      "campaign_not_allowed": "This action is not allowed in the campaign's current state."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3174,5 +3179,98 @@
     "add": "Add",
     "delete": "Delete",
     "hungarian": "Show Hungarian holidays (for the Hungarian audience)"
+  },
+  "seg": {
+    "title": "Segments",
+    "intro": "Audience groups for marketing. Only recipients with a legal basis for e-mail are counted; unsubscribed and anonymized contacts never are. You see counts only, never addresses.",
+    "empty": "No segments yet.",
+    "size": "{eligible} recipients can be mailed ({matched} match the rules)",
+    "excluded": "Excluded: {unsubscribed} unsubscribed, {noConsent} without consent, {anonymized} anonymized · basis: {optIn} opt-in, {soft} existing-customer exception",
+    "lastSnapshot": "Last snapshot: {date} – {size} people",
+    "newTitle": "New segment",
+    "name": "Name",
+    "source": "Source",
+    "sourceOption": {
+      "all": "Everyone (subscribers and customers)",
+      "subscribers": "Newsletter subscribers",
+      "customers": "Customers",
+      "abandoned_cart": "Abandoned cart (last 7 days)"
+    },
+    "locales": "Language",
+    "categories": "Purchased category",
+    "within": "Last order within this many days",
+    "older": "Last order older than this many days",
+    "minOrders": "At least this many orders",
+    "minTotal": "At least this much spent (RON)",
+    "rfm": "Customer group",
+    "rfmAny": "Any",
+    "rfmOption": {
+      "new": "New customer (within 30 days)",
+      "champions": "Champion (3+ orders, within 90 days)",
+      "loyal": "Returning (2+ orders, within 180 days)",
+      "at_risk": "At risk (2+ orders, long ago)",
+      "one_time": "One-time customer",
+      "lost": "Lost (over a year)"
+    },
+    "consentNote": "The mailable number only ever contains people with consent; rules cannot override this.",
+    "previewButton": "Preview (count)",
+    "save": "Save segment",
+    "snapshot": "Snapshot",
+    "delete": "Delete",
+    "preview": "{eligible} recipients can be mailed ({matched} match). Opt-in: {optIn}, existing-customer exception: {soft}. Excluded: {unsubscribed} unsubscribed, {noConsent} without consent, {anonymized} anonymized.",
+    "softTitle": "Existing-customer exception (Legea 506/2004, art. 12(2))",
+    "softHint": "Off by default. When on, customers without opt-in may get mails about similar products if they bought within the time below; every mail carries an unsubscribe link. Check with a lawyer before switching it on.",
+    "softEnable": "Enable the existing-customer exception",
+    "softMonths": "Purchase at most this many months ago (1–36)",
+    "rulesCategories": "{count} categories",
+    "rulesWithin": "last order ≤ {days} days",
+    "rulesOlder": "last order > {days} days",
+    "rulesMinOrders": "min. {count} orders",
+    "rulesMinTotal": "min. {lei} RON"
+  },
+  "camp": {
+    "title": "Campaigns",
+    "intro": "A campaign ties together the goal, period, channels, offer (coupon or promotion), segment and budget. The UTM name lets orders be attributed to it.",
+    "empty": "No campaigns yet.",
+    "newTitle": "New campaign",
+    "name": "Name",
+    "goal": "Goal",
+    "goalOption": {
+      "sales": "Sales",
+      "new_customers": "New customers",
+      "repeat": "Repeat purchase",
+      "awareness": "Awareness",
+      "clearance": "Clearance"
+    },
+    "start": "First day",
+    "end": "Last day",
+    "budget": "Budget (RON)",
+    "channels": "Channels",
+    "channel": {
+      "email": "E-mail",
+      "social_fb": "Facebook",
+      "social_ig": "Instagram",
+      "ads_google": "Google Ads",
+      "ads_meta": "Meta Ads"
+    },
+    "segment": "Segment",
+    "coupon": "Coupon",
+    "promotion": "Promotion",
+    "save": "Save campaign",
+    "status": {
+      "draft": "Draft",
+      "planned": "Planned",
+      "running": "Running",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "move": {
+      "draft": "Back to draft",
+      "planned": "Mark planned",
+      "running": "Start",
+      "done": "Finish",
+      "cancelled": "Cancel"
+    },
+    "delete": "Delete"
   }
 }

@@ -2053,3 +2053,52 @@ SCREENSHOT_TARGETS['S9.1'] = [
     auth: 'admin',
   },
 ];
+
+const s92Db = async () => (await import('../e2e/support/admin-users')).db;
+
+SCREENSHOT_TARGETS['S9.2'] = [
+  {
+    path: '/admin/growth/segments',
+    name: 'admin-growth-segments',
+    auth: 'admin',
+    before: async () => {
+      const db = await s92Db();
+      await db.query(
+        `INSERT INTO "NewsletterSubscriber" (id, email, status, locale, "consentAt", "confirmedAt", source) VALUES
+          ('s92a', 'screenshots-s92a@example.test', 'ACTIVE', 'ro', now() - interval '3 days', now() - interval '3 days', 'footer'),
+          ('s92b', 'screenshots-s92b@example.test', 'ACTIVE', 'hu', now() - interval '2 days', now() - interval '2 days', 'footer'),
+          ('s92c', 'screenshots-s92c@example.test', 'UNSUBSCRIBED', 'ro', now() - interval '9 days', now() - interval '9 days', 'footer')
+         ON CONFLICT (email) DO NOTHING`,
+      );
+      await db.query(
+        `INSERT INTO "Segment" (id, name, definition, "createdAt", "updatedAt")
+         VALUES ('s92seg', 'Romanian subscribers', '{"source":"all","locales":["ro"]}'::jsonb, now(), now())
+         ON CONFLICT (id) DO NOTHING`,
+      );
+    },
+    after: async () => {
+      const db = await s92Db();
+      await db.query(`DELETE FROM "Segment" WHERE id = 's92seg'`);
+      await db.query(
+        `DELETE FROM "NewsletterSubscriber" WHERE email LIKE 'screenshots-s92%@example.test'`,
+      );
+    },
+  },
+  {
+    path: '/admin/growth/campaigns',
+    name: 'admin-growth-campaigns',
+    auth: 'admin',
+    before: async () => {
+      const db = await s92Db();
+      await db.query(
+        `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", channels, "utmCampaign", status, "createdAt", "updatedAt")
+         VALUES ('s92camp', 'Black Friday 2026', 'sales', '2026-11-27', '2026-11-30', ARRAY['email','social_fb'], 'black-friday-2026-2026-11', 'planned', now(), now())
+         ON CONFLICT (id) DO NOTHING`,
+      );
+    },
+    after: async () => {
+      const db = await s92Db();
+      await db.query(`DELETE FROM "Campaign" WHERE id = 's92camp'`);
+    },
+  },
+];

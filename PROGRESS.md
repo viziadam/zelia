@@ -48,6 +48,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Autopilot-értesítés (S7.4): az automatikusan alkalmazott javaslatokról az inbox „Eredmények” fülje és a „Mai teendők” szól, külön e-mail nincs; ha kell, az S8.3-ban bekötjük a reggeli összefoglalóba. `TODO(owner-decision)`: kérsz e-mail értesítést is?
 - A szabályból készülő javaslatok (404 → átirányítás, hiányzó alt) címe és indoklása magyarul tárolódik, az angol admin is ezt látja (S8.1). Ha kell, nyelvfüggő megjelenítésre cserélhető. `TODO(owner-decision)`
 - **Heti SEO-jelentés e-mail (S8.4):** a heti jelentést ugyanaz a kapcsoló küldi e-mailben, mint a napi összefoglalót (Növekedés → Napi összefoglaló), külön kapcsoló nincs. Kell-e külön be-/kikapcsolás, vagy más időpont (most hétfő 08:00 után)? `TODO(owner-decision)`
+- **Marketing e-mail: meglévő vevői kivétel (S9.2):** a szegmensek alapból csak a megerősített (double opt-in) feliratkozókat számolják. A „meglévő vevői kivétel” (Legea 506/2004, 12. cikk (2)) kapcsolója a Szegmensek oldalon alapból ki van kapcsolva, 24 hónapos vásárlási ablakkal; bekapcsolás előtt jogász erősítse meg a feltételeket (hasonló termékek, leiratkozás minden levélben). → TODO(owner-decision)
 
 ## Napló
 
@@ -594,3 +595,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 16 domain unit (ortodox húsvét 2018–2032, nyugati húsvét, n-edik hétköznap, éves lista, tartomány, rácsok, űrlap), 1 e2e (április 12. húsvét, saját esemény felvétele és törlése, hétnézet) – zöld
 - Megnézhető: docs/progress/S9.1/
 - Nyitott: a drag & drop átütemezés a tartalom-piszkozatokkal együtt az S9.6-ban jön (addig nincs mit átütemezni); az események nevei a naptárban magyarul/angolul/románul adatként vannak, saját eseményé mindhárom nyelven azonos
+
+## S9.2 – Szegmensek és kampány-objektum (2026-12-21)
+## S9.2 – Szegmensek és kampány-objektum (2026-12-21)
+- Kész: szegmens-szabályok (forrás, nyelv, kategória, utolsó rendelés, rendelésszám, költés, vásárlói csoport) hozzájárulás-szűrővel (leiratkozott/anonimizált/hozzájárulás nélküli soha; meglévő vevői kivétel alapból KI, csak a tulajdonos kapcsolja), élő darabszámok cím nélkül, napi pillanatkép; kampány-objektum (cél, időszak, csatornák, szegmens, kupon/akció, keret, UTM-név, állapotgép), két admin oldal
+- Tesztek: 22 unit (szegmens + kampány), 2 e2e (szám-előnézet kizárásokkal, kampány UTM + állapotváltás, kivétel-kapcsoló) – zöld
+- Megnézhető: docs/progress/S9.2/
+- Nyitott: TODO(owner-decision) a meglévő vevői kivételről (jogi megerősítés) → Döntésre vár

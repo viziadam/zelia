@@ -1555,3 +1555,58 @@ model CalendarEvent {
 
   @@index([date])
 }
+
+/// A rule-based audience for marketing e-mail (S9.2). The consent filter is applied in code on every use.
+model Segment {
+  id         String            @id @default(cuid())
+  name       String
+  definition Json              @default("{}")
+  createdBy  String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  snapshots  SegmentSnapshot[]
+  campaigns  Campaign[]
+}
+
+/// The size of a segment on a day (eligible contacts only; never a list of people).
+model SegmentSnapshot {
+  id        String   @id @default(cuid())
+  segmentId String
+  segment   Segment  @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  /// Contacts that may be written to.
+  size      Int
+  /// Contacts the rules selected, before the consent filter.
+  matched   Int
+  /// Counts per refusal reason.
+  excluded  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@unique([segmentId, date])
+}
+
+/// A marketing campaign (S9.2): goal, period, channels, offer, UTM name and budget (bani).
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  goal        String
+  startAt     DateTime @db.Date
+  endAt       DateTime @db.Date
+  /// draft | planned | running | done | cancelled
+  status      String   @default("draft")
+  channels    String[]
+  couponId    String?
+  promotionId String?
+  utmCampaign String
+  budgetBani  Int?
+  segmentId   String?
+  segment     Segment? @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  /// The strategy plan that produced it (S9.5), if any.
+  planId      String?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, startAt])
+  @@index([utmCampaign])
+}
