@@ -28,6 +28,7 @@ import {
   Users,
   Share2,
   Compass,
+  Megaphone,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -61,4 +62,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   calendar: CalendarDays,
   share: Share2,
   compass: Compass,
+  megaphone: Megaphone,
 };

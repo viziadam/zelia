@@ -129,7 +129,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | kész |
 | S9.5 | Stratégia-generátor | kész |
 | S9.6 | Tartalomgyár | kész |
-| S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | todo |
+| S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | kész |
 | S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | todo |
 | S9.9 | Kampány-riport és visszacsatolás | todo |
 
@@ -681,3 +681,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Mit: közös tartalomlista és naptár (húzással átütemezés), az útmutatók írása AI-piszkozattal (varázsló, SEO-ötletből), szerkesztő verziókkal és megjegyzésekkel, jóváhagyás (nem publikált útmutató), tulajdonosi ütemezés, tömeges jóváhagyás csak alacsony kockázatúra.
 - Fájlok: `src/domain/growth/content.ts`, `src/server/growth/content.ts`, `src/server/ai/prompts/guide-draft.v1.ts`, `src/server/admin/factory-actions.ts`, `/admin/growth/content` (+ `[id]`), worker `contentJob`.
 - Teszt: domain és szolgáltatás unit (mock AI lánc), e2e a teljes folyamatra és a naptári húzásra.
+
+### S9.7 – Hirdetések, 1. fázis (javaslat és kreatív)
+Állapot: kész
+- Mit: `AdProposal` (Google keresési, Performance Max, Meta): kategóriánkénti hirdetéscsoport, kulcsszavak a GSC-ből és a katalógusból, negatív kulcsszavak (többnyelvű alaplista), RSA-szövegek (≤30 / ≤90 karakter), Meta-szövegek; szerkesztés, tulajdonosi jóváhagyás; Google Ads Editor CSV (minden Paused) és másolható blokkok; UTM-es cél-URL-ek.
+- Fájlok: `src/domain/growth/ads.ts`, `src/server/ai/prompts/ad-creative.v1.ts`, `src/server/growth/ads.ts`, `src/server/admin/ads-actions.ts`, `/admin/growth/ads` (+ `[id]`), `/api/admin/growth/ads/[id]/export`.
+- Teszt: domain unit (karakterkorlátok, exportformátum, kulcsszavak), szolgáltatás unit (mock AI), e2e a teljes folyamatra.
+- Az olvasó (teljesítmény) adapter és a kapcsolat az S9.8-ban készül (ugyanaz a Google Ads / Meta adapter, írási műveletekkel együtt).

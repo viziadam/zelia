@@ -1613,6 +1613,7 @@ model Campaign {
 
   emailSends  EmailSend[]
   socialPosts SocialPost[]
+  adProposals AdProposal[]
 
   @@index([status, startAt])
   @@index([utmCampaign])
@@ -1748,4 +1749,34 @@ model ContentDraft {
 
   @@index([status, plannedOn])
   @@index([planId])
+}
+
+/// An ad campaign proposal (S9.7): Google Search / Performance Max / Meta structure, texts and keywords. The owner
+/// edits and approves it, then imports the CSV or pastes the blocks; the platforms' campaigns are created Paused.
+model AdProposal {
+  id         String    @id @default(cuid())
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  /// google_search | google_pmax | meta
+  platform   String
+  /// ro | hu | en
+  locale     String
+  /// draft | approved | rejected
+  status     String    @default("draft")
+  name       String
+  /// The structure (`AdStructure` in `src/domain/growth/ads.ts`).
+  structure  Json
+  /// Quality-check and drop notes of the generation (codes shown in the admin).
+  issues     Json      @default("[]")
+  aiGenerated Boolean  @default(true)
+  aiJobId    String?
+  approvedBy String?
+  approvedAt DateTime?
+  exportedAt DateTime?
+  createdBy  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([campaignId])
 }

@@ -2388,3 +2388,98 @@ SCREENSHOT_TARGETS['S9.6'] = [
     after: s96Cleanup,
   },
 ];
+
+const S97_URL = 'https://zellia.ro/ro/genti-de-calatorie/trolere-de-cabina';
+const s97Fixture = async () => {
+  const db = await s92Db();
+  const search = {
+    kind: 'google_search',
+    campaignName: 'Primăvara 2031 – Search RO',
+    dailyBudgetBani: 5000,
+    negatives: ['gratis', 'gratuit', 'second hand', 'folosit', 'diy', 'tutorial', 'reparatie'],
+    groups: [
+      {
+        name: 'Trolere de cabină',
+        keywords: [
+          { text: 'trolere de cabină', match: 'exact', source: 'catalog' },
+          { text: 'troler cabină wizz air', match: 'phrase', source: 'gsc' },
+          { text: 'bagaj de mână 40x30x20', match: 'phrase', source: 'gsc' },
+        ],
+        headlines: [
+          'Trolere de cabină',
+          'Alege modelul potrivit',
+          'Livrare în toată România',
+          'Bagaj de mână practic',
+          'Comandă online simplu',
+        ],
+        descriptions: [
+          'Modele practice pentru drumuri scurte și lungi.',
+          'Detalii clare pe pagina fiecărui produs.',
+        ],
+        finalUrl: `${S97_URL}?utm_source=google&utm_medium=cpc&utm_campaign=primavara-2031`,
+      },
+    ],
+  };
+  const draftIssues = ['dropped_too_long:2', 'text_removed:unverified_percent'];
+  const rows: [string, string, string, string, unknown, string[]][] = [
+    ['s97a', 'google_search', 'draft', search.campaignName, search, draftIssues],
+    [
+      's97b',
+      'google_pmax',
+      'approved',
+      'Primăvara 2031 – PMax RO',
+      {
+        kind: 'google_pmax',
+        campaignName: 'Primăvara 2031 – PMax RO',
+        dailyBudgetBani: 8000,
+        businessName: 'Zellia',
+        headlines: ['Genți și trolere', 'Alege modelul tău', 'Livrare în România'],
+        longHeadlines: [
+          'Genți și trolere practice pentru fiecare drum, cu livrare în toată România',
+        ],
+        descriptions: [
+          'Modele practice pentru fiecare drum.',
+          'Detalii clare pe pagina produsului.',
+        ],
+        finalUrl: `https://zellia.ro/ro?utm_source=google&utm_medium=cpc&utm_campaign=primavara-2031`,
+        searchThemes: ['troler cabină', 'rucsac oraș'],
+      },
+      [],
+    ],
+  ];
+  for (const [id, platform, status, name, structure, issues] of rows)
+    await db.query(
+      `INSERT INTO "AdProposal" (id, platform, locale, status, name, structure, issues, "approvedBy", "approvedAt", "updatedAt")
+       VALUES ($1, $2, 'ro', $3, $4, $5::jsonb, $6::jsonb, NULL, CASE WHEN $3 = 'approved' THEN now() END, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [id, platform, status, name, JSON.stringify(structure), JSON.stringify(issues)],
+    );
+};
+const s97Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "AdProposal" WHERE id LIKE 's97%'`);
+};
+
+SCREENSHOT_TARGETS['S9.7'] = [
+  {
+    path: '/admin/growth/ads',
+    name: 'admin-growth-ads',
+    auth: 'admin',
+    before: s97Fixture,
+    after: s97Cleanup,
+  },
+  {
+    path: '/admin/growth/ads/s97a',
+    name: 'admin-growth-ads-editor',
+    auth: 'admin',
+    before: s97Fixture,
+    after: s97Cleanup,
+  },
+  {
+    path: '/admin/growth/ads/s97b',
+    name: 'admin-growth-ads-approved',
+    auth: 'admin',
+    before: s97Fixture,
+    after: s97Cleanup,
+  },
+];
