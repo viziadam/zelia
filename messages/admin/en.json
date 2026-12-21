@@ -1182,7 +1182,27 @@
       "ads_ai_failed": "AI could not write a proposal now, try again.",
       "ads_not_found": "The proposal was not found.",
       "ads_locked": "Only a draft can be edited, approved or rejected.",
-      "ads_has_issues": "The proposal still has open problems: fix and save it, then it can be approved."
+      "ads_has_issues": "The proposal still has open problems: fix and save it, then it can be approved.",
+      "ads_op_unsupported": "This change is not supported on this platform.",
+      "ads_op_bad_keyword": "Invalid keyword.",
+      "ads_op_bad_ad_group": "Enter the ad group id.",
+      "ads_op_already_paused": "The campaign is already paused.",
+      "ads_op_already_enabled": "The campaign is already running.",
+      "ads_op_no_budget": "The campaign's daily budget cannot be read.",
+      "ads_op_budget_invalid": "The daily budget must be between 5 and 1000 RON.",
+      "ads_op_step_too_large": "The daily budget can change by at most ±20% per day.",
+      "ads_op_cap_not_set": "Set a monthly spend cap first.",
+      "ads_op_cap_reached": "The monthly spend cap is used up.",
+      "ads_op_cap_exceeded": "The change would take the expected spend above the monthly cap.",
+      "ads_op_account_unavailable": "A connected account is unavailable, so changes that raise spend are refused for now.",
+      "ads_op_stopped": "Emergency stop is active.",
+      "ads_op_not_connected": "The platform is not connected.",
+      "ads_op_no_campaign": "The campaign was not found.",
+      "ads_op_duplicate": "The same proposal is already waiting for approval.",
+      "ads_op_locked": "This change can no longer be approved.",
+      "ads_op_failed": "The platform rejected the change; see the history for details.",
+      "ads_stop_partial": "The emergency stop is active, but not every campaign could be paused; check the history.",
+      "ads_refresh_partial": "Not every platform answered."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3751,6 +3771,88 @@
       "dead_link": "a dead link",
       "too_short": "too short",
       "editor_low_score": "a low editor score"
-    }
+    },
+    "controlLink": "Control running campaigns"
+  },
+  "adsControl": {
+    "title": "Ad control",
+    "intro": "Read and make narrow changes to the campaigns of the Google Ads and Meta ad accounts. Every change starts as a proposal and runs only after the owner approves it; this page never creates new ads.",
+    "stoppedBanner": "Emergency stop is active: every campaign is paused and nothing can raise spend until the owner lifts it.",
+    "safetyTitle": "Safety limits",
+    "safetyHint": "Without a monthly spend cap, changes that raise spend are refused. The daily budget can move by at most ±20% at a time. When the month's spend reaches the cap, the background worker pauses every campaign.",
+    "capLabel": "Monthly spend cap (RON, 0 = none)",
+    "capHint": "Applies to the connected platforms together. Saved changes are written to the audit log.",
+    "capCurrent": "Monthly cap: {cap}",
+    "capNotSet": "No monthly cap set: changes that raise spend are refused",
+    "ownerOnly": "The owner manages the cap and the emergency stop.",
+    "emergencyStop": "Emergency stop: pause every campaign",
+    "liftStop": "Lift emergency stop",
+    "notConnected": "No ad account is connected. The owner can enter the ids and keys under \"Connection\" below.",
+    "platforms": {
+      "google_ads": "Google Ads",
+      "meta": "Meta (Facebook/Instagram)"
+    },
+    "platformState": {
+      "error": "Unavailable",
+      "currency": "Account currency is not RON"
+    },
+    "campaignStatus": {
+      "enabled": "Running",
+      "paused": "Paused"
+    },
+    "dailyBudget": "Daily budget",
+    "perf7": "Last 7 days: cost {cost} · clicks {clicks} · conversions {conversions} · ROAS {roas}",
+    "refresh": "Refresh numbers",
+    "change": "Change",
+    "kinds": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "set_budget": "Change daily budget",
+      "add_keyword": "Add keyword",
+      "add_negative": "Add negative keyword"
+    },
+    "newBudget": "New daily budget (RON)",
+    "keyword": "Keyword",
+    "adGroupId": "Ad group id",
+    "note": "Note",
+    "propose": "Propose",
+    "pendingTitle": "Changes waiting for approval",
+    "pendingEmpty": "No change is waiting for approval.",
+    "approve": "Approve and apply",
+    "reject": "Reject",
+    "ownerApproves": "The owner approves changes; nothing runs without approval.",
+    "historyTitle": "History",
+    "historyEmpty": "No changes yet.",
+    "opStatus": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "applied": "Applied",
+      "failed": "Failed",
+      "rejected": "Rejected"
+    },
+    "connectionTitle": "Connection",
+    "connectionHint": "Keys are stored encrypted and cannot be read back; leave a field empty to keep the saved key.",
+    "mockNote": "Development mode: in-memory accounts, nothing really changes.",
+    "googleCustomerId": "Google Ads customer id",
+    "googleLoginCustomerId": "Google Ads manager account id (if any)",
+    "googleDeveloperToken": "Google Ads developer token",
+    "metaAdAccountId": "Meta ad account id",
+    "metaAccessToken": "Meta ads access token",
+    "secretSet": "Saved – a new value replaces it",
+    "clearSecret": "Delete the saved key",
+    "googleAccessOk": "The Google connection has Google Ads access.",
+    "googleAccessMissing": "The Google connection lacks Google Ads access: reconnect it below.",
+    "googleNotConnected": "The Google account is not connected yet (Integrations → Google).",
+    "test": "Test connection",
+    "connectGoogle": "Grant Google Ads access",
+    "testNone": "No account is connected.",
+    "testResult": {
+      "ok": "ok",
+      "auth": "authentication error",
+      "network": "unreachable",
+      "currency": "currency is not RON"
+    },
+    "lastTestOk": "Last test: {at} – passed",
+    "lastTestFailed": "Last test: {at} – failed"
   }
 }

@@ -130,7 +130,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S9.5 | Stratégia-generátor | kész |
 | S9.6 | Tartalomgyár | kész |
 | S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | kész |
-| S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | todo |
+| S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | kész |
 | S9.9 | Kampány-riport és visszacsatolás | todo |
 
 
@@ -688,3 +688,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fájlok: `src/domain/growth/ads.ts`, `src/server/ai/prompts/ad-creative.v1.ts`, `src/server/growth/ads.ts`, `src/server/admin/ads-actions.ts`, `/admin/growth/ads` (+ `[id]`), `/api/admin/growth/ads/[id]/export`.
 - Teszt: domain unit (karakterkorlátok, exportformátum, kulcsszavak), szolgáltatás unit (mock AI), e2e a teljes folyamatra.
 - Az olvasó (teljesítmény) adapter és a kapcsolat az S9.8-ban készül (ugyanaz a Google Ads / Meta adapter, írási műveletekkel együtt).
+
+### S9.8 – Hirdetések, 2. fázis (vezérlés jóváhagyással)
+Állapot: kész
+- Mit: Google Ads és Meta adapter (olvasás: kampányok, költés/kattintás/konverzió → `MetricDaily` „ads”; írás: szüneteltetés/indítás, napi keret, kulcsszó/negatív kulcsszó) csak `AdOperation` javaslatként; a tulajdonos jóváhagyása után fut le (nem jóváhagyott soha); napi keret legfeljebb ±20%/nap (a nap eleji alapból), havi költés-plafon (plafon nélkül költés nem nőhet), vészleállító gomb (csak szüneteltetés marad engedélyezett); a plafon elérésekor a worker szüneteltet.
+- Fájlok: `src/domain/growth/ads-control.ts`, `src/server/growth/ads-platform.ts` (google/meta élő + mock), `src/server/growth/ads-control.ts`, `src/server/admin/ads-control-actions.ts`, `/admin/growth/ads/control`, worker `adsJob`, `IntegrationType.ADS`, `AdOperation`.
+- Teszt: domain unit (plafon, ±20%, állapotgép), adapter unit hamis fetch-csel (kérések alakja), szolgáltatás unit mockkal (jóváhagyott lefut, jóvá nem hagyott nem), e2e.
+- Kulcs nélkül „nincs bekötve”; valós Google Ads/Meta hívás tesztben nincs.

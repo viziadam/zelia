@@ -1182,7 +1182,27 @@
       "ads_ai_failed": "Az AI most nem tudott javaslatot írni, próbáld újra.",
       "ads_not_found": "A javaslat nem található.",
       "ads_locked": "Csak a piszkozat szerkeszthető, jóváhagyható vagy vethető el.",
-      "ads_has_issues": "A javaslatnak még vannak nyitott hibái: javítsd és mentsd, utána hagyható jóvá."
+      "ads_has_issues": "A javaslatnak még vannak nyitott hibái: javítsd és mentsd, utána hagyható jóvá.",
+      "ads_op_unsupported": "Ez a változtatás ezen a platformon nem támogatott.",
+      "ads_op_bad_keyword": "Érvénytelen kulcsszó.",
+      "ads_op_bad_ad_group": "Add meg a hirdetéscsoport azonosítóját.",
+      "ads_op_already_paused": "A kampány már szünetel.",
+      "ads_op_already_enabled": "A kampány már fut.",
+      "ads_op_no_budget": "A kampány napi kerete nem olvasható.",
+      "ads_op_budget_invalid": "A napi keret 5 és 1000 RON között lehet.",
+      "ads_op_step_too_large": "A napi keret egy nap alatt legfeljebb ±20%-kal módosítható.",
+      "ads_op_cap_not_set": "Előbb állíts be havi költési plafont.",
+      "ads_op_cap_reached": "A havi költési plafon elfogyott.",
+      "ads_op_cap_exceeded": "A változtatás a havi plafon fölé vinné a várható költést.",
+      "ads_op_account_unavailable": "Egy bekötött fiók nem érhető el, ezért költést emelő változtatás most nem engedélyezett.",
+      "ads_op_stopped": "Vészleállítás aktív.",
+      "ads_op_not_connected": "A platform nincs bekötve.",
+      "ads_op_no_campaign": "A kampány nem található.",
+      "ads_op_duplicate": "Ugyanez a javaslat már jóváhagyásra vár.",
+      "ads_op_locked": "A változtatás már nem jóváhagyható.",
+      "ads_op_failed": "A platform elutasította a változtatást; részletek az előzményekben.",
+      "ads_stop_partial": "A vészleállítás aktív, de nem minden kampányt sikerült szüneteltetni; nézd meg az előzményeket.",
+      "ads_refresh_partial": "Nem minden platform válaszolt."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3751,6 +3771,88 @@
       "dead_link": "nem működő hivatkozás",
       "too_short": "túl rövid",
       "editor_low_score": "alacsony szerkesztői pontszám"
-    }
+    },
+    "controlLink": "Futó kampányok vezérlése"
+  },
+  "adsControl": {
+    "title": "Hirdetések vezérlése",
+    "intro": "A Google Ads és a Meta hirdetési fiók kampányainak olvasása és szűk körű módosítása. Minden változtatás javaslatként indul, és csak a tulajdonos jóváhagyása után fut le; új hirdetést ez a felület nem hoz létre.",
+    "stoppedBanner": "Vészleállítás aktív: minden kampány szünetel, és semmi sem emelheti a költést, amíg a tulajdonos fel nem oldja.",
+    "safetyTitle": "Biztonsági keretek",
+    "safetyHint": "Havi költési plafon nélkül költést emelő változtatás nem engedélyezett. A napi keret egyszerre legfeljebb ±20%-kal módosítható. Ha a hónap költése eléri a plafont, a háttérfolyamat minden kampányt szüneteltet.",
+    "capLabel": "Havi költési plafon (RON, 0 = nincs)",
+    "capHint": "A bekötött platformok összesített költésére vonatkozik. Mentés után auditnaplóba kerül.",
+    "capCurrent": "Havi plafon: {cap}",
+    "capNotSet": "Havi plafon nincs beállítva: költést emelő változtatás nem engedélyezett",
+    "ownerOnly": "A plafont és a vészleállítást a tulajdonos kezeli.",
+    "emergencyStop": "Vészleállítás: minden kampány szüneteltetése",
+    "liftStop": "Vészleállítás feloldása",
+    "notConnected": "Nincs bekötve hirdetési fiók. A tulajdonos az alábbi „Kapcsolat” résznél adhatja meg az azonosítókat és a kulcsokat.",
+    "platforms": {
+      "google_ads": "Google Ads",
+      "meta": "Meta (Facebook/Instagram)"
+    },
+    "platformState": {
+      "error": "Nem érhető el",
+      "currency": "Nem RON a fiók pénzneme"
+    },
+    "campaignStatus": {
+      "enabled": "Fut",
+      "paused": "Szünetel"
+    },
+    "dailyBudget": "Napi keret",
+    "perf7": "Elmúlt 7 nap: költés {cost} · kattintás {clicks} · konverzió {conversions} · ROAS {roas}",
+    "refresh": "Számok frissítése",
+    "change": "Változtatás",
+    "kinds": {
+      "pause": "Szüneteltetés",
+      "resume": "Újraindítás",
+      "set_budget": "Napi keret módosítása",
+      "add_keyword": "Kulcsszó hozzáadása",
+      "add_negative": "Negatív kulcsszó hozzáadása"
+    },
+    "newBudget": "Új napi keret (RON)",
+    "keyword": "Kulcsszó",
+    "adGroupId": "Hirdetéscsoport azonosítója",
+    "note": "Megjegyzés",
+    "propose": "Javaslat",
+    "pendingTitle": "Jóváhagyásra váró változtatások",
+    "pendingEmpty": "Nincs jóváhagyásra váró változtatás.",
+    "approve": "Jóváhagyás és végrehajtás",
+    "reject": "Elvetés",
+    "ownerApproves": "A változtatást a tulajdonos hagyja jóvá; jóváhagyás nélkül semmi sem fut le.",
+    "historyTitle": "Előzmények",
+    "historyEmpty": "Még nem volt változtatás.",
+    "opStatus": {
+      "pending": "Jóváhagyásra vár",
+      "approved": "Jóváhagyva",
+      "applied": "Végrehajtva",
+      "failed": "Sikertelen",
+      "rejected": "Elvetve"
+    },
+    "connectionTitle": "Kapcsolat",
+    "connectionHint": "A kulcsok titkosítva tárolódnak, mentés után nem olvashatók vissza; üresen hagyva a mentett kulcs megmarad.",
+    "mockNote": "Fejlesztői üzemmód: memóriabeli fiókok, semmi sem változik valójában.",
+    "googleCustomerId": "Google Ads ügyfélazonosító",
+    "googleLoginCustomerId": "Google Ads kezelői fiók azonosítója (ha van)",
+    "googleDeveloperToken": "Google Ads fejlesztői token",
+    "metaAdAccountId": "Meta hirdetési fiók azonosítója",
+    "metaAccessToken": "Meta hirdetési hozzáférési token",
+    "secretSet": "Mentve – új érték felülírja",
+    "clearSecret": "Mentett kulcs törlése",
+    "googleAccessOk": "A Google-kapcsolat Google Ads jogosultsággal rendelkezik.",
+    "googleAccessMissing": "A Google-kapcsolatból hiányzik a Google Ads jogosultság: kapcsold újra alább.",
+    "googleNotConnected": "A Google-fiók még nincs bekötve (Integrációk → Google).",
+    "test": "Kapcsolat tesztelése",
+    "connectGoogle": "Google Ads jogosultság megadása",
+    "testNone": "Nincs bekötött fiók.",
+    "testResult": {
+      "ok": "rendben",
+      "auth": "hitelesítési hiba",
+      "network": "nem elérhető",
+      "currency": "nem RON pénznem"
+    },
+    "lastTestOk": "Utolsó teszt: {at} – sikeres",
+    "lastTestFailed": "Utolsó teszt: {at} – sikertelen"
   }
 }

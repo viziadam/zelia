@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import {
   EMPTY_SELECTION,
+  GOOGLE_SCOPES,
+  REQUIRED_SCOPES,
   accessTokenValid,
   googleStatus,
   newOAuthStateId,
@@ -173,14 +175,22 @@ export async function saveGoogleClient(input: {
 const redirectUri = () => absoluteUrl(CALLBACK_PATH);
 
 /** The address to send the owner to; null without a client. */
-export async function startGoogleConnect(adminId: string): Promise<string | null> {
+export async function startGoogleConnect(
+  adminId: string,
+  opts: { ads?: boolean } = {},
+): Promise<string | null> {
   const { client } = await getGoogleSetup();
   if (!client) return null;
   const state = signToken(
     STATE_PURPOSE,
     newOAuthStateId(adminId, Date.now(), randomBytes(12).toString('base64url')),
   );
-  return getGoogleApi().authUrl({ client, redirectUri: await redirectUri(), state });
+  return getGoogleApi().authUrl({
+    client,
+    redirectUri: await redirectUri(),
+    state,
+    ...(opts.ads ? { scopes: [...REQUIRED_SCOPES, ...GOOGLE_SCOPES.ads] } : {}),
+  });
 }
 
 export type FinishResult =

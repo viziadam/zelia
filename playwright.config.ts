@@ -24,6 +24,7 @@ export default defineConfig({
       META_MOCK: '1',
       AI_MOCK: '1',
       BREVO_MOCK: '1',
+      ADS_MOCK: '1',
     },
   },
 });

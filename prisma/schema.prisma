@@ -144,6 +144,8 @@ enum IntegrationType {
   BREVO
   /// Meta: Facebook page and Instagram account, page access token (S9.4).
   META
+  /// Ad accounts: Google Ads developer token and customer id, Meta ads token and ad account (S9.8).
+  ADS
 }
 
 enum RunStatus {
@@ -1779,4 +1781,30 @@ model AdProposal {
 
   @@index([status, createdAt])
   @@index([campaignId])
+}
+
+/// A change to a running ad campaign (S9.8). Only a proposal until the owner approves it; it then runs once.
+model AdOperation {
+  id                 String    @id @default(cuid())
+  /// google_ads | meta
+  platform           String
+  externalCampaignId String
+  campaignName       String
+  /// pause | resume | set_budget | add_keyword | add_negative
+  kind               String
+  params             Json      @default("{}")
+  /// pending | approved | applied | failed | rejected
+  status             String    @default("pending")
+  /// Why a proposal was made (free text of the person who made it).
+  note               String    @default("")
+  error              String?
+  createdBy          String?
+  approvedBy         String?
+  approvedAt         DateTime?
+  appliedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([platform, externalCampaignId, appliedAt])
 }

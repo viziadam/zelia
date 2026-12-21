@@ -41,8 +41,13 @@ export function createGoogleApi(fetchImpl: Fetch = fetch, now: () => number = Da
 
   return {
     id: 'google',
-    authUrl: ({ client, redirectUri, state }) =>
-      buildAuthUrl({ clientId: client.clientId, redirectUri, state, scopes: REQUIRED_SCOPES }),
+    authUrl: ({ client, redirectUri, state, scopes }) =>
+      buildAuthUrl({
+        clientId: client.clientId,
+        redirectUri,
+        state,
+        scopes: scopes ?? REQUIRED_SCOPES,
+      }),
     async exchangeCode({ client, code, redirectUri }) {
       return tokens(
         await call(

@@ -17,7 +17,13 @@ export type GoogleClient = { clientId: string; clientSecret: string };
 export interface GoogleApi {
   readonly id: 'google' | 'mock';
   /** Where the owner is sent to grant access. */
-  authUrl(a: { client: GoogleClient; redirectUri: string; state: string }): string;
+  authUrl(a: {
+    client: GoogleClient;
+    redirectUri: string;
+    state: string;
+    /** Defaults to the required read-only scopes. */
+    scopes?: readonly string[];
+  }): string;
   exchangeCode(a: {
     client: GoogleClient;
     code: string;

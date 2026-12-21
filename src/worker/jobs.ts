@@ -14,6 +14,7 @@ import { checkBudgetAlert } from '@/server/ai/budget';
 import { generateDailySummary, getDailySummary } from '@/server/ai/daily-summary';
 import { collectBatches } from '@/server/ai/runner';
 import { prisma } from '@/server/db';
+import { collectPerformance, enforceCap, liveControlDeps } from '@/server/growth/ads-control';
 import { liveContentDeps, prismaContentStore, publishDue } from '@/server/growth/content';
 import { generatePlan, getMonthlyPlan, liveStrategyDeps } from '@/server/growth/strategy';
 import { collectSeoSuggestions, runSeoDaily } from '@/server/ai/seo-daily';
@@ -415,4 +416,22 @@ export async function contentJob(log: JobLog, now = new Date()): Promise<void> {
   if (!(await prismaContentStore.due(now.toISOString().slice(0, 10))).length) return;
   const r = await publishDue(await liveContentDeps());
   if (r.published) log('content published', r);
+}
+
+let lastAdsCollect = 0;
+const ADS_COLLECT_MS = 30 * 60_000;
+
+/**
+ * Ads (S9.8): reads the platforms' numbers every half hour and, when the owner set a monthly cap, stops all
+ * campaigns once the month's spend reaches it. Without a connected account this costs one query and does nothing.
+ */
+export async function adsJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastAdsCollect < ADS_COLLECT_MS) return;
+  lastAdsCollect = now.getTime();
+  const deps = liveControlDeps();
+  if (!Object.keys(await deps.clients()).length) return;
+  const r = await collectPerformance(deps);
+  if (r.failed.length) log('ads collect failed', { platforms: r.failed });
+  const cap = await enforceCap(deps);
+  if (cap === 'stopped') log('ads cap reached: all campaigns paused');
 }

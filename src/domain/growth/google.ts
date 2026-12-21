@@ -5,12 +5,14 @@
 
 export const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 
-/** Read-only scopes; Ads is added in a later slice (S9.7) and asks the owner to reconnect. */
+/** Read-only scopes; Google Ads is asked for separately (S9.8) with its own "connect" button, so a shop without ads is not asked for it. */
 export const GOOGLE_SCOPES = {
   identity: ['openid', 'email'],
   searchConsole: ['https://www.googleapis.com/auth/webmasters.readonly'],
   analytics: ['https://www.googleapis.com/auth/analytics.readonly'],
   merchant: ['https://www.googleapis.com/auth/content'],
+  /** Reading campaigns and changing them (S9.8); every change still needs the owner's approval in the shop. */
+  ads: ['https://www.googleapis.com/auth/adwords'],
 } as const;
 
 export const REQUIRED_SCOPES: readonly string[] = [
@@ -19,6 +21,10 @@ export const REQUIRED_SCOPES: readonly string[] = [
   ...GOOGLE_SCOPES.analytics,
   ...GOOGLE_SCOPES.merchant,
 ];
+
+/** Whether the granted scopes include Google Ads access. */
+export const hasAdsScope = (granted: readonly string[]): boolean =>
+  GOOGLE_SCOPES.ads.every((s) => granted.includes(s));
 
 export function buildAuthUrl(a: {
   clientId: string;

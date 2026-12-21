@@ -43,6 +43,13 @@ export default async function AdsPage() {
         <h1 className="text-h3">{t('ads.title')}</h1>
         <p className="max-w-3xl text-body-sm text-text-muted">{t('ads.intro')}</p>
         <p className="max-w-3xl text-body-sm text-text-muted">{t('ads.pausedNote')}</p>
+        <Link
+          href="/admin/growth/ads/control"
+          className="text-body-sm underline"
+          data-testid="ads-control-link"
+        >
+          {t('ads.controlLink')}
+        </Link>
       </div>
 
       <GenerateAdForm campaigns={campaigns} categories={cats} />

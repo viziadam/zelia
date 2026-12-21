@@ -2483,3 +2483,96 @@ SCREENSHOT_TARGETS['S9.7'] = [
     after: s97Cleanup,
   },
 ];
+
+const s98Fixture = async () => {
+  const db = await s92Db();
+  await s98Cleanup();
+  const ops: [string, string, string, string, string, unknown, string, string][] = [
+    [
+      's98a',
+      'google_ads',
+      '1001',
+      'Primăvara 2031 – Search RO',
+      'set_budget',
+      { dailyBudgetBani: 5500, fromBani: 5000 },
+      'pending',
+      'Weekend, more traffic expected',
+    ],
+    [
+      's98b',
+      'google_ads',
+      '1001',
+      'Primăvara 2031 – Search RO',
+      'add_negative',
+      { keyword: 'gratis' },
+      'pending',
+      '',
+    ],
+    [
+      's98c',
+      'meta',
+      '2001',
+      'Primăvara 2031 – Meta RO',
+      'pause',
+      {},
+      'applied',
+      'Creative fatigue',
+    ],
+    ['s98d', 'google_ads', '1002', 'Primăvara 2031 – PMax RO', 'resume', {}, 'rejected', ''],
+  ];
+  for (const [id, platform, ext, name, kind, params, status, note] of ops)
+    await db.query(
+      `INSERT INTO "AdOperation" (id, platform, "externalCampaignId", "campaignName", kind, params, status, note, "updatedAt")
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8, now())`,
+      [id, platform, ext, name, kind, JSON.stringify(params), status, note],
+    );
+  await db.query(
+    `INSERT INTO "Setting" (key, value, encrypted, "updatedAt") VALUES ('growth.ads.capBani', '300000'::jsonb, false, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+  );
+  const campaigns: [string, string, number][] = [
+    ['google_ads', '1001', 0],
+    ['google_ads', '1002', 1],
+    ['meta', '2001', 2],
+  ];
+  const metrics: [string, number][] = [
+    ['cost_bani', 3000],
+    ['clicks', 40],
+    ['impressions', 1200],
+    ['conversions', 1],
+    ['conversion_value_bani', 12000],
+  ];
+  for (const [platform, campaign, i] of campaigns)
+    for (const day of [1, 2, 3, 4, 5, 6, 7])
+      for (const [metric, base] of metrics)
+        await db.query(
+          `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", value)
+           VALUES ($1, (now() at time zone 'Europe/Bucharest')::date - $2::int, 'ads', $3, $4::jsonb, $5, $6)
+           ON CONFLICT DO NOTHING`,
+          [
+            `s98-${platform}-${campaign}-${day}-${metric}`,
+            day,
+            metric,
+            JSON.stringify({ platform, campaign }),
+            `platform=${platform}|campaign=${campaign}`,
+            base + day * (i + 1) * (metric === 'cost_bani' ? 100 : 1),
+          ],
+        );
+};
+
+const s98Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "AdOperation" WHERE id LIKE 's98%'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 's98-%'`);
+  await db.query(`DELETE FROM "Setting" WHERE key IN ('growth.ads.capBani','growth.ads.stopped')`);
+};
+
+SCREENSHOT_TARGETS['S9.8'] = [
+  {
+    path: '/admin/growth/ads/control',
+    name: 'admin-growth-ads-control',
+    auth: 'admin',
+    before: s98Fixture,
+    after: s98Cleanup,
+  },
+];

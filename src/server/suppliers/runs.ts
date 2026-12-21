@@ -46,6 +46,15 @@ export async function ensureMetaConnection() {
   });
 }
 
+/** The ad accounts connection row, created on first use (S9.8). */
+export async function ensureAdsConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'ADS' },
+    update: {},
+    create: { type: 'ADS', adapterId: 'ads', config: {}, enabled: true },
+  });
+}
+
 /** The Google connection row, created on first use (S6.1). */
 export async function ensureGoogleConnection() {
   return prisma.integrationConnection.upsert({
@@ -58,7 +67,7 @@ export async function ensureGoogleConnection() {
 /** One integration run with its outcome (shown on the Integrations page). Never throws. */
 export async function recordRun(a: {
   /** Which connection the run belongs to (the supplier by default). */
-  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE' | 'ANTHROPIC' | 'BREVO' | 'META';
+  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE' | 'ANTHROPIC' | 'BREVO' | 'META' | 'ADS';
   job: string;
   ok: boolean;
   stats?: Record<string, unknown>;
@@ -77,7 +86,9 @@ export async function recordRun(a: {
               ? await ensureBrevoConnection()
               : a.connection === 'META'
                 ? await ensureMetaConnection()
-                : await ensureSupplierConnection();
+                : a.connection === 'ADS'
+                  ? await ensureAdsConnection()
+                  : await ensureSupplierConnection();
     const now = new Date();
     const run = await prisma.integrationRun.create({
       data: {
