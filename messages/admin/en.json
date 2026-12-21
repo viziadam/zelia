@@ -52,7 +52,8 @@
     "segments": "Segments",
     "campaigns": "Campaigns",
     "social": "Social posts",
-    "strategy": "Monthly strategy"
+    "strategy": "Monthly strategy",
+    "factory": "Content factory"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1094,7 +1095,8 @@
       "slug_taken": "This address is already taken in this language.",
       "level_not_allowed": "This level is not allowed for this area.",
       "too_soon": "Pick a time at least 10 minutes ahead.",
-      "too_far": "At most 90 days ahead can be scheduled."
+      "too_far": "At most 90 days ahead can be scheduled.",
+      "past": "That day has passed."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1161,7 +1163,17 @@
       "strategy_failed": "AI could not make a plan now, try again.",
       "strategy_locked": "Only a draft can be edited; an approved or rejected plan is closed.",
       "strategy_not_found": "The plan was not found.",
-      "strategy_invalid": "The plan does not yet meet the rules (see the issues shown): fix, save, then approve."
+      "strategy_invalid": "The plan does not yet meet the rules (see the issues shown): fix, save, then approve.",
+      "content_not_found": "The content was not found.",
+      "content_locked": "It can no longer be changed in this state.",
+      "content_external": "This content is written in its own editor (see its page).",
+      "content_ai_not_connected": "AI is not connected (Integrations → Anthropic).",
+      "content_ai_budget": "This month's AI budget is used up.",
+      "content_ai_failed": "AI could not write a draft now, try again.",
+      "content_issues": "The draft still has open problems: fix and save.",
+      "content_guide": "The guide cannot be saved (for example the web address made from the title is taken): change the title.",
+      "content_none_selected": "Select at least one item.",
+      "content_bulk_none": "None of the selected items can be approved in bulk (only clean, low-risk drafts)."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -2972,7 +2984,8 @@
       "translation": "Translation",
       "seo_daily": "Daily SEO suggestions",
       "weekly_report": "Weekly report",
-      "strategy": "Monthly strategy"
+      "strategy": "Monthly strategy",
+      "guide": "Guide"
     },
     "settings": {
       "title": "Budget, models and prices",
@@ -3522,6 +3535,81 @@
       "budget": "The total budget must be a non-negative whole number.",
       "budget_exceeded": "The campaign budgets exceed the total budget.",
       "channel_share": "Channel shares add up to more than 100%."
+    }
+  },
+  "factory": {
+    "title": "Content factory",
+    "intro": "All planned and written content in one place. Guides are written here by AI (draft → edit → approval → scheduled publication); e-mails, posts and ads are made in their own editors and only their plan shows here. Every draft shows whether AI wrote it and who approved it.",
+    "views": "View",
+    "viewList": "List",
+    "viewCalendar": "Calendar",
+    "newTitle": "New guide",
+    "newHint": "Give the topic (and the points and products, if you have them): AI writes a draft straight away, which you edit.",
+    "topic": "Topic / title",
+    "locale": "Language",
+    "outline": "Points to cover (one per line, optional)",
+    "skus": "Products that may be mentioned (SKUs)",
+    "skusHint": "Separated by commas or spaces; only the catalogue's data goes into the guide.",
+    "generate": "Write draft now",
+    "generateNow": "Write draft now",
+    "draftFromIdea": "Draft from idea",
+    "seoIdeas": "Guide ideas from the SEO analysis",
+    "seoIdeasHint": "Ideas from real searches: one click turns one into a draft.",
+    "empty": "No content yet.",
+    "status": {
+      "idea": "Idea",
+      "draft": "Draft",
+      "approved": "Approved",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "rejected": "Rejected"
+    },
+    "aiWritten": "Written by AI, approved by a person",
+    "approvedBy": "Approved by {name} ({at})",
+    "bulk": "Approve selected",
+    "bulkHint": "Only clean, low-risk drafts can be selected: approving a guide only files an unpublished guide; e-mails, posts and ads never go in bulk.",
+    "selectOne": "Select: {title}",
+    "fTitle": "Title",
+    "fExcerpt": "Excerpt",
+    "fBody": "Text (HTML)",
+    "fBodyHint": "Allowed: h2, h3, p, ul, li, strong, a.",
+    "fSeoTitle": "SEO title",
+    "fSeoDescription": "SEO description",
+    "clean": "No open problems.",
+    "approve": "Approve",
+    "approveHint": "Approving files an unpublished guide among the Guides; the owner picks the publication day separately.",
+    "reject": "Reject",
+    "restore": "Restore",
+    "comment": "Comment",
+    "addComment": "Add comment",
+    "versions": "Versions",
+    "versionKind": {
+      "ai": "AI draft",
+      "edit": "Edit",
+      "restore": "Restore"
+    },
+    "comments": "Comments",
+    "external": "This content is made and approved in its own editor.",
+    "openEditor": "Open the editor",
+    "ideaHint": "This is only an idea. AI can write the draft now.",
+    "openGuide": "Open among the Guides",
+    "ownerSchedules": "The owner picks the publication day.",
+    "scheduleTitle": "Schedule publication",
+    "scheduleHint": "On the chosen day the worker makes the guide public.",
+    "publishDay": "Publication day",
+    "schedule": "Schedule",
+    "scheduledFor": "Goes live: {day}",
+    "plannedDay": "Planned day",
+    "move": "Move",
+    "moveFailed": "The move did not work.",
+    "dragHint": "Drag an item to another day to reschedule; for the keyboard use the planned-day field on the item's page.",
+    "channel": {
+      "guide": "Guide",
+      "email": "E-mail",
+      "social_fb": "Facebook",
+      "social_ig": "Instagram",
+      "ads_google": "Google Ads",
+      "ads_meta": "Meta Ads"
     }
   }
 }

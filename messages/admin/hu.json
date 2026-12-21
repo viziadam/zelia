@@ -52,7 +52,8 @@
     "segments": "Szegmensek",
     "campaigns": "Kampányok",
     "social": "Közösségi posztok",
-    "strategy": "Havi stratégia"
+    "strategy": "Havi stratégia",
+    "factory": "Tartalomgyár"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1094,7 +1095,8 @@
       "slug_taken": "Ez a cím már foglalt ebben a nyelven.",
       "level_not_allowed": "Ezen a területen ez a szint nem engedélyezett.",
       "too_soon": "Legalább 10 perccel későbbi időpont kell.",
-      "too_far": "Legfeljebb 90 nappal előre ütemezhető."
+      "too_far": "Legfeljebb 90 nappal előre ütemezhető.",
+      "past": "Ez a nap már elmúlt."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1161,7 +1163,17 @@
       "strategy_failed": "Az AI most nem tudott tervet készíteni, próbáld újra.",
       "strategy_locked": "Csak a vázlat módosítható; a jóváhagyott vagy elvetett terv zárt.",
       "strategy_not_found": "A terv nem található.",
-      "strategy_invalid": "A terv még nem felel meg a szabályoknak (lásd a jelzett hibákat), javítsd, mentsd, utána hagyd jóvá."
+      "strategy_invalid": "A terv még nem felel meg a szabályoknak (lásd a jelzett hibákat), javítsd, mentsd, utána hagyd jóvá.",
+      "content_not_found": "A tartalom nem található.",
+      "content_locked": "Ebben az állapotban már nem módosítható.",
+      "content_external": "Ezt a tartalmat a saját szerkesztőjében kell írni (lásd a tartalom oldalát).",
+      "content_ai_not_connected": "Az AI nincs bekötve (Integrációk → Anthropic).",
+      "content_ai_budget": "Ebben a hónapban elfogyott az AI-keret.",
+      "content_ai_failed": "Az AI most nem tudott piszkozatot írni, próbáld újra.",
+      "content_issues": "A piszkozatnak még vannak nyitott hibái: javítsd és mentsd.",
+      "content_guide": "Az útmutató nem menthető (például foglalt a cím alapján képzett webcím): módosítsd a címet.",
+      "content_none_selected": "Jelölj ki legalább egy tételt.",
+      "content_bulk_none": "Egyik kijelölt tétel sem hagyható jóvá tömegesen (csak hibátlan, alacsony kockázatú piszkozat)."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -2972,7 +2984,8 @@
       "translation": "Fordítás",
       "seo_daily": "Napi SEO-javaslatok",
       "weekly_report": "Heti jelentés",
-      "strategy": "Havi stratégia"
+      "strategy": "Havi stratégia",
+      "guide": "Útmutató"
     },
     "settings": {
       "title": "Keret, modellek és árak",
@@ -3522,6 +3535,81 @@
       "budget": "A teljes keret nem negatív egész szám legyen.",
       "budget_exceeded": "A kampányok kerete meghaladja a teljes költségkeretet.",
       "channel_share": "A csatornák aránya legfeljebb 100% lehet."
+    }
+  },
+  "factory": {
+    "title": "Tartalomgyár",
+    "intro": "Minden tervezett és megírt tartalom egy helyen. Az útmutatókat itt írja az AI (piszkozat → szerkesztés → jóváhagyás → ütemezett megjelenés), a levelek, posztok és hirdetések a saját szerkesztőjükben készülnek, itt csak a tervük látszik. Minden piszkozaton látszik, hogy AI írta-e és ki hagyta jóvá.",
+    "views": "Nézet",
+    "viewList": "Lista",
+    "viewCalendar": "Naptár",
+    "newTitle": "Új útmutató",
+    "newHint": "Add meg a témát (és ha van, a pontokat és a termékeket): az AI azonnal ír egy piszkozatot, amit te szerkesztesz.",
+    "topic": "Téma / cím",
+    "locale": "Nyelv",
+    "outline": "Pontok, amiket érintsen (soronként egy, nem kötelező)",
+    "skus": "Említhető termékek (cikkszámok)",
+    "skusHint": "Vesszővel vagy szóközzel elválasztva; csak a katalógus adatai kerülnek az útmutatóba.",
+    "generate": "Piszkozat írása most",
+    "generateNow": "Piszkozat írása most",
+    "draftFromIdea": "Piszkozat az ötletből",
+    "seoIdeas": "Útmutató-ötletek a SEO-elemzésből",
+    "seoIdeasHint": "A keresésekből származó ötletek: egy kattintással piszkozat lesz belőlük.",
+    "empty": "Még nincs tartalom.",
+    "status": {
+      "idea": "Ötlet",
+      "draft": "Piszkozat",
+      "approved": "Jóváhagyva",
+      "scheduled": "Ütemezve",
+      "published": "Megjelent",
+      "rejected": "Elvetve"
+    },
+    "aiWritten": "AI írta, ember hagyja jóvá",
+    "approvedBy": "Jóváhagyta: {name} ({at})",
+    "bulk": "Kijelöltek jóváhagyása",
+    "bulkHint": "Csak hibátlan, alacsony kockázatú piszkozatok jelölhetők: az útmutató jóváhagyása csak nem publikált útmutatót hoz létre; levél, poszt és hirdetés sosem megy tömegesen.",
+    "selectOne": "Kijelölés: {title}",
+    "fTitle": "Cím",
+    "fExcerpt": "Kivonat",
+    "fBody": "Szöveg (HTML)",
+    "fBodyHint": "Használható: h2, h3, p, ul, li, strong, a.",
+    "fSeoTitle": "SEO-cím",
+    "fSeoDescription": "SEO-leírás",
+    "clean": "Nincs nyitott hiba.",
+    "approve": "Jóváhagyom",
+    "approveHint": "A jóváhagyás nem publikált útmutatót hoz létre az Útmutatók között; a megjelenés napját a tulajdonos külön kiválasztja.",
+    "reject": "Elvetem",
+    "restore": "Visszaállítás",
+    "comment": "Megjegyzés",
+    "addComment": "Megjegyzés hozzáadása",
+    "versions": "Verziók",
+    "versionKind": {
+      "ai": "AI-piszkozat",
+      "edit": "Szerkesztés",
+      "restore": "Visszaállítás"
+    },
+    "comments": "Megjegyzések",
+    "external": "Ez a tartalom a saját szerkesztőjében készül és hagyható jóvá.",
+    "openEditor": "Szerkesztő megnyitása",
+    "ideaHint": "Ez még csak ötlet. Az AI most megírhatja a piszkozatot.",
+    "openGuide": "Megnyitás az Útmutatók között",
+    "ownerSchedules": "A megjelenés napját a tulajdonos választja ki.",
+    "scheduleTitle": "Megjelenés ütemezése",
+    "scheduleHint": "A választott napon a worker nyilvánossá teszi az útmutatót.",
+    "publishDay": "Megjelenés napja",
+    "schedule": "Ütemezem",
+    "scheduledFor": "Megjelenik: {day}",
+    "plannedDay": "Tervezett nap",
+    "move": "Áthelyezés",
+    "moveFailed": "Az áthelyezés nem sikerült.",
+    "dragHint": "Húzd a tételt másik napra az átütemezéshez; a billentyűzethez használd a tétel oldalán a tervezett nap mezőt.",
+    "channel": {
+      "guide": "Útmutató",
+      "email": "E-mail",
+      "social_fb": "Facebook",
+      "social_ig": "Instagram",
+      "ads_google": "Google Ads",
+      "ads_meta": "Meta Ads"
     }
   }
 }

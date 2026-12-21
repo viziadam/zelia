@@ -21,6 +21,7 @@ import {
   emailSyncJob,
   socialJob,
   strategyJob,
+  contentJob,
   seoDailyJob,
   digestJob,
   merchantCollectJob,
@@ -69,6 +70,7 @@ async function tick() {
     await emailSyncJob(log).catch((e) => fail('email-sync', e));
     await socialJob(log).catch((e) => fail('social', e));
     await strategyJob(log).catch((e) => fail('strategy', e));
+    await contentJob(log).catch((e) => fail('content', e));
     await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;

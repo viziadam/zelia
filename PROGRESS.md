@@ -622,3 +622,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 14 domain + 7 szolgáltatás unit (mock AI-val a terv → kampányok → ötletek lánc), 1 e2e – zöld; teljes kapu: 1773 unit, drift nincs
 - Megnézhető: docs/progress/S9.5/
 - Nyitott: a havi automatikus javaslat bekapcsolása és az AI-keret (20 USD) a tulajdonos dolga → Döntésre vár
+
+## S9.6 – Tartalomgyár (2026-12-21)
+- Kész: tartalomgyár (`ContentDraft` bővítve: nyelv, szöveg, verziók, megjegyzések, hibák, jóváhagyó): közös lista + havi naptár húzással történő átütemezéssel (a naptárnézet a S9.1-ből halasztott drag & dropot is hozza), „Új útmutató” varázsló → AI-piszkozat azonnal (sync), SEO-útmutatóötletekből piszkozat egy kattintással, szerkesztő verziókkal (visszaállítás) és megjegyzésekkel, minőségkapu, jóváhagyás (nem publikált útmutató az Útmutatók között), tulajdonosi ütemezés, a worker a napon közzéteszi; tömeges jóváhagyás csak hibátlan, alacsony kockázatú (útmutató) piszkozatra; új AI-feladat: `guide` (Sonnet, beállítható)
+- Tesztek: 14 domain + 15 szolgáltatás unit, 1 e2e (varázsló → AI-piszkozat → szerkesztés → megjegyzés → jóváhagyás → ütemezés → húzás a naptárban) – zöld; teljes kapu: 1802 unit, drift nincs
+- Megnézhető: docs/progress/S9.6/
+- Nyitott: levél, poszt és hirdetés a saját szerkesztőjében készül (itt csak a terve látszik), a nyilvános útmutatóoldal-gyorsítótár frissítése a worker-közzétételnél a következő kéréskor történik

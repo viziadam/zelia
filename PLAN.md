@@ -128,7 +128,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S9.3 | E-mail kampány Brevóval | kész |
 | S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | kész |
 | S9.5 | Stratégia-generátor | kész |
-| S9.6 | Tartalomgyár | todo |
+| S9.6 | Tartalomgyár | kész |
 | S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | todo |
 | S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | todo |
 | S9.9 | Kampány-riport és visszacsatolás | todo |
@@ -675,3 +675,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Mit: havi `MarketingPlan` (AI-javaslat Opus 5.5-tel, az útvonal beállítható) → szerkesztés → tulajdonosi jóváhagyás → vázlat-kampányok (`Campaign.planId`) és tartalomötletek (`ContentDraft`).
 - Fájlok: `src/domain/growth/strategy.ts` (állapotgép, szabályellenőrzés, bontás kampányokra és ötletekre), `src/server/ai/prompts/strategy-plan.v1.ts`, `src/server/growth/strategy.ts`, `/admin/growth/strategy`, worker `strategyJob` (csak bekapcsolva).
 - Teszt: domain és szolgáltatás unit (mock AI lánc: terv → kampányok → ötletek), e2e a teljes folyamatra.
+
+### S9.6 – Tartalomgyár
+Állapot: kész
+- Mit: közös tartalomlista és naptár (húzással átütemezés), az útmutatók írása AI-piszkozattal (varázsló, SEO-ötletből), szerkesztő verziókkal és megjegyzésekkel, jóváhagyás (nem publikált útmutató), tulajdonosi ütemezés, tömeges jóváhagyás csak alacsony kockázatúra.
+- Fájlok: `src/domain/growth/content.ts`, `src/server/growth/content.ts`, `src/server/ai/prompts/guide-draft.v1.ts`, `src/server/admin/factory-actions.ts`, `/admin/growth/content` (+ `[id]`), worker `contentJob`.
+- Teszt: domain és szolgáltatás unit (mock AI lánc), e2e a teljes folyamatra és a naptári húzásra.

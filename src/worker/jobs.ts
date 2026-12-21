@@ -14,6 +14,7 @@ import { checkBudgetAlert } from '@/server/ai/budget';
 import { generateDailySummary, getDailySummary } from '@/server/ai/daily-summary';
 import { collectBatches } from '@/server/ai/runner';
 import { prisma } from '@/server/db';
+import { liveContentDeps, prismaContentStore, publishDue } from '@/server/growth/content';
 import { generatePlan, getMonthlyPlan, liveStrategyDeps } from '@/server/growth/strategy';
 import { collectSeoSuggestions, runSeoDaily } from '@/server/ai/seo-daily';
 import { fillTranslationDrafts } from '@/server/ai/translation-drafts';
@@ -407,4 +408,11 @@ export async function strategyJob(log: JobLog, now = new Date()): Promise<void> 
   if (await prisma.marketingPlan.count({ where: { month, status: { not: 'rejected' } } })) return;
   const r = await generatePlan({ month, offer: '', budgetHintRon: 0 }, await liveStrategyDeps());
   log('strategy plan', { month, status: r.status });
+}
+
+/** Guides the owner scheduled go live on their day (S9.6); a tick with nothing due costs one query. */
+export async function contentJob(log: JobLog, now = new Date()): Promise<void> {
+  if (!(await prismaContentStore.due(now.toISOString().slice(0, 10))).length) return;
+  const r = await publishDue(await liveContentDeps());
+  if (r.published) log('content published', r);
 }

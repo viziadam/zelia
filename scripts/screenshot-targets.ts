@@ -2326,3 +2326,65 @@ SCREENSHOT_TARGETS['S9.5'] = [
     after: s95Cleanup,
   },
 ];
+
+const s96Fixture = async () => {
+  const db = await s92Db();
+  const month = new Date().toISOString().slice(0, 7);
+  const rows: [string, string, string, string, string, string | null, boolean][] = [
+    ['s96a', 'guide', 'draft', 'Cum alegi un bagaj de cabină', 'ro', `${month}-10`, true],
+    ['s96b', 'guide', 'draft', 'Rucsac sau geantă de umăr pentru oraș', 'ro', `${month}-14`, true],
+    ['s96c', 'guide', 'scheduled', 'Ce să pui într-un bagaj de mână', 'ro', `${month}-20`, true],
+    ['s96d', 'email', 'idea', 'Noutăți de primăvară (e-mail)', 'ro', `${month}-12`, false],
+    [
+      's96e',
+      'social_ig',
+      'idea',
+      'Pregătit pentru vacanță (Instagram)',
+      'ro',
+      `${month}-17`,
+      false,
+    ],
+  ];
+  const body = JSON.stringify({
+    title: 'Cum alegi un bagaj de cabină',
+    excerpt: 'Un ghid scurt despre ce merită verificat înainte de zbor.',
+    body: '<p>Alegerea potrivită începe de la compania aeriană.</p><h2>Ce merită verificat</h2><ul><li>Dimensiunile permise</li><li>Greutatea</li></ul>',
+    seoTitle: '',
+    seoDescription: '',
+  });
+  for (const [id, channel, status, title, locale, day, ai] of rows)
+    await db.query(
+      `INSERT INTO "ContentDraft" (id, channel, status, title, locale, "plannedOn", "aiGenerated", body, "updatedAt")
+       VALUES ($1, $2, $3, $4, $5::"Locale", $6::date, $7, $8::jsonb, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [id, channel, status, title, locale, day, ai, channel === 'guide' ? body : '{}'],
+    );
+};
+const s96Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "ContentDraft" WHERE id LIKE 's96%'`);
+};
+
+SCREENSHOT_TARGETS['S9.6'] = [
+  {
+    path: '/admin/growth/content',
+    name: 'admin-growth-content',
+    auth: 'admin',
+    before: s96Fixture,
+    after: s96Cleanup,
+  },
+  {
+    path: '/admin/growth/content?view=calendar',
+    name: 'admin-growth-content-calendar',
+    auth: 'admin',
+    before: s96Fixture,
+    after: s96Cleanup,
+  },
+  {
+    path: '/admin/growth/content/s96a',
+    name: 'admin-growth-content-editor',
+    auth: 'admin',
+    before: s96Fixture,
+    after: s96Cleanup,
+  },
+];

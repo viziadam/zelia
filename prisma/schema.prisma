@@ -1726,9 +1726,23 @@ model ContentDraft {
   title       String
   brief       String         @default("")
   plannedOn   DateTime?      @db.Date
-  /// idea | draft | approved | scheduled | published
+  /// idea | draft | approved | scheduled | published | rejected
   status      String         @default("idea")
   aiGenerated Boolean        @default(false)
+  aiJobId     String?
+  locale      Locale         @default(ro)
+  /// The text by channel; for a guide: title, excerpt, body, seoTitle, seoDescription.
+  body        Json           @default("{}")
+  /// Quality-gate and rule problems (codes) of the current body.
+  issues      Json           @default("[]")
+  /// Earlier bodies, newest last (kept: the last 20).
+  versions    Json           @default("[]")
+  comments    Json           @default("[]")
+  /// What the draft became or came from: `guide:<id>` once approved, `rec:<id>` for an SEO idea.
+  entityRef   String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  publishedAt DateTime?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 
