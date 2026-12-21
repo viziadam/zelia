@@ -1116,7 +1116,8 @@
       "tr_name_required": "A név kötelező.",
       "tr_markup_changed": "A szerkesztés megváltoztatta a címkéket vagy változókat; hagyd meg őket az eredetivel egyezően.",
       "seo_not_connected": "Nincs bekötve az AI (Anthropic API-kulcs).",
-      "seo_budget": "A havi AI-keret elfogyott, ezért nem indult generálás."
+      "seo_budget": "A havi AI-keret elfogyott, ezért nem indult generálás.",
+      "rec_too_early": "A mérésre még korai: legalább egy hétnyi adat kell az alkalmazás után."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3050,7 +3051,19 @@
     "bulk": "Kis kockázatúak jóváhagyása ({count})",
     "anchor": "Horgonyszöveg: {anchor}",
     "guideOutline": "Vázlat",
-    "guideQueries": "Keresések: {queries}"
+    "guideQueries": "Keresések: {queries}",
+    "measureNow": "Mérés most",
+    "result": {
+      "improved": "Javult",
+      "neutral": "Semleges",
+      "worsened": "Romlott"
+    },
+    "reason": {
+      "low_data": "kevés adat",
+      "no_page": "nincs mérhető oldal"
+    },
+    "outcomeLine": "{days} nap után, szezonra korrigálva: kattintás {clicks}, pozíció {position} hely, CTR {ctrBefore} → {ctrAfter}",
+    "revertSuggested": "A változtatás rontott az oldal teljesítményén: érdemes visszavonni."
   },
   "opp": {
     "title": "SEO-lehetőségek",

@@ -5,6 +5,7 @@ import {
   BulkApprove,
   RejectControls,
   RetryControl,
+  MeasureControl,
   RevertControl,
 } from '@/components/admin/growth/recommendation-controls';
 import { canAccess } from '@/domain/admin-permissions';
@@ -62,6 +63,17 @@ export default async function RecommendationsPage({
           timeZone: 'Europe/Bucharest',
         }).format(d)
       : '';
+  const signed = (n: number, digits = 0) =>
+    `${n > 0 ? '+' : ''}${new Intl.NumberFormat(me.locale, { maximumFractionDigits: digits }).format(n)}`;
+  const num = (v: unknown) => (typeof v === 'number' ? v : 0);
+  const outcomeLine = (o: Record<string, unknown>) =>
+    t('reco.outcomeLine', {
+      days: num(o.days),
+      clicks: typeof o.clicksChangePercent === 'number' ? `${signed(o.clicksChangePercent)}%` : '–',
+      position: signed(num(o.positionChange) / 100, 1),
+      ctrBefore: `${new Intl.NumberFormat(me.locale, { maximumFractionDigits: 2 }).format(num(o.ctrBefore) / 100)}%`,
+      ctrAfter: `${new Intl.NumberFormat(me.locale, { maximumFractionDigits: 2 }).format(num(o.ctrAfter) / 100)}%`,
+    });
   const tab = (v: 'inbox' | 'results') =>
     `inline-flex h-9 items-center rounded-md px-3.5 text-body-sm ${view === v ? 'bg-primary text-surface' : 'border border-border-subtle'}`;
   const select = 'h-9 rounded-md border border-border-control bg-surface px-2 text-body-sm';
@@ -244,9 +256,23 @@ export default async function RecommendationsPage({
                   </p>
                 ) : null}
                 {Object.keys(outcome).length ? (
-                  <p className="text-body-sm" data-testid="rec-outcome">
-                    {t('reco.outcome')}: {String(outcome.result ?? '')}
-                  </p>
+                  <div className="flex flex-col gap-1" data-testid="rec-outcome">
+                    <p className="text-body-sm">
+                      {t('reco.outcome')}:{' '}
+                      <strong data-testid="rec-outcome-result" data-result={String(outcome.result)}>
+                        {t(`reco.result.${String(outcome.result)}`)}
+                      </strong>
+                      {outcome.reason ? ` (${t(`reco.reason.${String(outcome.reason)}`)})` : ''}
+                    </p>
+                    {!outcome.reason ? (
+                      <p className="text-caption text-text-muted">{outcomeLine(outcome)}</p>
+                    ) : null}
+                    {outcome.revertSuggested ? (
+                      <p className="text-body-sm" data-testid="rec-revert-suggested">
+                        {t('reco.revertSuggested')}
+                      </p>
+                    ) : null}
+                  </div>
                 ) : null}
                 {isOwner ? (
                   <div className="flex flex-col gap-3">
@@ -262,6 +288,7 @@ export default async function RecommendationsPage({
                         <RejectControls id={r.id} />
                       </>
                     ) : null}
+                    {r.status === 'applied' ? <MeasureControl id={r.id} /> : null}
                     {r.status === 'applied' || r.status === 'measured' ? (
                       <RevertControl id={r.id} />
                     ) : null}

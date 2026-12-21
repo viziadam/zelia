@@ -25,6 +25,7 @@ import {
   runPsiCollection,
 } from '@/server/growth/speed-run';
 import { bucharestParts, isGscDue, runGscCollection } from '@/server/growth/gsc-run';
+import { measureDue } from '@/server/growth/measurement';
 import { isMerchantDue, runMerchantCollection } from '@/server/growth/merchant-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
@@ -309,6 +310,31 @@ export async function seoDailyJob(log: JobLog, now = new Date()): Promise<void> 
   await prisma.setting.upsert({
     where: { key: SEO_DAILY_KEY },
     create: { key: SEO_DAILY_KEY, value },
+    update: { value },
+  });
+}
+
+const MEASURE_KEY = 'growth.measure.last';
+let lastMeasureAttempt = 0;
+
+/**
+ * Measures the applied changes whose 28 days are over (S8.3): once a day after 07:00 Bucharest time, when the
+ * morning's Search Console data is in. A clear result also becomes a lesson for the prompts (Haiku, a fraction of
+ * a cent); without an AI connection the measurement is still saved. Nothing due costs one query.
+ */
+export async function measureJob(log: JobLog, now = new Date()): Promise<void> {
+  const { hour, day } = bucharestParts(now);
+  if (hour < 7) return;
+  if (now.getTime() - lastMeasureAttempt < SUMMARY_RETRY_MS) return;
+  const last = await prisma.setting.findUnique({ where: { key: MEASURE_KEY } });
+  if ((last?.value as { day?: string } | null)?.day === day) return;
+  lastMeasureAttempt = now.getTime();
+  const r = await measureDue(now);
+  if (r.measured || r.skipped) log('measure', r);
+  const value = { day };
+  await prisma.setting.upsert({
+    where: { key: MEASURE_KEY },
+    create: { key: MEASURE_KEY, value },
     update: { value },
   });
 }

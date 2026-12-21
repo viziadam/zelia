@@ -564,3 +564,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 18 új unit (seo-suggestions, seo-daily), 1 új e2e (generálás → jóváhagyás → meta módosul) – zöld; teljes kapu 1594 unit
 - Megnézhető: docs/progress/S8.2/ (Javaslatok oldal AI-kártyákkal, Lehetőségek oldal generáló gombbal)
 - Nyitott: a „egy javítókör” helyett a 3 változatot sorban próbáljuk a kapun; az `internal_link` és `guide_idea` javaslatnak nincs alkalmazója (tanácsadói, jóváhagyva marad); a `LearningNote` sorokat az S8.3 írja
+
+## S8.3 – Alkalmazás és mérés (2026-12-21)
+- Kész: alkalmazás után a termék `updatedAt` (sitemap `lastmod`) frissül, az oldal gyorsítótára frissül és IndexNow ping megy (kulcs nélkül nincs bekötve); 28 nap után előtte/utána mérés (kattintás, CTR, pozíció) szezonkorrekcióval az azonos nyelvű és típusú oldalak átlagához; ítélet javult/semleges/romlott, romlásnál „érdemes visszavonni” jelzés; tiszta eredményből Haiku-tanulság (`LearningNote`, max 20 aktív területenként); napi `measureJob` a workerben + „Mérés most” gomb
+- Tesztek: 18 domain + 5 szerver + 2 hook unit (mérés, szezonkorrekció, ítélet, tanulság-limit), 1 e2e (alkalmaz → lastmod → 30 nap múlva mérés → Javult → tanulság) – zöld
+- Megnézhető: docs/progress/S8.3/ (Javaslatok → Eredmények: javult / romlott visszavonási javaslattal / semleges)
+- Nyitott: az `internal_link` és `guide_idea` javaslatok nem mérhetők (nincs alkalmazójuk); az alkalmazás-hatás csak a Search Console adatát nézi (nem a bevételt); a tanulságok angolul készülnek, mert a promptokba kerülnek

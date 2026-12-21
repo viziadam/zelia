@@ -372,3 +372,44 @@ describe('approveAllLowRisk', () => {
     expect(live.value).toBe('New text');
   });
 });
+
+describe('afterApply', () => {
+  it('runs once the change is saved, and a failing hook cannot undo it', async () => {
+    const { deps, store } = setup();
+    const seen: string[] = [];
+    deps.afterApply = async (rec) => void seen.push(`${rec.status}:${rec.type}`);
+    const rec = (await createRecommendation(
+      { type: 'meta_rewrite', title: 't', proposed: meta },
+      NOW,
+      deps,
+    ))!;
+    const res = await approveRecommendation(rec.id, 'admin1', {}, NOW, deps);
+    expect(res.ok).toBe(true);
+    expect(seen).toEqual(['applied:meta_rewrite']);
+    expect(store.rows[0]!.status).toBe('applied');
+
+    deps.afterApply = async () => {
+      throw new Error('ping failed');
+    };
+    const second = (await createRecommendation(
+      { type: 'meta_rewrite', title: 't2', proposed: meta },
+      NOW,
+      deps,
+    ))!;
+    expect((await approveRecommendation(second.id, 'admin1', {}, NOW, deps)).ok).toBe(true);
+    expect(store.rows[1]!.status).toBe('applied');
+  });
+
+  it('is not called for a change that was not applied', async () => {
+    const { deps } = setup();
+    const hook = vi.fn(async () => {});
+    deps.afterApply = hook;
+    const rec = (await createRecommendation(
+      { type: 'internal_link', title: 't', proposed: {} },
+      NOW,
+      deps,
+    ))!;
+    await approveRecommendation(rec.id, 'admin1', {}, NOW, deps);
+    expect(hook).not.toHaveBeenCalled();
+  });
+});

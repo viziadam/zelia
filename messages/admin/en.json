@@ -1116,7 +1116,8 @@
       "tr_name_required": "The name is required.",
       "tr_markup_changed": "Your edit changed the tags or variables; keep them identical to the original.",
       "seo_not_connected": "AI is not connected (Anthropic API key).",
-      "seo_budget": "The monthly AI budget is used up, so nothing was generated."
+      "seo_budget": "The monthly AI budget is used up, so nothing was generated.",
+      "rec_too_early": "Too early to measure: at least a week of data after applying is needed."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3050,7 +3051,19 @@
     "bulk": "Approve low-risk ({count})",
     "anchor": "Anchor text: {anchor}",
     "guideOutline": "Outline",
-    "guideQueries": "Searches: {queries}"
+    "guideQueries": "Searches: {queries}",
+    "measureNow": "Measure now",
+    "result": {
+      "improved": "Improved",
+      "neutral": "Neutral",
+      "worsened": "Worsened"
+    },
+    "reason": {
+      "low_data": "too little data",
+      "no_page": "no measurable page"
+    },
+    "outcomeLine": "After {days} days, season-corrected: clicks {clicks}, position {position} places, CTR {ctrBefore} → {ctrAfter}",
+    "revertSuggested": "The change made the page perform worse: consider undoing it."
   },
   "opp": {
     "title": "SEO opportunities",

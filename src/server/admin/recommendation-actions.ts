@@ -5,6 +5,7 @@ import { parseAutopilotForm } from '@/domain/growth/recommendations';
 import { requireAdmin } from '@/server/admin-guard';
 import type { SettingsState } from '@/server/admin/settings-actions';
 import { writeAudit } from '@/server/audit';
+import { measureNow } from '@/server/growth/measurement';
 import {
   applyApproved,
   approveAllLowRisk,
@@ -75,4 +76,13 @@ export async function saveAutopilotAction(fd: FormData): Promise<SettingsState> 
   });
   revalidatePath('/admin/growth/ai');
   return { ok: true };
+}
+
+/** Measures an applied change now instead of on its day (it needs at least a week of data). */
+export async function measureRecommendationAction(fd: FormData): Promise<SettingsState> {
+  await requireAdmin(decider);
+  const r = await measureNow(str(fd, 'id'));
+  revalidatePath('/admin/growth/recommendations');
+  revalidatePath('/admin/growth');
+  return r.measured ? { ok: true, message: '' } : { ok: false, errors: {}, code: 'rec_too_early' };
 }

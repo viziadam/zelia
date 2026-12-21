@@ -640,3 +640,117 @@ test('SEO suggestions: "generate now" turns the top opportunity into inbox recom
     await deleteAdmin(owner.id);
   }
 });
+
+test('Measurement: an applied meta change is measured against the days before it, and a clear result becomes a lesson', async ({
+  page,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const p = (
+    await db.query(
+      `SELECT pt.id, pt."productId", pt.slug, pt."seoDescription"
+         FROM "ProductTranslation" pt JOIN "Product" pr ON pr.id = pt."productId"
+        WHERE pt.locale = 'ro' AND pr.status = 'ACTIVE' ORDER BY pt.slug LIMIT 1`,
+    )
+  ).rows[0] as { id: string; productId: string; slug: string; seoDescription: string | null };
+  const recId = 'e2e-measure-1';
+  const title = 'E2E measurement meta rewrite';
+  const url = `/p/${p.slug}`;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const before = (await db.query(`SELECT "updatedAt" FROM "Product" WHERE id = $1`, [p.productId]))
+    .rows[0].updatedAt as Date;
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  await db.query(`DELETE FROM "Recommendation" WHERE id = $1`, [recId]);
+  await db.query(
+    `INSERT INTO "Recommendation" (id, area, type, risk, title, proposed, evidence, source)
+     VALUES ($1, 'seo', 'meta_rewrite', 'medium', $2, $3::jsonb, '{}'::jsonb, 'ai')`,
+    [
+      recId,
+      title,
+      JSON.stringify({
+        kind: 'product',
+        id: p.productId,
+        locale: 'ro',
+        field: 'seoDescription',
+        text: 'E2E measured description for the product page.',
+      }),
+    ],
+  );
+  try {
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/growth/recommendations', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('[data-testid="rec-card"]', { hasText: title });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(async () => {
+      await card.getByTestId('rec-approve').click({ timeout: 2000 });
+      await expect
+        .poll(
+          async () =>
+            (await db.query(`SELECT status FROM "Recommendation" WHERE id = $1`, [recId])).rows[0]
+              .status,
+          { timeout: 4000 },
+        )
+        .toBe('applied');
+    }).toPass({ timeout: 30_000 });
+
+    // applying makes the change visible: the product's lastmod moved
+    const after = (await db.query(`SELECT "updatedAt" FROM "Product" WHERE id = $1`, [p.productId]))
+      .rows[0].updatedAt as Date;
+    expect(after.getTime()).toBeGreaterThan(before.getTime());
+
+    // thirty days pass: the change is two days overdue for its measurement, and the page did better
+    await db.query(
+      `UPDATE "Recommendation" SET "appliedAt" = now() - interval '30 days', "measureAt" = now() - interval '2 days' WHERE id = $1`,
+      [recId],
+    );
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ('e2e-meas-b', ${today} - 45, $1, 'e2e measure', 'rou', 'mobile', 'ro', 20, 1000, 200, 800),
+              ('e2e-meas-a', ${today} - 15, $1, 'e2e measure', 'rou', 'mobile', 'ro', 40, 1000, 400, 800)`,
+      [url],
+    );
+    await page.goto('/admin/growth/recommendations?view=results', {
+      waitUntil: 'domcontentloaded',
+    });
+    const done = page.locator('[data-testid="rec-card"]', { hasText: title });
+    await expect(done).toBeVisible({ timeout: 30_000 });
+    await expect(async () => {
+      await done.getByTestId('rec-measure').click({ timeout: 2000 });
+      await expect
+        .poll(
+          async () =>
+            (await db.query(`SELECT status FROM "Recommendation" WHERE id = $1`, [recId])).rows[0]
+              .status,
+          { timeout: 4000 },
+        )
+        .toBe('measured');
+    }).toPass({ timeout: 30_000 });
+
+    const outcome = (await db.query(`SELECT outcome FROM "Recommendation" WHERE id = $1`, [recId]))
+      .rows[0].outcome;
+    expect(outcome).toMatchObject({ result: 'improved', clicksChangePercent: 100, path: url });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('rec-outcome-result').first()).toBeVisible({ timeout: 30_000 });
+    await expect(
+      page
+        .locator('[data-testid="rec-card"]', { hasText: title })
+        .getByTestId('rec-outcome-result'),
+    ).toHaveText('Javult');
+
+    // the clear result became a lesson (mock AI), kept for the prompts
+    const notes = await db.query(
+      `SELECT area, insight FROM "LearningNote" WHERE evidence->>'recommendationId' = $1`,
+      [recId],
+    );
+    expect(notes.rowCount).toBe(1);
+    expect(notes.rows[0].area).toBe('seo');
+  } finally {
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "Recommendation" WHERE id = $1`, [recId]);
+    await db.query(`DELETE FROM "LearningNote" WHERE evidence->>'recommendationId' = $1`, [recId]);
+    await db.query(`UPDATE "ProductTranslation" SET "seoDescription" = $2 WHERE id = $1`, [
+      p.id,
+      p.seoDescription,
+    ]);
+    await deleteAdmin(owner.id);
+  }
+});

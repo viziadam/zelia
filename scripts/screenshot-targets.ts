@@ -1936,3 +1936,58 @@ SCREENSHOT_TARGETS['S8.2'] = [
     auth: 'admin',
   },
 ];
+
+const withMeasured = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Recommendation" WHERE id LIKE 'shot-meas-%'`);
+  if (!on) return;
+  const outcome = (result: string, clicks: number, pos: number, revert: boolean) => ({
+    result,
+    days: 28,
+    clicksChangePercent: clicks,
+    positionChange: pos,
+    ctrBefore: 200,
+    ctrAfter: Math.round(200 * (1 + clicks / 100)),
+    revertSuggested: revert,
+    path: '/p/rucsac-aero',
+    learned: result !== 'neutral',
+  });
+  const rows: [string, string, string, object][] = [
+    [
+      'shot-meas-1',
+      'Meta-leírás javítása: Rucsac Aero 40 l',
+      'improved',
+      outcome('improved', 62, 140, false),
+    ],
+    [
+      'shot-meas-2',
+      'Meta-leírás javítása: Troler cabină Nova',
+      'worsened',
+      outcome('worsened', -34, -420, true),
+    ],
+    [
+      'shot-meas-3',
+      'Kategóriaszöveg bővítése: Genți de voiaj',
+      'neutral',
+      outcome('neutral', 3, 10, false),
+    ],
+  ];
+  for (const [id, title, , o] of rows) {
+    await db.query(
+      `INSERT INTO "Recommendation" (id, area, type, risk, title, proposed, evidence, status, source, "appliedAt", "measureAt", outcome, "decidedBy")
+       VALUES ($1, 'seo', 'meta_rewrite', 'medium'::"RecommendationRisk", $2, '{}'::jsonb, '{}'::jsonb, 'measured', 'ai',
+               now() - interval '31 days', now() - interval '3 days', $3::jsonb, 'shot')`,
+      [id, title, JSON.stringify(o)],
+    );
+  }
+};
+
+SCREENSHOT_TARGETS['S8.3'] = [
+  {
+    path: '/admin/growth/recommendations?view=results',
+    name: 'admin-growth-results-measured',
+    auth: 'admin',
+    before: withMeasured(true),
+    after: withMeasured(false),
+  },
+];

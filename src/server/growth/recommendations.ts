@@ -12,6 +12,7 @@ import {
 import type { Prisma, Recommendation } from '@/generated/prisma/client';
 import { writeAudit, type AuditInput } from '@/server/audit';
 import { prisma } from '@/server/db';
+import { publishChange } from './publish';
 import {
   ApplyError,
   applierFor as liveApplierFor,
@@ -57,6 +58,8 @@ export type RecDeps = {
   applierFor: (type: string) => Applier | null;
   autopilot: () => Promise<AutopilotSettings>;
   audit: (entry: AuditInput) => Promise<void>;
+  /** Makes an applied change visible (lastmod, cache, search engines); best effort, never fails the apply. */
+  afterApply?: (rec: RecRow) => Promise<void>;
 };
 
 const prismaStore: RecStore = {
@@ -78,6 +81,7 @@ export const liveRecDeps: RecDeps = {
   applierFor: liveApplierFor,
   autopilot: getAutopilot,
   audit: writeAudit,
+  afterApply: (rec) => publishChange(rec),
 };
 
 export type NewRecommendation = {
@@ -163,6 +167,11 @@ async function apply(rec: RecRow, actor: string, now: Date, deps: RecDeps): Prom
     before: result.before,
     after: applied,
   });
+  try {
+    await deps.afterApply?.(updated);
+  } catch {
+    // The change is saved; making it visible is best effort.
+  }
   return { ok: true, rec: updated };
 }
 

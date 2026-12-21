@@ -6,6 +6,7 @@ import { Button, Input } from '@/components/ui';
 import {
   approveAllLowRiskAction,
   approveRecommendationAction,
+  measureRecommendationAction,
   rejectRecommendationAction,
   retryRecommendationAction,
   revertRecommendationAction,
@@ -96,6 +97,28 @@ export function RevertControl({ id }: { id: string }) {
           data-testid="rec-revert"
         >
           {t('reco.revert')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function MeasureControl({ id }: { id: string }) {
+  const t = useAdminT();
+  const form = useSettingsForm(measureRecommendationAction);
+  return (
+    <form onSubmit={form.onSubmit} className="flex flex-col gap-2">
+      <FormStatus message={form.message} />
+      <input type="hidden" name="id" value={id} />
+      <div>
+        <Button
+          type="submit"
+          size="sm"
+          variant="secondary"
+          disabled={form.pending}
+          data-testid="rec-measure"
+        >
+          {t('reco.measureNow')}
         </Button>
       </div>
     </form>

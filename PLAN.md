@@ -115,8 +115,8 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | ID | Szelet | Állapot |
 | --- | --- | --- |
 | S8.1 | Lehetőség-felismerő (szabályok) | kész |
-| S8.2 | AI-javaslatgenerátor (napi Batch) | todo |
-| S8.3 | Alkalmazás és mérés | todo |
+| S8.2 | AI-javaslatgenerátor (napi Batch) | kész |
+| S8.3 | Alkalmazás és mérés | kész |
 | S8.4 | Heti SEO-jelentés | todo |
 
 ## R9 – Marketing-stúdió
@@ -622,3 +622,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: `src/server/growth/opportunities.ts` betölti az aggregált adatot (GSC 28 nap, termék/kategória meta, képek, `NotFoundLog`), és kiszámolja a listát; a szabályokkal közvetlenül megoldható típusokból (404 → 301, hiányzó alt a terméknévből) `Recommendation` lesz, a többi az S8.2 AI-javaslatgenerátor bemenete.
 - Admin: Növekedés → Lehetőségek (csak olvasható lista bizonyítékkal, szabály szerinti szűrés).
 - Teszt: unit minden szabályra rögzített adatokon (határértékek, görbe tanulás, kannibalizáció, átirányítás-jelölt hasonlóság), a materializálás memóriás tárral (nincs duplikáció); e2e a Lehetőségek oldalra GSC fixture-rel; képernyőképek S8.1.
+
+### S8.3 – Alkalmazás és mérés
+Állapot: kész
+- Domain `src/domain/growth/measurement.ts` (+teszt): azonos hosszú előtte/utána ablak, oldalcsoport (termék/kategória/egyéb + nyelv), szezonkorrekció (az oldal változása osztva a csoport átlagának változásával), ítélet: javult / semleges / romlott (kevés adatnál semleges `low_data`), visszaállítási javaslat romlásnál, tanulság-szöveg tényekből, max 20 aktív `LearningNote` területenként.
+- Szerver `src/server/growth/measurement.ts`: esedékes (`applied`, `measureAt` lejárt) javaslatok mérése a `SearchQueryDaily`-ből, `outcome` JSON mentése, állapot `measured`; az alkalmazás után `updatedAt` frissítés (sitemap `lastmod`), `revalidatePath`, IndexNow ping (kulcs nélkül nincs bekötve).
+- `learning_note` prompt (Haiku, szinkron): tényekből egy mondatos tanulság; mock-tesztelt; a `LearningNote` az S8.2 prompt-prefixbe kerül.
+- Worker: napi `measureJob` a `aiJob` mellett; admin: Eredmények fülön az eredmény + „visszaállítás javasolt” jelzés.
+- Teszt: unit (mérés, szezonkorrekció, ítélet, tanulság-limit, szerver memóriatárolóval), e2e: alkalmaz → `measureAt` a múltba → „Mérés most” → eredmény az Eredmények fülön.
