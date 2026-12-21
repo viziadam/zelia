@@ -46,6 +46,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Anthropic API-kulcs és havi AI-keret (S7.1): az AI-funkciók (R7–R9) csak kulccsal futnak (Integrációk → Anthropic, vagy `ANTHROPIC_API_KEY`); a havi keret alapértéke 20 USD (80%-nál e-mail, 100%-nál leállás), az AI-beállítások oldalon állítható. Az árlista és a modell-útválasztás alapértékei a SPEC-GROWTH 6. fejezetéből valók, a szolgáltató árlistájával időnként egyeztetni kell.
 - Román megszólítás és márkahang-alapértékek (S7.2): a román szövegek alapból tegeznek („tu”), a magyar tegez, az angol „you”; a tiltott kifejezések listája üres. Az alapértékek a `/admin/growth/ai/voice` oldalon módosíthatók; `TODO(owner-decision)` a `src/domain/growth/brand-voice.ts`-ben.
 - Autopilot-értesítés (S7.4): az automatikusan alkalmazott javaslatokról az inbox „Eredmények” fülje és a „Mai teendők” szól, külön e-mail nincs; ha kell, az S8.3-ban bekötjük a reggeli összefoglalóba. `TODO(owner-decision)`: kérsz e-mail értesítést is?
+- A szabályból készülő javaslatok (404 → átirányítás, hiányzó alt) címe és indoklása magyarul tárolódik, az angol admin is ezt látja (S8.1). Ha kell, nyelvfüggő megjelenítésre cserélhető. `TODO(owner-decision)`
 
 ## Napló
 
@@ -551,3 +552,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Adatbázis:** additív migrációk (`AiJob`, `IntegrationType.ANTHROPIC`, `BrandVoice`, `EditFeedback`, `Recommendation`, `TranslationDraft`); meglévő adatot nem érint. Kulcs nélkül minden AI-funkció „nincs bekötve”, a worker csendben kihagyja, és semmi nem kerül pénzbe.
 - **Indítás:** Integrációk → Anthropic: API-kulcs megadása (vagy `ANTHROPIC_API_KEY` környezeti változó), majd Növekedés → AI és költség: havi keret. A `pnpm worker` gyűjti a kötegeket, tölti a fordítási piszkozatokat és írja a napi összefoglalót (06:00 után). Fejlesztésben `AI_MOCK=1` kulcs nélkül is kipróbálhatóvá teszi (élesben soha nem él).
 - **Döntésre vár (új):** Anthropic API-kulcs és a havi keret; román megszólítás (tu/dumneavoastră) és a márkahang-alapértékek jóváhagyása; az autopilot-értesítés (e-mail vagy csak az inbox); a fordítási piszkozatok bekötése az autopilotba (S8).
+
+## S8.1 – Lehetőség-felismerő (szabályok) (2026-12-21)
+- Kész: lehetőség-felismerő tiszta szabályokkal (`src/domain/growth/opportunities.ts`): CTR-hiány (a várt CTR-görbe a saját adatból tanul, alapérték-táblából indul), „majdnem első oldal” (5–20. pozíció), kannibalizáció, gyenge/hiányzó meta, hiányzó fordítás forgalmas oldalon, hiányzó alt, 404 → átirányítás-jelölt (szó-átfedéses hasonlóság, rossz oldalra nem irányít); minden lehetőségnek stabil kulcsa, bizonyítéka és becsült extra kattintása van; a szabállyal megoldható típusokból (404 → 301, alt a terméknévből) `Recommendation` készül (kulcs az evidence-ben, 60 napig nem javasolja újra, az autopilot szintje szerint); admin: Növekedés → Lehetőségek (szűrés szabály szerint, legnagyobb 50)
+- Tesztek: 21 domain (minden szabály határértékekkel, görbe-tanulás, hasonlóság) + 3 szerver (materializálás, nincs duplikáció, autopilot) + 1 e2e (fixture-sorokból a lista és a szűrés, operátor olvashatja) – zöld; teljes kapu 1576 unit
+- Megnézhető: docs/progress/S8.1/
+- Nyitott: a javaslatok címe/indoklása magyarul tárolódik (az admin alapnyelve) → Döntésre vár; a többi lehetőség (meta, kategóriaszöveg, belső link) az S8.2 AI-generátor bemenete

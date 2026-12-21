@@ -15,6 +15,7 @@ import {
   Plug,
   Receipt,
   Rss,
+  ScanSearch,
   ScrollText,
   Settings,
   SlidersHorizontal,
@@ -53,4 +54,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   'trending-up': TrendingUp,
   sparkles: Sparkles,
   lightbulb: Lightbulb,
+  'scan-search': ScanSearch,
 };

@@ -1794,3 +1794,53 @@ SCREENSHOT_TARGETS['S7.5'] = [
     after: withTranslationDrafts(false),
   },
 ];
+
+const withOpportunityData = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "SearchQueryDaily" WHERE id LIKE 'shot-opp-%'`);
+  await db.query(`DELETE FROM "NotFoundLog" WHERE id LIKE 'shot-opp-%'`);
+  if (!on) return;
+  const rows: [string, string, number, number, number][] = [
+    ['/p/rucsac-aero-40-l-impermeabil-aero40-neg', 'rucsac impermeabil 40 l', 6, 1800, 340],
+    ['/geanti-laptop', 'geanta laptop 15 inch', 4, 640, 820],
+    ['/trolere', 'troler cabina low cost', 22, 950, 410],
+    ['/p/troler-polipropilena-negru-s-ppb088-neg-s', 'troler cabina low cost', 3, 260, 950],
+    ['/hu/p/rucsac-aero-40-l-impermeabil-aero40-neg', 'vízálló hátizsák', 1, 420, 700],
+  ];
+  let n = 0;
+  for (const [page, query, clicks, impressions, position] of rows) {
+    await db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, (now() at time zone 'Europe/Bucharest')::date - 3, $2, $3, 'rou', 'mobile', $4, $5, $6, 0, $7)`,
+      [
+        `shot-opp-${++n}`,
+        page,
+        query,
+        page.startsWith('/hu') ? 'hu' : 'ro',
+        clicks,
+        impressions,
+        position,
+      ],
+    );
+  }
+  await db.query(
+    `INSERT INTO "NotFoundLog" (id, path, count) VALUES ('shot-opp-nf', '/p/rucsac-aero-40-l-impermeabil', 17)`,
+  );
+};
+
+SCREENSHOT_TARGETS['S8.1'] = [
+  {
+    path: '/admin/growth/opportunities',
+    name: 'admin-growth-opportunities',
+    auth: 'admin',
+    before: withOpportunityData(true),
+    after: withOpportunityData(false),
+  },
+  {
+    path: '/admin/growth/opportunities?rule=cannibalization',
+    name: 'admin-growth-opportunities-filtered',
+    auth: 'admin',
+    before: withOpportunityData(true),
+    after: withOpportunityData(false),
+  },
+];

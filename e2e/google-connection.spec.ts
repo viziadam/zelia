@@ -471,3 +471,72 @@ test('Morning summary: findings from the rules, a preview, the owner switches it
     await deleteAdmin(operator.id);
   }
 });
+
+test('Opportunities: rules over the collected rows are listed with their evidence; an operator can read them', async ({
+  page,
+}) => {
+  const operator = await createAdmin('OPERATOR', { enrolled: true });
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const row = (
+    n: number,
+    ago: number,
+    pageUrl: string,
+    query: string,
+    clicks: number,
+    impr: number,
+    position: number,
+  ) =>
+    db.query(
+      `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+       VALUES ($1, ${today} - $2::int, $3, $4, 'rou', 'mobile', 'ro', $5, $6, 0, $7)`,
+      [`e2e-opp-${n}`, ago, pageUrl, query, clicks, impr, position],
+    );
+  const roPath = (
+    await db.query(
+      `SELECT slug FROM "ProductTranslation" WHERE locale = 'ro' ORDER BY slug LIMIT 1`,
+    )
+  ).rows[0].slug as string;
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  await db.query(`DELETE FROM "NotFoundLog" WHERE path LIKE '/p/e2e-opp-%'`);
+  // 400 impressions, 2 clicks at position 3 -> a CTR gap; position 8 on another page -> near the first page;
+  // the same query on two pages -> cannibalization.
+  await row(1, 3, '/e2e-opp-gap', 'e2e opp gap query', 2, 400, 300);
+  await row(2, 4, '/e2e-opp-near', 'e2e opp near query', 3, 300, 800);
+  await row(3, 5, '/e2e-opp-a', 'e2e opp shared query', 10, 300, 400);
+  await row(4, 5, '/e2e-opp-b', 'e2e opp shared query', 5, 100, 900);
+  // a 404 that looks like a real product address
+  await db.query(`INSERT INTO "NotFoundLog" (id, path, count) VALUES ($1, $2, 9)`, [
+    'e2e-opp-nf',
+    `/p/${roPath.split('-').slice(0, -1).join('-')}`,
+  ]);
+  try {
+    await login(page, operator.email, operator.secret);
+    // each rule is checked through its filter: the unfiltered list shows only the biggest 50
+    const open = async (rule: string) => {
+      await page.goto(`/admin/growth/opportunities?rule=${rule}`, {
+        waitUntil: 'domcontentloaded',
+      });
+      await expect(page.getByTestId('opp-list')).toBeVisible({ timeout: 30_000 });
+    };
+    const card = (rule: string, text: string) =>
+      page.locator(`[data-testid="opp-card"][data-rule="${rule}"]`, { hasText: text });
+    await open('ctr_gap');
+    await expect(card('ctr_gap', 'e2e opp gap query')).toContainText('CTR 0,50%');
+    await open('near_first_page');
+    await expect(card('near_first_page', 'e2e opp near query')).toBeVisible();
+    await open('cannibalization');
+    await expect(card('cannibalization', 'e2e opp shared query')).toContainText('2 saját oldal');
+    await expect(
+      page.locator('[data-testid="opp-card"]:not([data-rule="cannibalization"])'),
+    ).toHaveCount(0);
+    await open('redirect_404');
+    const nf = `/p/${roPath.split('-').slice(0, -1).join('-')}`;
+    await expect(
+      page.locator(`[data-testid="opp-card"][data-key="redirect_404:${nf}"]`),
+    ).toContainText(`/p/${roPath}`);
+  } finally {
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "NotFoundLog" WHERE id = 'e2e-opp-nf'`);
+    await deleteAdmin(operator.id);
+  }
+});

@@ -45,7 +45,8 @@
     "guides": "Guides",
     "growthOverview": "Overview",
     "aiSettings": "AI & cost",
-    "recommendations": "Recommendations"
+    "recommendations": "Recommendations",
+    "opportunities": "Opportunities"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -3045,5 +3046,42 @@
     "revert": "Undo",
     "retry": "Apply again",
     "bulk": "Approve low-risk ({count})"
+  },
+  "opp": {
+    "title": "SEO opportunities",
+    "intro": "Ranked opportunities worked out from Search Console data and the shop content for the last 28 days. Nothing changes here: the daily AI run and the rules turn them into suggestions in the Recommendations inbox.",
+    "range": "Period: {from} – {to}",
+    "filterRule": "Rule",
+    "all": "All",
+    "filter": "Filter",
+    "empty": "No opportunities right now: either there is not enough Search Console data yet, or everything is fine.",
+    "count": "{count} opportunities",
+    "score": "Estimated extra clicks / 28 days: {score}",
+    "rule": {
+      "ctr_gap": "CTR gap",
+      "near_first_page": "Close to page 1",
+      "cannibalization": "Cannibalization",
+      "weak_meta": "Weak meta",
+      "missing_translation": "Missing translation",
+      "missing_alt": "Missing image alt text",
+      "redirect_404": "404 → redirect"
+    },
+    "evidence": {
+      "ctr_gap": "“{query}”: {impressions} impressions, CTR {ctr}% (expected at this position: {expected}%), average position {position}",
+      "near_first_page": "Queries: {queries} · {impressions} impressions, best average position {position}",
+      "cannibalization": "“{query}”: {count} own pages compete for it ({urls})",
+      "weak_meta": "Problems: {problems} · {impressions} impressions",
+      "missing_translation": "Missing language: {locale} · the Romanian page got {impressions} impressions",
+      "missing_alt": "Product: {name}",
+      "redirect_404": "{path} → {candidate} ({hits} hits, {similarity}% match)"
+    },
+    "problem": {
+      "description_missing": "no description",
+      "description_short": "description too short",
+      "description_long": "description too long",
+      "title_long": "title too long"
+    },
+    "proposed": "Already suggested",
+    "countShown": "{count} opportunities, the top {shown} are shown"
   }
 }

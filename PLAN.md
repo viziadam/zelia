@@ -114,7 +114,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S8.1 | Lehetőség-felismerő (szabályok) | todo |
+| S8.1 | Lehetőség-felismerő (szabályok) | kész |
 | S8.2 | AI-javaslatgenerátor (napi Batch) | todo |
 | S8.3 | Alkalmazás és mérés | todo |
 | S8.4 | Heti SEO-jelentés | todo |
@@ -616,3 +616,9 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Server: prompt `translation` v1 (glossary of the two languages in the cached prefix, structured output), `ClaudeTranslationProvider` on the existing `TranslationProvider` interface (availability follows the AI connection), `requestProductTranslations` (sync "now" or Batch), `fillTranslationDrafts` in the worker tick after `collectBatches`, deterministic checks on every draft (cedilla, banned phrases, personal data), approve writes the `ProductTranslation` with the AI marks (`nameAi`, `descriptionAi`) and a unique slug.
 - Admin: Translations page gets "Request Claude translations" (batch / now) for the missing hu/en of products; `/admin/translations/drafts` lists drafts with source/translation side by side, edit, approve (owner) and reject.
 - Tests: unit (protection round trip incl. nested/inline tags, variables, tampered output refused, slug), provider with the mock (batch path through `collectBatches`), e2e with the mock: missing hu translation -> draft -> approve -> the Hungarian product page shows it.
+
+- Mit: lehetőség-felismerő a Search Console adatokból és a bolt adataiból; minden lehetőségnek stabil kulcsa, bizonyítéka és becsült extra kattintása van.
+- Szabályok (tiszta függvények, `src/domain/growth/opportunities.ts`): CTR-hiány (a várt CTR-görbe a saját adatból tanul, kezdetben alapérték-tábla), „majdnem első oldal” (átlagpozíció 5–20), kannibalizáció (egy lekérdezésre több saját URL), gyenge/hiányzó meta, hiányzó fordítás forgalmas oldalon, hiányzó alt, 404 → átirányítás-jelölt.
+- Szerver: `src/server/growth/opportunities.ts` betölti az aggregált adatot (GSC 28 nap, termék/kategória meta, képek, `NotFoundLog`), és kiszámolja a listát; a szabályokkal közvetlenül megoldható típusokból (404 → 301, hiányzó alt a terméknévből) `Recommendation` lesz, a többi az S8.2 AI-javaslatgenerátor bemenete.
+- Admin: Növekedés → Lehetőségek (csak olvasható lista bizonyítékkal, szabály szerinti szűrés).
+- Teszt: unit minden szabályra rögzített adatokon (határértékek, görbe tanulás, kannibalizáció, átirányítás-jelölt hasonlóság), a materializálás memóriás tárral (nincs duplikáció); e2e a Lehetőségek oldalra GSC fixture-rel; képernyőképek S8.1.

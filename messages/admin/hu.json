@@ -45,7 +45,8 @@
     "guides": "Útmutatók",
     "growthOverview": "Áttekintés",
     "aiSettings": "AI és költség",
-    "recommendations": "Javaslatok"
+    "recommendations": "Javaslatok",
+    "opportunities": "Lehetőségek"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -3045,5 +3046,42 @@
     "revert": "Visszavon",
     "retry": "Alkalmazás újra",
     "bulk": "Kis kockázatúak jóváhagyása ({count})"
+  },
+  "opp": {
+    "title": "SEO-lehetőségek",
+    "intro": "A Search Console adataiból és a bolt tartalmából számolt, rangsorolt lehetőségek az elmúlt 28 napra. Itt nem változik semmi: a javaslatokat a napi AI-futás és a szabályok viszik a Javaslatok postaládába.",
+    "range": "Időszak: {from} – {to}",
+    "filterRule": "Szabály",
+    "all": "Mind",
+    "filter": "Szűrés",
+    "empty": "Jelenleg nincs lehetőség: vagy még nincs elég Search Console-adat, vagy minden rendben van.",
+    "count": "{count} lehetőség",
+    "score": "Becsült extra kattintás / 28 nap: {score}",
+    "rule": {
+      "ctr_gap": "CTR-hiány",
+      "near_first_page": "Majdnem az első oldalon",
+      "cannibalization": "Kannibalizáció",
+      "weak_meta": "Gyenge meta",
+      "missing_translation": "Hiányzó fordítás",
+      "missing_alt": "Hiányzó képleírás",
+      "redirect_404": "404 → átirányítás"
+    },
+    "evidence": {
+      "ctr_gap": "„{query}”: {impressions} megjelenés, CTR {ctr}% (ezen a pozíción várható: {expected}%), átlagpozíció {position}",
+      "near_first_page": "Lekérdezések: {queries} · {impressions} megjelenés, legjobb átlagpozíció {position}",
+      "cannibalization": "„{query}”: {count} saját oldal verseng érte ({urls})",
+      "weak_meta": "Problémák: {problems} · {impressions} megjelenés",
+      "missing_translation": "Hiányzó nyelv: {locale} · a román oldal {impressions} megjelenést kapott",
+      "missing_alt": "Termék: {name}",
+      "redirect_404": "{path} → {candidate} ({hits} találat, {similarity}% egyezés)"
+    },
+    "problem": {
+      "description_missing": "nincs leírás",
+      "description_short": "túl rövid leírás",
+      "description_long": "túl hosszú leírás",
+      "title_long": "túl hosszú cím"
+    },
+    "proposed": "Már van rá javaslat",
+    "countShown": "{count} lehetőség, a legnagyobb {shown} látszik"
   }
 }
