@@ -87,6 +87,13 @@ docker compose up   # teljes stack
 - Háttérparancsnál (`nohup … &`) a változót (pl. `S=…`) ugyanabban a parancsban, külön sorban állítsd be, és a használata előtt ellenőrizd (`test -n "$S"`): egy üres változó a fájlt a gyökérbe (`/x.log`) írja. Kétszer is megtörtént.
 - Shell-parancsban a több soros szöveget (pl. Markdown visszaidézőjelekkel) idézőjeles heredoc-kal (`<<'EOF'`) vagy az Írás eszközzel add át: egy idézőjel nélküli heredoc a visszaidézőjelek közti szöveget parancsként futtatja (egyszer a `pnpm worker` is elindult így).
 - A projekt gyökerében lévő Bash-parancsot ne szerkeszd úgy, hogy `rm -rf` jellegű szöveget tartalmazó fájlt heredoc-ból írsz; fájlt az Írás eszközzel hozz létre.
+- Prisma: soha ne futtasd a `prisma format`-ot (az egész sémát újraformázza, hatalmas diffet ad); a sémát kézzel szerkeszd, és a `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code` jelezze, hogy nincs eltérés.
+- Minőségkapu naplója: a `g.log` csak a lint és a typecheck sikere után íródik felül, ezért egy régi `g.log` félrevezet; nézd meg a `pgrep`-et és az időbélyeget, és a futás elején töröld a naplót.
+- Közös `toCsv` kerülése hirdetési szövegnél: a `-`, `+`, `=` kezdetű cellákat `'`-vel előzi meg (képletvédelem), ami elrontaná a hirdetési szöveget; ott a saját `csvText` (vessző, BOM) kell.
+- E2E fixture neve nem kezdődhet `E2E `-vel, mert egy másik spec takarítása (`E2E %`) törölné; a saját sorokra egyedi előtag (pl. `r99`) kell, és a takarítás csak azt törli.
+- Az `admin-auth` spec a belépés-korlátozás miatt zavarja a párhuzamos belépéseket: külön futtasd.
+- Fájlt az Írás eszközzel vagy `test ! -e` védelemmel hozz létre: egy meglévő fájl felülírása észrevétlen maradhat.
+- Fejlesztői mock állapot (pl. `ADS_MOCK`) legyen `globalThis`-on: a Next dev szerver az oldalakhoz és a server action-ökhöz külön példányt tölthet be a modulból.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

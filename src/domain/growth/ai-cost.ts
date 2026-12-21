@@ -113,6 +113,7 @@ export const AI_TASKS = [
   'weekly_report',
   'strategy',
   'guide',
+  'campaign_review',
 ] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 export const isAiTask = (v: unknown): v is AiTask => AI_TASKS.includes(v as AiTask);
@@ -154,6 +155,7 @@ export const DEFAULT_ROUTES: Record<AiTask, AiRoute> = {
   seo_daily: sonnet(8000),
   weekly_report: sonnet(4000),
   guide: sonnet(8000),
+  campaign_review: haiku(1200),
   strategy: { model: MODEL_OPUS, effort: 'medium', mode: 'sync', maxTokens: 12_000 },
 };
 

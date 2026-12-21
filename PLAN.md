@@ -131,7 +131,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S9.6 | Tartalomgyár | kész |
 | S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | kész |
 | S9.8 | Hirdetések, 2. fázis (vezérlés jóváhagyással) | kész |
-| S9.9 | Kampány-riport és visszacsatolás | todo |
+| S9.9 | Kampány-riport és visszacsatolás | kész |
 
 
 ## Szeletenkénti tervek
@@ -695,3 +695,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fájlok: `src/domain/growth/ads-control.ts`, `src/server/growth/ads-platform.ts` (google/meta élő + mock), `src/server/growth/ads-control.ts`, `src/server/admin/ads-control-actions.ts`, `/admin/growth/ads/control`, worker `adsJob`, `IntegrationType.ADS`, `AdOperation`.
 - Teszt: domain unit (plafon, ±20%, állapotgép), adapter unit hamis fetch-csel (kérések alakja), szolgáltatás unit mockkal (jóváhagyott lefut, jóvá nem hagyott nem), e2e.
 - Kulcs nélkül „nincs bekötve”; valós Google Ads/Meta hívás tesztben nincs.
+
+### S9.9 – Kampány-riport és visszacsatolás
+Állapot: kész
+
+- Domain (`src/domain/growth/campaign-report.ts`, unit teszt előbb): csatorna-besorolás (e-mail, social, Google-hirdetés, Meta-hirdetés), bevétel rendelésekből (UTM-kampány; nem számít: törölt, visszatérített, fizetésre váró; a visszatérítés levonva), hirdetési költség a platform-kampány nevéből a saját `Campaign`-re képezve (UTM-slug egyezés / előtag), ROAS (`roasPercent`), csatornák összevetése, hozzá nem rendelhető sorok külön.
+- Szerver (`src/server/growth/campaign-report.ts`): hónap rendelései + `MetricDaily` `ads` költség (a kampánynév a `dims`-ben, a gyűjtő most már menti) → riport; havi AI-értékelés (`campaign_review` feladat, csak összesített számokkal, személyes adat nélkül) → `LearningNote` `strategy` területen, amit a következő havi stratégia prompt már betölt; a worker a hónap első napjaiban magától is elkészíti, ha a havi stratégia automatizmus be van kapcsolva.
+- Admin: `/admin/growth/campaign-report` (hónapválasztó, csatorna-összevetés, kampányonkénti sorok, hozzá nem rendelt rész, értékelés + gomb), nav „Kampányriport”, hu/en üzenetek.
+- Teszt: domain unit (ROAS, bevétel, hozzárendelés), szolgáltatás unit (mock AI, tanulság mentése, felülírás), e2e (fixture rendelések + költség → helyes számok), képernyőképek 390/1440.

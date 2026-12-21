@@ -16,6 +16,7 @@ import { collectBatches } from '@/server/ai/runner';
 import { prisma } from '@/server/db';
 import { collectPerformance, enforceCap, liveControlDeps } from '@/server/growth/ads-control';
 import { liveContentDeps, prismaContentStore, publishDue } from '@/server/growth/content';
+import { liveReviewDeps, reviewMonth } from '@/server/growth/campaign-report';
 import { generatePlan, getMonthlyPlan, liveStrategyDeps } from '@/server/growth/strategy';
 import { collectSeoSuggestions, runSeoDaily } from '@/server/ai/seo-daily';
 import { fillTranslationDrafts } from '@/server/ai/translation-drafts';
@@ -434,4 +435,21 @@ export async function adsJob(log: JobLog, now = new Date()): Promise<void> {
   if (r.failed.length) log('ads collect failed', { platforms: r.failed });
   const cap = await enforceCap(deps);
   if (cap === 'stopped') log('ads cap reached: all campaigns paused');
+}
+
+let lastReviewCheck = 0;
+
+/**
+ * The monthly campaign review (S9.9): in the first days of a month, the month before gets its lesson for the
+ * next strategy; only when the owner switched the monthly automation on, and once per month.
+ */
+export async function reviewJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastReviewCheck < STRATEGY_CHECK_MS) return;
+  lastReviewCheck = now.getTime();
+  if (now.getUTCDate() > 5 || !(await getMonthlyPlan())) return;
+  const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+    .toISOString()
+    .slice(0, 7);
+  const r = await reviewMonth(prev, await liveReviewDeps());
+  if (r.status === 'done') log('campaign review', { month: prev });
 }

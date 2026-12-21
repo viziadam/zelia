@@ -2576,3 +2576,95 @@ SCREENSHOT_TARGETS['S9.8'] = [
     after: s98Cleanup,
   },
 ];
+
+const s99Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "Order" WHERE email LIKE 's99-%@example.test'`);
+  await db.query(`DELETE FROM "Campaign" WHERE id LIKE 's99%'`);
+  await db.query(`DELETE FROM "MetricDaily" WHERE id LIKE 's99-%'`);
+  await db.query(`DELETE FROM "LearningNote" WHERE id LIKE 's99%'`);
+};
+
+const s99Fixture = async () => {
+  const db = await s92Db();
+  await s99Cleanup();
+  await db.query(
+    `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", status, channels, "utmCampaign", "budgetBani", "updatedAt")
+     VALUES ('s99c1', 'Primăvara 2031', 'sales', now(), now() + interval '10 days', 'running',
+             ARRAY['ads_google','email'], 'primavara-2031', 150000, now()),
+            ('s99c2', 'Zilele trolerelor', 'sales', now(), now() + interval '10 days', 'running',
+             ARRAY['email'], 'zilele-trolerelor', NULL, now())`,
+  );
+  const rows: [
+    string | null,
+    string | null,
+    string | null,
+    string | null,
+    string,
+    number,
+    number,
+  ][] = [
+    ['primavara-2031', 'google', 'cpc', 'paid', 'CONFIRMED', 20_000, 0],
+    ['primavara-2031', 'google', 'cpc', 'paid', 'DELIVERED', 30_000, 5000],
+    ['primavara-2031', 'google', 'cpc', 'paid', 'CANCELLED', 99_000, 0],
+    ['primavara-2031', 'brevo', 'email', 'email', 'CONFIRMED', 12_000, 0],
+    ['primavara-2031', 'facebook', 'paid_social', 'paid', 'SHIPPED', 8000, 0],
+    ['zilele-trolerelor', 'brevo', 'email', 'email', 'CONFIRMED', 26_000, 0],
+    ['necunoscut', 'google', 'cpc', 'paid', 'CONFIRMED', 4000, 0],
+    [null, null, null, 'direct', 'CONFIRMED', 7000, 0],
+  ];
+  let n = 0;
+  for (const [campaign, source, medium, channel, status, total, refunded] of rows) {
+    n++;
+    await db.query(
+      `INSERT INTO "Order" (id, "publicId", status, locale, email, phone, "shipFirstName", "shipLastName", "shipCounty", "shipCity",
+         "shipStreet", "shipPostalCode", "vatMode", "subtotalBani", "totalBani", "refundedBani", "paymentMethod", "paymentStatus",
+         "shippingMethodCode", "shippingMethodName", "termsAcceptedAt", "utmCampaign", "utmSource", "utmMedium", channel, "updatedAt")
+       VALUES ($1, $2, $3::"OrderStatus", 'ro', $4, '+40721000111', 'Test', 'Client', 'Cluj', 'Cluj-Napoca',
+         'Strada Test 1', '400114', 'HU_SUBJECT_EXEMPT', $5, $5, $6, 'COD', 'COD', 'courier', 'Curier', now(), $7, $8, $9, $10, now())`,
+      [
+        `s99o${n}`,
+        `s99-pub-${n}`,
+        status,
+        `s99-${n}@example.test`,
+        total,
+        refunded,
+        campaign,
+        source,
+        medium,
+        channel,
+      ],
+    );
+  }
+  const cost = (id: string, platform: string, campaign: string, name: string, v: number) =>
+    db.query(
+      `INSERT INTO "MetricDaily" (id, date, source, metric, dims, "dimsKey", value)
+       VALUES ($1, (now() at time zone 'Europe/Bucharest')::date, 'ads', 'cost_bani', $2::jsonb, $3, $4)`,
+      [
+        `s99-${id}`,
+        JSON.stringify({ platform, campaign, name }),
+        `platform=${platform}|campaign=${campaign}`,
+        v,
+      ],
+    );
+  await cost('g', 'google_ads', '1001', 'Primăvara 2031 – Search RO', 9000);
+  await cost('m', 'meta', '2001', 'Primăvara 2031 – Meta RO', 3000);
+  await cost('x', 'google_ads', '1999', 'Altceva', 1500);
+  const month = new Date().toISOString().slice(0, 7);
+  await db.query(
+    `INSERT INTO "LearningNote" (id, area, insight, evidence) VALUES ('s99n1', 'strategy',
+       'In this case Google ads returned 500% of their cost; give them the next test budget before the others.',
+       $1::jsonb)`,
+    [JSON.stringify({ kind: 'campaign_review', month })],
+  );
+};
+
+SCREENSHOT_TARGETS['S9.9'] = [
+  {
+    path: '/admin/growth/campaign-report',
+    name: 'admin-growth-campaign-report',
+    auth: 'admin',
+    before: s99Fixture,
+    after: s99Cleanup,
+  },
+];

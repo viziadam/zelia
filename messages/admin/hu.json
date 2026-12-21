@@ -54,7 +54,8 @@
     "social": "Közösségi posztok",
     "strategy": "Havi stratégia",
     "factory": "Tartalomgyár",
-    "ads": "Hirdetések"
+    "ads": "Hirdetések",
+    "campaignReport": "Kampányriport"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1202,7 +1203,10 @@
       "ads_op_locked": "A változtatás már nem jóváhagyható.",
       "ads_op_failed": "A platform elutasította a változtatást; részletek az előzményekben.",
       "ads_stop_partial": "A vészleállítás aktív, de nem minden kampányt sikerült szüneteltetni; nézd meg az előzményeket.",
-      "ads_refresh_partial": "Nem minden platform válaszolt."
+      "ads_refresh_partial": "Nem minden platform válaszolt.",
+      "report_empty": "Ebben a hónapban nincs mit értékelni.",
+      "report_bad_month": "Érvénytelen hónap.",
+      "report_exists": "Ehhez a hónaphoz már van értékelés."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3014,7 +3018,8 @@
       "seo_daily": "Napi SEO-javaslatok",
       "weekly_report": "Heti jelentés",
       "strategy": "Havi stratégia",
-      "guide": "Útmutató"
+      "guide": "Útmutató",
+      "campaign_review": "Kampányértékelés"
     },
     "settings": {
       "title": "Keret, modellek és árak",
@@ -3854,5 +3859,34 @@
     },
     "lastTestOk": "Utolsó teszt: {at} – sikeres",
     "lastTestFailed": "Utolsó teszt: {at} – sikertelen"
+  },
+  "report": {
+    "title": "Kampányriport",
+    "intro": "Mit hozott egy kampány a saját rendelésekből (UTM-címke alapján) és mennyibe került a hirdetési platformokon. A bevétel a törölt, visszatérített és még ki nem fizetett rendelések nélkül, a részleges visszatérítések levonásával számít (áfával együtt).",
+    "month": "Hónap",
+    "empty": "Ebben a hónapban nincs kampányhoz köthető rendelés vagy hirdetési költés.",
+    "orders": "Rendelés",
+    "revenue": "Bevétel",
+    "cost": "Költség",
+    "roas": "ROAS",
+    "budget": "Tervezett keret",
+    "channel": "Csatorna",
+    "channelsTitle": "Csatornák összevetése",
+    "channelsHint": "A ROAS (bevétel ÷ költség) csak a hirdetéseknél értelmezett; az e-mailnek és a közösségi posztnak nincs külön mért költsége.",
+    "channels": {
+      "email": "E-mail",
+      "social": "Közösségi poszt",
+      "ads_google": "Google-hirdetés",
+      "ads_meta": "Meta-hirdetés",
+      "other": "Egyéb"
+    },
+    "campaignsTitle": "Kampányok",
+    "noCampaigns": "Egyik kampányhoz sem rendelhető szám ebben a hónapban.",
+    "unassigned": "Nem rendelhető kampányhoz: {orders} rendelés, {revenue} bevétel, {cost} hirdetési költés (ismeretlen vagy nem egyező kampánynév).",
+    "untagged": "Kampánycímke nélküli rendelés (nem része az összesítésnek): {orders} db, {revenue}.",
+    "reviewTitle": "Havi AI-értékelés",
+    "reviewHint": "Egyetlen tanulság a hónap összesített számaiból (rendelés- vagy személyes adat nélkül). A következő havi stratégia tervezésekor az AI ezt is látja.",
+    "noLesson": "Ehhez a hónaphoz még nincs értékelés.",
+    "review": "Értékelés most"
   }
 }

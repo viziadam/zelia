@@ -54,7 +54,8 @@
     "social": "Social posts",
     "strategy": "Monthly strategy",
     "factory": "Content factory",
-    "ads": "Ads"
+    "ads": "Ads",
+    "campaignReport": "Campaign report"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1202,7 +1203,10 @@
       "ads_op_locked": "This change can no longer be approved.",
       "ads_op_failed": "The platform rejected the change; see the history for details.",
       "ads_stop_partial": "The emergency stop is active, but not every campaign could be paused; check the history.",
-      "ads_refresh_partial": "Not every platform answered."
+      "ads_refresh_partial": "Not every platform answered.",
+      "report_empty": "There is nothing to review this month.",
+      "report_bad_month": "Invalid month.",
+      "report_exists": "This month already has a review."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3014,7 +3018,8 @@
       "seo_daily": "Daily SEO suggestions",
       "weekly_report": "Weekly report",
       "strategy": "Monthly strategy",
-      "guide": "Guide"
+      "guide": "Guide",
+      "campaign_review": "Campaign review"
     },
     "settings": {
       "title": "Budget, models and prices",
@@ -3854,5 +3859,34 @@
     },
     "lastTestOk": "Last test: {at} – passed",
     "lastTestFailed": "Last test: {at} – failed"
+  },
+  "report": {
+    "title": "Campaign report",
+    "intro": "What a campaign earned from our own orders (by UTM tag) against what it cost on the ad platforms. Revenue leaves out cancelled, refunded and still unpaid orders and subtracts partial refunds (VAT included).",
+    "month": "Month",
+    "empty": "This month has no campaign-tagged orders or ad spend.",
+    "orders": "Orders",
+    "revenue": "Revenue",
+    "cost": "Cost",
+    "roas": "ROAS",
+    "budget": "Planned budget",
+    "channel": "Channel",
+    "channelsTitle": "Channel comparison",
+    "channelsHint": "ROAS (revenue ÷ cost) only applies to ads; e-mail and social posts have no separately measured cost.",
+    "channels": {
+      "email": "E-mail",
+      "social": "Social post",
+      "ads_google": "Google ads",
+      "ads_meta": "Meta ads",
+      "other": "Other"
+    },
+    "campaignsTitle": "Campaigns",
+    "noCampaigns": "No numbers could be assigned to any campaign this month.",
+    "unassigned": "Not assignable to a campaign: {orders} orders, {revenue} revenue, {cost} ad spend (unknown or non-matching campaign name).",
+    "untagged": "Orders without a campaign tag (not part of the totals): {orders}, {revenue}.",
+    "reviewTitle": "Monthly AI review",
+    "reviewHint": "One lesson from the month's aggregated numbers (no order or personal data). The AI sees it when it plans the next monthly strategy.",
+    "noLesson": "There is no review for this month yet.",
+    "review": "Review now"
   }
 }

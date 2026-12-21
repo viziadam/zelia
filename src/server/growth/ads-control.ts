@@ -79,7 +79,14 @@ export type PerfSummaryRow = {
 
 export interface MetricsStore {
   /** Replaces one platform's rows of the days in the range. */
-  replace(platform: AdPlatformId, from: string, to: string, rows: PerfRow[]): Promise<void>;
+  replace(
+    platform: AdPlatformId,
+    from: string,
+    to: string,
+    rows: PerfRow[],
+    /** Campaign names by external id, kept with the numbers so reports can map spend to our campaigns. */
+    names?: Record<string, string>,
+  ): Promise<void>;
   /** The platforms' summed cost from `fromDay` (YYYY-MM-DD) on. */
   spentSince(fromDay: string): Promise<number>;
   summary(fromDay: string): Promise<PerfSummaryRow[]>;
@@ -401,7 +408,13 @@ export async function collectPerformance(
         continue;
       }
       const data = await client.performance({ from, to });
-      await deps.metrics.replace(platform, from, to, data);
+      await deps.metrics.replace(
+        platform,
+        from,
+        to,
+        data,
+        Object.fromEntries(snap.campaigns.map((c) => [c.externalId, c.name])),
+      );
       rows += data.length;
     } catch {
       failed.push(platform);
@@ -501,7 +514,7 @@ const METRICS: [keyof Omit<PerfRow, 'externalCampaignId' | 'date'>, string][] = 
 const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 export const prismaMetricsStore: MetricsStore = {
-  async replace(platform, from, to, rows) {
+  async replace(platform, from, to, rows, names = {}) {
     await prisma.$transaction(async (tx) => {
       await tx.metricDaily.deleteMany({
         where: {
@@ -516,7 +529,11 @@ export const prismaMetricsStore: MetricsStore = {
             date: dayDate(r.date),
             source: 'ads',
             metric,
-            dims: { platform, campaign: r.externalCampaignId },
+            dims: {
+              platform,
+              campaign: r.externalCampaignId,
+              ...(names[r.externalCampaignId] ? { name: names[r.externalCampaignId] } : {}),
+            },
             dimsKey: `platform=${platform}|campaign=${r.externalCampaignId}`,
             value: BigInt(Math.round(r[field])),
           })),
