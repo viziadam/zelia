@@ -38,6 +38,7 @@ async function preview(page: Page): Promise<[number, number, number]> {
 }
 
 test.describe.configure({ mode: 'serial' });
+test.setTimeout(90_000); // the first request of each admin page compiles it in the dev server
 
 test('Segments: unsubscribed and unconfirmed contacts are never counted; campaigns get a UTM name', async ({
   page,

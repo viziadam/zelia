@@ -27,6 +27,7 @@ import {
 import { bucharestParts, isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { measureDue } from '@/server/growth/measurement';
 import { runWeeklyReportIfDue } from '@/server/growth/weekly-report';
+import { liveEmailDeps, prismaEmailStore, refreshAllEmails } from '@/server/growth/email-campaign';
 import { isMerchantDue, runMerchantCollection } from '@/server/growth/merchant-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
@@ -348,4 +349,19 @@ export async function weeklyReportJob(log: JobLog, now = new Date()): Promise<vo
   lastWeeklyAttempt = now.getTime();
   const out = await runWeeklyReportIfDue(now);
   if (out) log('weekly report', { week: out.report.week, narrative: out.narrative });
+}
+
+let lastEmailSync = 0;
+const EMAIL_SYNC_MS = 60 * 60_000;
+
+/**
+ * Reads back what Brevo did with the scheduled and recently sent e-mail campaigns (S9.3): statistics, and the
+ * people who unsubscribed there (they are unsubscribed in the shop too). Hourly; nothing watched costs one query.
+ */
+export async function emailSyncJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastEmailSync < EMAIL_SYNC_MS) return;
+  lastEmailSync = now.getTime();
+  if (!(await prismaEmailStore.watching(now)).length) return;
+  const r = await refreshAllEmails(await liveEmailDeps());
+  if (r.checked) log('email sync', r);
 }

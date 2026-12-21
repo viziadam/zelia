@@ -2102,3 +2102,58 @@ SCREENSHOT_TARGETS['S9.2'] = [
     },
   },
 ];
+
+const s93Fixture = async () => {
+  const db = await s92Db();
+  await db.query(
+    `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", channels, "utmCampaign", status, "createdAt", "updatedAt")
+     VALUES ('s93camp', 'Black Friday 2026', 'sales', '2026-11-27', '2026-11-30', ARRAY['email'], 'black-friday-2026-2026-11', 'planned', now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+  );
+  const sku = (
+    await db.query(`SELECT sku FROM "Product" WHERE status = 'ACTIVE' ORDER BY sku LIMIT 2`)
+  ).rows.map((r: { sku: string }) => r.sku);
+  await db.query(
+    `INSERT INTO "EmailSend" (id, "campaignId", locale, status, subjects, "subjectIndex", preheader, headline, intro, cta, skus, "aiGenerated", "testSentAt", "updatedAt")
+     VALUES ('s93ro', 's93camp', 'ro', 'draft', $1::jsonb, 0, 'O selecție atentă din colecția noastră.', 'Pregătit pentru Black Friday',
+             E'Am adunat câteva modele care ne plac în mod deosebit.\\n\\nAlege-l pe cel potrivit pentru următoarea ta călătorie.', 'Vezi selecția', $2::jsonb, true, now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+    [
+      JSON.stringify([
+        'Noutăți pentru drumul tău',
+        'Pregătit pentru călătorie?',
+        'Ce am ales pentru tine',
+      ]),
+      JSON.stringify(sku),
+    ],
+  );
+  await db.query(
+    `INSERT INTO "EmailSend" (id, "campaignId", locale, status, subjects, "subjectIndex", preheader, headline, intro, cta, skus, "aiGenerated", "approvedAt", "scheduledAt", recipients, "brevoListId", "brevoCampaignId", stats, "statsAt", "updatedAt")
+     VALUES ('s93hu', 's93camp', 'hu', 'sent', $1::jsonb, 0, 'Gondos válogatás.', 'Készen állsz az utazásra?', 'Összegyűjtöttünk néhány modellt.', 'Megnézem', '[]'::jsonb, true, now() - interval '3 days', now() - interval '2 days', 240, 1, 2,
+             '{"sent":240,"delivered":231,"uniqueViews":96,"uniqueClicks":23,"unsubscriptions":3,"hardBounces":4,"softBounces":5}'::jsonb, now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+    [JSON.stringify(['Újdonságok az utadra'])],
+  );
+};
+const s93Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "Campaign" WHERE id = 's93camp'`);
+};
+
+SCREENSHOT_TARGETS['S9.3'] = [
+  {
+    path: '/admin/growth/campaigns/s93camp/email?locale=ro',
+    name: 'admin-growth-email-draft',
+    auth: 'admin',
+    before: s93Fixture,
+    after: s93Cleanup,
+  },
+  {
+    path: '/admin/growth/campaigns/s93camp/email?locale=hu',
+    name: 'admin-growth-email-sent',
+    auth: 'admin',
+    before: s93Fixture,
+    after: s93Cleanup,
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-brevo', auth: 'admin' },
+];

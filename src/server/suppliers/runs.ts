@@ -28,6 +28,15 @@ export async function ensureAnthropicConnection() {
   });
 }
 
+/** The Brevo (marketing e-mail) connection row, created on first use (S9.3). */
+export async function ensureBrevoConnection() {
+  return prisma.integrationConnection.upsert({
+    where: { type: 'BREVO' },
+    update: {},
+    create: { type: 'BREVO', adapterId: 'brevo', config: {}, enabled: true },
+  });
+}
+
 /** The Google connection row, created on first use (S6.1). */
 export async function ensureGoogleConnection() {
   return prisma.integrationConnection.upsert({
@@ -40,7 +49,7 @@ export async function ensureGoogleConnection() {
 /** One integration run with its outcome (shown on the Integrations page). Never throws. */
 export async function recordRun(a: {
   /** Which connection the run belongs to (the supplier by default). */
-  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE' | 'ANTHROPIC';
+  connection?: 'SUPPLIER' | 'INVOICING' | 'GOOGLE' | 'ANTHROPIC' | 'BREVO';
   job: string;
   ok: boolean;
   stats?: Record<string, unknown>;
@@ -55,7 +64,9 @@ export async function recordRun(a: {
           ? await ensureGoogleConnection()
           : a.connection === 'ANTHROPIC'
             ? await ensureAnthropicConnection()
-            : await ensureSupplierConnection();
+            : a.connection === 'BREVO'
+              ? await ensureBrevoConnection()
+              : await ensureSupplierConnection();
     const now = new Date();
     const run = await prisma.integrationRun.create({
       data: {

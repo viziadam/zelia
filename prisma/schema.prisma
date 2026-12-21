@@ -140,6 +140,8 @@ enum IntegrationType {
   GOOGLE
   /// Anthropic API key for the AI layer (S7.1).
   ANTHROPIC
+  /// Brevo marketing e-mail: API key (S9.3).
+  BREVO
 }
 
 enum RunStatus {
@@ -1607,6 +1609,46 @@ model Campaign {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  emailSends  EmailSend[]
+
   @@index([status, startAt])
   @@index([utmCampaign])
+}
+
+/// The e-mail of a campaign in one language (S9.3): the copy, who approved it, and what Brevo holds for it.
+model EmailSend {
+  id              String    @id @default(cuid())
+  campaignId      String
+  campaign        Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  locale          Locale
+  /// draft | scheduled | sent
+  status          String    @default("draft")
+  /// The subject variants the AI proposed (up to 3); `subjectIndex` is the chosen one.
+  subjects        Json      @default("[]")
+  subjectIndex    Int       @default(0)
+  preheader       String    @default("")
+  headline        String    @default("")
+  intro           String    @default("")
+  cta             String    @default("")
+  /// SKUs of the product blocks.
+  skus            Json      @default("[]")
+  aiGenerated     Boolean   @default(false)
+  aiJobId         String?
+  /// Gate reasons the owner still has to look at.
+  issues          Json      @default("[]")
+  approvedBy      String?
+  approvedAt      DateTime?
+  testSentAt      DateTime?
+  /// How many recipients were handed to Brevo.
+  recipients      Int       @default(0)
+  scheduledAt     DateTime?
+  brevoListId     Int?
+  brevoCampaignId Int?
+  stats           Json      @default("{}")
+  statsAt         DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([campaignId, locale])
+  @@index([status, scheduledAt])
 }

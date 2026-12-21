@@ -1090,7 +1090,9 @@
       "unknown_variable": "Unknown variable (allowed: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
       "too_many": "At most 10 links are allowed.",
       "slug_taken": "This address is already taken in this language.",
-      "level_not_allowed": "This level is not allowed for this area."
+      "level_not_allowed": "This level is not allowed for this area.",
+      "too_soon": "Pick a time at least 10 minutes ahead.",
+      "too_far": "At most 90 days ahead can be scheduled."
     },
     "error": {
       "not_found": "The item was not found.",
@@ -1125,7 +1127,22 @@
       "calendar_not_found": "This event no longer exists.",
       "segment_not_found": "This segment no longer exists.",
       "campaign_not_found": "This campaign no longer exists.",
-      "campaign_not_allowed": "This action is not allowed in the campaign's current state."
+      "campaign_not_allowed": "This action is not allowed in the campaign's current state.",
+      "email_no_campaign": "The campaign does not exist or its e-mail channel is not ticked.",
+      "email_locked": "After approval the e-mail can no longer be changed.",
+      "email_no_products": "These codes are not active products.",
+      "email_ai_not_connected": "The AI is not connected (Integrations → Anthropic).",
+      "email_ai_budget": "This month's AI budget is used up.",
+      "email_ai_failed": "The AI could not write a draft just now, try again.",
+      "email_no_draft": "Write a draft first.",
+      "email_invalid": "The e-mail has an empty or too long field.",
+      "email_no_transport": "The test mail could not be sent (no outgoing mail configured).",
+      "email_test_required": "Send yourself a test mail before approving (again after editing).",
+      "email_not_connected": "Brevo is not connected (Integrations → Brevo).",
+      "email_no_recipients": "The segment has no eligible recipient in this language.",
+      "email_over_limit": "The recipients exceed Brevo's daily limit for that day. Pick another day, narrow the segment, or raise the limit under Integrations.",
+      "email_brevo_failed": "Brevo refused or could not be reached; nothing was sent, try again.",
+      "email_refresh_failed": "Brevo's data cannot be read right now."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -1554,6 +1571,29 @@
         "error": "The test failed."
       },
       "open": "AI settings and cost"
+    },
+    "brevo": {
+      "title": "Brevo (marketing e-mail)",
+      "hint": "Sending the campaign mails and their statistics. The key is write-only and stored encrypted; nothing goes out without approval.",
+      "mode": {
+        "live": "Connected (own key).",
+        "mock": "Demo mode (mock): no real mail is sent.",
+        "not_connected": "Not connected."
+      },
+      "apiKey": "Brevo API key",
+      "apiKeyHint": "Leave empty to keep the stored key.",
+      "clear": "Remove the stored key",
+      "dailyLimit": "Daily send limit (mails)",
+      "dailyLimitHint": "The daily limit of your Brevo plan; the free plan's is 300.",
+      "test": "Test connection",
+      "testHint": "A read-only request, sends no mail.",
+      "testOk": "The Brevo key works.",
+      "testError": {
+        "not_connected": "No key set.",
+        "auth": "Brevo refused the key.",
+        "network": "Brevo cannot be reached."
+      },
+      "lastTest": "Last test: {at}"
     }
   },
   "redirects": {
@@ -3271,6 +3311,69 @@
       "done": "Finish",
       "cancelled": "Cancel"
     },
-    "delete": "Delete"
+    "delete": "Delete",
+    "emailLink": "Edit and send the e-mail"
+  },
+  "email": {
+    "title": "E-mail: {name}",
+    "intro": "The e-mail starts as an AI draft; you edit it, check it in a test mail, and only after your approval does it go to Brevo, which sends it at the scheduled time. Every mail carries the unsubscribe link and the seller's identification.",
+    "localeLabel": "Language",
+    "status": {
+      "none": "No e-mail yet",
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sent": "Sent"
+    },
+    "brevo": {
+      "live": "Brevo: connected",
+      "mock": "Brevo: demo (mock)",
+      "not_connected": "Brevo: not connected"
+    },
+    "brevoHint": "A Brevo key is needed to send the approved e-mail.",
+    "brevoOpen": "Open Integrations",
+    "aiWritten": "Written by AI, approved by a person",
+    "recipients": "Eligible recipients in this language: {count}",
+    "limit": "Brevo daily limit: {limit} mails; {scheduled} already scheduled today.",
+    "scheduledFor": "Scheduled: {at} · {count} recipients",
+    "generateTitle": "AI draft",
+    "generateHint": "The AI writes three subject lines, a preheader, a headline and an intro. The product blocks come from real data; no recipient data goes to the AI.",
+    "skus": "Products (SKUs)",
+    "skusHint": "Separated by commas, at most 6. The e-mail presents them at their real price.",
+    "generate": "Write draft",
+    "regenerate": "Write a new draft",
+    "editTitle": "Edit",
+    "subjects": "Subject variants (at most {max} characters; the marked one is used)",
+    "useSubject": "Use this one",
+    "subjectN": "Subject {n}",
+    "preheader": "Preheader (at most {max} characters)",
+    "headline": "Headline",
+    "cta": "Button text",
+    "save": "Save",
+    "issuesTitle": "Checks",
+    "previewTitle": "Preview",
+    "testTitle": "Test mail",
+    "testHint": "The test mail goes to your own address ({email}); Brevo is not involved.",
+    "testSend": "Send test mail",
+    "testSent": "The test mail was sent.",
+    "testSentAt": "Last test mail: {at}",
+    "approveTitle": "Approve and schedule",
+    "approveHint": "On approval the eligible recipients (e-mail and language only) go to Brevo and the mail is sent at the chosen time. This is the owner's decision.",
+    "approveAt": "Send time (Bucharest time)",
+    "approve": "Approve and schedule",
+    "approveOwnerOnly": "The owner approves.",
+    "approveNeedsTest": "Send a test mail first to be able to approve.",
+    "statsTitle": "Results",
+    "stats": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "opens": "Opens",
+      "clicks": "Clicks",
+      "unsubscribes": "Unsubscribes",
+      "bounces": "Bounces"
+    },
+    "statsAt": "Updated: {at}",
+    "refresh": "Refresh from Brevo",
+    "unsubscribeWarn": "The unsubscribe rate is high: review the content and the segment.",
+    "introField": "Intro (paragraphs separated by a blank line)"
   }
 }

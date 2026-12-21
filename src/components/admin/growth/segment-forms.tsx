@@ -22,7 +22,7 @@ const select = 'h-10 rounded-md border border-border-control bg-surface px-2 tex
 const box = 'rounded-lg border border-border-subtle bg-surface p-4';
 
 /** A one-button form that posts hidden fields to an action. */
-function Act({
+export function Act({
   action,
   fields,
   label,

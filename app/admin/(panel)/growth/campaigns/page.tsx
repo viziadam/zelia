@@ -75,6 +75,17 @@ export default async function CampaignsPage() {
                 UTM: <code data-testid="camp-utm">{c.utmCampaign}</code>
                 {c.segment ? ` · ${t('camp.segment')}: ${c.segment.name}` : ''}
               </p>
+              {c.channels.includes('email') ? (
+                <p className="text-body-sm">
+                  <Link
+                    href={`/admin/growth/campaigns/${c.id}/email`}
+                    className="underline"
+                    data-testid="camp-email-link"
+                  >
+                    {t('camp.emailLink')}
+                  </Link>
+                </p>
+              ) : null}
               <CampaignActions
                 id={c.id}
                 next={nextCampaignStatuses(c.status as CampaignStatus)}

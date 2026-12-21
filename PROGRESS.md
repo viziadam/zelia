@@ -49,6 +49,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - A szabályból készülő javaslatok (404 → átirányítás, hiányzó alt) címe és indoklása magyarul tárolódik, az angol admin is ezt látja (S8.1). Ha kell, nyelvfüggő megjelenítésre cserélhető. `TODO(owner-decision)`
 - **Heti SEO-jelentés e-mail (S8.4):** a heti jelentést ugyanaz a kapcsoló küldi e-mailben, mint a napi összefoglalót (Növekedés → Napi összefoglaló), külön kapcsoló nincs. Kell-e külön be-/kikapcsolás, vagy más időpont (most hétfő 08:00 után)? `TODO(owner-decision)`
 - **Marketing e-mail: meglévő vevői kivétel (S9.2):** a szegmensek alapból csak a megerősített (double opt-in) feliratkozókat számolják. A „meglévő vevői kivétel” (Legea 506/2004, 12. cikk (2)) kapcsolója a Szegmensek oldalon alapból ki van kapcsolva, 24 hónapos vásárlási ablakkal; bekapcsolás előtt jogász erősítse meg a feltételeket (hasonló termékek, leiratkozás minden levélben). → TODO(owner-decision)
+- **Brevo marketing e-mail (S9.3):** a Brevo-fiók és API-kulcs (Integrációk → Brevo), a küldő domain hitelesítése a Brevóban (SPF/DKIM/DMARC), a csomag napi küldési kerete (alap 300, az Integrációknál állítható), valamint az eladó adatai (név, cím, CUI a Beállításokban) – ezek kerülnek minden kampánylevél láblécébe; a Brevo adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba (jogász). → TODO(owner-decision)
 
 ## Napló
 
@@ -602,3 +603,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 22 unit (szegmens + kampány), 2 e2e (szám-előnézet kizárásokkal, kampány UTM + állapotváltás, kivétel-kapcsoló) – zöld
 - Megnézhető: docs/progress/S9.2/
 - Nyitott: TODO(owner-decision) a meglévő vevői kivételről (jogi megerősítés) → Döntésre vár
+
+## S9.3 – E-mail kampány Brevóval (2026-12-21)
+## S9.3 – E-mail kampány Brevóval (2026-12-21)
+- Kész: e-mail csatorna a kampányhoz: AI-piszkozat (3 tárgy ≤60, preheader ≤100, cím, bevezető, valós termékblokkok) + minőségkapu, szerkesztő, előnézet, tesztlevél a saját címre, tulajdonosi jóváhagyás → Brevo lista (csak jogosult címzett, e-mail + nyelv), kampány és ütemezés; statisztika és Brevo-leiratkozások visszaolvasása (óránkénti worker), napi küldési keret; Brevo-kártya az Integrációkban (kulcs csak írható, mock mód); minden levélben leiratkozás, eladó-azonosítás és UTM
+- Tesztek: 24 domain + 14 szolgáltatás (mock-lánc: piszkozat → teszt → jóváhagyás → ütemezve → statisztika; jóváhagyás előtt nulla Brevo-hívás) + 5 élő-adapter fixture teszt; 2 e2e – zöld
+- Megnézhető: docs/progress/S9.3/ (a termékes piszkozat előnézete a képernyőképen üres: a termékképek a nem futó webshopról töltődnének)
+- Nyitott: TODO(owner-decision) Brevo-fiók, küldő domain, napi keret, eladói adatok → Döntésre vár

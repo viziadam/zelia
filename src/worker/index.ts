@@ -18,6 +18,7 @@ import {
   dailySummaryJob,
   measureJob,
   weeklyReportJob,
+  emailSyncJob,
   seoDailyJob,
   digestJob,
   merchantCollectJob,
@@ -63,6 +64,7 @@ async function tick() {
     await seoDailyJob(log).catch((e) => fail('seo-daily', e));
     await measureJob(log).catch((e) => fail('measure', e));
     await weeklyReportJob(log).catch((e) => fail('weekly-report', e));
+    await emailSyncJob(log).catch((e) => fail('email-sync', e));
     await rumPruneJob(log).catch((e) => fail('rum-prune', e));
   } finally {
     running = false;

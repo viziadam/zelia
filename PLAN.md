@@ -125,7 +125,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | --- | --- | --- |
 | S9.1 | Marketing-naptár | kész |
 | S9.2 | Szegmensek és kampány-objektum | kész |
-| S9.3 | E-mail kampány Brevóval | todo |
+| S9.3 | E-mail kampány Brevóval | kész |
 | S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | todo |
 | S9.5 | Stratégia-generátor | todo |
 | S9.6 | Tartalomgyár | todo |
@@ -655,3 +655,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver: kapcsolatok összeállítása a feliratkozókból és vevőkből (rendelések SQL-ben összesítve, csak statisztika), szegmens mentés/előnézet/pillanatkép, kampány CRUD (audit).
 - Admin: Növekedés → Szegmensek (szabály-szerkesztő, élő méret és kizárási okok, pillanatkép), Kampányok (lista, új kampány, állapot).
 - Teszt: unit a hozzájárulásra (hozzájárulás nélküli vásárló csak a 12(2) feltételeivel, leiratkozott soha, a szűrő nem kapcsolható ki), a szabályokra, az RFM-re; e2e: szegmens létrehozása fixture-feliratkozókkal (a leiratkozott nem számít), kampány létrehozása UTM-névvel.
+
+### S9.3 – E-mail kampány Brevóval
+Állapot: kész
+- Mit: e-mail csatorna a kampányhoz: AI-piszkozat (3 tárgyváltozat ≤60, preheader ≤100, bevezető, valós termékblokkok), minőségkapu, tesztküldés a tulajdonosnak (saját SMTP), jóváhagyás → Brevo lista-szinkron (csak jogosult címzettek, nyelv szerint) + kampány létrehozás + ütemezés, statisztika visszaolvasása, leiratkozás-szinkron Brevóból, napi küldési keret figyelése.
+- Fájlok: `src/domain/growth/email-campaign.ts` (állapotgép, keret, render, statisztika), `src/server/growth/brevo.ts` (adapter + mock + kulcs), `src/server/ai/prompts/email-campaign.v1.ts`, `src/server/growth/email-campaign.ts` (szolgáltatás), Prisma `EmailSend` + `IntegrationType.BREVO` (additív), admin oldal `/admin/growth/campaigns/[id]/email`, Integrációk kártya, worker napi szinkron.
+- Teszt: unit (domain + mock-lánc: piszkozat → teszt → jóváhagyás → ütemezve → statisztika; jóváhagyás nélkül nincs Brevo-hívás; keret túllépése; leiratkozás-szinkron), e2e (piszkozat → szerkesztés → jóváhagyás mock Brevóval).
+- Szabály: nincs valós Brevo-hívás tesztben; kulcs nélkül „nincs bekötve".

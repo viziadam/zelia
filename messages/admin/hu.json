@@ -1090,7 +1090,9 @@
       "unknown_variable": "Ismeretlen változó (használható: '{name}', '{brand}', '{category}', '{price}', '{store}', '{excerpt}').",
       "too_many": "Legfeljebb 10 hivatkozás adható meg.",
       "slug_taken": "Ez a cím már foglalt ebben a nyelven.",
-      "level_not_allowed": "Ezen a területen ez a szint nem engedélyezett."
+      "level_not_allowed": "Ezen a területen ez a szint nem engedélyezett.",
+      "too_soon": "Legalább 10 perccel későbbi időpont kell.",
+      "too_far": "Legfeljebb 90 nappal előre ütemezhető."
     },
     "error": {
       "not_found": "A tétel nem található.",
@@ -1125,7 +1127,22 @@
       "calendar_not_found": "Ez az esemény már nem létezik.",
       "segment_not_found": "Ez a szegmens már nem létezik.",
       "campaign_not_found": "Ez a kampány már nem létezik.",
-      "campaign_not_allowed": "Ez a művelet a kampány jelenlegi állapotában nem engedélyezett."
+      "campaign_not_allowed": "Ez a művelet a kampány jelenlegi állapotában nem engedélyezett.",
+      "email_no_campaign": "A kampány nem létezik, vagy nincs bejelölve az e-mail csatorna.",
+      "email_locked": "Jóváhagyás után a levél már nem módosítható.",
+      "email_no_products": "Ezek az azonosítók nem aktív termékek.",
+      "email_ai_not_connected": "Az AI nincs bekötve (Integrációk → Anthropic).",
+      "email_ai_budget": "Ebben a hónapban elfogyott az AI-keret.",
+      "email_ai_failed": "Az AI most nem tudott piszkozatot írni, próbáld újra.",
+      "email_no_draft": "Előbb készíts piszkozatot.",
+      "email_invalid": "A levél hiányos vagy túl hosszú mezőt tartalmaz.",
+      "email_no_transport": "A tesztlevelet nem sikerült elküldeni (nincs beállított levélküldés).",
+      "email_test_required": "Jóváhagyás előtt küldj tesztlevelet magadnak (szerkesztés után újra).",
+      "email_not_connected": "A Brevo nincs bekötve (Integrációk → Brevo).",
+      "email_no_recipients": "Ebben a nyelvben nincs jogosult címzett a szegmensben.",
+      "email_over_limit": "A címzettek száma meghaladja a Brevo napi keretét arra a napra. Válassz másik napot, szűkítsd a szegmenst, vagy emeld a keretet az Integrációknál.",
+      "email_brevo_failed": "A Brevo elutasította vagy nem érte el a kérést; semmi nem ment el, próbáld újra.",
+      "email_refresh_failed": "A Brevo adatai most nem olvashatók."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -1554,6 +1571,29 @@
         "error": "A teszt nem sikerült."
       },
       "open": "AI-beállítások és költség"
+    },
+    "brevo": {
+      "title": "Brevo (marketing e-mail)",
+      "hint": "A kampánylevelek küldése és a statisztika. A kulcs csak írható, titkosítva tároljuk; a jóváhagyás nélküli levél soha nem megy el.",
+      "mode": {
+        "live": "Bekötve (saját kulcs).",
+        "mock": "Bemutató mód (mock): nem megy valódi levél.",
+        "not_connected": "Nincs bekötve."
+      },
+      "apiKey": "Brevo API-kulcs",
+      "apiKeyHint": "Üresen hagyva a mentett kulcs marad.",
+      "clear": "Mentett kulcs törlése",
+      "dailyLimit": "Napi küldési keret (levél)",
+      "dailyLimitHint": "A Brevo-csomagod napi korlátja; az ingyenes csomagé 300.",
+      "test": "Kapcsolat tesztelése",
+      "testHint": "Csak olvasó kérés, nem küld levelet.",
+      "testOk": "A Brevo-kulcs működik.",
+      "testError": {
+        "not_connected": "Nincs kulcs megadva.",
+        "auth": "A Brevo elutasította a kulcsot.",
+        "network": "A Brevo nem érhető el."
+      },
+      "lastTest": "Utolsó teszt: {at}"
     }
   },
   "redirects": {
@@ -3271,6 +3311,69 @@
       "done": "Lezárás",
       "cancelled": "Lemondás"
     },
-    "delete": "Törlés"
+    "delete": "Törlés",
+    "emailLink": "E-mail szerkesztése és küldése"
+  },
+  "email": {
+    "title": "E-mail: {name}",
+    "intro": "A levél AI-piszkozatból indul, te szerkeszted, tesztlevélben megnézed, és csak a jóváhagyásod után kerül a Brevóba, ahol az ütemezett időpontban kimegy. Minden levélben ott a leiratkozás és az eladó azonosítása.",
+    "localeLabel": "Nyelv",
+    "status": {
+      "none": "Még nincs levél",
+      "draft": "Piszkozat",
+      "scheduled": "Ütemezve",
+      "sent": "Elküldve"
+    },
+    "brevo": {
+      "live": "Brevo: bekötve",
+      "mock": "Brevo: bemutató (mock)",
+      "not_connected": "Brevo: nincs bekötve"
+    },
+    "brevoHint": "A jóváhagyott levél küldéséhez Brevo-kulcs kell.",
+    "brevoOpen": "Integrációk megnyitása",
+    "aiWritten": "AI írta, ember hagyja jóvá",
+    "recipients": "Jogosult címzett ebben a nyelvben: {count}",
+    "limit": "Brevo napi keret: {limit} levél; ma már {scheduled} ütemezve.",
+    "scheduledFor": "Ütemezve: {at} · {count} címzett",
+    "generateTitle": "AI-piszkozat",
+    "generateHint": "Az AI háromféle tárgyat, előnézeti szöveget, címet és bevezetőt ír. A termékblokkok a valódi adatokból jönnek; az AI-nak nem megy címzett-adat.",
+    "skus": "Termékek (cikkszámok)",
+    "skusHint": "Vesszővel elválasztva, legfeljebb 6. A levél ezeket mutatja be valós áron.",
+    "generate": "Piszkozat írása",
+    "regenerate": "Új piszkozat írása",
+    "editTitle": "Szerkesztés",
+    "subjects": "Tárgyváltozatok (legfeljebb {max} karakter; a jelöltet használjuk)",
+    "useSubject": "Ezt használom",
+    "subjectN": "{n}. tárgy",
+    "preheader": "Előnézeti szöveg (legfeljebb {max} karakter)",
+    "headline": "Cím",
+    "cta": "Gomb felirata",
+    "save": "Mentés",
+    "issuesTitle": "Ellenőrzés",
+    "previewTitle": "Előnézet",
+    "testTitle": "Tesztlevél",
+    "testHint": "A tesztlevél a saját címedre ({email}) megy, a Brevo nem érintett.",
+    "testSend": "Tesztlevél küldése",
+    "testSent": "A tesztlevelet elküldtük.",
+    "testSentAt": "Utolsó tesztlevél: {at}",
+    "approveTitle": "Jóváhagyás és ütemezés",
+    "approveHint": "A jóváhagyással a jogosult címzettek (csak e-mail és nyelv) a Brevóba kerülnek, és a levél az időpontban kimegy. A tulajdonos döntése.",
+    "approveAt": "Küldés ideje (bukaresti idő)",
+    "approve": "Jóváhagyom és ütemezem",
+    "approveOwnerOnly": "A jóváhagyást a tulajdonos végzi.",
+    "approveNeedsTest": "Küldj előbb tesztlevelet a jóváhagyáshoz.",
+    "statsTitle": "Eredmények",
+    "stats": {
+      "sent": "Elküldve",
+      "delivered": "Kézbesítve",
+      "opens": "Megnyitás",
+      "clicks": "Kattintás",
+      "unsubscribes": "Leiratkozás",
+      "bounces": "Visszapattanás"
+    },
+    "statsAt": "Frissítve: {at}",
+    "refresh": "Frissítés a Brevóból",
+    "unsubscribeWarn": "A leiratkozások aránya magas: nézd át a tartalmat és a szegmenst.",
+    "introField": "Bevezető (üres sorral tagolt bekezdések)"
   }
 }
