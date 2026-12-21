@@ -600,27 +600,23 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Nyitott: a drag & drop átütemezés a tartalom-piszkozatokkal együtt az S9.6-ban jön (addig nincs mit átütemezni); az események nevei a naptárban magyarul/angolul/románul adatként vannak, saját eseményé mindhárom nyelven azonos
 
 ## S9.2 – Szegmensek és kampány-objektum (2026-12-21)
-## S9.2 – Szegmensek és kampány-objektum (2026-12-21)
 - Kész: szegmens-szabályok (forrás, nyelv, kategória, utolsó rendelés, rendelésszám, költés, vásárlói csoport) hozzájárulás-szűrővel (leiratkozott/anonimizált/hozzájárulás nélküli soha; meglévő vevői kivétel alapból KI, csak a tulajdonos kapcsolja), élő darabszámok cím nélkül, napi pillanatkép; kampány-objektum (cél, időszak, csatornák, szegmens, kupon/akció, keret, UTM-név, állapotgép), két admin oldal
 - Tesztek: 22 unit (szegmens + kampány), 2 e2e (szám-előnézet kizárásokkal, kampány UTM + állapotváltás, kivétel-kapcsoló) – zöld
 - Megnézhető: docs/progress/S9.2/
 - Nyitott: TODO(owner-decision) a meglévő vevői kivételről (jogi megerősítés) → Döntésre vár
 
 ## S9.3 – E-mail kampány Brevóval (2026-12-21)
-## S9.3 – E-mail kampány Brevóval (2026-12-21)
 - Kész: e-mail csatorna a kampányhoz: AI-piszkozat (3 tárgy ≤60, preheader ≤100, cím, bevezető, valós termékblokkok) + minőségkapu, szerkesztő, előnézet, tesztlevél a saját címre, tulajdonosi jóváhagyás → Brevo lista (csak jogosult címzett, e-mail + nyelv), kampány és ütemezés; statisztika és Brevo-leiratkozások visszaolvasása (óránkénti worker), napi küldési keret; Brevo-kártya az Integrációkban (kulcs csak írható, mock mód); minden levélben leiratkozás, eladó-azonosítás és UTM
 - Tesztek: 24 domain + 14 szolgáltatás (mock-lánc: piszkozat → teszt → jóváhagyás → ütemezve → statisztika; jóváhagyás előtt nulla Brevo-hívás) + 5 élő-adapter fixture teszt; 2 e2e – zöld
 - Megnézhető: docs/progress/S9.3/ (a termékes piszkozat előnézete a képernyőképen üres: a termékképek a nem futó webshopról töltődnének)
 - Nyitott: TODO(owner-decision) Brevo-fiók, küldő domain, napi keret, eladói adatok → Döntésre vár
 
-## S9.4 – Közösségi posztok (Facebook-oldal + Instagram) (2026-12-21)
 ## S9.4 – Közösségi posztok: Facebook-oldal + Instagram (2026-12-21)
 - Kész: AI-szöveg (csak termékadatból) + szerveroldali kép (termékfotó + valódi ár, akciónál Omnibus 30 napos legalacsonyabb ár), szerkesztés, tulajdonosi jóváhagyás időponttal, ütemezett közzététel a workerben (Instagram-limit esetén várakozás, 2 újrapróbálás), eredmények visszaolvasása, Meta-kártya az Integrációkban (token csak írható, titkosított), mock
 - Tesztek: 35 új unit (domain 15, Meta-adapter 6, szolgáltatás 14), 1 e2e (draft → szerkesztés → jóváhagyás → ütemezve, Meta-teszt) – zöld; teljes kapu: 1752 unit, drift nincs
 - Megnézhető: docs/progress/S9.4/
 - Nyitott: TODO(owner-decision) Meta-app, oldal, Instagram-fiók és token; Meta mint adatfeldolgozó az adatkezelési tájékoztatóban → Döntésre vár
 
-## S9.5 – Stratégia-generátor (2026-12-21)
 ## S9.5 – Stratégia-generátor (2026-12-21)
 - Kész: havi `MarketingPlan` (Opus 5.5, az útvonal az AI-beállításoknál átállítható): bemenet csak összesített adat (előző hónap eredménye csatornánként és kampányonként, kínálat, készlet, árrés, naptár, tanulságok), kimenet 2–3 mérhető cél, csatornaarányok, 4–8 kampányötlet, költségkeret, heti ütem; szerkeszthető vázlat, tulajdonosi jóváhagyás → vázlat-kampányok (`planId`, UTM) + tartalomötletek (`ContentDraft`, S9.6 alapja); opcionális automatikus havi javaslat (alapból kikapcsolva)
 - Tesztek: 14 domain + 7 szolgáltatás unit (mock AI-val a terv → kampányok → ötletek lánc), 1 e2e – zöld; teljes kapu: 1773 unit, drift nincs
