@@ -86,6 +86,17 @@ export default async function CampaignsPage() {
                   </Link>
                 </p>
               ) : null}
+              {c.channels.includes('social_fb') || c.channels.includes('social_ig') ? (
+                <p className="text-body-sm">
+                  <Link
+                    href="/admin/growth/social"
+                    className="underline"
+                    data-testid="camp-social-link"
+                  >
+                    {t('camp.socialLink')}
+                  </Link>
+                </p>
+              ) : null}
               <CampaignActions
                 id={c.id}
                 next={nextCampaignStatuses(c.status as CampaignStatus)}

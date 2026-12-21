@@ -50,6 +50,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Heti SEO-jelentés e-mail (S8.4):** a heti jelentést ugyanaz a kapcsoló küldi e-mailben, mint a napi összefoglalót (Növekedés → Napi összefoglaló), külön kapcsoló nincs. Kell-e külön be-/kikapcsolás, vagy más időpont (most hétfő 08:00 után)? `TODO(owner-decision)`
 - **Marketing e-mail: meglévő vevői kivétel (S9.2):** a szegmensek alapból csak a megerősített (double opt-in) feliratkozókat számolják. A „meglévő vevői kivétel” (Legea 506/2004, 12. cikk (2)) kapcsolója a Szegmensek oldalon alapból ki van kapcsolva, 24 hónapos vásárlási ablakkal; bekapcsolás előtt jogász erősítse meg a feltételeket (hasonló termékek, leiratkozás minden levélben). → TODO(owner-decision)
 - **Brevo marketing e-mail (S9.3):** a Brevo-fiók és API-kulcs (Integrációk → Brevo), a küldő domain hitelesítése a Brevóban (SPF/DKIM/DMARC), a csomag napi küldési kerete (alap 300, az Integrációknál állítható), valamint az eladó adatai (név, cím, CUI a Beállításokban) – ezek kerülnek minden kampánylevél láblécébe; a Brevo adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba (jogász). → TODO(owner-decision)
+- **Meta (Facebook-oldal + Instagram) bekötése (S9.4):** Meta-fejlesztői app, a Facebook-oldal és egy Instagram professzionális fiók (az oldalhoz kötve) kell; hosszú élettartamú oldal-token az Integrációk → Meta kártyán, ügyféladat-hozzáféréshez Standard Access. Az Instagram napi közzétételi limitje fölött a poszt vár. A posztképen még nincs logó (`TODO(owner-decision)`), a hashtag-szám és a hang a márkahang-beállításból jön; a Meta adatfeldolgozóként kerüljön az adatkezelési tájékoztatóba ([JOGÁSZ TÖLTI KI]).
 
 ## Napló
 
@@ -610,3 +611,10 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 24 domain + 14 szolgáltatás (mock-lánc: piszkozat → teszt → jóváhagyás → ütemezve → statisztika; jóváhagyás előtt nulla Brevo-hívás) + 5 élő-adapter fixture teszt; 2 e2e – zöld
 - Megnézhető: docs/progress/S9.3/ (a termékes piszkozat előnézete a képernyőképen üres: a termékképek a nem futó webshopról töltődnének)
 - Nyitott: TODO(owner-decision) Brevo-fiók, küldő domain, napi keret, eladói adatok → Döntésre vár
+
+## S9.4 – Közösségi posztok (Facebook-oldal + Instagram) (2026-12-21)
+## S9.4 – Közösségi posztok: Facebook-oldal + Instagram (2026-12-21)
+- Kész: AI-szöveg (csak termékadatból) + szerveroldali kép (termékfotó + valódi ár, akciónál Omnibus 30 napos legalacsonyabb ár), szerkesztés, tulajdonosi jóváhagyás időponttal, ütemezett közzététel a workerben (Instagram-limit esetén várakozás, 2 újrapróbálás), eredmények visszaolvasása, Meta-kártya az Integrációkban (token csak írható, titkosított), mock
+- Tesztek: 35 új unit (domain 15, Meta-adapter 6, szolgáltatás 14), 1 e2e (draft → szerkesztés → jóváhagyás → ütemezve, Meta-teszt) – zöld; teljes kapu: 1752 unit, drift nincs
+- Megnézhető: docs/progress/S9.4/
+- Nyitott: TODO(owner-decision) Meta-app, oldal, Instagram-fiók és token; Meta mint adatfeldolgozó az adatkezelési tájékoztatóban → Döntésre vár

@@ -27,6 +27,12 @@ import {
 import { bucharestParts, isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { measureDue } from '@/server/growth/measurement';
 import { runWeeklyReportIfDue } from '@/server/growth/weekly-report';
+import {
+  liveSocialDeps,
+  prismaPostStore,
+  publishDuePosts,
+  refreshPostMetrics,
+} from '@/server/growth/social';
 import { liveEmailDeps, prismaEmailStore, refreshAllEmails } from '@/server/growth/email-campaign';
 import { isMerchantDue, runMerchantCollection } from '@/server/growth/merchant-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
@@ -364,4 +370,23 @@ export async function emailSyncJob(log: JobLog, now = new Date()): Promise<void>
   if (!(await prismaEmailStore.watching(now)).length) return;
   const r = await refreshAllEmails(await liveEmailDeps());
   if (r.checked) log('email sync', r);
+}
+
+let lastSocialMetrics = 0;
+const SOCIAL_METRICS_MS = 60 * 60_000;
+
+/**
+ * Publishes the approved Facebook and Instagram posts whose time has come (S9.4) and, hourly, reads their results
+ * back. Every tick costs one query when nothing is due.
+ */
+export async function socialJob(log: JobLog, now = new Date()): Promise<void> {
+  if ((await prismaPostStore.due(now)).length) {
+    const r = await publishDuePosts(await liveSocialDeps());
+    if (r.published || r.waiting || r.retried || r.failed) log('social publish', r);
+  }
+  if (now.getTime() - lastSocialMetrics < SOCIAL_METRICS_MS) return;
+  lastSocialMetrics = now.getTime();
+  if (!(await prismaPostStore.recentlyPublished(now)).length) return;
+  const n = await refreshPostMetrics(await liveSocialDeps());
+  if (n) log('social metrics', { posts: n });
 }

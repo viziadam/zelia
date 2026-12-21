@@ -142,6 +142,8 @@ enum IntegrationType {
   ANTHROPIC
   /// Brevo marketing e-mail: API key (S9.3).
   BREVO
+  /// Meta: Facebook page and Instagram account, page access token (S9.4).
+  META
 }
 
 enum RunStatus {
@@ -1610,6 +1612,7 @@ model Campaign {
   updatedAt   DateTime @updatedAt
 
   emailSends  EmailSend[]
+  socialPosts SocialPost[]
 
   @@index([status, startAt])
   @@index([utmCampaign])
@@ -1651,4 +1654,40 @@ model EmailSend {
 
   @@unique([campaignId, locale])
   @@index([status, scheduledAt])
+}
+
+/// A Facebook or Instagram post (S9.4): caption, the generated image, who approved it, when it goes out.
+model SocialPost {
+  id          String    @id @default(cuid())
+  campaignId  String?
+  campaign    Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  /// facebook | instagram
+  platform    String
+  locale      Locale
+  /// draft | scheduled | published | failed
+  status      String    @default("draft")
+  sku         String?
+  caption     String    @default("")
+  /// Public path of the generated image (`/files/social/…`).
+  imageUrl    String?
+  aiGenerated Boolean   @default(false)
+  aiJobId     String?
+  issues      Json      @default("[]")
+  approvedBy  String?
+  approvedAt  DateTime?
+  scheduledAt DateTime?
+  publishedAt DateTime?
+  /// The post id on Meta.
+  externalId  String?
+  attempts    Int       @default(0)
+  lastError   String?
+  /// Why a due post has not gone out yet (`limit`: the account's publishing limit is used up).
+  waiting     String?
+  metrics     Json      @default("{}")
+  metricsAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([campaignId])
 }

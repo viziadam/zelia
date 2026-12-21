@@ -50,7 +50,8 @@
     "weeklyReport": "Heti SEO-jelentés",
     "calendar": "Marketing-naptár",
     "segments": "Szegmensek",
-    "campaigns": "Kampányok"
+    "campaigns": "Kampányok",
+    "social": "Közösségi posztok"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1142,7 +1143,18 @@
       "email_no_recipients": "Ebben a nyelvben nincs jogosult címzett a szegmensben.",
       "email_over_limit": "A címzettek száma meghaladja a Brevo napi keretét arra a napra. Válassz másik napot, szűkítsd a szegmenst, vagy emeld a keretet az Integrációknál.",
       "email_brevo_failed": "A Brevo elutasította vagy nem érte el a kérést; semmi nem ment el, próbáld újra.",
-      "email_refresh_failed": "A Brevo adatai most nem olvashatók."
+      "email_refresh_failed": "A Brevo adatai most nem olvashatók.",
+      "social_no_product": "Ez az azonosító nem aktív termék.",
+      "social_no_photo": "A terméknek nincs fotója, abból készülne a kép.",
+      "social_no_campaign": "A kampány nem létezik.",
+      "social_ai_not_connected": "Az AI nincs bekötve (Integrációk → Anthropic).",
+      "social_ai_budget": "Ebben a hónapban elfogyott az AI-keret.",
+      "social_ai_failed": "Az AI most nem tudott posztot írni, próbáld újra.",
+      "social_locked": "Csak a piszkozat módosítható vagy törölhető; ami ütemezve vagy kint van, azt nem.",
+      "social_not_found": "A poszt nem található.",
+      "social_invalid": "A szöveg üres vagy hosszabb a megengedettnél.",
+      "social_no_image": "A poszthoz nincs kép.",
+      "social_not_connected": "A Meta nincs bekötve (Integrációk → Meta)."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -1592,6 +1604,30 @@
         "not_connected": "Nincs kulcs megadva.",
         "auth": "A Brevo elutasította a kulcsot.",
         "network": "A Brevo nem érhető el."
+      },
+      "lastTest": "Utolsó teszt: {at}"
+    },
+    "meta": {
+      "title": "Meta (Facebook-oldal + Instagram)",
+      "hint": "A jóváhagyott posztok közzététele és az eredmények olvasása. A token csak írható, titkosítva tárolódik; jóváhagyás nélkül semmi nem kerül ki.",
+      "mode": {
+        "live": "Bekötve (saját token).",
+        "mock": "Bemutató mód (mock): nem kerül ki valódi poszt.",
+        "not_connected": "Nincs bekötve."
+      },
+      "token": "Hozzáférési token (hosszú élettartamú oldal-token)",
+      "tokenHint": "Üresen hagyva a mentett token marad.",
+      "clear": "A mentett token törlése",
+      "pageId": "Facebook-oldal azonosítója",
+      "igUserId": "Instagram-fiók azonosítója",
+      "igUserIdHint": "Az Instagram professzionális fiók azonosítója; üresen hagyva csak a Facebook-oldalra posztolunk.",
+      "test": "Kapcsolat tesztelése",
+      "testHint": "Csak olvasó kérés, nem posztol.",
+      "testOk": "A Meta-kapcsolat működik.",
+      "testError": {
+        "not_connected": "Nincs token megadva.",
+        "auth": "A Meta elutasította a tokent.",
+        "network": "A Meta nem érhető el."
       },
       "lastTest": "Utolsó teszt: {at}"
     }
@@ -3312,7 +3348,8 @@
       "cancelled": "Lemondás"
     },
     "delete": "Törlés",
-    "emailLink": "E-mail szerkesztése és küldése"
+    "emailLink": "E-mail szerkesztése és küldése",
+    "socialLink": "Közösségi posztok megnyitása"
   },
   "email": {
     "title": "E-mail: {name}",
@@ -3375,5 +3412,47 @@
     "refresh": "Frissítés a Brevóból",
     "unsubscribeWarn": "A leiratkozások aránya magas: nézd át a tartalmat és a szegmenst.",
     "introField": "Bevezető (üres sorral tagolt bekezdések)"
+  },
+  "social": {
+    "title": "Közösségi posztok",
+    "intro": "A poszt szövegét az AI írja a termék valós adataiból, a képet a termékfotóból készítjük (valódi ár, akciónál a 30 napos legalacsonyabb ár is). Te szerkeszted, a tulajdonos jóváhagyja és kiválasztja az időpontot; jóváhagyás előtt semmi nem kerül ki a Facebookra vagy az Instagramra.",
+    "meta": {
+      "live": "Meta: bekötve",
+      "mock": "Meta: bemutató (mock)",
+      "not_connected": "Meta: nincs bekötve"
+    },
+    "metaOpen": "Integrációk megnyitása",
+    "newTitle": "Új poszt",
+    "newHint": "Egy termékből egy piszkozat készül platformonként. Az AI csak a termék adatait kapja, vásárlói adatot soha.",
+    "sku": "Termék azonosítója (SKU)",
+    "locale": "Nyelv",
+    "campaign": "Kampány",
+    "noCampaign": "Nincs kampányhoz kötve",
+    "platforms": "Platform",
+    "platform": {
+      "facebook": "Facebook-oldal",
+      "instagram": "Instagram"
+    },
+    "generate": "Piszkozat készítése",
+    "caption": "Szöveg",
+    "approveAt": "Megjelenés időpontja (bukaresti idő)",
+    "approve": "Jóváhagyom és ütemezem",
+    "delete": "Törlés",
+    "refresh": "Eredmények frissítése",
+    "empty": "Még nincs poszt.",
+    "status": {
+      "draft": "Piszkozat",
+      "scheduled": "Ütemezve",
+      "published": "Közzétéve",
+      "failed": "Sikertelen"
+    },
+    "aiWritten": "AI írta, ember hagyja jóvá",
+    "waitingLimit": "Vár: az Instagram napi limitje elfogyott",
+    "imageAlt": "A poszt képe",
+    "ownerApproves": "A jóváhagyás a tulajdonos dolga.",
+    "scheduledFor": "Ütemezve: {at}",
+    "publishedAt": "Közzétéve: {at}",
+    "metrics": "Elérés: {reach} · Kedvelés: {likes} · Komment: {comments} · Megosztás: {shares}",
+    "lastError": "Utolsó hiba: {error}"
   }
 }

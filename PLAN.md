@@ -126,7 +126,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S9.1 | Marketing-naptár | kész |
 | S9.2 | Szegmensek és kampány-objektum | kész |
 | S9.3 | E-mail kampány Brevóval | kész |
-| S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | todo |
+| S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | kész |
 | S9.5 | Stratégia-generátor | todo |
 | S9.6 | Tartalomgyár | todo |
 | S9.7 | Hirdetések, 1. fázis (javaslat és kreatív) | todo |
@@ -662,3 +662,10 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Fájlok: `src/domain/growth/email-campaign.ts` (állapotgép, keret, render, statisztika), `src/server/growth/brevo.ts` (adapter + mock + kulcs), `src/server/ai/prompts/email-campaign.v1.ts`, `src/server/growth/email-campaign.ts` (szolgáltatás), Prisma `EmailSend` + `IntegrationType.BREVO` (additív), admin oldal `/admin/growth/campaigns/[id]/email`, Integrációk kártya, worker napi szinkron.
 - Teszt: unit (domain + mock-lánc: piszkozat → teszt → jóváhagyás → ütemezve → statisztika; jóváhagyás nélkül nincs Brevo-hívás; keret túllépése; leiratkozás-szinkron), e2e (piszkozat → szerkesztés → jóváhagyás mock Brevóval).
 - Szabály: nincs valós Brevo-hívás tesztben; kulcs nélkül „nincs bekötve".
+
+### S9.4 – Közösségi posztok (Facebook-oldal + Instagram)
+Állapot: kész
+- Mit: poszt-piszkozat AI-szöveggel nyelvenként és platformonként, szerveroldali képsablon (sharp: termékfotó + keret + valós ár; százalék/„legalacsonyabb ár” csak Omnibus-szabály szerint), tulajdonosi jóváhagyás → ütemezett közzététel a worker által (Meta Graph API mögött adapter + mock), publikálási limit ellenőrzése (limitnél vár), eredmények visszaolvasása.
+- Fájlok: `src/domain/growth/social.ts` (állapotgép, felirat-korlátok, akciócímke, SVG-sablon, limit-döntés), `src/server/growth/meta.ts` (adapter + mock + kulcs), `src/server/ai/prompts/social-post.v1.ts`, `src/server/growth/social.ts` (szolgáltatás), Prisma `SocialPost` + `IntegrationType.META`, admin `/admin/growth/social`, Meta-kártya az Integrációkban, worker `socialJob`.
+- Teszt: unit (domain, mock-lánc: piszkozat → jóváhagyás → ütemezve → worker → published; jóváhagyás nélkül nincs közzététel; limitnél vár; 3 hiba után failed), élő adapter fixture; e2e: piszkozat → jóváhagyás → ütemezés.
+- Szabály: nincs valós Meta-hívás tesztben; kulcs nélkül „nincs bekötve"; nincs AI-termékfotó (csak a valódi fotó + sablon).

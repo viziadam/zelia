@@ -26,6 +26,7 @@ import {
   TrendingUp,
   Undo2,
   Users,
+  Share2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -57,4 +58,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   lightbulb: Lightbulb,
   'scan-search': ScanSearch,
   calendar: CalendarDays,
+  share: Share2,
 };

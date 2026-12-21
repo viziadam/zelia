@@ -50,7 +50,8 @@
     "weeklyReport": "Weekly SEO report",
     "calendar": "Marketing calendar",
     "segments": "Segments",
-    "campaigns": "Campaigns"
+    "campaigns": "Campaigns",
+    "social": "Social posts"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1142,7 +1143,18 @@
       "email_no_recipients": "The segment has no eligible recipient in this language.",
       "email_over_limit": "The recipients exceed Brevo's daily limit for that day. Pick another day, narrow the segment, or raise the limit under Integrations.",
       "email_brevo_failed": "Brevo refused or could not be reached; nothing was sent, try again.",
-      "email_refresh_failed": "Brevo's data cannot be read right now."
+      "email_refresh_failed": "Brevo's data cannot be read right now.",
+      "social_no_product": "This identifier is not an active product.",
+      "social_no_photo": "The product has no photo to build the image from.",
+      "social_no_campaign": "The campaign does not exist.",
+      "social_ai_not_connected": "AI is not connected (Integrations → Anthropic).",
+      "social_ai_budget": "This month's AI budget is used up.",
+      "social_ai_failed": "AI could not write a post now, try again.",
+      "social_locked": "Only a draft can be edited or deleted; scheduled and published posts cannot.",
+      "social_not_found": "The post was not found.",
+      "social_invalid": "The text is empty or longer than allowed.",
+      "social_no_image": "The post has no image.",
+      "social_not_connected": "Meta is not connected (Integrations → Meta)."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -1592,6 +1604,30 @@
         "not_connected": "No key set.",
         "auth": "Brevo refused the key.",
         "network": "Brevo cannot be reached."
+      },
+      "lastTest": "Last test: {at}"
+    },
+    "meta": {
+      "title": "Meta (Facebook page + Instagram)",
+      "hint": "Publishing the approved posts and reading their results. The token is write-only and stored encrypted; nothing goes out without approval.",
+      "mode": {
+        "live": "Connected (own token).",
+        "mock": "Demo mode (mock): no real post goes out.",
+        "not_connected": "Not connected."
+      },
+      "token": "Access token (long-lived page token)",
+      "tokenHint": "Leave empty to keep the stored token.",
+      "clear": "Remove the stored token",
+      "pageId": "Facebook page ID",
+      "igUserId": "Instagram account ID",
+      "igUserIdHint": "The ID of the Instagram professional account; leave empty to post to the Facebook page only.",
+      "test": "Test connection",
+      "testHint": "A read-only request, posts nothing.",
+      "testOk": "The Meta connection works.",
+      "testError": {
+        "not_connected": "No token set.",
+        "auth": "Meta refused the token.",
+        "network": "Meta cannot be reached."
       },
       "lastTest": "Last test: {at}"
     }
@@ -3312,7 +3348,8 @@
       "cancelled": "Cancel"
     },
     "delete": "Delete",
-    "emailLink": "Edit and send the e-mail"
+    "emailLink": "Edit and send the e-mail",
+    "socialLink": "Open social posts"
   },
   "email": {
     "title": "E-mail: {name}",
@@ -3375,5 +3412,47 @@
     "refresh": "Refresh from Brevo",
     "unsubscribeWarn": "The unsubscribe rate is high: review the content and the segment.",
     "introField": "Intro (paragraphs separated by a blank line)"
+  },
+  "social": {
+    "title": "Social posts",
+    "intro": "The caption is written by AI from the product's real data and the image is built from the product photo (real price, and on a sale the lowest price of the last 30 days). You edit it, the owner approves it and picks the time; nothing reaches Facebook or Instagram before the approval.",
+    "meta": {
+      "live": "Meta: connected",
+      "mock": "Meta: demo (mock)",
+      "not_connected": "Meta: not connected"
+    },
+    "metaOpen": "Open Integrations",
+    "newTitle": "New post",
+    "newHint": "One draft per platform is made from a product. AI only gets the product's data, never customer data.",
+    "sku": "Product identifier (SKU)",
+    "locale": "Language",
+    "campaign": "Campaign",
+    "noCampaign": "Not tied to a campaign",
+    "platforms": "Platform",
+    "platform": {
+      "facebook": "Facebook page",
+      "instagram": "Instagram"
+    },
+    "generate": "Create draft",
+    "caption": "Caption",
+    "approveAt": "Publish at (Bucharest time)",
+    "approve": "Approve and schedule",
+    "delete": "Delete",
+    "refresh": "Refresh results",
+    "empty": "No posts yet.",
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "failed": "Failed"
+    },
+    "aiWritten": "Written by AI, approved by a person",
+    "waitingLimit": "Waiting: Instagram's daily limit is used up",
+    "imageAlt": "The post image",
+    "ownerApproves": "Approval is up to the owner.",
+    "scheduledFor": "Scheduled: {at}",
+    "publishedAt": "Published: {at}",
+    "metrics": "Reach: {reach} · Likes: {likes} · Comments: {comments} · Shares: {shares}",
+    "lastError": "Last error: {error}"
   }
 }

@@ -92,7 +92,10 @@ export default async function WeeklyReportPage() {
           <section className={card}>
             <h2 className="text-h5">{t('weekly.todoTitle')}</h2>
             {report.todos.length ? (
-              <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-body-sm" data-testid="weekly-todos">
+              <ol
+                className="flex list-decimal flex-col gap-1.5 pl-5 text-body-sm"
+                data-testid="weekly-todos"
+              >
                 {report.todos.map((x, i) => (
                   <li key={`${x.rule}-${x.url ?? i}`}>
                     <Link href={`/admin/growth/opportunities?rule=${x.rule}`} className="underline">

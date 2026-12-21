@@ -2157,3 +2157,81 @@ SCREENSHOT_TARGETS['S9.3'] = [
   },
   { path: '/admin/integrations', name: 'admin-integrations-brevo', auth: 'admin' },
 ];
+
+const s94Fixture = async () => {
+  const db = await s92Db();
+  await db.query(
+    `INSERT INTO "Campaign" (id, name, goal, "startAt", "endAt", channels, "utmCampaign", status, "createdAt", "updatedAt")
+     VALUES ('s94camp', 'Black Friday 2026', 'sales', '2026-11-27', '2026-11-30', ARRAY['social_fb','social_ig'], 'black-friday-2026-2026-11', 'planned', now(), now())
+     ON CONFLICT (id) DO NOTHING`,
+  );
+  const sku = (
+    await db.query(`SELECT sku FROM "Product" WHERE status = 'ACTIVE' ORDER BY sku LIMIT 1`)
+  ).rows[0].sku;
+  const rows: [string, string, string, string, string, string, string | null][] = [
+    [
+      's94a',
+      'instagram',
+      'draft',
+      'Un rucsac gândit pentru drumuri lungi: compartimente clare, bretele moi, material rezistent.\n\n#rucsac #calatorie #travel',
+      '/placeholders/bag-1.svg',
+      'now()',
+      null,
+    ],
+    [
+      's94b',
+      'facebook',
+      'scheduled',
+      'Noua colecție este aici. Descoperă modelele care te însoțesc în fiecare călătorie.',
+      '/placeholders/bag-2.svg',
+      "now() + interval '2 days'",
+      null,
+    ],
+    [
+      's94c',
+      'instagram',
+      'scheduled',
+      'Alege culoarea care ți se potrivește.\n\n#geanta #stil',
+      '/placeholders/bag-3.svg',
+      "now() - interval '5 minutes'",
+      'limit',
+    ],
+    [
+      's94d',
+      'facebook',
+      'published',
+      'Mulțumim că ne-ați fost alături în această săptămână!',
+      '/placeholders/bag-1.svg',
+      "now() - interval '3 days'",
+      null,
+    ],
+  ];
+  for (const [id, platform, status, caption, img, at, waiting] of rows)
+    await db.query(
+      `INSERT INTO "SocialPost" (id, "campaignId", platform, locale, status, sku, caption, "imageUrl", "aiGenerated", "scheduledAt", "publishedAt", "externalId", waiting, metrics, "metricsAt", "updatedAt")
+       VALUES ($1, 's94camp', $2, 'ro', $3, $4, $5, $6, true,
+               CASE WHEN $3::text = 'draft' THEN NULL ELSE ${at} END,
+               CASE WHEN $3::text = 'published' THEN ${at} ELSE NULL END,
+               CASE WHEN $3::text = 'published' THEN 'mock_1' ELSE NULL END, $7,
+               CASE WHEN $3::text = 'published' THEN '{"reach":1840,"likes":96,"comments":7,"shares":12}'::jsonb ELSE '{}'::jsonb END,
+               CASE WHEN $3::text = 'published' THEN now() ELSE NULL END, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [id, platform, status, sku, caption, img, waiting],
+    );
+};
+const s94Cleanup = async () => {
+  const db = await s92Db();
+  await db.query(`DELETE FROM "SocialPost" WHERE "campaignId" = 's94camp'`);
+  await db.query(`DELETE FROM "Campaign" WHERE id = 's94camp'`);
+};
+
+SCREENSHOT_TARGETS['S9.4'] = [
+  {
+    path: '/admin/growth/social',
+    name: 'admin-growth-social',
+    auth: 'admin',
+    before: s94Fixture,
+    after: s94Cleanup,
+  },
+  { path: '/admin/integrations', name: 'admin-integrations-meta', auth: 'admin' },
+];
