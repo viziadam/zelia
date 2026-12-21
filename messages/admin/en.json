@@ -46,7 +46,8 @@
     "growthOverview": "Overview",
     "aiSettings": "AI & cost",
     "recommendations": "Recommendations",
-    "opportunities": "Opportunities"
+    "opportunities": "Opportunities",
+    "weeklyReport": "Weekly SEO report"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -3103,5 +3104,49 @@
     "countShown": "{count} opportunities, the top {shown} are shown",
     "generate": "Generate suggestions now (AI, up to 5)",
     "generated": "{created} suggestions made from {planned} tasks; {gateFailed} did not pass the quality gate and were not put in the inbox."
+  },
+  "weekly": {
+    "title": "Weekly SEO report",
+    "intro": "Made once a week (Monday morning): what changed, what was applied, how earlier changes turned out, and the five most important things to do. The numbers come from collected data; the AI only writes a short summary and sees aggregated numbers only.",
+    "generate": "Make the report now",
+    "generated": "The report is ready.",
+    "generatedNumbers": "The report is ready, but the AI did not write the summary (not connected, or the monthly budget is spent): it holds the numbers only.",
+    "empty": "No report yet: it appears after Monday morning's run, or make it now.",
+    "period": "Period: {from} – {to}",
+    "madeAt": "Made: {at}",
+    "narrativeTitle": "Summary",
+    "noNarrative": "This report has no AI summary.",
+    "kpiTitle": "Numbers against the previous week",
+    "appliedTitle": "Changes applied",
+    "appliedNone": "No change went live this week.",
+    "outcomesTitle": "Measured results",
+    "outcomesNone": "No new measurement came in this week.",
+    "outcomes": "{improved} improved, {neutral} neutral, {worsened} worsened",
+    "pending": "{count} recommendations waiting for a decision",
+    "learned": "{count} new lessons",
+    "todoTitle": "The five most important things to do",
+    "todoNone": "Nothing to do right now: either there is not enough Search Console data yet, or all is well.",
+    "todo": "{rule}: {url} (estimated extra clicks / 28 days: {score})",
+    "subject": "{brand}: weekly SEO report ({week})",
+    "preheaderNumbers": "The week's numbers and the most important things to do.",
+    "greeting": "Good morning! Here is the weekly SEO report.",
+    "open": "Open the report",
+    "footer": "Turn this e-mail on or off with the daily summary switch:",
+    "type": {
+      "missing_alt_text": "Image alt text",
+      "missing_meta_description": "Missing meta description",
+      "redirect_404": "404 redirect",
+      "translation_draft": "Translation",
+      "meta_rewrite": "Meta rewrite",
+      "internal_link": "Internal link",
+      "category_text": "Category text",
+      "guide_idea": "Guide idea",
+      "email_campaign": "E-mail campaign",
+      "social_post": "Social post",
+      "ad_campaign": "Ad",
+      "price_change": "Price change",
+      "discount": "Discount",
+      "legal_page": "Legal page"
+    }
   }
 }

@@ -754,3 +754,49 @@ test('Measurement: an applied meta change is measured against the days before it
     await deleteAdmin(owner.id);
   }
 });
+
+test('Weekly SEO report: "make the report now" writes a summary and lists the biggest opportunity as a to-do', async ({
+  page,
+}) => {
+  const owner = await createAdmin('OWNER', { enrolled: true });
+  const p = (
+    await db.query(
+      `SELECT pt.slug FROM "ProductTranslation" pt JOIN "Product" pr ON pr.id = pt."productId"
+        WHERE pt.locale = 'ro' AND pr.status = 'ACTIVE' ORDER BY pt.slug LIMIT 1`,
+    )
+  ).rows[0] as { slug: string };
+  const url = `/p/${p.slug}`;
+  const today = `(now() at time zone 'Europe/Bucharest')::date`;
+  const saved = (await db.query(`SELECT value FROM "Setting" WHERE key = 'growth.weeklyReport'`))
+    .rows[0] as { value: unknown } | undefined;
+  await db.query(`DELETE FROM "Setting" WHERE key = 'growth.weeklyReport'`);
+  await db.query(`DELETE FROM "SearchQueryDaily"`);
+  await db.query(
+    `INSERT INTO "SearchQueryDaily" (id, date, page, query, country, device, locale, clicks, impressions, ctr, position)
+     VALUES ('e2e-weekly-1', ${today} - 3, $1, 'e2e weekly query', 'rou', 'mobile', 'ro', 0, 90000, 0, 100)`,
+    [url],
+  );
+  try {
+    await login(page, owner.email, owner.secret);
+    await page.goto('/admin/growth/seo-report', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('weekly-empty')).toBeVisible({ timeout: 30_000 });
+    await expect(async () => {
+      await page.getByTestId('weekly-generate').click({ timeout: 2000 });
+      await expect(page.getByTestId('weekly-report')).toBeVisible({ timeout: 8000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(page.getByTestId('weekly-narrative')).toContainText('kattintások');
+    await expect(page.getByTestId('weekly-kpis')).toContainText('Organikus kattintás');
+    // the biggest opportunity of the data is the first to-do, with its page address
+    await expect(page.getByTestId('weekly-todos').locator('li').first()).toContainText(url);
+    expect(await page.getByTestId('weekly-todos').locator('li').count()).toBeLessThanOrEqual(5);
+  } finally {
+    await db.query(`DELETE FROM "SearchQueryDaily"`);
+    await db.query(`DELETE FROM "Setting" WHERE key = 'growth.weeklyReport'`);
+    if (saved)
+      await db.query(
+        `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('growth.weeklyReport', $1::jsonb, now())`,
+        [JSON.stringify(saved.value)],
+      );
+    await deleteAdmin(owner.id);
+  }
+});

@@ -1991,3 +1991,52 @@ SCREENSHOT_TARGETS['S8.3'] = [
     after: withMeasured(false),
   },
 ];
+
+const withWeeklyReport = (on: boolean) => async () => {
+  const { db } = await import('../e2e/support/admin-users');
+  await db.query(`DELETE FROM "Setting" WHERE key = 'growth.weeklyReport'`);
+  if (!on) return;
+  const report = {
+    week: '2026-12-21',
+    generatedAt: new Date().toISOString(),
+    narrative:
+      'A kattintások nőttek az előző héthez képest (+18%). A héten 4 változtatás lépett életbe, főleg meta-átírás. A korábbi változtatások közül 2 javult, 1 romlott. 5 javaslat vár a döntésedre.',
+    facts: {
+      range: { from: '2026-12-14', to: '2026-12-20' },
+      kpis: [
+        { key: 'clicks', value: 236, previous: 200, deltaPercent: 18 },
+        { key: 'impressions', value: 9120, previous: 8800, deltaPercent: 4 },
+        { key: 'ctr', value: 259, previous: 227, deltaPercent: 14 },
+        { key: 'position', value: 842, previous: 913, deltaPercent: -8 },
+      ],
+      applied: [
+        { type: 'meta_rewrite', count: 3 },
+        { type: 'category_text', count: 1 },
+      ],
+      outcomes: { improved: 2, neutral: 0, worsened: 1 },
+      pending: 5,
+      learned: 2,
+    },
+    todos: [
+      { rule: 'ctr_gap', locale: 'ro', url: '/p/rucsac-aero-40l', score: 64 },
+      { rule: 'near_first_page', locale: 'ro', url: '/trolere-de-cabina', score: 41 },
+      { rule: 'cannibalization', locale: 'ro', url: null, score: 27 },
+      { rule: 'weak_meta', locale: 'hu', url: '/hu/p/rucsac-aero-40l', score: 18 },
+      { rule: 'missing_alt', locale: null, url: null, score: 9 },
+    ],
+  };
+  await db.query(
+    `INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('growth.weeklyReport', $1::jsonb, now())`,
+    [JSON.stringify(report)],
+  );
+};
+
+SCREENSHOT_TARGETS['S8.4'] = [
+  {
+    path: '/admin/growth/seo-report',
+    name: 'admin-growth-seo-report',
+    auth: 'admin',
+    before: withWeeklyReport(true),
+    after: withWeeklyReport(false),
+  },
+];

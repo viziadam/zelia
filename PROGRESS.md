@@ -47,6 +47,7 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Román megszólítás és márkahang-alapértékek (S7.2): a román szövegek alapból tegeznek („tu”), a magyar tegez, az angol „you”; a tiltott kifejezések listája üres. Az alapértékek a `/admin/growth/ai/voice` oldalon módosíthatók; `TODO(owner-decision)` a `src/domain/growth/brand-voice.ts`-ben.
 - Autopilot-értesítés (S7.4): az automatikusan alkalmazott javaslatokról az inbox „Eredmények” fülje és a „Mai teendők” szól, külön e-mail nincs; ha kell, az S8.3-ban bekötjük a reggeli összefoglalóba. `TODO(owner-decision)`: kérsz e-mail értesítést is?
 - A szabályból készülő javaslatok (404 → átirányítás, hiányzó alt) címe és indoklása magyarul tárolódik, az angol admin is ezt látja (S8.1). Ha kell, nyelvfüggő megjelenítésre cserélhető. `TODO(owner-decision)`
+- **Heti SEO-jelentés e-mail (S8.4):** a heti jelentést ugyanaz a kapcsoló küldi e-mailben, mint a napi összefoglalót (Növekedés → Napi összefoglaló), külön kapcsoló nincs. Kell-e külön be-/kikapcsolás, vagy más időpont (most hétfő 08:00 után)? `TODO(owner-decision)`
 
 ## Napló
 
@@ -570,3 +571,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - Tesztek: 18 domain + 5 szerver + 2 hook unit (mérés, szezonkorrekció, ítélet, tanulság-limit), 1 e2e (alkalmaz → lastmod → 30 nap múlva mérés → Javult → tanulság) – zöld
 - Megnézhető: docs/progress/S8.3/ (Javaslatok → Eredmények: javult / romlott visszavonási javaslattal / semleges)
 - Nyitott: az `internal_link` és `guide_idea` javaslatok nem mérhetők (nincs alkalmazójuk); az alkalmazás-hatás csak a Search Console adatát nézi (nem a bevételt); a tanulságok angolul készülnek, mert a promptokba kerülnek
+
+## S8.4 – Heti SEO-jelentés (2026-12-21)
+- Kész: heti SEO-jelentés hétfő 08:00 után (a worker hetente egyszer, kiesés esetén később pótol): top 5 teendő linkekkel, KPI-k az előző héthez képest, a héten alkalmazott változtatások és a beérkezett mérések; Sonnet által írt rövid magyar összefoglaló (a modell csak összesített számokat lát); AI nélkül is elkészül a számokkal; admin oldal + „Jelentés készítése most”; e-mail a tulajdonosoknak
+- Tesztek: 10 domain + 3 szerver unit (hétkulcs, tények, e-mail, mock AI, keret elfogyott), 1 e2e (jelentés → összefoglaló + top teendő) – zöld
+- Megnézhető: docs/progress/S8.4/ (Növekedés → Heti SEO-jelentés)
+- Nyitott: TODO(owner-decision) a heti e-mail a napi összefoglaló kapcsolójához kötött → Döntésre vár

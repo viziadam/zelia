@@ -46,7 +46,8 @@
     "growthOverview": "Áttekintés",
     "aiSettings": "AI és költség",
     "recommendations": "Javaslatok",
-    "opportunities": "Lehetőségek"
+    "opportunities": "Lehetőségek",
+    "weeklyReport": "Heti SEO-jelentés"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -3103,5 +3104,49 @@
     "countShown": "{count} lehetőség, a legnagyobb {shown} látszik",
     "generate": "Javaslatok generálása most (AI, legfeljebb 5)",
     "generated": "{created} javaslat készült a(z) {planned} feladatból; {gateFailed} nem ment át a minőségkapun, ezek nem kerültek a postaládába."
+  },
+  "weekly": {
+    "title": "Heti SEO-jelentés",
+    "intro": "Hetente egyszer (hétfő reggel) készül: mi változott, mit alkalmaztunk, mi lett a korábbi változtatások eredménye, és mi a legfontosabb öt teendő. A számok a gyűjtött adatokból jönnek; az AI csak egy rövid összefoglalót ír, és csak összesített számokat lát.",
+    "generate": "Jelentés készítése most",
+    "generated": "A jelentés elkészült.",
+    "generatedNumbers": "A jelentés elkészült, de az összefoglalót nem írta meg az AI (nincs bekötve, vagy elfogyott a havi keret): csak a számok szerepelnek benne.",
+    "empty": "Még nincs jelentés: a hétfő reggeli futás után jelenik meg, vagy készítsd el most.",
+    "period": "Időszak: {from} – {to}",
+    "madeAt": "Készült: {at}",
+    "narrativeTitle": "Összefoglaló",
+    "noNarrative": "Ebben a jelentésben nincs AI-összefoglaló.",
+    "kpiTitle": "Számok az előző héthez képest",
+    "appliedTitle": "Alkalmazott változtatások",
+    "appliedNone": "A héten nem lépett életbe változtatás.",
+    "outcomesTitle": "Mért eredmények",
+    "outcomesNone": "A héten nem érkezett új mérés.",
+    "outcomes": "{improved} javult, {neutral} semleges, {worsened} romlott",
+    "pending": "{count} javaslat vár döntésre",
+    "learned": "{count} új tanulság",
+    "todoTitle": "A legfontosabb öt teendő",
+    "todoNone": "Jelenleg nincs teendő: vagy még nincs elég Search Console-adat, vagy minden rendben van.",
+    "todo": "{rule}: {url} (becsült extra kattintás / 28 nap: {score})",
+    "subject": "{brand}: heti SEO-jelentés ({week})",
+    "preheaderNumbers": "A hét számai és a legfontosabb teendők.",
+    "greeting": "Jó reggelt! Itt a heti SEO-jelentés.",
+    "open": "Jelentés megnyitása",
+    "footer": "Ezt az e-mailt a napi összefoglaló kapcsolójával lehet ki- és bekapcsolni:",
+    "type": {
+      "missing_alt_text": "Képleírás",
+      "missing_meta_description": "Meta-leírás pótlása",
+      "redirect_404": "404 átirányítás",
+      "translation_draft": "Fordítás",
+      "meta_rewrite": "Meta-átírás",
+      "internal_link": "Belső link",
+      "category_text": "Kategóriaszöveg",
+      "guide_idea": "Útmutató-ötlet",
+      "email_campaign": "E-mail kampány",
+      "social_post": "Közösségi poszt",
+      "ad_campaign": "Hirdetés",
+      "price_change": "Árváltoztatás",
+      "discount": "Kedvezmény",
+      "legal_page": "Jogi oldal"
+    }
   }
 }

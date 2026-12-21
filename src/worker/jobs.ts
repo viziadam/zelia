@@ -26,6 +26,7 @@ import {
 } from '@/server/growth/speed-run';
 import { bucharestParts, isGscDue, runGscCollection } from '@/server/growth/gsc-run';
 import { measureDue } from '@/server/growth/measurement';
+import { runWeeklyReportIfDue } from '@/server/growth/weekly-report';
 import { isMerchantDue, runMerchantCollection } from '@/server/growth/merchant-run';
 import { isAuditDue, runAudit } from '@/server/seo/audit-run';
 import { getStoreInfo } from '@/server/store-settings';
@@ -337,4 +338,14 @@ export async function measureJob(log: JobLog, now = new Date()): Promise<void> {
     create: { key: MEASURE_KEY, value },
     update: { value },
   });
+}
+
+let lastWeeklyAttempt = 0;
+
+/** The weekly SEO report (S8.4): once a week from Monday 08:00; a failed attempt is retried after 30 minutes. */
+export async function weeklyReportJob(log: JobLog, now = new Date()): Promise<void> {
+  if (now.getTime() - lastWeeklyAttempt < SUMMARY_RETRY_MS) return;
+  lastWeeklyAttempt = now.getTime();
+  const out = await runWeeklyReportIfDue(now);
+  if (out) log('weekly report', { week: out.report.week, narrative: out.narrative });
 }

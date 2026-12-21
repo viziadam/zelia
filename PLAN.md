@@ -117,7 +117,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 | S8.1 | Lehetőség-felismerő (szabályok) | kész |
 | S8.2 | AI-javaslatgenerátor (napi Batch) | kész |
 | S8.3 | Alkalmazás és mérés | kész |
-| S8.4 | Heti SEO-jelentés | todo |
+| S8.4 | Heti SEO-jelentés | kész |
 
 ## R9 – Marketing-stúdió
 
@@ -630,3 +630,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - `learning_note` prompt (Haiku, szinkron): tényekből egy mondatos tanulság; mock-tesztelt; a `LearningNote` az S8.2 prompt-prefixbe kerül.
 - Worker: napi `measureJob` a `aiJob` mellett; admin: Eredmények fülön az eredmény + „visszaállítás javasolt” jelzés.
 - Teszt: unit (mérés, szezonkorrekció, ítélet, tanulság-limit, szerver memóriatárolóval), e2e: alkalmaz → `measureAt` a múltba → „Mérés most” → eredmény az Eredmények fülön.
+
+### S8.4 – Heti SEO-jelentés
+Állapot: kész
+- Domain `src/domain/growth/weekly-report.ts` (+teszt): hét kulcsa (hétfő, Bucharest), a prompt tényei (csak összesített számok: KPI-k, alkalmazott típusok darabszáma, mért eredmények darabszáma), top 5 teendő a rangsorolt lehetőségekből (linkekkel), a jelentés e-mail (HTML + szöveg, magyarul, az admin-katalógusból).
+- Prompt `weekly-report.v1` (`weekly_report`, Sonnet, magyarul, 4–6 mondat: mi változott, mit alkalmaztunk, mi lett az eredménye); mockolható; a modell nem kap oldalt, nevet, címet.
+- Szerver `src/server/growth/weekly-report.ts`: tények betöltése (áttekintő KPI-k, a héten alkalmazott/mért javaslatok, tanulságok), `generateWeeklyReport` (Setting `growth.weeklyReport` – a legutóbbi jelentés, AI nélkül is számokkal), `sendWeeklyReport` (tulajdonosoknak, a napi összefoglaló kapcsolójához kötve), worker `weeklyReportJob` (hétfő 08:00 után, hetente egyszer).
+- Admin: Növekedés → Heti SEO-jelentés oldal (szöveg, számok, top 5 teendő linkekkel, „Jelentés készítése most”).
+- Teszt: unit (hétkulcs, tények, teendők, e-mail, szerver memóriás tárral + mock AI), e2e: „Jelentés készítése most” → a szöveg és a top-teendő megjelenik; a prompt tényei között nincs cím/név.
