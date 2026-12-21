@@ -123,7 +123,7 @@ A szeletek tartalmát és elfogadási feltételét a `SPEC.md` 11. fejezete adja
 
 | ID | Szelet | Állapot |
 | --- | --- | --- |
-| S9.1 | Marketing-naptár | todo |
+| S9.1 | Marketing-naptár | kész |
 | S9.2 | Szegmensek és kampány-objektum | todo |
 | S9.3 | E-mail kampány Brevóval | todo |
 | S9.4 | Közösségi posztok (Facebook-oldal + Instagram) | todo |
@@ -638,3 +638,11 @@ Tesztelés: sémaszabály-teszt (pénz Int, nincs B2B mező, fordítási táblá
 - Szerver `src/server/growth/weekly-report.ts`: tények betöltése (áttekintő KPI-k, a héten alkalmazott/mért javaslatok, tanulságok), `generateWeeklyReport` (Setting `growth.weeklyReport` – a legutóbbi jelentés, AI nélkül is számokkal), `sendWeeklyReport` (tulajdonosoknak, a napi összefoglaló kapcsolójához kötve), worker `weeklyReportJob` (hétfő 08:00 után, hetente egyszer).
 - Admin: Növekedés → Heti SEO-jelentés oldal (szöveg, számok, top 5 teendő linkekkel, „Jelentés készítése most”).
 - Teszt: unit (hétkulcs, tények, teendők, e-mail, szerver memóriás tárral + mock AI), e2e: „Jelentés készítése most” → a szöveg és a top-teendő megjelenik; a prompt tényei között nincs cím/név.
+
+### S9.1 – Marketing-naptár
+Állapot: kész
+- Domain `src/domain/growth/calendar.ts` (+teszt): ortodox és nyugati húsvét számítása (Meeus-algoritmus, több évre ellenőrizve), az évre számolt román ünnepek és vásárlási alkalmak (újév, Dragobete, Mărțișor, nőnap, húsvéthoz kötött napok, május 1., gyereknap, nyári szezon, iskolakezdés, Black Friday = november 4. péntekje, Szent András, nemzeti ünnep, karácsony), kapcsolható magyar ünnepek, saját események; hónap- és hétrács.
+- Prisma (additív): `CalendarEvent` (saját események: dátum, vég, fajta, kulcs, nevek JSON, megjegyzés).
+- Szerver: események betöltése egy időszakra (számolt + saját), saját esemény felvétele/törlése (audit), a magyar ünnepek kapcsolója (Setting `calendar.hungarian`).
+- Admin: Növekedés → Marketing-naptár (hónap/hét nézet, lapozás, kapcsoló, „Saját esemény”), nav és üzenetek hu/en.
+- Teszt: unit (húsvét 2024–2030, Black Friday, évi lista, hónap- és hétrács, űrlap-ellenőrzés); e2e: a 2026. áprilisi hónap mutatja a húsvétot (ápr. 12.), saját esemény felvétele és törlése. A drag & drop átütemezés a piszkozatokkal együtt az S9.6-ban jön.

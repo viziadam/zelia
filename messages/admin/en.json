@@ -47,7 +47,8 @@
     "aiSettings": "AI & cost",
     "recommendations": "Recommendations",
     "opportunities": "Opportunities",
-    "weeklyReport": "Weekly SEO report"
+    "weeklyReport": "Weekly SEO report",
+    "calendar": "Marketing calendar"
   },
   "topbar": {
     "search": "Search: product, order, customer…",
@@ -1118,7 +1119,8 @@
       "tr_markup_changed": "Your edit changed the tags or variables; keep them identical to the original.",
       "seo_not_connected": "AI is not connected (Anthropic API key).",
       "seo_budget": "The monthly AI budget is used up, so nothing was generated.",
-      "rec_too_early": "Too early to measure: at least a week of data after applying is needed."
+      "rec_too_early": "Too early to measure: at least a week of data after applying is needed.",
+      "calendar_not_found": "This event no longer exists."
     },
     "tracking": {
       "title": "Tracking codes",
@@ -3148,5 +3150,29 @@
       "discount": "Discount",
       "legal_page": "Legal page"
     }
+  },
+  "calendar": {
+    "title": "Marketing calendar",
+    "intro": "Romanian holidays and shopping occasions (the Easter-bound ones recalculated every year), seasons and your own events in one place. Campaigns and content drafts will appear here.",
+    "viewMonth": "Month",
+    "viewWeek": "Week",
+    "prev": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "weekOf": "{from} – {to}",
+    "kind": {
+      "holiday": "Holiday",
+      "shopping": "Shopping occasion",
+      "season": "Season",
+      "own": "Own event"
+    },
+    "addTitle": "Add your own event",
+    "name": "Name",
+    "date": "First day",
+    "endDate": "Last day (if it spans days)",
+    "notes": "Notes",
+    "add": "Add",
+    "delete": "Delete",
+    "hungarian": "Show Hungarian holidays (for the Hungarian audience)"
   }
 }

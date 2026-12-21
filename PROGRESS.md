@@ -588,3 +588,9 @@ A tulajdonos döntésére váró kérdések. Minden tételnél: mi a kérdés, m
 - **Adatbázis:** additív migráció (`LearningNote`, `SuggestionJob`); meglévő adatot nem érint.
 - **Becsült AI-költség (SEO-modul):** a napi Batch legfeljebb ~10–20 feladat (Sonnet, fél áron) ≈ 1–3 USD/hó; a tanulságok (Haiku) és a heti jelentés (Sonnet, egy hívás) együtt 1 USD/hó alatt; a „generálás most” gomb gombnyomásonként néhány cent. A havi keret és a kemény leállás (AI és költség oldal) mindezt korlátozza.
 - **Döntésre vár (új):** a szabálytól származó javaslatok szövege magyarul tárolódik; a heti e-mail külön kapcsolója vagy időpontja; a tanulságok nyelve (most angol, mert a promptokba kerülnek).
+
+## S9.1 – Marketing-naptár (2026-12-21)
+- Kész: marketing-naptár: román ünnepek és vásárlási alkalmak évente számolva (Dragobete, Mărțișor, nőnap, ortodox húsvét és a hozzá kötött napok algoritmussal, május 1., gyereknap, nyári szezon, iskolakezdés, Black Friday és Cyber Monday, Szent András, nemzeti ünnep, karácsony), kapcsolható magyar ünnepek (nyugati húsvéttal), saját események felvétele/törlése; hónap- és hétnézet lapozással (Növekedés → Marketing-naptár)
+- Tesztek: 16 domain unit (ortodox húsvét 2018–2032, nyugati húsvét, n-edik hétköznap, éves lista, tartomány, rácsok, űrlap), 1 e2e (április 12. húsvét, saját esemény felvétele és törlése, hétnézet) – zöld
+- Megnézhető: docs/progress/S9.1/
+- Nyitott: a drag & drop átütemezés a tartalom-piszkozatokkal együtt az S9.6-ban jön (addig nincs mit átütemezni); az események nevei a naptárban magyarul/angolul/románul adatként vannak, saját eseményé mindhárom nyelven azonos

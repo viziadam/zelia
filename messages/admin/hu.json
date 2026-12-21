@@ -47,7 +47,8 @@
     "aiSettings": "AI és költség",
     "recommendations": "Javaslatok",
     "opportunities": "Lehetőségek",
-    "weeklyReport": "Heti SEO-jelentés"
+    "weeklyReport": "Heti SEO-jelentés",
+    "calendar": "Marketing-naptár"
   },
   "topbar": {
     "search": "Keresés: termék, rendelés, vásárló…",
@@ -1118,7 +1119,8 @@
       "tr_markup_changed": "A szerkesztés megváltoztatta a címkéket vagy változókat; hagyd meg őket az eredetivel egyezően.",
       "seo_not_connected": "Nincs bekötve az AI (Anthropic API-kulcs).",
       "seo_budget": "A havi AI-keret elfogyott, ezért nem indult generálás.",
-      "rec_too_early": "A mérésre még korai: legalább egy hétnyi adat kell az alkalmazás után."
+      "rec_too_early": "A mérésre még korai: legalább egy hétnyi adat kell az alkalmazás után.",
+      "calendar_not_found": "Ez az esemény már nem létezik."
     },
     "tracking": {
       "title": "Követőkódok",
@@ -3148,5 +3150,29 @@
       "discount": "Kedvezmény",
       "legal_page": "Jogi oldal"
     }
+  },
+  "calendar": {
+    "title": "Marketing-naptár",
+    "intro": "Román ünnepek és vásárlási alkalmak (a húsvéthoz kötöttek évente újraszámolva), szezonok és a saját eseményeid egy helyen. A kampányok és a tartalom-piszkozatok ide kerülnek majd.",
+    "viewMonth": "Hónap",
+    "viewWeek": "Hét",
+    "prev": "Előző",
+    "next": "Következő",
+    "today": "Ma",
+    "weekOf": "{from} – {to}",
+    "kind": {
+      "holiday": "Ünnep",
+      "shopping": "Vásárlási alkalom",
+      "season": "Szezon",
+      "own": "Saját esemény"
+    },
+    "addTitle": "Saját esemény felvétele",
+    "name": "Megnevezés",
+    "date": "Kezdő nap",
+    "endDate": "Utolsó nap (ha több napos)",
+    "notes": "Megjegyzés",
+    "add": "Felvétel",
+    "delete": "Törlés",
+    "hungarian": "Magyar ünnepek mutatása (a magyar közönséghez)"
   }
 }

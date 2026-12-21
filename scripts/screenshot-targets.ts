@@ -2040,3 +2040,16 @@ SCREENSHOT_TARGETS['S8.4'] = [
     after: withWeeklyReport(false),
   },
 ];
+
+SCREENSHOT_TARGETS['S9.1'] = [
+  {
+    path: '/admin/growth/calendar?month=2026-04',
+    name: 'admin-growth-calendar-month',
+    auth: 'admin',
+  },
+  {
+    path: '/admin/growth/calendar?view=week&day=2026-11-27',
+    name: 'admin-growth-calendar-week',
+    auth: 'admin',
+  },
+];

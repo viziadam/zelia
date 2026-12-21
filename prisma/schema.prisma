@@ -1538,3 +1538,20 @@ model SuggestionJob {
   @@index([status, createdAt])
   @@index([key])
 }
+
+/// The shop's own marketing events (S9.1); holidays and seasons are computed, not stored.
+model CalendarEvent {
+  id        String    @id @default(cuid())
+  date      DateTime  @db.Date
+  endDate   DateTime? @db.Date
+  /// own (the only stored kind so far)
+  kind      String    @default("own")
+  key       String    @default("own")
+  /// { ro, hu, en }: the name as typed, repeated in all three languages.
+  names     Json
+  notes     String    @default("")
+  createdBy String?
+  createdAt DateTime  @default(now())
+
+  @@index([date])
+}

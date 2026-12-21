@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   ChartColumn,
   CornerDownRight,
   FileText,
@@ -55,4 +56,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   sparkles: Sparkles,
   lightbulb: Lightbulb,
   'scan-search': ScanSearch,
+  calendar: CalendarDays,
 };
